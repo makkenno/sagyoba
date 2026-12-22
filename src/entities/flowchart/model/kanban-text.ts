@@ -75,7 +75,7 @@ export function addKanbanCard(columnIndex: number, cardText: string): KanbanEdit
   });
 }
 
-/** カードの文を変える。1行目がカードの名前、2行目からが細かいメモになる。 */
+/** カードの内容を変える。1行目がカードの名前、2行目からが細かいメモになる。 */
 export function changeKanbanCard(cardId: string, cardText: string): KanbanEdit {
   return editCard(cardId, (lines, { end, prefix, start, title }) => {
     if (cardText.trim() === "") return lines;

@@ -81,7 +81,7 @@ function ConnectionProblem({ isRefused }: { readonly isRefused: boolean }) {
     <div className="file-sync-notice file-sync-notice-problem" role="alert">
       <div>
         <strong>
-          {isRefused ? t("フォルダにつながりません。") : t("ファイルとの同期が切れています。")}
+          {isRefused ? t("フォルダに接続できません。") : t("ファイルとの同期が切れています。")}
         </strong>
         <div className="file-sync-notice-detail">
           {isRefused
@@ -105,7 +105,7 @@ function ProblemDetail({ problem }: { readonly problem: FileSyncProblem }) {
 
 function toProblemTitle({ kind, name }: FileSyncProblem): string {
   const titles = {
-    conflict: t("{0} が、編集中にほかの場所でも変わりました。", name),
+    conflict: t("{0} は、編集中にほかの場所でも変更されました。", name),
     failed: t("{0} に保存できませんでした。", name),
     invalid: t("{0} を図として読めません。前の図を表示しています。", name),
     missing: t("{0} は、ほかの場所で削除されたか、名前が変更されました。", name),

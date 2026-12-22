@@ -89,7 +89,7 @@ export function KanbanCardView({
       >
         {isDone !== undefined && (
           <Checkbox
-            aria-label={t("「{0}」を済みにする", title)}
+            aria-label={t("「{0}」を完了にする", title)}
             checked={isDone}
             size="xs"
             onChange={(event) => {

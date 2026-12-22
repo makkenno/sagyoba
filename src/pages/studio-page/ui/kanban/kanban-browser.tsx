@@ -160,7 +160,7 @@ it("adds, edits, checks and removes cards", async () => {
   await userEvent.dblClick(page.getByText("二つ目"));
   await userEvent.keyboard("目{Enter}");
   await expect.poll(readSaved).toContain("- [ ] 二つ目目\n");
-  await page.getByRole("checkbox", { name: "「二つ目目」を済みにする" }).click();
+  await page.getByRole("checkbox", { name: "「二つ目目」を完了にする" }).click();
   await expect.poll(readSaved).toContain("- [x] 二つ目目\n");
 
   await page.getByRole("button", { name: "「二つ目目」の操作" }).click();

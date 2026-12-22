@@ -53,7 +53,7 @@ const tools: readonly NoteTool[] = [
 
 const hideKeyboard: NoteTool = {
   Icon: KeyboardOff,
-  label: t("キーボードをしまう"),
+  label: t("キーボードを閉じる"),
   run: (view) => {
     view.contentDOM.blur();
   },

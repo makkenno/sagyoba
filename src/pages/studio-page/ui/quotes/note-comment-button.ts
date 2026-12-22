@@ -15,7 +15,7 @@ export function createCommentButton(id: string) {
       button.dataset.commentId = id;
       button.type = "button";
       button.setAttribute("aria-label", t("この文のコメントを開く"));
-      // 押してもノートにフォーカスを移さず、書いている途中ならキーボードをしまう。会話が隠れないようにする。
+      // 押してもノートにフォーカスを移さず、書いている途中ならキーボードを閉じる。会話が隠れないようにする。
       button.addEventListener("mousedown", (event) => {
         event.preventDefault();
       });
