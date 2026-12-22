@@ -109,9 +109,7 @@ function ConnectedAis({ calls, onDismiss, waiting, working }: ConnectedAisProps)
               <ConfirmButton
                 accessibleLabel={t("{0} を止める", name)}
                 label={t("止める")}
-                question={
-                  state === "working" ? t("途中の作業が止まります。止めますか？") : undefined
-                }
+                question={state === "working" ? t("実行中の作業を中止しますか？") : undefined}
                 onConfirm={() => {
                   onDismiss(name);
                 }}

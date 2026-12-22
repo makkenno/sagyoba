@@ -24,7 +24,7 @@ export function useSchedules(board: ScheduleBoard | undefined) {
       tag: id,
       title:
         outcome.kind === "finished"
-          ? t("「{0}」が終わりました", title)
+          ? t("「{0}」の実行が終わりました", title)
           : t("「{0}」を最後まで実行できませんでした", title),
     });
   });

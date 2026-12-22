@@ -77,11 +77,11 @@ function render(
 
 it("makes a schedule from a template, on the chosen days and until the last day", async () => {
   const { onChange } = render();
-  await page.getByRole("button", { name: "予定を作る" }).click();
+  await page.getByRole("button", { name: "予定を作成" }).click();
   await expect.element(page.getByRole("button", { name: "保存する" })).toBeDisabled();
   await page.getByRole("button", { name: "夕方の振り返り" }).click();
   await page.getByLabelText("時刻").fill("17:30");
-  await page.getByLabelText("終了日（なくてもよい）").fill("2027-01-31");
+  await page.getByLabelText("終了日（任意）").fill("2027-01-31");
   await page.getByRole("combobox", { name: "繰り返し" }).selectOptions("曜日を選ぶ");
   await page.getByText("土", { exact: true }).click();
   await page.getByText("日", { exact: true }).click();
@@ -98,13 +98,13 @@ it("makes a schedule from a template, on the chosen days and until the last day"
       title: "夕方の振り返り",
     },
   });
-  await expect.element(page.getByRole("button", { name: "予定を作る" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "予定を作成" })).toBeVisible();
 });
 
 it("turns a schedule off, runs it now, edits it, and deletes it after asking", async () => {
   const { onChange } = render(ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }));
   await expect.element(page.getByText("平日 09:00・Claude")).toBeVisible();
-  await page.getByRole("switch", { name: "「朝のカンバン」を動かす" }).click({ force: true });
+  await page.getByRole("switch", { name: "「朝のカンバン」を有効にする" }).click({ force: true });
   expect(onChange).toHaveBeenLastCalledWith(
     expect.objectContaining({ schedule: expect.objectContaining({ state: "off" }) as unknown }),
   );
@@ -123,6 +123,28 @@ it("turns a schedule off, runs it now, edits it, and deletes it after asking", a
   expect(onChange).toHaveBeenCalledTimes(3);
   await remove.click();
   expect(onChange).toHaveBeenLastCalledWith({ action: "delete", id: "morning" });
+});
+
+it("duplicates a schedule into a new one, after the copy is checked and saved", async () => {
+  const { onChange } = render(ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }));
+  await page.getByRole("button", { name: "「朝のカンバン」を複製" }).click();
+  expect(onChange).not.toHaveBeenCalled();
+  await expect.element(page.getByLabelText("予定の名前")).toHaveValue("朝のカンバン のコピー");
+  await page.getByLabelText("時刻").fill("10:00");
+  await page.getByRole("button", { name: "保存する" }).click();
+  const change = onChange.mock.calls[0]?.[0];
+  expect(change).toMatchObject({
+    action: "save",
+    schedule: {
+      days: morning.days,
+      kind: "claude",
+      prompt: "カンバンを作って",
+      state: "on",
+      time: "10:00",
+      title: "朝のカンバン のコピー",
+    },
+  });
+  expect(change).not.toHaveProperty("schedule.id", "morning");
 });
 
 it("shows when each run started and how it ended, and opens a file it changed", async () => {
@@ -185,11 +207,11 @@ it("lists the comments of every file that wait for their time, and cancels after
   });
   const { onChangeDelayedComment } = render(empty, [work], [comment, stuck]);
   const first = page.getByRole("listitem").filter({ hasText: "進んだか見て" });
-  await expect.element(first.getByText(/^2099\/1\/31 \d+:\d{2} に送ります$/u)).toBeVisible();
-  await expect.element(page.getByText(/削除されているため、送れません/u)).toBeVisible();
+  await expect.element(first.getByText(/^2099\/1\/31 \d+:\d{2} に送信$/u)).toBeVisible();
+  await expect.element(page.getByText(/削除されているため、送信できません/u)).toBeVisible();
   await first.getByRole("button", { name: "今すぐ送る" }).click();
   expect(onChangeDelayedComment).toHaveBeenLastCalledWith({ action: "send", id: "c-later" });
-  await first.getByRole("button", { name: "送るのを取り消す" }).click();
-  await first.getByRole("button", { name: "送るのを取り消す" }).click();
+  await first.getByRole("button", { name: "送信を取り消す" }).click();
+  await first.getByRole("button", { name: "送信を取り消す" }).click();
   expect(onChangeDelayedComment).toHaveBeenLastCalledWith({ action: "cancel", id: "c-later" });
 });

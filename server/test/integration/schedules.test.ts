@@ -300,7 +300,7 @@ describe("schedules moved by the person", () => {
         {
           outcome: {
             kind: "failed",
-            reason: `このフォルダで AI を動かす許可がありません: ${directory}`,
+            reason: `このフォルダでは AI の実行が許可されていません: ${directory}`,
           },
         },
       ]);

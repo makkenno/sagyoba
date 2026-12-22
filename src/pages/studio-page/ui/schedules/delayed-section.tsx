@@ -20,7 +20,7 @@ export function DelayedSection({
     delayedComments.length > 0 && (
       <>
         <Text component="h3" fw={600} size="sm">
-          {t("後で送るコメント")}
+          {t("送信予定のコメント")}
         </Text>
         <DelayedComments
           comments={delayedComments}

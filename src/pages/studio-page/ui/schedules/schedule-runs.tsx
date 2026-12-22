@@ -18,7 +18,7 @@ export function ScheduleRuns({ files, onOpenFile, runs }: ScheduleRunsProps) {
   if (runs.length === 0) {
     return (
       <Text c="dimmed" size="sm">
-        {t("まだ実行していません。")}
+        {t("実行結果はまだありません。")}
       </Text>
     );
   }
@@ -49,14 +49,14 @@ function RunResult({
 }: Omit<ScheduleRunsProps, "runs"> & { readonly run: ScheduleRun }) {
   if (outcome.kind === "running") return false;
   if (outcome.kind === "interrupted") {
-    return <Text size="sm">{t("終わる前に Sagyoba が終了しました。")}</Text>;
+    return <Text size="sm">{t("実行が終わる前に、Sagyoba が終了しました。")}</Text>;
   }
   return (
     <>
       {outcome.kind === "failed" && <Text size="sm">{outcome.reason}</Text>}
       {outcome.files.length > 0 && (
         <div className="schedule-buttons">
-          <Text size="xs">{t("変わったファイル")}</Text>
+          <Text size="xs">{t("作成・変更されたファイル")}</Text>
           {outcome.files.map((name) => (
             <Button
               key={name}

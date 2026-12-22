@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toInput, toNewInput, type ScheduleInput } from "./schedule-draft";
+import { toCopiedInput, toInput, toNewInput, type ScheduleInput } from "./schedule-draft";
 import { ScheduleForm } from "./schedule-form";
 import { ScheduleOverview, type SchedulesProps } from "./schedule-overview";
 
@@ -32,6 +32,10 @@ export function SchedulesPanel(props: SchedulesProps) {
       {...props}
       onAdd={() => {
         setEditing({ input: toNewInput(calls), isNew: true });
+      }}
+      onDuplicate={(schedule) => {
+        // 中身は入っているので、テンプレートは出さない。
+        setEditing({ input: toCopiedInput(schedule), isNew: false });
       }}
       onEdit={(schedule) => {
         setEditing({ input: toInput(schedule), isNew: false });

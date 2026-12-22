@@ -46,9 +46,9 @@ export function ScheduleForm({ calls, initial, isNew, onCancel, onSave }: Schedu
       <Textarea
         autosize
         description={t(
-          "何を読んで、何を作るかを書きます。AI は、この PC のファイルを読めます。読んだ内容は、使っている AI のサービスに送られます。",
+          "AI に読んでほしいものと、作ってほしいものを書いてください。AI はこの PC のファイルを読めます。読んだ内容は、使用する AI のサービスに送信されます。",
         )}
-        label={t("AI に頼むこと")}
+        label={t("依頼内容")}
         maxLength={10_000}
         maxRows={12}
         minRows={4}
@@ -75,7 +75,7 @@ function Templates({ onChoose }: { readonly onChoose: (changes: Partial<Schedule
   return (
     <div>
       <Text mb={6} size="sm">
-        {t("ひな形から始める")}
+        {t("テンプレートから始める")}
       </Text>
       <Group gap="xs">
         {scheduleTemplates.map((template) => (
@@ -131,7 +131,7 @@ function TimeFields({ input: { days, lastDay, time }, onChange }: FieldsProps) {
           }}
         />
         <TextInput
-          label={t("終了日（なくてもよい）")}
+          label={t("終了日（任意）")}
           type="date"
           value={lastDay}
           onChange={({ currentTarget: { value } }) => {

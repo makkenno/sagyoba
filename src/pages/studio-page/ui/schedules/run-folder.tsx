@@ -13,12 +13,12 @@ export function RunFolder({
 }) {
   return (
     <div className="ai-status-folder">
-      <Text size="xs">{t("AI を動かすフォルダ（メニューの設定で変更できます）")}</Text>
+      <Text size="xs">{t("AI が作業するフォルダ（メニューの設定で変更できます）")}</Text>
       <p className="ai-status-message">{folder}</p>
       {!allowedFolders.includes(folder) && (
         <>
           <Text my={8} size="sm">
-            {t("予定を動かすには、このフォルダで AI を動かす許可が必要です。")}
+            {t("予定を実行するには、このフォルダで AI の実行を許可してください。")}
           </Text>
           <AllowFolder key={folder} folder={folder} onChangeFolder={onChangeFolder} />
         </>
