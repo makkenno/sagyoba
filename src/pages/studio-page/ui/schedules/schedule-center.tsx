@@ -13,7 +13,7 @@ type ScheduleCenterProps = {
   readonly schedules: ReturnType<typeof useSchedules>;
 };
 
-/** AI の予定の画面。結果からファイルを開くと、画面を閉じる。 */
+/** AI のスケジュール実行の画面。結果からファイルを開くと、画面を閉じる。 */
 export function ScheduleCenter({
   ai,
   listedFiles,

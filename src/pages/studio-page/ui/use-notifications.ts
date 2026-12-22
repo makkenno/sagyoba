@@ -10,7 +10,7 @@ import { toAuthorName } from "./comments/author-name";
 import { useSchedules } from "./schedules/use-schedules";
 import { isTouchScreen } from "./quotes/is-touch-screen";
 
-/** 全部のファイルに届いた AI の返事を集め、届いたら知らせ、押されたら会話を開く。AI の予定が終わったことも知らせる。 */
+/** 全部のファイルに届いた AI の返事を集め、届いたら知らせ、押されたら会話を開く。AI のスケジュール実行が終わったことも知らせる。 */
 export function useNotifications(
   { main, side }: { readonly main: StudioPane; readonly side: StudioPane },
   onSelectFile: (id: string) => void,

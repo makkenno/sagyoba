@@ -9,7 +9,7 @@ import { SettingsMenu, type AiSettingProps } from "./settings-menu";
 export type MenuAiProps = AiStatusProps &
   AiSettingProps & { readonly delayedComments: readonly DelayedComment[] };
 
-/** メニューの一番上。アプリの名前、通知、AI の予定、設定、AI の様子。 */
+/** メニューの一番上。アプリの名前、通知、AI のスケジュール実行、設定、AI の様子。 */
 export function MenuHeader({
   ai,
   notifications,
@@ -28,10 +28,14 @@ export function MenuHeader({
       {ai !== undefined && ai.calls.kinds.length + ai.delayedComments.length > 0 && (
         <Indicator processing color="orange" disabled={!schedules.isRunning} offset={5} size={8}>
           <ActionIcon
-            aria-label={schedules.isRunning ? t("AI の予定（実行中）") : t("AI の予定")}
+            aria-label={
+              schedules.isRunning
+                ? t("AI のスケジュール実行（実行中）")
+                : t("AI のスケジュール実行")
+            }
             color="gray"
             size="md"
-            title={t("AI の予定")}
+            title={t("AI のスケジュール実行")}
             variant="subtle"
             onClick={schedules.open}
           >

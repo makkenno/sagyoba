@@ -39,8 +39,8 @@ export async function checkDelayedComments(
   await button("後で送る").click();
   await button("明日の 9:00").click();
   await waiting.getByText("やめるコメント").waitFor();
-  await button("AI の予定").click();
-  const dialog = page.getByRole("dialog", { name: "AI の予定" });
+  await button("AI のスケジュール実行").click();
+  const dialog = page.getByRole("dialog", { name: "AI のスケジュール実行" });
   await dialog.getByText("やめるコメント").waitFor();
   await dialog.getByRole("button", { name: "送信を取り消す" }).click();
   await dialog.getByRole("button", { name: "送信を取り消す" }).click();

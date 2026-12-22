@@ -21,7 +21,7 @@ export function SchedulesModal({
       fullScreen={isSmallScreen}
       opened={isOpen}
       size={680}
-      title={t("AI の予定")}
+      title={t("AI のスケジュール実行")}
       onClose={onClose}
     >
       <SchedulesPanel {...props} />
