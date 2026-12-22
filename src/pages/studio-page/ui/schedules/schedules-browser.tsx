@@ -1,0 +1,195 @@
+import { MantineProvider } from "@mantine/core";
+import { createRoot } from "react-dom/client";
+import { afterEach, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser/context";
+import {
+  DelayedCommentSchema,
+  type DelayedComment,
+  type DelayedCommentChange,
+} from "#shared/delayed-comments.ts";
+import { ScheduleBoardSchema, type ScheduleBoard, type ScheduleChange } from "#shared/schedules.ts";
+import type { AiCalls, AiFolderChange } from "#shared/sync-protocol.ts";
+import { FolderPathSchema, SyncedFileNameSchema } from "#shared/values.ts";
+import { SchedulesModal } from "./schedules-modal";
+import "@mantine/core/styles.css";
+
+const work = FolderPathSchema.parse("/work");
+const calls: AiCalls = {
+  allowedFolders: [work],
+  folder: work,
+  kinds: ["claude", "codex"],
+  models: { claude: [], codex: [], gemini: [] },
+  names: [],
+  settings: [],
+};
+const morning = {
+  days: [1, 2, 3, 4, 5],
+  id: "morning",
+  kind: "claude",
+  prompt: "カンバンを作って",
+  settings: {},
+  since: "2026-12-21T00:00:00Z",
+  state: "on",
+  time: "09:00",
+  title: "朝のカンバン",
+};
+const today = SyncedFileNameSchema.parse("today.md");
+const empty = ScheduleBoardSchema.parse({ runs: [], schedules: [] });
+
+afterEach(() => {
+  localStorage.clear();
+});
+
+function render(
+  board: ScheduleBoard = empty,
+  allowed: AiCalls["allowedFolders"] = [work],
+  delayedComments: readonly DelayedComment[] = [],
+) {
+  const onChangeDelayedComment = vi.fn<(change: DelayedCommentChange) => void>();
+  const onChange = vi.fn<(change: ScheduleChange) => void>();
+  const onChangeFolder = vi.fn<(change: AiFolderChange) => void>();
+  const onOpenFile = vi.fn<(name: string) => boolean>(() => true);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  onTestFinished(() => {
+    root.unmount();
+    container.remove();
+  });
+  root.render(
+    <MantineProvider>
+      <SchedulesModal
+        isOpen
+        board={board}
+        calls={Object.assign({}, calls, { allowedFolders: allowed })}
+        files={[{ name: today, title: "今日" }]}
+        delayedComments={delayedComments}
+        onChange={onChange}
+        onChangeDelayedComment={onChangeDelayedComment}
+        onChangeFolder={onChangeFolder}
+        onClose={() => {}}
+        onOpenFile={onOpenFile}
+      />
+    </MantineProvider>,
+  );
+  return { onChange, onChangeDelayedComment, onChangeFolder, onOpenFile };
+}
+
+it("makes a schedule from a template, on the chosen days and until the last day", async () => {
+  const { onChange } = render();
+  await page.getByRole("button", { name: "予定を作る" }).click();
+  await expect.element(page.getByRole("button", { name: "保存する" })).toBeDisabled();
+  await page.getByRole("button", { name: "夕方の振り返り" }).click();
+  await page.getByLabelText("時刻").fill("17:30");
+  await page.getByLabelText("終了日（なくてもよい）").fill("2027-01-31");
+  await page.getByRole("combobox", { name: "繰り返し" }).selectOptions("曜日を選ぶ");
+  await page.getByText("土", { exact: true }).click();
+  await page.getByText("日", { exact: true }).click();
+  await page.getByRole("combobox", { name: "使う AI" }).selectOptions("Codex");
+  await page.getByRole("button", { name: "保存する" }).click();
+  expect(onChange.mock.calls[0]?.[0]).toMatchObject({
+    action: "save",
+    schedule: {
+      days: [1, 2, 3, 4, 5],
+      kind: "codex",
+      lastDay: "2027-01-31",
+      state: "on",
+      time: "17:30",
+      title: "夕方の振り返り",
+    },
+  });
+  await expect.element(page.getByRole("button", { name: "予定を作る" })).toBeVisible();
+});
+
+it("turns a schedule off, runs it now, edits it, and deletes it after asking", async () => {
+  const { onChange } = render(ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }));
+  await expect.element(page.getByText("平日 09:00・Claude")).toBeVisible();
+  await page.getByRole("switch", { name: "「朝のカンバン」を動かす" }).click({ force: true });
+  expect(onChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({ schedule: expect.objectContaining({ state: "off" }) as unknown }),
+  );
+  await page.getByRole("button", { name: "「朝のカンバン」を編集" }).click();
+  await page.getByLabelText("予定の名前").fill("朝会の準備");
+  await page.getByRole("button", { name: "保存する" }).click();
+  expect(onChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      schedule: expect.objectContaining({ id: "morning", title: "朝会の準備" }) as unknown,
+    }),
+  );
+  await page.getByRole("button", { name: "「朝のカンバン」を今すぐ実行" }).click();
+  expect(onChange).toHaveBeenLastCalledWith({ action: "run", id: "morning" });
+  const remove = page.getByRole("button", { name: "「朝のカンバン」を削除" });
+  await remove.click();
+  expect(onChange).toHaveBeenCalledTimes(3);
+  await remove.click();
+  expect(onChange).toHaveBeenLastCalledWith({ action: "delete", id: "morning" });
+});
+
+it("shows when each run started and how it ended, and opens a file it changed", async () => {
+  const run = { schedule: "morning", startedAt: "2026-12-22T00:00:00Z", title: "朝のカンバン" };
+  const ended = { endedAt: "2026-12-22T00:03:00Z", files: ["today.md", "gone.md"] };
+  const board = ScheduleBoardSchema.parse({
+    runs: [
+      { ...run, id: "r-3", outcome: { kind: "running" }, trigger: "manual" },
+      {
+        ...run,
+        id: "r-2",
+        outcome: { ...ended, files: [], kind: "failed", reason: "ログインしてください" },
+        trigger: "on-time",
+      },
+      {
+        ...run,
+        id: "r-1",
+        outcome: { ...ended, kind: "finished", text: "カードを3枚作りました" },
+        trigger: "late",
+      },
+    ],
+    schedules: [morning],
+  });
+  const { onChange, onOpenFile } = render(board);
+  await expect.element(page.getByText(/・3分・遅れて実行$/u)).toBeVisible();
+  await expect.element(page.getByText("ログインしてください")).toBeVisible();
+  await page.getByText("AI の報告を読む").click();
+  await expect.element(page.getByText("カードを3枚作りました")).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "gone.md" })).toBeDisabled();
+  await page.getByRole("button", { name: "today.md" }).click();
+  expect(onOpenFile).toHaveBeenCalledWith("today.md");
+  const stop = page.getByRole("button", { name: "「朝のカンバン」の実行を止める" });
+  await stop.click();
+  await stop.click();
+  expect(onChange).toHaveBeenCalledWith({ action: "stop", id: "morning" });
+  // 見た結果は、もう知らせない。
+  expect(localStorage.getItem("sagyoba.seen-schedule-runs")).toBe('["r-2","r-1"]');
+});
+
+it("asks for permission before schedules can run in the folder", async () => {
+  const { onChangeFolder } = render(empty, []);
+  await page.getByRole("button", { name: "このフォルダで許可する" }).click();
+  await page.getByRole("button", { name: "許可する", exact: true }).click();
+  expect(onChangeFolder).toHaveBeenCalledWith({ action: "allow", folder: "/work" });
+});
+
+it("lists the comments of every file that wait for their time, and cancels after asking", async () => {
+  const comment = DelayedCommentSchema.parse({
+    id: "c-later",
+    name: "today.md",
+    place: { kind: "start" },
+    sendAt: "2099-01-31T00:00:00Z",
+    text: "進んだか見て",
+  });
+  const stuck = DelayedCommentSchema.parse({
+    ...comment,
+    id: "c-stuck",
+    sendAt: "2020-01-31T00:00:00Z",
+    text: "消した会話へ",
+  });
+  const { onChangeDelayedComment } = render(empty, [work], [comment, stuck]);
+  const first = page.getByRole("listitem").filter({ hasText: "進んだか見て" });
+  await expect.element(first.getByText(/^2099\/1\/31 \d+:\d{2} に送ります$/u)).toBeVisible();
+  await expect.element(page.getByText(/削除されているため、送れません/u)).toBeVisible();
+  await first.getByRole("button", { name: "今すぐ送る" }).click();
+  expect(onChangeDelayedComment).toHaveBeenLastCalledWith({ action: "send", id: "c-later" });
+  await first.getByRole("button", { name: "送るのを取り消す" }).click();
+  await first.getByRole("button", { name: "送るのを取り消す" }).click();
+  expect(onChangeDelayedComment).toHaveBeenLastCalledWith({ action: "cancel", id: "c-later" });
+});

@@ -1,0 +1,939 @@
+.comment-surface {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+
+.comment-surface[data-picking="true"] * {
+  cursor: copy !important;
+}
+
+.comment-layer {
+  border-radius: 8px;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: 12;
+}
+
+.comment-layer > * {
+  pointer-events: auto;
+}
+
+.comment-layer > .comment-outline {
+  border: 2px solid var(--app-accent);
+  border-radius: 8px;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+}
+
+.comment-tools {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  left: 12px;
+  position: absolute;
+  top: 12px;
+}
+
+/* シーケンス図とノートは、左上に題名や切り替えがある。 */
+.comment-surface[data-kind="sequence"] .comment-tools {
+  left: auto;
+  right: 12px;
+}
+
+.comment-surface[data-kind="html"] .comment-tools {
+  left: auto;
+  right: 12px;
+  top: 10px;
+}
+
+.comment-surface[data-kind="markdown"] .comment-tools {
+  left: auto;
+  right: 92px;
+  top: 10px;
+}
+
+.comment-picking {
+  background: #0f766e;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+}
+
+.comment-pin {
+  align-items: center;
+  background: var(--app-panel-bg);
+  border: 1.5px solid var(--app-text-muted);
+  border-radius: 14px 14px 14px 2px;
+  box-shadow: 0 2px 6px var(--app-shadow-strong);
+  color: var(--app-text);
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 4px;
+  height: 28px;
+  justify-content: center;
+  left: 0;
+  min-width: 28px;
+  padding: 0 6px;
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+}
+
+/* 白い文字が読めるよう、ダークテーマでも明るくしない。 */
+.comment-pin[data-waiting="true"] {
+  background: #0f766e;
+  border-color: #fff;
+  color: #fff;
+}
+
+/* 一覧の、対応中の点と色をそろえる。 */
+.comment-pin-working {
+  background: #d97706;
+  border: 2px solid var(--app-panel-bg);
+  border-radius: 50%;
+  height: 13px;
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 13px;
+}
+
+/* 角に付ける対応中の点を、切り取らない。 */
+.comment-list-button.mantine-Button-root {
+  overflow: visible;
+}
+
+/* 全文は会話を開いて読む。長いコメントで図を覆わないよう、書き出しだけを見せる。 */
+.comment-pin-preview {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.comment-pin[aria-expanded="true"],
+.comment-pin:hover {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+.comment-card {
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px var(--app-shadow-strong);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  max-height: calc(100% - 64px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px 12px;
+  position: absolute;
+  width: min(320px, calc(100% - 16px));
+}
+
+/* 位置が決まるまで見せない。visibility で隠すと、入力欄にフォーカスできない。 */
+.comment-card[data-anchor] {
+  left: 0;
+  opacity: 0;
+  top: 0;
+}
+
+.comment-card:not([data-anchor]) {
+  left: 12px;
+  top: 48px;
+}
+
+.comment-surface:is([data-kind="html"], [data-kind="sequence"], [data-kind="markdown"])
+  :is(.comment-card:not([data-anchor]), .comment-unread) {
+  left: auto;
+  right: 12px;
+}
+
+.comment-unread {
+  align-items: start;
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-accent);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px var(--app-shadow-strong);
+  display: flex;
+  gap: 4px;
+  left: 12px;
+  padding: 10px 8px 10px 12px;
+  position: absolute;
+  top: 48px;
+  touch-action: none;
+  transition:
+    opacity 200ms var(--app-ease-out),
+    translate 200ms var(--app-ease-out);
+  width: min(300px, calc(100% - 24px));
+}
+
+/* 読み上げに届くよう、中身がないときも要素は残す。 */
+.comment-unread[data-empty="true"] {
+  border: 0;
+  box-shadow: none;
+  height: 0;
+  opacity: 0;
+  padding: 0;
+  pointer-events: none;
+  transition: none;
+  translate: 0 -8px;
+}
+
+.comment-unread-open.mantine-UnstyledButton-root {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.comment-unread-title {
+  align-items: center;
+  color: var(--app-accent);
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 5px;
+}
+
+.comment-unread-text {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  font-size: 13px;
+  -webkit-line-clamp: 3;
+  line-height: 1.6;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.element-prompt,
+.comment-on-selection.mantine-Button-root {
+  box-shadow: 0 4px 12px var(--app-shadow-strong);
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+
+.element-prompt {
+  display: flex;
+  gap: 4px;
+}
+
+.comment-card > * {
+  width: 100%;
+}
+
+/* 下まで送っても閉じられるようにし、見出しと同じ行に置く。 */
+.element-editor > .element-editor-close {
+  display: flex;
+  height: 0;
+  justify-content: flex-end;
+  overflow: visible;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.element-editor > .tool-section {
+  margin-top: -10px;
+}
+
+/* 見出しの右端の「削除」を、閉じるボタンの左に並べる。 */
+.element-editor .inspector-section > .mantine-Group-root:first-child {
+  min-height: 28px;
+  padding-right: 34px;
+}
+
+.comment-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+/* 解決したら、押したボタンの所を色の付いた帯に変えて、終わったことが分かるようにする。 */
+.comment-resolution[data-resolved="true"] {
+  align-items: center;
+  background: color-mix(in srgb, var(--app-accent) 14%, var(--app-panel-bg));
+  border-radius: 6px;
+  display: flex;
+  flex-basis: 100%;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 6px 6px 6px 10px;
+}
+
+.comment-resolved {
+  align-items: center;
+  color: var(--app-accent);
+  display: flex;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 6px;
+}
+
+/* 帯が1行を使っても、「会話を削除」は右端のままにする。 */
+.comment-resolution + .mantine-Button-root {
+  margin-left: auto;
+}
+
+.comment-deleted {
+  align-items: center;
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.comment-message-delete {
+  margin-left: auto;
+}
+
+/* 一番下から開いても、題名と閉じるボタンが見えるようにする。 */
+.comment-card > .comment-card-header {
+  align-items: center;
+  background: var(--app-panel-bg);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin: -10px -12px 0;
+  padding: 10px 12px 4px;
+  position: sticky;
+  /* 固定される所は吹き出しの余白の内側から測るので、余白の分だけ上げる。 */
+  top: -10px;
+  width: calc(100% + 24px);
+  z-index: 1;
+}
+
+.comment-card-title {
+  font-size: 13px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 長いコードや表が列を広げて、吹き出しごと横にスクロールしないようにする。 */
+.comment-messages {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.comment-message-author {
+  align-items: center;
+  display: flex;
+  font-size: 12px;
+  gap: 5px;
+}
+
+.comment-message[data-by="ai"] .comment-message-author {
+  color: var(--app-accent);
+}
+
+.comment-message-author time {
+  color: var(--app-text-muted);
+}
+
+.comment-read {
+  color: var(--app-text-muted);
+  flex: none;
+  font-size: 11px;
+}
+
+.comment-read[data-read="false"] {
+  background: #0f766e;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  padding: 0 7px;
+}
+
+.comment-connect-ai {
+  background: var(--app-canvas-bg);
+  border-radius: 6px;
+  color: var(--app-text);
+  display: grid;
+  font-size: 13px;
+  gap: 8px;
+  justify-items: start;
+  line-height: 1.6;
+  padding: 8px 10px;
+}
+
+@media (pointer: coarse) {
+  .comment-connect-ai > .mantine-Button-root {
+    min-height: 40px;
+  }
+}
+
+/* 長い途中経過で、吹き出しを広げない。 */
+.comment-unconfirmed {
+  border: 1px solid var(--mantine-color-orange-5);
+  border-radius: 8px;
+  display: grid;
+  font-size: 13px;
+  gap: 8px;
+  justify-items: start;
+  line-height: 1.6;
+  padding: 10px 12px;
+}
+
+.comment-unconfirmed > p {
+  margin: 0;
+}
+
+.comment-unconfirmed-text,
+.html-document-answers pre {
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  font-size: 12px;
+  margin: 0;
+  max-height: 240px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  white-space: pre-wrap;
+  width: 100%;
+}
+
+.comment-unconfirmed svg {
+  color: var(--mantine-color-orange-7);
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+
+.comment-unconfirmed-mark {
+  background: var(--mantine-color-orange-light);
+  border-radius: 4px;
+  color: var(--mantine-color-orange-light-color);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+}
+
+.comment-claim-note {
+  min-width: 0;
+}
+
+.comment-claim {
+  display: flex;
+  gap: 6px;
+  color: var(--app-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comment-reactions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.comment-reaction.mantine-UnstyledButton-root {
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 20px;
+  padding: 0 7px;
+}
+
+.comment-reaction[aria-pressed="true"],
+.comment-reaction-choice[aria-pressed="true"] {
+  background: var(--app-selected-bg);
+  border-color: var(--app-accent);
+}
+
+.comment-reaction-choices {
+  display: flex;
+  gap: 2px;
+}
+
+.comment-reaction-choice.mantine-UnstyledButton-root {
+  border-radius: 6px;
+  font-size: 18px;
+  height: 32px;
+  text-align: center;
+  width: 32px;
+}
+
+.comment-reaction-choice.mantine-UnstyledButton-root:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.comment-message-text {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.comment-message-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) {
+  white-space: pre-wrap;
+}
+
+.comment-message-text :is(p, ul, ol, .comment-code, blockquote, table, h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 6px;
+}
+
+.comment-message-text > :last-child {
+  margin-bottom: 0;
+}
+
+.comment-message-text :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.comment-message-text :is(ul, ol) {
+  padding-left: 1.4em;
+}
+
+.comment-mention {
+  background: color-mix(in srgb, var(--app-accent) 14%, transparent);
+  border-radius: 4px;
+  color: var(--app-accent);
+  font-weight: 600;
+  padding: 1px 4px;
+}
+
+.comment-message-text a {
+  color: var(--app-accent);
+  text-underline-offset: 3px;
+}
+
+.comment-image {
+  display: block;
+  height: 160px;
+  max-width: 100%;
+}
+
+.comment-image img {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 6px;
+  display: block;
+  max-height: 100%;
+  max-width: 100%;
+}
+
+.comment-image-large {
+  display: block;
+  max-height: 80dvh;
+  max-width: 100%;
+}
+
+.comment-draft-images {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 0;
+}
+
+.comment-draft-images li {
+  position: relative;
+}
+
+.comment-draft-images img {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 6px;
+  display: block;
+  height: 56px;
+  object-fit: cover;
+  width: 56px;
+}
+
+.comment-draft-images button {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+}
+
+.comment-form-problem {
+  align-items: flex-start;
+  color: var(--mantine-color-error);
+  display: flex;
+  flex: 1 0 100%;
+  font-size: 12px;
+  gap: 4px;
+  justify-content: space-between;
+}
+
+.comment-form-problem p {
+  margin: 0;
+}
+
+.comment-missing-file {
+  color: var(--mantine-color-dimmed);
+}
+
+/* 選んでいる行では文字が白くなるので、色ではなく薄さで分ける。 */
+.mention-file-name {
+  opacity: 0.75;
+}
+
+.comment-message-text code {
+  background: var(--mantine-color-default-hover);
+  border-radius: 3px;
+  font-size: 12.5px;
+  padding: 0 3px;
+}
+
+.comment-code {
+  align-items: flex-start;
+  background: var(--mantine-color-default-hover);
+  border-radius: 4px;
+  display: flex;
+}
+
+.comment-code > .copy-code-button {
+  flex: none;
+  margin: 6px 4px;
+}
+
+.comment-message-text pre {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 6px 8px;
+}
+
+.comment-message-text pre code {
+  background: none;
+  padding: 0;
+}
+
+.comment-message-text blockquote {
+  border-left: 3px solid var(--mantine-color-default-border);
+  color: var(--mantine-color-dimmed);
+  padding-left: 8px;
+}
+
+.comment-message-text table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+/* 列が多いときは、文字を1字ずつ折り返さず、表の中で横にスクロールする。3列までは吹き出しに収まる幅。 */
+.comment-message-text :is(td, th) {
+  border: 1px solid var(--mantine-color-default-border);
+  min-width: 6em;
+  padding: 2px 6px;
+}
+
+.comment-form {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 会話が長くても、画面が狭くても、返信の欄がいつも見えるようにする。 */
+.comment-card > .comment-form {
+  background: var(--app-panel-bg);
+  bottom: -12px;
+  margin: -6px 0;
+  padding: 6px 0;
+  position: sticky;
+  z-index: 1;
+}
+
+.comment-form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-suggestion-button {
+  background: var(--mantine-color-default-hover);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 4px;
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  min-height: 24px;
+  padding: 0 6px;
+}
+
+.comment-list {
+  min-width: 0;
+}
+
+.comment-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.comment-list:focus {
+  outline: none;
+}
+
+.comment-list-row {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+
+.comment-list-resolve {
+  flex: none;
+}
+
+@media (pointer: coarse) {
+  .comment-list-resolve.mantine-ActionIcon-root {
+    height: 40px;
+    width: 40px;
+  }
+}
+
+.comment-list-item.mantine-UnstyledButton-root {
+  border-radius: 6px;
+  display: grid;
+  font-size: 13px;
+  gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+}
+
+.comment-list-item.mantine-UnstyledButton-root:hover {
+  background: var(--app-canvas-bg);
+}
+
+.comment-list-text {
+  align-items: center;
+  color: var(--app-text-muted);
+  display: flex;
+  gap: 5px;
+}
+
+.comment-list-text svg {
+  flex: none;
+}
+
+.comment-list-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comment-list-item[data-waiting="true"] .comment-list-text {
+  color: var(--app-accent);
+}
+
+.comment-list summary {
+  cursor: pointer;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+.comment-list-empty,
+.comment-list-problem {
+  color: var(--app-text-muted);
+  font-size: 13px;
+  margin: 0;
+  padding: 6px 8px;
+}
+
+.diagram-list-comments {
+  align-items: center;
+  color: var(--app-accent);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 3px;
+}
+
+.diagram-list-unread {
+  background: #0f766e;
+  border-radius: 8px;
+  color: #fff;
+  margin-left: 4px;
+  padding: 0 7px;
+}
+
+@media (max-width: 760px) {
+  .comment-tools {
+    left: 8px;
+    top: 8px;
+  }
+
+  .comment-tools .mantine-Button-root {
+    min-height: 36px;
+  }
+
+  .comment-surface[data-kind="markdown"] .comment-tools {
+    top: 5px;
+  }
+
+  /*
+   * 指している所のそばには収まらないので、画面の下から全幅で出す。キーボードが出たら、その上に上げる。
+   * 図の種類ごとの位置の指定より優先させるため、同じ数の条件を重ねる。
+   */
+  .comment-surface[data-kind] .comment-card.comment-card {
+    border-radius: 14px 14px 0 0;
+    border-width: 1px 0 0;
+    bottom: var(--keyboard-height, 0);
+    left: 0;
+    max-height: min(70dvh, calc(100dvh - var(--keyboard-height, 0px) - 12px));
+    position: fixed;
+    right: 0;
+    top: auto;
+    transform-origin: bottom;
+    translate: none !important;
+    width: 100%;
+  }
+
+  .comment-card .mantine-ActionIcon-root {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  .comment-card-actions .mantine-Button-root,
+  .element-prompt > .mantine-Button-root {
+    min-height: 40px;
+  }
+
+  .element-editor .inspector-section > .mantine-Group-root:first-child {
+    min-height: 40px;
+    padding-right: 46px;
+  }
+
+  /* 長い引用で、会話が読めなくならないようにする。 */
+  .comment-card-title {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* 大きくしたボタンの余白の分だけ、発言の間を詰める。 */
+  .comment-reactions {
+    margin: -4px 0 -10px -12px;
+  }
+
+  .comment-reaction.mantine-UnstyledButton-root {
+    line-height: 30px;
+    padding: 0 10px;
+  }
+
+  .comment-reaction-choice.mantine-UnstyledButton-root {
+    height: 44px;
+    width: 44px;
+  }
+}
+
+/* 位置が決まるまで見せない。 */
+.element-prompt {
+  visibility: hidden;
+}
+
+/*
+ * 出てきた所が分かるよう、印・ボタン・吹き出しを、指している角から短く広げる。
+ * 位置は translate で毎フレーム合わせているので、動かすのは scale と opacity だけにする。
+ */
+.comment-card,
+.comment-pin,
+.comment-reaction,
+.element-prompt,
+.comment-on-selection.mantine-Button-root {
+  transition:
+    opacity 160ms var(--app-ease-out),
+    scale 160ms var(--app-ease-out);
+}
+
+.comment-card {
+  transform-origin: top left;
+}
+
+.comment-pin {
+  transform-origin: bottom left;
+}
+
+@starting-style {
+  .comment-card,
+  .comment-pin,
+  .comment-reaction,
+  .element-prompt,
+  .comment-on-selection.mantine-Button-root {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* 動きを減らす設定では、大きさと位置は動かさず、濃さだけを変える。 */
+@media (prefers-reduced-motion: reduce) {
+  .comment-card,
+  .comment-pin,
+  .comment-reaction,
+  .comment-unread,
+  .element-prompt,
+  .comment-on-selection.mantine-Button-root {
+    transition: opacity 160ms ease;
+  }
+}
+
+.send-later {
+  display: grid;
+  gap: 6px;
+}
+
+.delayed-comments {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.delayed-comments > li {
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: 8px;
+  display: grid;
+  font-size: 13px;
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.delayed-comments p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.delayed-comment-time {
+  color: var(--mantine-color-dimmed);
+  font-size: 12px;
+}
+
+.delayed-comment-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

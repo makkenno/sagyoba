@@ -1,0 +1,37 @@
+ls:
+  .dir: kebab-case
+  .css: kebab-case
+  .html: kebab-case
+  .js: kebab-case
+  .cjs: kebab-case
+  .json: kebab-case
+  .md: kebab-case
+  .svg: kebab-case
+  .ts: kebab-case
+  .tsx: kebab-case
+  .yml: kebab-case
+  .yaml: kebab-case
+  .config.ts: kebab-case
+  .config.cjs: kebab-case
+  .d.ts: kebab-case
+  .test.ts: kebab-case
+  .test.tsx: kebab-case
+  .app.json: kebab-case
+  .node.json: kebab-case
+
+ignore:
+  - .agents
+  - .claude
+  - .git
+  - .jj
+  - .github
+  - .playwright-mcp
+  - .pnpm-store
+  - .vite-hooks
+  - .vite
+  # Vitest 5 がテストの失敗時に撮った画面を置く場所。
+  - .vitest
+  - node_modules
+  - dist
+  - dist-cli
+  - dist-embed

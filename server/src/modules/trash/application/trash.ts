@@ -1,0 +1,121 @@
+import { ByteCountSchema, ItemCountSchema } from "#shared/trash.ts";
+import type { StoredAmount, TrashChange, TrashStatus } from "#shared/trash.ts";
+import type { Clock } from "../../../shared/clock.ts";
+import { runInBackground } from "../../../shared/run-in-background.ts";
+import type { RunInOrder } from "../../../shared/run-in-order.ts";
+import { MillisecondsSchema } from "../../../shared/values.ts";
+import { isExpired, toUnusedSince } from "../domain/stored-items.ts";
+import type { StoredImage, TrashItem } from "../domain/stored-items.ts";
+import type { TrashKeepStore, TrashRepository } from "./ports.ts";
+
+const sweepInterval = MillisecondsSchema.parse(60 * 60_000);
+
+interface TrashOptions {
+  readonly clock: Clock;
+  readonly keep: TrashKeepStore;
+  readonly onError: (error: unknown) => void;
+  readonly repository: TrashRepository;
+  /** ファイルとコメントを書く順番の列。書いている途中のものを、使われていないと見なさない。 */
+  readonly runInOrder: RunInOrder;
+}
+
+/** コメントと、HTML の中で選んだものは、付いていたファイルと合わせて1つと数える。 */
+const isAttachment = ({ name }: TrashItem): boolean => /\.jsonl?$/u.test(name);
+
+const toAmount = (
+  counted: readonly unknown[],
+  stored: readonly Pick<StoredImage | TrashItem, "bytes">[],
+): StoredAmount => ({
+  bytes: ByteCountSchema.parse(stored.reduce((total, { bytes }) => total + bytes, 0)),
+  count: ItemCountSchema.parse(counted.length),
+});
+
+/** 削除したファイルと、使われなくなった画像を、日数がたったら消す。 */
+export const createTrash = ({ clock, keep, onError, repository, runInOrder }: TrashOptions) => {
+  const readStatus = async (): Promise<TrashStatus> => {
+    const [items, images, days] = await Promise.all([
+      repository.listItems(),
+      repository.listImages(),
+      keep.read(),
+    ]);
+    const unused = images.filter(({ usedBy }) => usedBy === "nothing");
+    const onlyInTrash = images.filter(({ usedBy }) => usedBy === "trash");
+    return {
+      files: toAmount(
+        items.filter((item) => !isAttachment(item)),
+        [...items, ...onlyInTrash],
+      ),
+      keep: days,
+      unusedImages: toAmount(unused, unused),
+    };
+  };
+
+  const empty = async () => {
+    // 中のコメントを消すと、どの画像を使っていたか分からなくなるので、先に調べる。
+    const [items, images] = await Promise.all([repository.listItems(), repository.listImages()]);
+    await Promise.all([
+      ...items.map(async ({ name }) => {
+        await repository.removeItem(name);
+      }),
+      ...images
+        .filter(({ usedBy }) => usedBy === "trash")
+        .map(async ({ name }) => {
+          await repository.removeImage(name);
+        }),
+    ]);
+  };
+
+  const sweep = async () => {
+    const days = await keep.read();
+    const now = clock.now();
+    const items = await repository.listItems();
+    await Promise.all(
+      items
+        .filter(({ trashedAt }) => isExpired(trashedAt, now, days))
+        .map(async ({ name }) => {
+          await repository.removeItem(name);
+        }),
+    );
+    // 自動で消さない設定でも、いつから使われていないかは、正しく記録しておく。
+    const unused = toUnusedSince(
+      await repository.listImages(),
+      await repository.readUnusedSince(),
+      now,
+    );
+    const expired = [...unused].filter(([, since]) => isExpired(since, now, days));
+    await Promise.all(
+      expired.map(async ([name]) => {
+        await repository.removeImage(name);
+      }),
+    );
+    const removed = new Set(expired.map(([name]) => name));
+    await repository.writeUnusedSince(new Map([...unused].filter(([name]) => !removed.has(name))));
+  };
+
+  const sweepInOrder = async () => {
+    await runInOrder(sweep);
+  };
+
+  return {
+    /** 変えた後の様子を返す。日数を短くしても、選び間違いを直せるよう、すぐには消さない。 */
+    change: async (change: TrashChange): Promise<TrashStatus> =>
+      await runInOrder(async () => {
+        if (change.action === "keep") {
+          await keep.write(change.keep);
+        } else if (change.action === "empty") {
+          await empty();
+        }
+        return await readStatus();
+      }),
+    /** 始めたときと、その後は決まった間隔で片付ける。返した関数で止める。 */
+    start: (): (() => void) => {
+      runInBackground(sweepInOrder, onError);
+      return clock.repeat(sweepInterval, () => {
+        runInBackground(sweepInOrder, onError);
+      });
+    },
+    sweep: sweepInOrder,
+  };
+};
+
+export type Trash = ReturnType<typeof createTrash>;

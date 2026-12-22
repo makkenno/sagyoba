@@ -1,0 +1,314 @@
+.app-panel.kanban {
+  gap: 0;
+  grid-auto-rows: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0;
+  position: relative;
+}
+
+/* 列の間を動くカードを、列の外でも切れないように描く所。 */
+.kanban-flights {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.kanban-flights > .kanban-card {
+  box-shadow: 0 8px 20px var(--app-shadow-strong);
+  box-sizing: border-box;
+  position: absolute;
+}
+
+.kanban-title {
+  flex: 1;
+  font-size: 14px;
+  margin: 0;
+  min-width: 0;
+}
+
+/* 左右に並べたときは、上に名前が出ている。 */
+.canvas-panes[data-split="true"] .kanban-title {
+  visibility: hidden;
+}
+
+.kanban-columns {
+  align-items: start;
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+
+.kanban-column {
+  background: var(--app-empty-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 280px;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 100%;
+  padding: 10px;
+  position: relative;
+}
+
+/* カードが多い列でも、「カードを追加」をつぶさない。 */
+.kanban-column > button {
+  flex: none;
+}
+
+.kanban-column[data-dragged="true"] {
+  opacity: 0.4;
+}
+
+/* 列を離したときに入る所の線。列の間の真ん中に出す。 */
+.kanban-column[data-drop-side]::before {
+  background: var(--app-accent);
+  border-radius: 2px;
+  bottom: 0;
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 3px;
+}
+
+.kanban-column[data-drop-side="before"]::before {
+  left: -9px;
+}
+
+.kanban-column[data-drop-side="after"]::before {
+  right: -9px;
+}
+
+.kanban-column[data-drop="true"] {
+  border-color: var(--app-accent);
+}
+
+.kanban-column-header {
+  align-items: center;
+  cursor: grab;
+  display: flex;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.kanban-column-header > h3 {
+  flex: 1;
+  font-size: 13px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kanban-column-count {
+  color: var(--app-text-muted);
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.kanban-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0 -4px;
+  min-height: 8px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.kanban-cards > li {
+  flex: none;
+}
+
+.kanban-card {
+  align-items: start;
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  /* 題とメモが2行ずつ入る高さ。 */
+  height: 112px;
+  padding: 8px;
+  position: relative;
+}
+
+.kanban-card[data-open="true"] {
+  height: auto;
+  min-height: 112px;
+}
+
+.kanban-card:hover {
+  border-color: var(--app-text-muted);
+}
+
+.kanban-card[data-dragged="true"] {
+  opacity: 0.4;
+}
+
+/* 離したときに入る所の線。 */
+.kanban-card[data-drop-before="true"]::before,
+.kanban-cards[data-drop-end="true"]::after {
+  background: var(--app-accent);
+  border-radius: 2px;
+  content: "";
+  flex: none;
+  height: 3px;
+}
+
+.kanban-card[data-drop-before="true"]::before {
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: -7px;
+}
+
+/* 線の分だけ、列の高さが変わらないようにする。 */
+.kanban-cards[data-drop-end="true"]::after {
+  margin: -5px 0 -6px;
+}
+
+.kanban-card > .mantine-Checkbox-root {
+  margin-top: 3px;
+}
+
+.kanban-card-text {
+  align-self: stretch;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 開いていく途中でも、文がカードの外に出ないようにする。 */
+.kanban-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 続きがあることが分かるよう、下の端を薄くする。文が届かない短いカードでは、何も変わらない。 */
+.kanban-card[data-open="false"] .kanban-card-body {
+  mask-image: linear-gradient(to top, transparent, black 24px);
+}
+
+.kanban-card .markdown-body {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.kanban-card .markdown-body > :first-child {
+  margin-top: 0;
+}
+
+.kanban-card .markdown-body > :last-child {
+  margin-bottom: 0;
+}
+
+.kanban-card[data-done="true"] .kanban-card-text {
+  color: var(--app-text-muted);
+}
+
+.kanban-card-note {
+  margin-top: 4px;
+}
+
+.kanban-card .kanban-card-note .markdown-body {
+  color: var(--app-text-muted);
+  font-size: 13px;
+}
+
+.kanban-card-pins {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* 図の上に重ねる印と違い、カードの中に並べ、カードと一緒にスクロールさせる。 */
+.kanban-card-pins > .comment-pin {
+  box-shadow: none;
+  position: relative;
+  visibility: visible;
+}
+
+.kanban-card-form {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+.kanban-card-form > :first-child {
+  width: 100%;
+}
+
+.kanban-new-column {
+  flex: 0 0 200px;
+}
+
+@media (max-width: 760px) {
+  .kanban-columns {
+    padding: 12px;
+  }
+
+  .kanban-column {
+    flex-basis: min(280px, 82vw);
+  }
+
+  .kanban .mantine-ActionIcon-root {
+    min-height: 36px;
+    min-width: 36px;
+  }
+
+  /* 欄を押したときに、画面が拡大されない大きさにする。 */
+  .kanban-card-form textarea {
+    font-size: 16px;
+  }
+}
+
+.kanban-sample {
+  display: grid;
+  gap: 10px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: 100%;
+  overflow: hidden;
+  text-align: left;
+}
+
+.kanban-sample > div {
+  background: var(--mantine-color-default-hover);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 8px;
+  padding: 10px;
+}
+
+.kanban-sample p {
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 6px;
+  margin: 0;
+  padding: 8px;
+}
+
+.kanban-sample p[data-done="true"] {
+  color: var(--mantine-color-dimmed);
+}
+
+.create-diagram-option .kanban-sample {
+  height: 184px;
+  zoom: 0.5;
+}

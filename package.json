@@ -1,0 +1,118 @@
+{
+  "name": "sagyoba",
+  "version": "0.1.23",
+  "description": "Edit Mermaid diagrams and notes in your browser, and talk about them with your AI coding agent in comments.",
+  "keywords": [
+    "ai",
+    "claude-code",
+    "codex",
+    "diagram",
+    "markdown",
+    "mermaid"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/makkenno/sagyoba.git"
+  },
+  "bin": {
+    "sagyoba": "dist-cli/cli.js"
+  },
+  "files": [
+    "assets",
+    "dist",
+    "dist-cli"
+  ],
+  "type": "module",
+  "imports": {
+    "#shared/*": "./shared/*"
+  },
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "build:cli": "vp build --config vite.cli.config.ts",
+    "build:embed": "vp build --config vite.embed.config.ts",
+    "check:architecture": "CHOKIDAR_USEPOLLING=true steiger ./src --fail-on-warnings",
+    "check:deps": "knip",
+    "check:filenames": "ls-lint",
+    "check:server": "cd server && vp lint . && node scripts/check-architecture.ts",
+    "check:quality": "vp check && vp run check:server && vp run check:react && vp test run && vp run check:deps && vp run check:architecture && vp run check:filenames && vp build && vp run build:embed && vp run build:cli",
+    "check:react": "eslint . && react-doctor --no-telemetry --blocking error --max-duration 60",
+    "setup:similarity": "bash scripts/setup-similarity.sh",
+    "check:similarity": "node_modules/.cache/similarity-ts/0.5.0/similarity-ts src --threshold 0.85 --min-lines 10 --no-types --no-fast --exclude '*.test.ts' --exclude '*.test.tsx'",
+    "check:similarity:types": "node_modules/.cache/similarity-ts/0.5.0/similarity-ts src --threshold 0.9 --no-functions --types --exclude '*.test.ts' --exclude '*.test.tsx'",
+    "lint": "vp lint",
+    "preview": "vp preview",
+    "test": "vp test run",
+    "test:browser": "vp test run --browser --browser.headless",
+    "test:file-sync": "node server/test/e2e/file-sync-e2e.ts",
+    "test:cli": "node server/test/e2e/file-sync-e2e.ts --cli",
+    "prepack": "vp build && vp run build:cli",
+    "prepare": "vp config",
+    "doctor": "react-doctor"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@feature-sliced/steiger-plugin": "^0.5.8",
+    "@interfere/landmines": "0.1.0",
+    "@lezer/common": "^1.5.7",
+    "@ls-lint/ls-lint": "^2.3.1",
+    "@mantine/core": "^9.4.1",
+    "@mantine/hooks": "^9.4.1",
+    "@oxlint/plugins": "1.97.0",
+    "@rolldown/plugin-babel": "^0.2.0",
+    "@shadcn/lint": "0.1.0",
+    "@tanstack/highlight": "^1.2.12",
+    "@tanstack/markdown": "^1.2.2",
+    "@types/node": "^24.13.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.0.3",
+    "@vitest/browser-playwright": "5.1.2",
+    "@xyflow/react": "^12.11.1",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "dagre-d3-es": "7.0.14",
+    "eslint": "^9.39.4",
+    "eslint-plugin-ai-guard": "1.4.7",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.5",
+    "fast-check": "^4.11.0",
+    "js-yaml": "^5.4.2",
+    "knip": "^6.0.3",
+    "lucide-react": "^1.23.0",
+    "mermaid": "^11.16.0",
+    "modern-screenshot": "4.7.0",
+    "oxlint": "1.97.0",
+    "oxlint-plugin-complexity": "2.1.8",
+    "playwright": "^1.61.1",
+    "postcss": "^8.5.16",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
+    "react": "^19.2.7",
+    "react-doctor": "^0.7.1",
+    "react-dom": "^19.2.7",
+    "steiger": "^0.5.8",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.62.1",
+    "ultracite": "7.11.0",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "ws": "8.23.2",
+    "zod": "4.6.6"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.10.0",
+      "onFail": "ignore"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

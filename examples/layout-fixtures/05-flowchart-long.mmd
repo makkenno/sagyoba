@@ -1,0 +1,38 @@
+---
+title: "Flowchart 図: 予約を確定する"
+---
+flowchart LR
+  start@{ shape: rounded, label: "予約の要求を受け取る" }
+  validate@{ shape: rect, label: "入力を確かめる" }
+  valid@{ shape: diamond, label: "入力は正しいか" }
+  reject@{ shape: rect, label: "入力の誤りを返す" }
+  load_user@{ shape: rect, label: "利用者を読む" }
+  check_room@{ shape: rect, label: "空室を確かめる" }
+  room_ok@{ shape: diamond, label: "空室はあるか" }
+  waitlist@{ shape: rect, label: "キャンセル待ちに入れる" }
+  check_seat@{ shape: rect, label: "座席を確かめる" }
+  seat_ok@{ shape: diamond, label: "座席はあるか" }
+  suggest@{ shape: rect, label: "別の便を提案する" }
+  price@{ shape: rect, label: "料金を計算する" }
+  coupon@{ shape: diamond, label: "クーポンはあるか" }
+  discount@{ shape: rect, label: "割り引く" }
+  authorize@{ shape: rect, label: "支払いの承認を頼む" }
+  approved@{ shape: diamond, label: "承認されたか" }
+  declined@{ shape: rect, label: "支払いの失敗を返す" }
+  hold@{ shape: rect, label: "宿と座席を押さえる" }
+  save@{ shape: rect, label: "予約を保存する" }
+  publish@{ shape: rect, label: "確定を流す" }
+  notify@{ shape: rect, label: "確認メールを送る" }
+  done@{ shape: rounded, label: "予約番号を返す" }
+  start --> validate --> valid
+  valid -->|"いいえ"| reject
+  valid -->|"はい"| load_user --> check_room --> room_ok
+  room_ok -->|"いいえ"| waitlist
+  room_ok -->|"はい"| check_seat --> seat_ok
+  seat_ok -->|"いいえ"| suggest
+  seat_ok -->|"はい"| price --> coupon
+  coupon -->|"はい"| discount --> authorize
+  coupon -->|"いいえ"| authorize
+  authorize --> approved
+  approved -->|"いいえ"| declined
+  approved -->|"はい"| hold --> save --> publish --> notify --> done

@@ -1,0 +1,56 @@
+---
+title: "コンポーネント図: 旅の予約サービス - 予約 API"
+---
+flowchart LR
+  %% mermaid-studio-mode: c4-component
+  subgraph booking["旅の予約サービス [ソフトウェアシステム]"]
+    subgraph api["予約 API [コンテナ]"]
+      router@{ shape: rounded, label: "ルーター<br/>[コンポーネント: Go net/http]<br/>要求を受けて担当に振り分ける" }
+      auth@{ shape: rounded, label: "認証<br/>[コンポーネント: Go]<br/>トークンを確かめる" }
+      reservation@{ shape: rounded, label: "予約の受付<br/>[コンポーネント: Go]<br/>予約を作り、確定する" }
+      pricing@{ shape: rounded, label: "料金の計算<br/>[コンポーネント: Go]<br/>宿と交通の料金を合計する" }
+      availability@{ shape: rounded, label: "空きの確認<br/>[コンポーネント: Go]<br/>空室と座席の空きを確かめる" }
+      payment_client@{ shape: rounded, label: "支払いの窓口<br/>[コンポーネント: Go]<br/>決済サービスに承認を頼む" }
+      repository@{ shape: rounded, label: "予約の保存<br/>[コンポーネント: Go, sqlc]<br/>予約を読み書きする" }
+      publisher@{ shape: rounded, label: "イベントの発行<br/>[コンポーネント: Go]<br/>予約の確定を流す" }
+    end
+    web_app@{ shape: rounded, label: "Web アプリ<br/>[コンテナ: React]<br/>検索と予約の画面をブラウザに出す" }
+    search@{ shape: rounded, label: "検索サービス<br/>[コンテナ: Go]<br/>空室と座席の空きをまとめて探す" }
+    booking_db@{ shape: cyl, label: "予約データベース<br/>[コンテナ: PostgreSQL]<br/>予約と支払いの記録を保存する" }
+    event_queue@{ shape: h-cyl, label: "予約イベント<br/>[コンテナ: Kafka]<br/>予約の確定と取り消しを流す" }
+  end
+  payment@{ shape: rounded, label: "決済サービス<br/>[ソフトウェアシステム]<br/>カードの支払いを承認する外部のサービス" }
+  web_app -->|"予約を送る<br/>[JSON/HTTPS]"| router
+  router -->|"トークンを確かめる"| auth
+  router -->|"予約を渡す"| reservation
+  reservation -->|"料金を求める"| pricing
+  reservation -->|"空きを確かめる"| availability
+  availability -->|"空きを問い合わせる<br/>[gRPC]"| search
+  reservation -->|"支払いを頼む"| payment_client
+  payment_client -->|"承認を頼む<br/>[HTTPS]"| payment
+  reservation -->|"予約を保存する"| repository
+  repository -->|"読み書きする<br/>[SQL]"| booking_db
+  reservation -->|"確定を知らせる"| publisher
+  publisher -->|"確定を流す<br/>[Kafka]"| event_queue
+  pricing -->|"料金表を読む"| repository
+  class api,booking c4Boundary
+  classDef c4Boundary fill:none,stroke:#444444,stroke-dasharray:6 4,color:#444444
+  class auth c4Component
+  class availability c4Component
+  class booking_db c4Database
+  class event_queue c4Queue
+  class payment c4ExternalSystem
+  class payment_client c4Component
+  class pricing c4Component
+  class publisher c4Component
+  class repository c4Component
+  class reservation c4Component
+  class router c4Component
+  class search c4Container
+  class web_app c4Container
+  classDef c4Component fill:#85bbf0,stroke:#78a8d8,color:#000000
+  classDef c4Container fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Database fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Queue fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Person fill:#08427b,stroke:#073b6f,color:#ffffff
+  classDef c4ExternalSystem fill:#999999,stroke:#8a8a8a,color:#ffffff

@@ -1,0 +1,56 @@
+/* 狭い画面では、吹き出しが画面の幅いっぱいに出るので、幅を変えない。 */
+.comment-card-resize {
+  display: none;
+}
+
+@media (min-width: 761px) {
+  .comment-surface .comment-card {
+    /* 図の左右の端にある取っ手の分を空ける。図がとても狭いときは、初めの幅を優先する。 */
+    width: min(var(--comment-card-width, 320px), max(320px, calc(100% - 60px)), calc(100% - 16px));
+  }
+
+  .comment-card-resize {
+    background: none;
+    border: 0;
+    cursor: ew-resize;
+    display: block;
+    height: var(--comment-card-height, 100%);
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    touch-action: none;
+    user-select: none;
+    width: 10px;
+  }
+
+  /* 印の左に出した吹き出しと、右の端にそろえた一覧は、左の端が動く。 */
+  .comment-card[data-side="left"] .comment-card-resize,
+  .comment-surface:is([data-kind="html"], [data-kind="sequence"], [data-kind="markdown"])
+    .comment-card:not([data-anchor])
+    .comment-card-resize {
+    left: 0;
+    right: auto;
+  }
+
+  .comment-card-resize::after {
+    background: var(--app-border);
+    border-radius: 2px;
+    content: "";
+    height: 32px;
+    left: 3px;
+    position: absolute;
+    top: calc(50% - 16px);
+    width: 4px;
+  }
+
+  .comment-card-resize:is(:hover, :active, :focus-visible)::after {
+    background: var(--app-accent);
+  }
+
+  .comment-card-resize:focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: -2px;
+  }
+}

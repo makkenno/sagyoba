@@ -1,0 +1,67 @@
+import { Button, Text } from "@mantine/core";
+import { Plus } from "lucide-react";
+import { useEffect } from "react";
+import type { Schedule, ScheduleBoard, ScheduleChange } from "#shared/schedules.ts";
+import type { AiCalls, AiFolderChange } from "#shared/sync-protocol.ts";
+import { t } from "../../../../shared/lib/i18n";
+import { markRunsSeen, toEndedRuns } from "../../model/schedules/ended-runs";
+import { DelayedSection, type DelayedSectionProps } from "./delayed-section";
+import { RunFolder } from "./run-folder";
+import { ScheduleList } from "./schedule-list";
+import { ScheduleRuns } from "./schedule-runs";
+
+export type SchedulesProps = DelayedSectionProps & {
+  readonly board: ScheduleBoard;
+  readonly calls: AiCalls;
+  readonly onChange: (change: ScheduleChange) => void;
+  readonly onChangeFolder: (change: AiFolderChange) => void;
+  /** ファイルを画面の中で開く。開けなければ false を返す。 */
+  readonly onOpenFile: (name: string) => boolean;
+};
+
+type ScheduleOverviewProps = SchedulesProps & {
+  readonly onAdd: () => void;
+  readonly onEdit: (schedule: Schedule) => void;
+};
+
+/** 予定の一覧と、動いた結果。出ているあいだに見えた結果は、見たことにする。 */
+export function ScheduleOverview({
+  board: { runs, schedules },
+  calls,
+  delayedComments,
+  files,
+  onAdd,
+  onChange,
+  onChangeDelayedComment,
+  onChangeFolder,
+  onEdit,
+  onOpenFile,
+}: ScheduleOverviewProps) {
+  useEffect(() => {
+    markRunsSeen(toEndedRuns(runs));
+  }, [runs]);
+
+  return (
+    <div className="schedules">
+      <Text size="sm">
+        {t(
+          "決めた時刻に、AI に仕事を頼めます。Sagyoba を開いているあいだだけ動きます。閉じていたあいだに時刻が過ぎた予定は、次に開いたときに1回だけ動かします。",
+        )}
+      </Text>
+      <RunFolder calls={calls} onChangeFolder={onChangeFolder} />
+      <ScheduleList runs={runs} schedules={schedules} onChange={onChange} onEdit={onEdit} />
+      <Button className="schedule-add" leftSection={<Plus size={16} />} size="sm" onClick={onAdd}>
+        {t("予定を作る")}
+      </Button>
+      <DelayedSection
+        delayedComments={delayedComments}
+        files={files}
+        onChangeDelayedComment={onChangeDelayedComment}
+      />
+      <Text component="h3" fw={600} size="sm">
+        {t("実行結果")}
+      </Text>
+      <ScheduleRuns files={files} runs={runs} onOpenFile={onOpenFile} />
+    </div>
+  );
+}

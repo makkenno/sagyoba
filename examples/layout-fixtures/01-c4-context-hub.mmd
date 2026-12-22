@@ -1,0 +1,35 @@
+---
+title: "システムコンテキスト図: 旅の予約サービス"
+---
+flowchart LR
+  %% mermaid-studio-mode: c4-context
+  traveler@{ shape: stadium, label: "旅行者<br/>[人]<br/>宿と交通をまとめて予約する人" }
+  operator@{ shape: stadium, label: "運営の担当者<br/>[人]<br/>予約の問い合わせに答える社員" }
+  hotel_staff@{ shape: stadium, label: "宿の担当者<br/>[人]<br/>空室と料金を登録する人" }
+  booking@{ shape: rounded, label: "旅の予約サービス<br/>[ソフトウェアシステム]<br/>宿と交通を探して、まとめて予約できるようにする" }
+  payment@{ shape: rounded, label: "決済サービス<br/>[ソフトウェアシステム]<br/>カードの支払いを承認する外部のサービス" }
+  rail@{ shape: rounded, label: "鉄道の予約システム<br/>[ソフトウェアシステム]<br/>座席の空きを返し、座席を押さえる" }
+  airline@{ shape: rounded, label: "航空会社の予約システム<br/>[ソフトウェアシステム]<br/>便の空きを返し、座席を押さえる" }
+  mail@{ shape: rounded, label: "メール配信サービス<br/>[ソフトウェアシステム]<br/>予約の確認メールを送る" }
+  map@{ shape: rounded, label: "地図サービス<br/>[ソフトウェアシステム]<br/>宿の場所と周りの地図を返す" }
+  traveler -->|"宿と交通を探して予約する"| booking
+  operator -->|"予約を調べて変更する"| booking
+  hotel_staff -->|"空室と料金を登録する"| booking
+  booking -->|"支払いの承認を頼む"| payment
+  booking -->|"座席を押さえる"| rail
+  booking -->|"座席を押さえる"| airline
+  booking -->|"確認メールの送信を頼む"| mail
+  booking -->|"地図を読み込む"| map
+  mail -->|"確認メールを送る"| traveler
+  class airline c4ExternalSystem
+  class booking c4System
+  class hotel_staff c4Person
+  class mail c4ExternalSystem
+  class map c4ExternalSystem
+  class operator c4Person
+  class payment c4ExternalSystem
+  class rail c4ExternalSystem
+  class traveler c4Person
+  classDef c4Person fill:#08427b,stroke:#073b6f,color:#ffffff
+  classDef c4System fill:#1168bd,stroke:#0b4884,color:#ffffff
+  classDef c4ExternalSystem fill:#999999,stroke:#8a8a8a,color:#ffffff

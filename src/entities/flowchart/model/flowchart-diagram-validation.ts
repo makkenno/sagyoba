@@ -1,0 +1,266 @@
+import { isEdgeType } from "./flowchart-edge-types";
+import { isFlowchartMode, isFlowchartNodeKind } from "./flowchart-node-kinds";
+import { isNodeShape } from "./flowchart-shapes";
+import { isSequenceDiagram } from "./sequence-diagram-validation";
+import { isTextDiagram } from "./text-diagram-validation";
+import type { WrittenDocument } from "./markdown-types";
+import type { StudioFile, FlowchartDiagram } from "./types";
+
+export function isDiagram(value: unknown): value is StudioFile {
+  return (
+    isFlowchartDiagram(value) ||
+    isSequenceDiagram(value) ||
+    isTextDiagram(value) ||
+    isWritten(value)
+  );
+}
+
+function isWritten(value: unknown): value is WrittenDocument {
+  return (
+    isObjectRecord(value) &&
+    (value.type === "html" || value.type === "markdown") &&
+    ["createdAt", "id", "text", "title", "updatedAt"].every((key) => typeof value[key] === "string")
+  );
+}
+
+function isFlowchartDiagram(value: unknown): value is FlowchartDiagram {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  return hasDiagramScalars(value) && hasDiagramCollections(value);
+}
+
+function hasDiagramScalars(value: Record<string, unknown>): boolean {
+  return (
+    typeof value.id === "string" &&
+    typeof value.title === "string" &&
+    value.type === "flowchart" &&
+    isFlowchartDirection(value.direction) &&
+    (value.mode === undefined || isFlowchartMode(value.mode)) &&
+    typeof value.createdAt === "string" &&
+    typeof value.updatedAt === "string"
+  );
+}
+
+function hasDiagramCollections(value: Record<string, unknown>): boolean {
+  if (
+    !Array.isArray(value.nodes) ||
+    !Array.isArray(value.edges) ||
+    !isFlowchartGroups(value.groups) ||
+    !value.nodes.every((node) => isFlowchartNode(node)) ||
+    !value.edges.every((edge) => isFlowchartEdge(edge))
+  ) {
+    return false;
+  }
+
+  return hasValidDiagramReferences({
+    edges: value.edges,
+    groups: value.groups ?? [],
+    nodes: value.nodes,
+  });
+}
+
+function isFlowchartNode(value: unknown): value is FlowchartDiagram["nodes"][number] {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.id === "string" &&
+    typeof value.label === "string" &&
+    isNodeShape(value.shape) &&
+    typeof value.order === "number" &&
+    isFlowchartPosition(value.position) &&
+    hasOptionalNodeFields(value)
+  );
+}
+
+/** なくてもよい項目（グループ、種類、C4 の説明と技術）。あるなら正しい形かを確かめる。 */
+function hasOptionalNodeFields(value: Record<string, unknown>): boolean {
+  return (
+    isOptionalString(value.groupId) &&
+    isOptionalNodeKind(value.kind) &&
+    isOptionalString(value.description) &&
+    isOptionalString(value.technology)
+  );
+}
+
+function isOptionalString(value: unknown): boolean {
+  return value === undefined || typeof value === "string";
+}
+
+function isOptionalNodeKind(value: unknown): boolean {
+  return value === undefined || isFlowchartNodeKind(value);
+}
+
+function isFlowchartGroups(value: unknown): value is NonNullable<FlowchartDiagram["groups"]> {
+  if (value === undefined) {
+    return true;
+  }
+
+  return Array.isArray(value) && value.every((group) => isFlowchartGroup(group));
+}
+
+function isFlowchartGroup(
+  value: unknown,
+): value is NonNullable<FlowchartDiagram["groups"]>[number] {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.id === "string" &&
+    typeof value.label === "string" &&
+    (value.direction === undefined || isFlowchartDirection(value.direction)) &&
+    typeof value.order === "number" &&
+    isOptionalString(value.parentGroupId) &&
+    hasOptionalDeploymentGroupFields(value)
+  );
+}
+
+/** なくてもよい、デプロイメント図の枠の項目（グループの印、技術、台数）。あるなら正しい形かを確かめる。 */
+function hasOptionalDeploymentGroupFields(value: Record<string, unknown>): boolean {
+  return (
+    (value.kind === undefined || value.kind === "group") &&
+    isOptionalString(value.technology) &&
+    isOptionalString(value.instances)
+  );
+}
+
+function isFlowchartEdge(value: unknown): value is FlowchartDiagram["edges"][number] {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  return hasEdgeScalars(value) && hasEdgeEndpoints(value);
+}
+
+function hasEdgeScalars(value: Record<string, unknown>): boolean {
+  return (
+    typeof value.id === "string" &&
+    typeof value.label === "string" &&
+    isOptionalString(value.technology) &&
+    isEdgeType(value.type) &&
+    typeof value.order === "number"
+  );
+}
+
+function hasEdgeEndpoints(value: Record<string, unknown>): boolean {
+  return (
+    (value.from === undefined || isFlowchartEdgeEndpoint(value.from)) &&
+    typeof value.fromNodeId === "string" &&
+    (value.to === undefined || isFlowchartEdgeEndpoint(value.to)) &&
+    typeof value.toNodeId === "string"
+  );
+}
+
+function isFlowchartEdgeEndpoint(
+  value: unknown,
+): value is FlowchartDiagram["edges"][number]["from"] {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  return typeof value.id === "string" && (value.type === "node" || value.type === "group");
+}
+
+function hasValidDiagramReferences(input: {
+  readonly edges: readonly FlowchartDiagram["edges"][number][];
+  readonly groups: readonly NonNullable<FlowchartDiagram["groups"]>[number][];
+  readonly nodes: readonly FlowchartDiagram["nodes"][number][];
+}): boolean {
+  const nodeIds = input.nodes.map((node) => node.id);
+  const groupIds = input.groups.map((group) => group.id);
+  const knownElementIds = new Set([...nodeIds, ...groupIds]);
+
+  return (
+    hasUniqueValues([...nodeIds, ...groupIds]) &&
+    hasUniqueValues(input.edges.map((edge) => edge.id)) &&
+    hasValidGroupParents(input.groups) &&
+    input.nodes.every((node) => node.groupId === undefined || groupIds.includes(node.groupId)) &&
+    input.edges.every((edge) => hasKnownEdgeEndpoints(edge, knownElementIds, nodeIds, groupIds))
+  );
+}
+
+function hasValidGroupParents(
+  groups: readonly NonNullable<FlowchartDiagram["groups"]>[number][],
+): boolean {
+  const groupIds = new Set(groups.map((group) => group.id));
+
+  return groups.every(
+    (group) =>
+      group.parentGroupId === undefined ||
+      (group.parentGroupId !== group.id &&
+        groupIds.has(group.parentGroupId) &&
+        !hasGroupParentCycle(groups, group.id, group.parentGroupId)),
+  );
+}
+
+function hasGroupParentCycle(
+  groups: readonly NonNullable<FlowchartDiagram["groups"]>[number][],
+  groupId: string,
+  parentGroupId: string,
+): boolean {
+  const parentGroup = groups.find((group) => group.id === parentGroupId);
+
+  if (parentGroup?.parentGroupId === undefined) {
+    return false;
+  }
+
+  return (
+    parentGroup.parentGroupId === groupId ||
+    hasGroupParentCycle(groups, groupId, parentGroup.parentGroupId)
+  );
+}
+
+function hasKnownEdgeEndpoints(
+  edge: FlowchartDiagram["edges"][number],
+  knownElementIds: ReadonlySet<string>,
+  nodeIds: readonly string[],
+  groupIds: readonly string[],
+): boolean {
+  return (
+    hasKnownEndpoint(edge.from, knownElementIds, nodeIds, groupIds) &&
+    knownElementIds.has(edge.fromNodeId) &&
+    hasKnownEndpoint(edge.to, knownElementIds, nodeIds, groupIds) &&
+    knownElementIds.has(edge.toNodeId)
+  );
+}
+
+function hasKnownEndpoint(
+  endpoint: FlowchartDiagram["edges"][number]["from"],
+  knownElementIds: ReadonlySet<string>,
+  nodeIds: readonly string[],
+  groupIds: readonly string[],
+): boolean {
+  if (endpoint === undefined) {
+    return true;
+  }
+
+  if (!knownElementIds.has(endpoint.id)) {
+    return false;
+  }
+
+  return endpoint.type === "node" ? nodeIds.includes(endpoint.id) : groupIds.includes(endpoint.id);
+}
+
+function hasUniqueValues(values: readonly string[]): boolean {
+  return new Set(values).size === values.length;
+}
+
+function isFlowchartPosition(value: unknown): boolean {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  return typeof value.x === "number" && typeof value.y === "number";
+}
+
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isFlowchartDirection(value: unknown): boolean {
+  return value === "TB" || value === "LR" || value === "BT" || value === "RL";
+}

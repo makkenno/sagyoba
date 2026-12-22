@@ -1,0 +1,70 @@
+---
+title: "State Type 図: 予約する - 予約（Reservation）"
+---
+classDiagram
+  class DraftReservation {
+    status: draft
+    heldAt: null
+    paidAt: null
+    paymentId: never
+    cancelledAt: never
+  }
+  class HeldReservation {
+    status: held
+    heldAt: Timestamp
+    paidAt: null
+    paymentId: never
+    cancelledAt: never
+  }
+  class PayingReservation {
+    status: paying
+    heldAt: Timestamp
+    paidAt: null
+    paymentId: never
+    cancelledAt: never
+  }
+  class ConfirmedReservation {
+    status: confirmed
+    heldAt: Timestamp
+    paidAt: Timestamp
+    paymentId: PaymentId
+    cancelledAt: never
+  }
+  class ExpiredReservation {
+    status: expired
+    heldAt: Timestamp
+    paidAt: null
+    paymentId: never
+    cancelledAt: never
+  }
+  class DeclinedReservation {
+    status: declined
+    heldAt: Timestamp
+    paidAt: null
+    paymentId: never
+    cancelledAt: never
+  }
+  class CancelledReservation {
+    status: cancelled
+    heldAt: Timestamp | null
+    paidAt: Timestamp | null
+    paymentId: PaymentId | null
+    cancelledAt: Timestamp
+  }
+  class RefundedReservation {
+    status: refunded
+    heldAt: Timestamp
+    paidAt: Timestamp
+    paymentId: PaymentId
+    cancelledAt: Timestamp
+  }
+  DraftReservation ..> HeldReservation : holdInventory
+  HeldReservation ..> PayingReservation : startPayment
+  HeldReservation ..> ExpiredReservation : expireHold
+  PayingReservation ..> ConfirmedReservation : markPaid
+  PayingReservation ..> DeclinedReservation : markDeclined
+  DeclinedReservation ..> PayingReservation : retryPayment
+  DraftReservation ..> CancelledReservation : cancelDraft
+  HeldReservation ..> CancelledReservation : cancelHeld
+  ConfirmedReservation ..> CancelledReservation : cancelConfirmed
+  CancelledReservation ..> RefundedReservation : refund

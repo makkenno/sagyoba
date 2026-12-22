@@ -1,0 +1,23 @@
+import type { RunOutcome, ScheduleRun } from "#shared/schedules.ts";
+import { createStoredSet } from "../stored-set";
+
+const seen = createStoredSet("sagyoba.seen-schedule-runs", 500);
+
+/** 結果をもう見た記録。 */
+export const useSeenRuns = seen.use;
+
+export function markRunsSeen(runs: readonly ScheduleRun[]): void {
+  const added = runs.filter(({ id }) => !seen.read().has(id));
+  if (added.length > 0) seen.write(new Set([...seen.read(), ...added.map(({ id }) => id)]));
+}
+
+/** もう動いていない記録。 */
+export function toEndedRuns(runs: readonly ScheduleRun[]): readonly ScheduleRun[] {
+  return runs.filter(({ outcome }) => outcome.kind !== "running");
+}
+
+/** 結果の中身を短く表す文。なければ undefined。 */
+export function toResultText(outcome: RunOutcome): string | undefined {
+  if (outcome.kind === "finished") return outcome.text;
+  return outcome.kind === "failed" ? outcome.reason : undefined;
+}

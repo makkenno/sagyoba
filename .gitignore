@@ -1,0 +1,42 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.pnpm-store
+.playwright-mcp
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# HTML に埋め込む図のビルド
+dist-embed
+
+# 配布するコマンドのビルドと、pnpm pack の出力
+dist-cli
+*.tgz
+
+# 整列の前後比較のスクショ（scripts/layout-snapshots.ts が書く）
+examples/layout-fixtures/snapshots/
+
+# Vitest 5 がテストの失敗時に撮った画面
+.vitest
+
+# 開発サーバーが同期する図（SAGYOBA_DIR の初期値）
+/diagrams/

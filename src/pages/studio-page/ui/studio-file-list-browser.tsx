@@ -1,0 +1,155 @@
+import { MantineProvider } from "@mantine/core";
+import type { ComponentProps } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, expect, it } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser/context";
+import { SubfolderSchema } from "#shared/folders.ts";
+import { CommentLinesSchema, SyncedFileNameSchema } from "#shared/values.ts";
+import { StudioFileList } from "./studio-file-list";
+import "@mantine/core/styles.css";
+import "./studio-page.css";
+
+const ignore = () => {};
+let cleanup = ignore;
+let commentLogs: ComponentProps<typeof StudioFileList>["commentLogs"] = new Map();
+let layout: ComponentProps<typeof StudioFileList>["folders"]["layout"];
+let studioFiles: ComponentProps<typeof StudioFileList>["studioFiles"] = [];
+
+const toSummary = (id: string, title = id) => ({
+  id,
+  title,
+  type: "flowchart" as const,
+  updatedAt: "2026-01-01T00:00:00.000Z",
+});
+
+const show = () => {
+  const container = document.createElement("div");
+  container.style.width = "240px";
+  document.body.append(container);
+  const root = createRoot(container);
+  root.render(
+    <MantineProvider>
+      <StudioFileList
+        commentLogs={commentLogs}
+        studioFiles={studioFiles}
+        folders={{
+          canChange: false,
+          change: ignore,
+          directoryKey: undefined,
+          layout,
+          naming: undefined,
+          onCreateFile: ignore,
+          onInvalidName: ignore,
+          setNaming: ignore,
+        }}
+        selectedStudioFileId={undefined}
+        sideDocumentId={undefined}
+        onDeleteFile={ignore}
+        onRenameFile={ignore}
+        onSelectFile={ignore}
+        onToggleSide={ignore}
+      />
+    </MantineProvider>,
+  );
+  cleanup = () => {
+    root.unmount();
+    container.remove();
+  };
+};
+
+beforeEach(() => {
+  commentLogs = new Map();
+  layout = undefined;
+  studioFiles = ["一", "二", "三"].map((id) => toSummary(id));
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+const readTitles = () =>
+  [...document.querySelectorAll(".diagram-list-item p")].map((title) => title.textContent);
+
+it("keeps pinned diagrams at the top, and puts them back when unpinned", async () => {
+  show();
+  const pin = page.getByRole("button", { name: "三をピン留め" });
+  await expect.element(pin).toHaveAttribute("aria-pressed", "false");
+  pin.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(readTitles).toStrictEqual(["三", "一", "二"]);
+  await expect.element(pin).toHaveAttribute("aria-pressed", "true");
+  await expect.element(pin).toHaveFocus();
+  expect(localStorage.getItem("sagyoba.pinned-diagrams")).toBe('["三"]');
+
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(readTitles).toStrictEqual(["一", "二", "三"]);
+});
+
+it("keeps the focus on the pin button when a file leaves its folder", async () => {
+  const name = SyncedFileNameSchema.parse("a.md");
+  const work = SubfolderSchema.parse("仕事");
+  layout = {
+    folders: [{ isEmpty: false, path: work }],
+    places: [{ folder: work, name }],
+    repeated: [],
+  };
+  studioFiles = [toSummary("file:dir:b.md", "外"), toSummary("file:dir:a.md", "中")];
+  show();
+  const pin = page.getByRole("button", { name: "中をピン留め" });
+  await expect.element(pin).toHaveAttribute("aria-pressed", "false");
+  expect(pin.element().closest('[data-folder="仕事"]')).not.toBeNull();
+  pin.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(pin).toHaveAttribute("aria-pressed", "true");
+  expect(pin.element().closest("[data-folder]")).toBeNull();
+  await expect.element(pin).toHaveFocus();
+});
+
+it("shows the extension of a file next to its title", async () => {
+  studioFiles = [
+    toSummary("file:dir:order.mmd", "注文の流れ"),
+    toSummary("file:dir:v1.2 メモ.md", "メモ"),
+    toSummary("file:dir:page.html", "資料"),
+    toSummary("保存だけの図"),
+  ];
+  show();
+  await expect
+    .poll(readTitles)
+    .toStrictEqual(["注文の流れ.mmd", "メモ.md", "資料.html", "保存だけの図"]);
+});
+
+it("shows a different icon for a chat, a kanban, a note and a diagram", async () => {
+  studioFiles = [
+    { ...toSummary("file:dir:talk.md", "相談"), isChat: true, type: "markdown" },
+    { ...toSummary("file:dir:board.md", "進み具合"), isKanban: true, type: "markdown" },
+    { ...toSummary("file:dir:memo.md", "メモ"), type: "markdown" },
+    toSummary("file:dir:order.mmd", "注文の流れ"),
+  ];
+  show();
+  await expect
+    .poll(() =>
+      [...document.querySelectorAll(".diagram-list-kind")].map((icon) =>
+        icon.getAttribute("aria-label"),
+      ),
+    )
+    .toStrictEqual(["会話", "カンバン", "ノート", "図"]);
+});
+
+it("marks only the file that AI is working on", async () => {
+  studioFiles = [toSummary("file:dir:order.mmd", "注文"), toSummary("file:dir:memo.md", "メモ")];
+  const lines = [
+    { by: "user", id: "c-1", text: "直して" },
+    { at: new Date().toISOString(), by: "ai", name: "Aoi", read: "c-1" },
+  ];
+  commentLogs = new Map([
+    [
+      SyncedFileNameSchema.parse("order.mmd"),
+      CommentLinesSchema.parse(lines.map((line) => `${JSON.stringify(line)}\n`).join("")),
+    ],
+  ]);
+  show();
+  const mark = page.getByLabelText("Aoi が対応しています");
+  await expect.element(mark).toBeVisible();
+  expect(mark.element().closest('[data-file="order.mmd"]')).not.toBeNull();
+  expect(document.querySelectorAll(".diagram-list-working")).toHaveLength(1);
+});

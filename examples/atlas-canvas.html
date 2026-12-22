@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>埋め込みの図の見本</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 24px auto;
+        max-width: 1100px;
+        padding: 0 16px;
+      }
+
+      /* 図の大きさは、ページの CSS で .atlas-canvas の height を決める（決めなければ 480px）。 */
+      .atlas-canvas {
+        height: 420px;
+        margin: 12px 0 32px;
+      }
+
+      #class-diagram.atlas-canvas {
+        height: 560px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>埋め込みの図の見本</h1>
+    <p>
+      先に <code>pnpm run build:embed</code> で
+      <code>dist-embed/atlas-canvas.js</code> を作ってから、このファイルをブラウザで開きます。
+      箱をドラッグで動かし、「Mermaid をコピー」で位置の行（<code>%% layout</code>）を含んだ Mermaid
+      を得ます。
+    </p>
+
+    <h2>1. 位置の行がある図</h2>
+    <p>Web と API は位置の行の場所に置き、位置の行がない DB だけを自動で並べます。</p>
+    <pre class="atlas-diagram">
+flowchart LR
+  web[Web] -->|HTTPS| api[API]
+  api --> db[(DB)]
+  %% layout web 0 200
+  %% layout api 320 40
+</pre>
+
+    <h2>2. グループがある図</h2>
+    <pre class="atlas-diagram">
+flowchart TB
+  subgraph vpc [VPC]
+    a[ロードバランサー] --> b[アプリ]
+  end
+  b --> c[(データベース)]
+  user([利用者]) --> a
+</pre>
+
+    <h2>3. クラス図</h2>
+    <p>
+      classDiagram も同じように動かせます。位置の行は
+      <code>%% layout &lt;クラスの ID&gt; &lt;x&gt; &lt;y&gt;</code> です。
+      <code>&lt;&lt;interface&gt;&gt;</code> のような山かっこは、<code>&amp;lt;</code> と
+      <code>&amp;gt;</code> で書きます（HTML のタグとして読まれないように）。
+    </p>
+    <pre class="atlas-diagram" id="class-diagram">
+---
+title: "注文の型"
+---
+classDiagram
+  class Order {
+    +OrderId id
+    +List~OrderLine~ lines
+    +place() PlacedOrder
+  }
+  class OrderLine {
+    +ProductId product
+    +int quantity
+  }
+  class OrderStatus {
+    DRAFT
+    PLACED
+    SHIPPED
+  }
+  &lt;&lt;enumeration&gt;&gt; OrderStatus
+  class Repository {
+    +save(order: Order) void
+  }
+  &lt;&lt;interface&gt;&gt; Repository
+  Order "1" *-- "1..*" OrderLine : lines
+  Order --> OrderStatus : status
+  Repository ..> Order
+  %% layout Order 40 40
+  %% layout OrderLine -276 350
+  %% layout OrderStatus 344 346
+  %% layout Repository 625 80
+</pre>
+
+    <script src="../dist-embed/atlas-canvas.js"></script>
+  </body>
+</html>

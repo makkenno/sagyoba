@@ -1,0 +1,50 @@
+import { TextInput } from "@mantine/core";
+import { useRef, useState } from "react";
+import { t } from "../../../../shared/lib/i18n";
+
+/** 名前の入力欄。Enter か外を押すと決まり、Escape でやめる。 */
+export function TitleInput({
+  label = t("名前"),
+  onClose,
+  onRename,
+  title,
+}: {
+  readonly label?: string;
+  readonly onClose: () => void;
+  readonly onRename: (title: string) => void;
+  readonly title: string;
+}) {
+  const [text, setText] = useState(title);
+  const isCancelledRef = useRef(false);
+
+  return (
+    <TextInput
+      ref={selectWhenShown}
+      aria-label={label}
+      size="xs"
+      value={text}
+      onBlur={() => {
+        const next = text.trim();
+        if (!isCancelledRef.current && next !== "" && next !== title) onRename(next);
+        onClose();
+      }}
+      onChange={(event) => {
+        setText(event.currentTarget.value);
+      }}
+      onKeyDown={(event) => {
+        // 変換を確定する Enter や、やめる Escape では閉じない。
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === "Escape") isCancelledRef.current = true;
+        if (event.key === "Enter" || event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          event.currentTarget.blur();
+        }
+      }}
+    />
+  );
+}
+
+function selectWhenShown(input: HTMLInputElement | null): void {
+  input?.select();
+}

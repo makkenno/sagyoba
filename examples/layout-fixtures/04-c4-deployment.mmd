@@ -1,0 +1,46 @@
+---
+title: "デプロイメント図: 旅の予約サービス - 本番"
+---
+flowchart LR
+  %% mermaid-studio-mode: c4-deployment
+  subgraph cloud["クラウド [デプロイメントノード: 東京リージョン]"]
+    subgraph edge["配信 [デプロイメントノード: CDN]"]
+      static_site@{ shape: rounded, label: "Web アプリ<br/>[コンテナ: React]<br/>検索と予約の画面" }
+    end
+    subgraph cluster["コンテナの実行基盤 [デプロイメントノード: Kubernetes] x3"]
+      lb@{ shape: rect, label: "ロードバランサー<br/>[インフラノード: Ingress]<br/>要求を振り分ける" }
+      api@{ shape: rounded, label: "予約 API<br/>[コンテナ: Go]<br/>検索と予約の要求を受け付ける" }
+      search@{ shape: rounded, label: "検索サービス<br/>[コンテナ: Go]<br/>空きをまとめて探す" }
+      notifier@{ shape: rounded, label: "通知ワーカー<br/>[コンテナ: Go]<br/>通知を送る" }
+    end
+    subgraph data["データ [デプロイメントノード: マネージドサービス]"]
+      booking_db@{ shape: cyl, label: "予約データベース<br/>[コンテナ: PostgreSQL]<br/>予約を保存する" }
+      search_index@{ shape: cyl, label: "検索の索引<br/>[コンテナ: OpenSearch]<br/>宿と料金の索引" }
+      event_queue@{ shape: h-cyl, label: "予約イベント<br/>[コンテナ: Kafka]<br/>予約の確定を流す" }
+    end
+  end
+  mail@{ shape: rounded, label: "メール配信サービス<br/>[ソフトウェアシステム]<br/>確認メールを送る" }
+  static_site -->|"予約を送る<br/>[HTTPS]"| lb
+  lb -->|"振り分ける<br/>[HTTP]"| api
+  api -->|"空きを問い合わせる<br/>[gRPC]"| search
+  search -->|"索引を引く<br/>[HTTPS]"| search_index
+  api -->|"予約を読み書きする<br/>[SQL]"| booking_db
+  api -->|"確定を流す<br/>[Kafka]"| event_queue
+  event_queue -->|"確定を受け取る<br/>[Kafka]"| notifier
+  notifier -->|"送信を頼む<br/>[HTTPS]"| mail
+  class cloud,cluster,data,edge c4DeploymentNode
+  classDef c4DeploymentNode fill:none,stroke:#444444,color:#444444
+  class api c4Container
+  class booking_db c4Database
+  class event_queue c4Queue
+  class lb c4InfrastructureNode
+  class mail c4ExternalSystem
+  class notifier c4Container
+  class search c4Container
+  class search_index c4Database
+  class static_site c4Container
+  classDef c4Container fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Database fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Queue fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4InfrastructureNode fill:#ffffff,stroke:#444444,color:#000000
+  classDef c4ExternalSystem fill:#999999,stroke:#8a8a8a,color:#ffffff

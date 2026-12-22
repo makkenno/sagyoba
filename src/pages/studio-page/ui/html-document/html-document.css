@@ -1,0 +1,46 @@
+.app-panel.html-document {
+  display: grid;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+
+.html-document-bar {
+  align-items: center;
+  border-bottom: 1px solid var(--app-border);
+  display: flex;
+  gap: 12px;
+  min-height: 45px;
+  padding: 6px 200px 6px 16px;
+}
+
+.html-document-bar p {
+  color: var(--app-text-muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.html-document-answers {
+  border-bottom: 1px solid var(--app-border);
+  display: grid;
+  font-size: 13px;
+  gap: 8px;
+  padding: 10px 16px;
+}
+
+.html-document-answers p {
+  margin: 0;
+}
+
+/* 背景を書いていない HTML は、白い紙の上にあるつもりで作られている。 */
+.html-document iframe {
+  grid-row: 3;
+  background: #fff;
+  border: 0;
+  color-scheme: light;
+  height: 100%;
+  width: 100%;
+}

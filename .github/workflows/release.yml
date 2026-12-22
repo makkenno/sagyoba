@@ -1,0 +1,42 @@
+# 版のタグ（v0.1.2 など）を上げると、検査してから npm の「承認待ち」に置く。
+# 公開するには、npmjs.com の sagyoba の「Staged Packages」で中身を見て Approve を押す（2段階認証が要る）。
+# npm には、このファイル名（release.yml）を信頼できる公開元として登録しておく。トークンは使わない。
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  # npm の信頼できる公開元（OIDC）で、短い時間だけ使える証明をもらう。
+  id-token: write
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          node-version: "26"
+          cache: true
+      - name: タグと package.json の版が同じか確かめる
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "タグ ${GITHUB_REF_NAME} と package.json の版 ${version} が違います。" >&2
+            exit 1
+          fi
+      - run: vp install
+      - run: vp check
+      - run: vp run check:server
+      - run: vp test run
+      - run: vp run check:deps
+      - run: vp run check:architecture
+      - run: vp run check:filenames
+      # 承認待ちに置く機能は npm 11.15.0 から。
+      - run: npm install --global npm@11
+      # 置く前に、prepack で画面と配布するコマンドをビルドする。
+      - run: npm stage publish

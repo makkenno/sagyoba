@@ -1,0 +1,417 @@
+.note {
+  min-height: 0;
+}
+
+.note .cm-editor {
+  height: 100%;
+}
+
+.note .cm-editor.cm-focused {
+  outline: none;
+}
+
+.note .cm-scroller {
+  font-family: inherit;
+  line-height: 1.8;
+  overscroll-behavior: contain;
+}
+
+.note .cm-content {
+  caret-color: var(--app-text);
+  font-size: 15px;
+  margin: 0 auto;
+  /* 広い画面では、右のコメントの吹き出し（幅320px）と重ならない所まで広げる。 */
+  max-width: max(44em + 64px, min(120em, 100% - 688px));
+  overflow-wrap: anywhere;
+  padding: 20px 32px 40vh;
+}
+
+.note .cm-line {
+  padding: 0;
+}
+
+.note .cm-cursor {
+  border-left: 2px solid var(--app-accent);
+}
+
+.note .cm-editor .cm-selectionBackground,
+.note .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: color-mix(in srgb, var(--app-accent) 24%, transparent);
+}
+
+.note .note-heading {
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 0.8em 0 0.3em;
+}
+
+.note .note-heading:first-child {
+  padding-top: 0;
+}
+
+.note .note-heading-1 {
+  font-size: 1.6em;
+}
+
+.note .note-heading-2 {
+  font-size: 1.3em;
+}
+
+.note .note-heading:is(.note-heading-3, .note-heading-4, .note-heading-5, .note-heading-6) {
+  font-size: 1.1em;
+}
+
+.note-strong {
+  font-weight: 700;
+}
+
+.note-emphasis {
+  font-style: italic;
+}
+
+.note-strikethrough {
+  text-decoration: line-through;
+}
+
+.note-inline-code {
+  background: var(--app-empty-bg);
+  border-radius: 4px;
+  font-family: var(--note-code-font);
+  font-size: 0.9em;
+  padding: 0.15em 0.35em;
+}
+
+.note-link {
+  color: var(--app-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.note-muted {
+  color: var(--app-text-muted);
+  font-size: 13px;
+}
+
+/* 折り返した行も、印ではなく文の先頭にそろえる。 */
+.note .note-list {
+  padding-left: calc((var(--note-depth) + 1) * 1.7em);
+}
+
+.note-list-mark {
+  color: var(--app-text-muted);
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  margin-left: -1.7em;
+  min-width: 1.7em;
+  padding-right: 0.4em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.note-list-mark > input {
+  accent-color: var(--app-accent);
+  cursor: pointer;
+  height: 16px;
+  margin: 0;
+  vertical-align: -2px;
+  width: 16px;
+}
+
+.note-done {
+  color: var(--app-text-muted);
+}
+
+.note .note-quote {
+  border-left: 3px solid var(--app-border);
+  color: var(--app-text-muted);
+  padding-left: 1em;
+}
+
+.note .note-rule {
+  background: linear-gradient(var(--app-border), var(--app-border)) center / 100% 1px no-repeat;
+}
+
+.note {
+  --note-code-font: ui-monospace, SFMono-Regular, Menlo, "Hiragino Kaku Gothic ProN", monospace;
+}
+
+.note .note-code,
+.note .note-table-source {
+  font-family: var(--note-code-font);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.note .note-code {
+  background: var(--app-code-bg);
+  color: var(--app-code-text);
+  padding: 0 14px;
+}
+
+/* コードの背景はいつも暗いので、カーソルと選択の色もそれに合わせる。 */
+.note .note-code-fence {
+  line-height: 12px;
+}
+
+.note .note-code-fence:has(+ .note-code) {
+  border-radius: 6px 6px 0 0;
+}
+
+.note .note-code + .note-code-fence {
+  border-radius: 0 0 6px 6px;
+}
+
+.note .note-code:has(.note-copy-code) {
+  position: relative;
+}
+
+/* 1行目の文が、ボタンの下に隠れないようにする。 */
+.note .note-code:has(.note-copy-code),
+.note .note-code:has(.note-copy-code) + .note-code {
+  padding-right: 40px;
+}
+
+.note-copy-code {
+  line-height: 0;
+  position: absolute;
+  right: 6px;
+  top: 0;
+}
+
+/* ``` の行があるときは、その余白の分だけ角から離す。 */
+.note .note-code-fence > .note-copy-code {
+  top: 6px;
+}
+
+/* コードの背景はいつも暗いので、テーマに関係なく明るい色にする。 */
+.note-copy-code > .copy-code-button {
+  color: var(--app-code-text);
+  opacity: 0.75;
+}
+
+.note-copy-code > .copy-code-button:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 16%);
+  opacity: 1;
+}
+
+.note img {
+  height: auto;
+  max-width: 100%;
+}
+
+.note-rendered {
+  cursor: text;
+  padding: 0.4em 0;
+  position: relative;
+}
+
+.note-rendered .markdown-body {
+  max-width: none;
+}
+
+.note-table {
+  position: relative;
+}
+
+/* 表の外側の余白に出し、書いているあいだも場所を取らない。 */
+.note-table-source-button.mantine-ActionIcon-root {
+  opacity: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.note-table:hover > .note-table-source-button,
+.note-table-source-button:focus-visible {
+  opacity: 1;
+}
+
+.note-table :is(th, td):has(> .note-cell-input) {
+  box-shadow: inset 0 0 0 2px var(--app-accent);
+}
+
+/* 見えない文と書く欄を重ね、文が増えるとセルごと広がるようにする。 */
+.note-cell-input {
+  display: grid;
+  min-width: 2em;
+}
+
+.note-cell-input > * {
+  font: inherit;
+  grid-area: 1 / 1;
+  letter-spacing: inherit;
+  line-height: inherit;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: inherit;
+  white-space: pre-wrap;
+}
+
+.note-cell-input > span {
+  visibility: hidden;
+}
+
+.note-cell-input > textarea {
+  background: none;
+  border: 0;
+  color: inherit;
+  height: 100%;
+  margin: 0;
+  outline: none;
+  overflow: hidden;
+  padding: 0;
+  resize: none;
+  /* 欄のもとの幅で、セルを広げない。 */
+  min-width: 100%;
+  width: 0;
+}
+
+.note-commented {
+  background: color-mix(in srgb, #facc15 34%, transparent);
+  border-bottom: 2px solid #ca8a04;
+  cursor: pointer;
+}
+
+.note-comment-button,
+.note-toolbar {
+  display: none;
+}
+
+/* 指で使う画面の、会話を開く印。見た目は行の高さに収め、押せる範囲だけを広げる。 */
+@media (pointer: coarse) {
+  .note-table-source-button.mantine-ActionIcon-root {
+    opacity: 1;
+  }
+
+  /* 16px より小さいと、iOS の Safari が書き始めに画面を拡大する。 */
+  .note-cell-input {
+    font-size: 16px;
+  }
+
+  .note-commented {
+    cursor: text;
+  }
+
+  .note-comment-button {
+    background: #facc15;
+    border: 1px solid #ca8a04;
+    border-radius: 10px 10px 10px 2px;
+    cursor: pointer;
+    display: inline-block;
+    height: 20px;
+    margin: 0 4px;
+    padding: 0;
+    position: relative;
+    vertical-align: middle;
+    width: 26px;
+  }
+
+  .note-toolbar {
+    display: flex;
+    flex: 1;
+    justify-content: safe center;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  /* 書いているあいだは、同じ帯を書式のボタンに譲る。帯の高さは変えず、文を動かさない。 */
+  .markdown-editor-bar {
+    background: var(--app-panel-bg);
+    border-radius: 8px 8px 0 0;
+    box-sizing: border-box;
+    height: 53px;
+    padding: 4px;
+  }
+
+  .markdown-editor-bar:has(.note-toolbar) > .mantine-ActionIcon-root,
+  .comment-surface:has(.note-toolbar) .comment-tools {
+    display: none;
+  }
+
+  .comment-surface[data-kind="markdown"] .comment-unread {
+    top: 60px;
+  }
+
+  /* 狭い画面では、はみ出さずに並ぶまで幅を詰める。 */
+  .note-toolbar > .mantine-ActionIcon-root {
+    flex: 0 1 44px;
+    min-width: 36px;
+  }
+
+  /* 右端は、書くのをやめるボタン。 */
+  .note-toolbar > .mantine-ActionIcon-root:last-child {
+    margin-left: 12px;
+  }
+
+  .note-comment-button::before {
+    color: #422006;
+    content: "•••";
+    display: block;
+    font-size: 9px;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .note-comment-button::after {
+    content: "";
+    inset: -12px -10px;
+    position: absolute;
+  }
+}
+
+.note-token-comment {
+  color: #94a3b8;
+}
+
+.note-token-string,
+.note-token-inserted {
+  color: #86efac;
+}
+
+.note-token-keyword,
+.note-token-tag,
+.note-token-selector {
+  color: #f0abfc;
+}
+
+.note-token-number,
+.note-token-literal {
+  color: #fdba74;
+}
+
+.note-token-function,
+.note-token-command,
+.note-token-link {
+  color: #93c5fd;
+}
+
+.note-token-type,
+.note-token-attr,
+.note-token-property,
+.note-token-variable {
+  color: #7dd3fc;
+}
+
+.note-token-deleted {
+  color: #fca5a5;
+}
+
+.note-token-meta,
+.note-token-operator {
+  color: #cbd5e1;
+}
+
+@media (max-width: 760px) {
+  .note .cm-content {
+    padding-left: 32px;
+    padding-right: 20px;
+  }
+}
+
+@media (max-width: 760px) and (pointer: coarse) {
+  /* 同じ帯に出る、元に戻すボタンと高さの中央をそろえる。 */
+  .comment-surface[data-kind="markdown"] .comment-tools {
+    top: 9px;
+  }
+}

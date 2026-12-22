@@ -1,0 +1,122 @@
+.schedules,
+.schedule-form {
+  display: grid;
+  gap: 14px;
+}
+
+.schedules .ai-status-message {
+  margin: 0;
+}
+
+.schedule-add.mantine-Button-root {
+  justify-self: start;
+}
+
+.schedule-fields {
+  align-items: end;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.schedule-days {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.schedule-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.schedule,
+.schedule-run {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.schedule {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.schedule-text {
+  display: grid;
+  font-size: 13px;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.schedule-text > strong {
+  font-size: 14px;
+}
+
+.schedule-text > span,
+.schedule-run-heading > time {
+  color: var(--mantine-color-dimmed);
+  font-size: 12px;
+}
+
+.schedule-buttons {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+
+.schedule-run-heading {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 4px 8px;
+}
+
+.schedule-run-heading > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.schedule-run-heading > time {
+  margin-left: auto;
+}
+
+.schedule-run summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.schedule-outcome {
+  background: var(--mantine-color-gray-light);
+  border-radius: 4px;
+  color: var(--mantine-color-gray-light-color);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 6px;
+}
+
+.schedule-outcome[data-outcome="finished"] {
+  background: var(--mantine-color-teal-light);
+  color: var(--mantine-color-teal-light-color);
+}
+
+.schedule-outcome[data-outcome="running"] {
+  background: var(--mantine-color-orange-light);
+  color: var(--mantine-color-orange-light-color);
+}
+
+.schedule-outcome:is([data-outcome="failed"], [data-outcome="interrupted"]) {
+  background: var(--mantine-color-red-light);
+  color: var(--mantine-color-red-light-color);
+}

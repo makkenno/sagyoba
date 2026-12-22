@@ -1,0 +1,61 @@
+import {
+  isKanbanDocument,
+  isWrittenDocument,
+  readKanban,
+  toDiagramFileElements,
+  type StudioFile,
+  type WrittenDocument,
+} from "../../../entities/flowchart";
+
+/** name は、AI がファイルの中で見つけられる、ファイルに書いた名前。 */
+type NamedElement = { readonly id: string; readonly label: string; readonly name: string };
+
+type NamedLink = {
+  readonly from: string;
+  readonly id: string;
+  readonly label: string;
+  readonly to: string;
+};
+
+export type DiagramElements = {
+  readonly boxes: readonly NamedElement[];
+  readonly groups: readonly NamedElement[];
+  readonly links: readonly NamedLink[];
+};
+
+/** 図の箱・グループ・線を、ファイルに書いた名前で表す。 */
+export function toDiagramElements(diagram: StudioFile): DiagramElements {
+  if (isWrittenDocument(diagram)) return { boxes: toCards(diagram), groups: [], links: [] };
+  if (diagram.type === "flowchart") {
+    return {
+      boxes: diagram.nodes.map(({ id, label }) => ({ id, label, name: id })),
+      groups: (diagram.groups ?? []).map(({ id, label }) => ({ id, label, name: id })),
+      links: diagram.edges.map(({ fromNodeId, id, label, toNodeId }) => ({
+        from: fromNodeId,
+        id,
+        label,
+        to: toNodeId,
+      })),
+    };
+  }
+  const { boxes, links } = toDiagramFileElements(diagram);
+  const names = new Map(boxes.map((box) => [box.id, box.group] as const));
+  return {
+    boxes: boxes.map(({ group, id, label }) => ({ id, label, name: group })),
+    groups: [],
+    links: links.map(({ id, label, sourceId, targetId }) => ({
+      from: names.get(sourceId) ?? sourceId,
+      id,
+      label,
+      to: names.get(targetId) ?? targetId,
+    })),
+  };
+}
+
+/** カンバンのカード。ファイルに ID はないので、カードの1行目の文で指す。 */
+function toCards(document: WrittenDocument): readonly NamedElement[] {
+  if (!isKanbanDocument(document)) return [];
+  return readKanban(document.text.replaceAll("\r\n", "\n"))
+    .flatMap(({ cards }) => cards)
+    .map(({ id, title }) => ({ id, label: title, name: title }));
+}

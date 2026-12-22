@@ -1,0 +1,22 @@
+.editable-title.mantine-UnstyledButton-root {
+  color: inherit;
+  cursor: text;
+  display: block;
+  font: inherit;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 入力欄に替えても、下にあるものが動かないよう、文字の1行と同じ高さにする。 */
+.editable-title-input {
+  align-items: center;
+  display: grid;
+  height: 1lh;
+}
+
+/* 長い名前を省くための切り取りで、入力欄の枠が欠けないようにする。 */
+.canvas-pane-header > strong:has(.editable-title-input) {
+  overflow: visible;
+}

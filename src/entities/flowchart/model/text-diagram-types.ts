@@ -1,0 +1,137 @@
+export type TextDiagramType = "class" | "er" | "state";
+
+export type TextDiagram = {
+  readonly id: string;
+  readonly title: string;
+  readonly type: TextDiagramType;
+  readonly source: string;
+  readonly classModel?: ClassDiagramModel;
+  readonly erModel?: ErDiagramModel;
+  readonly stateModel?: StateDiagramModel;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+
+export type ClassDiagramModel = {
+  readonly classes: readonly ClassDiagramClass[];
+  readonly relations: readonly ClassDiagramRelation[];
+};
+
+export type ClassDiagramClass = {
+  readonly id: string;
+  readonly name: string;
+  readonly stereotype?: "abstract" | "class" | "enumeration" | "interface";
+  readonly attributes: readonly ClassDiagramMember[];
+  readonly methods: readonly ClassDiagramMember[];
+  readonly order: number;
+  readonly position?: TextDiagramPosition;
+};
+
+export type ClassDiagramMember = {
+  readonly id: string;
+  readonly isAbstract?: boolean;
+  readonly isStatic?: boolean;
+  readonly name: string;
+  readonly type?: string;
+  readonly visibility: "package" | "private" | "protected" | "public";
+  readonly order: number;
+};
+
+export type ClassDiagramRelationType =
+  | "aggregation"
+  | "association"
+  | "composition"
+  | "dependency"
+  | "extension"
+  | "implementation";
+
+export type ClassDiagramRelation = {
+  readonly id: string;
+  readonly fromClassId: string;
+  readonly toClassId: string;
+  readonly type: ClassDiagramRelationType;
+  readonly label?: string;
+  readonly fromCardinality?: string;
+  readonly toCardinality?: string;
+  readonly order: number;
+};
+
+export type StateDiagramModel = {
+  readonly states: readonly StateDiagramState[];
+  readonly transitions: readonly StateDiagramTransition[];
+};
+
+export type StateDiagramStateKind =
+  | "choice"
+  | "composite"
+  | "end"
+  | "fork"
+  | "join"
+  | "state"
+  | "start";
+
+/** 複合状態の中の向き。未指定なら Mermaid の既定（親に合わせる）になる。 */
+export type StateDiagramDirection = "BT" | "LR" | "RL" | "TB";
+
+export type StateDiagramState = {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: StateDiagramStateKind;
+  /** 複合状態の中の向き。複合状態のときだけ使う。 */
+  readonly direction?: StateDiagramDirection;
+  readonly parentStateId?: string;
+  readonly order: number;
+  readonly position?: TextDiagramPosition;
+};
+
+export type StateDiagramTransition = {
+  readonly id: string;
+  readonly fromStateId: string;
+  readonly toStateId: string;
+  readonly label?: string;
+  readonly guard?: string;
+  readonly action?: string;
+  readonly order: number;
+};
+
+export type ErDiagramModel = {
+  readonly entities: readonly ErDiagramEntity[];
+  readonly relationships: readonly ErDiagramRelationship[];
+};
+
+export type ErDiagramEntity = {
+  readonly alias?: string;
+  readonly id: string;
+  readonly name: string;
+  readonly attributes: readonly ErDiagramAttribute[];
+  readonly order: number;
+  readonly position?: TextDiagramPosition;
+};
+
+export type ErDiagramAttribute = {
+  readonly id: string;
+  readonly name: string;
+  readonly type: string;
+  readonly key?: "FK" | "PK" | "UK" | "PK, FK" | "PK, UK" | "FK, UK" | "PK, FK, UK";
+  readonly comment?: string;
+  readonly nullable?: boolean;
+  readonly order: number;
+};
+
+export type ErDiagramCardinality = "one" | "one-or-more" | "zero-or-more" | "zero-or-one";
+
+export type ErDiagramRelationship = {
+  readonly id: string;
+  readonly fromEntityId: string;
+  readonly toEntityId: string;
+  readonly fromCardinality: ErDiagramCardinality;
+  readonly toCardinality: ErDiagramCardinality;
+  readonly label: string;
+  readonly identifying?: boolean;
+  readonly order: number;
+};
+
+export type TextDiagramPosition = {
+  readonly x: number;
+  readonly y: number;
+};

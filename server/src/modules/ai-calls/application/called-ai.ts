@@ -1,0 +1,182 @@
+import type { AiActivity } from "#shared/ai-activity.ts";
+import type { AiKind, AiSettings } from "#shared/ai-settings.ts";
+import type { AiName, CommentId, FolderPath } from "#shared/values.ts";
+import type { Clock } from "../../../shared/clock.ts";
+import type { Language } from "../../../shared/language.ts";
+import { runInBackground } from "../../../shared/run-in-background.ts";
+import { MillisecondsSchema } from "../../../shared/values.ts";
+import type { FilePath } from "../../../shared/values.ts";
+import { toThreadLine, toUnsent } from "../../comments/public.ts";
+import type { Comments, PresenceMark, WaitingThread } from "../../comments/public.ts";
+import { AiFailureSchema, toFallback } from "../domain/ai-run.ts";
+import type { AiRun } from "../domain/ai-run.ts";
+import { toAddedPrompt, toPrompt } from "../domain/prompts.ts";
+import { createConversations } from "./conversations.ts";
+import type { Conversation, Conversations } from "./conversations.ts";
+import type { AiRunner, AiRunOptions, InstructionsStore } from "./ports.ts";
+
+/** 担当と対応中の印が切れる前に、書き直す間隔。 */
+const renewInterval = MillisecondsSchema.parse(4 * 60_000);
+
+export interface CalledAiOptions {
+  /** 動かす許可が今もあるかを確かめる。なければ、signal で止める。 */
+  readonly checkAllowed: () => Promise<void>;
+  readonly clock: Clock;
+  readonly comments: Comments;
+  /** 図のフォルダ。 */
+  readonly directory: FolderPath;
+  /** AI を動かすフォルダ。 */
+  readonly folder: FolderPath;
+  /** AI が読む説明の場所。 */
+  readonly guide: FilePath;
+  readonly instructions: Pick<InstructionsStore, "read">;
+  readonly kind: AiKind;
+  /** AI の代わりに書く返事の言語。 */
+  readonly language: Language;
+  readonly name: AiName;
+  readonly runner: AiRunner;
+  readonly settings: AiSettings;
+  readonly signal: AbortSignal;
+}
+
+/** 「読んだ」と書いて引き受ける。ほかの AI が先に引き受けていたら undefined。 */
+const takeThread = async (
+  { comments, name }: CalledAiOptions,
+  waiting: WaitingThread,
+): Promise<WaitingThread | undefined> => {
+  await comments.writeAs(name, [waiting], ({ thread }) => ({ read: thread }));
+  const [mine] = await comments.keepMine([waiting], name);
+  return mine;
+};
+
+/** AI を動かした結果と、どこまで渡したか。 */
+interface Answered {
+  readonly lastSent: CommentId | undefined;
+  readonly run: AiRun;
+}
+
+/** 動かす直前に許可を確かめ、取り消されていたら動かさない。 */
+const runIfAllowed = async (
+  { checkAllowed, kind, runner, signal }: CalledAiOptions,
+  run: AiRunOptions,
+): Promise<AiRun> => {
+  await checkAllowed();
+  return signal.aborted
+    ? { failure: AiFailureSchema.parse("not allowed"), kind: "failed" }
+    : await runner.run(kind, run);
+};
+
+/** AI を動かす。そのあいだに人が書き足していたら、それも渡して続ける。 */
+const runUntilAnswered = async (
+  options: CalledAiOptions,
+  waiting: WaitingThread,
+  remembered: Conversation | undefined,
+  presence: PresenceMark,
+): Promise<Answered> => {
+  const { comments, folder, instructions, name, settings, signal } = options;
+  const onActivity = (activity: AiActivity) => {
+    runInBackground(
+      async () => {
+        await presence.showActivity(activity);
+      },
+      () => {
+        // 途中経過を出せなくても、AI は動かし続ける。
+      },
+    );
+  };
+  const shared = { folder, onActivity, settings, signal };
+  const prompt = toPrompt(
+    { ...options, instructions: await instructions.read() },
+    toThreadLine(toUnsent(waiting, remembered?.lastSent, name)),
+    remembered !== undefined,
+  );
+  const { session } = remembered ?? {};
+  let run = await runIfAllowed(options, { ...shared, prompt, session });
+  let lastSent = waiting.messages.at(-1)?.id;
+  let [added] = await comments.findAdded([waiting]);
+  while (added !== undefined && run.kind === "finished" && !signal.aborted) {
+    // 会話の続きなので、順に動かす。
+    // oxlint-disable-next-line no-await-in-loop
+    const current = { ...options, instructions: await instructions.read() };
+    const next = toAddedPrompt(current, toThreadLine(toUnsent(added, lastSent, name)));
+    // oxlint-disable-next-line no-await-in-loop
+    run = await runIfAllowed(options, { ...shared, prompt: next, session: run.session });
+    lastSent = added.messages.at(-1)?.id;
+    // oxlint-disable-next-line no-await-in-loop
+    [added] = await comments.findAdded([added]);
+  }
+  return { lastSent, run };
+};
+
+/** AI に応えてもらい、次に続けるための会話を覚える。 */
+const answer = async (
+  options: CalledAiOptions,
+  waiting: WaitingThread,
+  conversations: Conversations,
+  presence: PresenceMark,
+): Promise<void> => {
+  const { clock, comments, kind, language, name, signal } = options;
+  const renew = async () => {
+    await presence.startWorking();
+    const [mine] = await comments.keepMine([waiting], name);
+    if (mine !== undefined) {
+      await takeThread(options, mine);
+    }
+  };
+  const stopRenewing = clock.repeat(renewInterval, () => {
+    runInBackground(renew, () => {
+      // 印を書けなくても、AI は動かし続ける。
+    });
+  });
+  try {
+    const remembered = conversations.recall(waiting);
+    const { lastSent, run } = await runUntilAnswered(options, waiting, remembered, presence);
+    // AI が返事を書かずに終わったら、代わりに書く。返事のないままだと、同じコメントで動かし続けてしまう。
+    const text = toFallback({ isStopped: signal.aborted, kind, language, run });
+    await comments.writeAs(name, await comments.keepMine([waiting], name), ({ thread }) => ({
+      reply: thread,
+      text,
+    }));
+    conversations.remember(waiting, run.kind === "finished" ? run.session : undefined, lastSent);
+  } finally {
+    stopRenewing();
+  }
+};
+
+/** 届いた会話を1つ引き受けて応える。届いた残りは引き受けないので、ほかの AI がいれば先に応えられる。 */
+const answerNext = async (
+  options: CalledAiOptions,
+  conversations: Conversations,
+  presence: PresenceMark,
+): Promise<void> => {
+  const { comments, name, signal } = options;
+  const [waiting] = await comments.waitForThreads({ name, signal });
+  if (waiting === undefined) {
+    return;
+  }
+  await presence.startWorking();
+  const mine = await takeThread(options, waiting);
+  if (mine !== undefined) {
+    await answer(options, mine, conversations, presence);
+  }
+};
+
+/**
+ * 画面から呼ばれた AI。止めるまで、コメントを待って応える。
+ * 待つのはサーバーが行い、コメントが届いたときだけ AI を動かすので、待つあいだは AI の料金がかからない。
+ */
+export const runCalledAi = async (options: CalledAiOptions): Promise<void> => {
+  const { clock, comments, name, signal } = options;
+  const conversations = createConversations(clock);
+  while (!signal.aborted) {
+    // 1つずつ順に応える。
+    // oxlint-disable-next-line no-await-in-loop
+    const presence = await comments.announce(name);
+    try {
+      // oxlint-disable-next-line no-await-in-loop
+      await answerNext(options, conversations, presence);
+    } finally {
+      presence.leave();
+    }
+  }
+};

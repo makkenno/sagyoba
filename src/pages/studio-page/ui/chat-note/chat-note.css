@@ -1,0 +1,125 @@
+.app-panel.chat-note {
+  gap: 0;
+  grid-auto-rows: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* 書いているあいだは、キーボードに隠れる分だけ縮める。 */
+  height: calc(100% - var(--keyboard-height, 0px));
+  padding: 0;
+}
+
+.chat-note-header {
+  align-items: center;
+  border-bottom: 1px solid var(--app-border);
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 0 0;
+}
+
+.chat-note-title {
+  flex: 1;
+  font-size: 14px;
+  margin: 0;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+/* 左右に並べたときは、上に名前が出ている。 */
+.canvas-panes[data-split="true"] .chat-note-title {
+  display: none;
+}
+
+/* 名前を隠しても、参照している所のボタンは残す。どちらもなければ、線も出さない。 */
+.canvas-panes[data-split="true"] .chat-note-header {
+  padding: 6px 12px;
+}
+
+.canvas-panes[data-split="true"] .chat-note-header:not(:has(button:not(.chat-note-title *))) {
+  display: none;
+}
+
+.chat-note-messages {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 長い文も目で追えるよう、1行の長さを決める。 */
+.chat-note-column {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 auto;
+  max-width: 800px;
+  padding: 20px 24px;
+  width: 100%;
+}
+
+.chat-note-column.chat-note-form {
+  padding: 8px 24px 16px;
+}
+
+.chat-note .comment-messages {
+  gap: 20px;
+}
+
+.chat-note .comment-message-text {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.chat-note-empty {
+  color: var(--app-text-muted);
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .chat-note-column {
+    padding: 16px;
+  }
+
+  .chat-note-column.chat-note-form {
+    padding: 8px 12px 12px;
+  }
+
+  .chat-note .mantine-ActionIcon-root {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+.chat-sample {
+  align-content: center;
+  display: grid;
+  gap: 10px;
+  height: 100%;
+}
+
+.chat-sample > p {
+  align-items: start;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 10px;
+  display: flex;
+  font-size: 14px;
+  gap: 6px;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 80%;
+  padding: 8px 12px;
+}
+
+.chat-sample > p > svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.chat-sample > p[data-by="user"] {
+  background: var(--mantine-color-default-hover);
+  justify-self: end;
+}
+
+.create-diagram-option .chat-sample {
+  height: 184px;
+  zoom: 0.5;
+}
