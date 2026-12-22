@@ -70,7 +70,7 @@ it("says who is waiting before who is working", async () => {
   await status.click();
   const names = page.getByRole("listitem");
   await expect.element(names.nth(0)).toHaveTextContent("AI が待っています");
-  await expect.element(names.nth(1)).toHaveTextContent("Aoi が対応しています");
+  await expect.element(names.nth(1)).toHaveTextContent("Aoi が対応中です");
 });
 
 it.each<{ label: string; presence: readonly AiPresence[] }>([
@@ -186,7 +186,7 @@ it("allows the shown folder only after the person confirms", async () => {
 it("shows what the working AI is doing", async () => {
   const activity = AiActivitySchema.parse({ action: "read", detail: "設計".repeat(90) });
   render([{ activity, name: claude, state: "working" }]);
-  await page.getByRole("button", { name: "Claude が対応しています" }).click();
+  await page.getByRole("button", { name: "Claude が対応中です" }).click();
   const note = page.getByText(/^ファイルを読んでいます: 設計/u);
   await expect.element(note).toBeVisible();
   const item = page.getByRole("dialog").getByRole("list").element();
@@ -199,7 +199,7 @@ it("shows what the working AI is doing", async () => {
 it("asks before stopping AI in the middle of its work", async () => {
   onDismiss.mockClear();
   render([{ name: claude, state: "working" }], { ...noCalls, names: [claude] });
-  await page.getByRole("button", { name: "Claude が対応しています" }).click();
+  await page.getByRole("button", { name: "Claude が対応中です" }).click();
   const stop = page.getByRole("button", { name: "Claude を止める" });
   await stop.click();
   await expect.element(page.getByText("実行中の作業を中止しますか？")).toBeVisible();
@@ -230,7 +230,7 @@ it("stops all the waiting AI called from here at once, and leaves the others", a
 
 it("says that a comment has to wait while every AI is busy", async () => {
   render([{ name: claude, state: "working" }]);
-  await page.getByRole("button", { name: "Claude が対応しています" }).click();
+  await page.getByRole("button", { name: "Claude が対応中です" }).click();
   await expect.element(page.getByText(/すべての AI が対応中です/u)).toBeVisible();
 });
 

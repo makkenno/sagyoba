@@ -72,7 +72,7 @@ export function AllowFolder({
     <>
       <Text role="alert" size="sm">
         {t(
-          "呼んだ AI は、確認なしでファイルを変え、コマンドを実行できるようになります。許可しますか？",
+          "呼んだ AI は、確認なしでファイルを変更し、コマンドを実行できるようになります。許可しますか？",
         )}
       </Text>
       <div className="ai-status-kinds">

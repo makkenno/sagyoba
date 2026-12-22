@@ -51,7 +51,7 @@ export function toAnswerText(page: Document): string {
     lines.set(question, [...texts, ...toAnswerTexts(control, key)]);
   }
   return [
-    t("HTML で答えた内容です。"),
+    t("HTML のフォームに入力した回答です。"),
     ...[...lines].map(
       ([question, texts]) =>
         `${question}: ${texts.length === 0 ? t("（未回答）") : texts.join(", ")}`,

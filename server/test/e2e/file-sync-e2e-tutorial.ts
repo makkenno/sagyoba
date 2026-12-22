@@ -44,9 +44,7 @@ export async function checkTutorial(page: Page, directory: string) {
   assert.ok(line.includes(`"file":"${tutorialFileName}"`), "待っていた AI に返事が届く");
   assert.ok(line.includes('"text":"直して"'));
 
-  await until("コメントを受け取ると、対応中に変わる", () =>
-    status("AI が対応しています").isVisible(),
-  );
+  await until("コメントを受け取ると、対応中に変わる", () => status("AI が対応中です").isVisible());
 
   const diagram = path.join(directory, tutorialFileName);
   const before = await readFile(diagram, "utf8");

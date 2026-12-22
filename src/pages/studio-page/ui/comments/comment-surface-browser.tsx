@@ -65,7 +65,7 @@ it("offers a comment next to the pressed element", async () => {
   const node = await render("");
   await node.click();
   expect(clickDiagram).toHaveBeenCalledOnce();
-  const button = page.getByRole("button", { name: "選んだ所にコメントする" });
+  const button = page.getByRole("button", { name: "選択した場所にコメントする" });
   await expect.element(button).toBeVisible();
   const { bottom } = node.element().getBoundingClientRect();
   expect(button.element().getBoundingClientRect().top).toBeGreaterThan(bottom);
@@ -79,7 +79,7 @@ it("offers a comment next to the pressed element", async () => {
 
 it("offers a comment when the name of a line is pressed", async () => {
   await render("");
-  const button = page.getByRole("button", { name: "選んだ所にコメントする" });
+  const button = page.getByRole("button", { name: "選択した場所にコメントする" });
   await page.getByRole("button", { name: "線の名前" }).click();
   await expect.element(button).toBeVisible();
   await button.click();
@@ -148,7 +148,7 @@ it("shows the names of AI and who is working on it", async () => {
   );
   await page.getByRole("button", { name: /^注文APIのコメント/u }).click();
   await expect.element(page.getByText("Aoi", { exact: true })).toBeVisible();
-  await expect.element(page.getByText("Ren が対応しています")).toBeVisible();
+  await expect.element(page.getByText("Ren が対応中です")).toBeVisible();
   const activity = page.getByText(/^ファイルを読んでいます: 設計/u);
   await expect.element(activity).toBeVisible();
   const card = page.getByRole("region", { name: "コメント: 注文API" });
@@ -162,7 +162,7 @@ it("marks the pin only while AI is working on the comment", async () => {
   const taken = `${asked}{"by":"ai","name":"Ren","read":"t"}\n`;
   const surface = await renderSurface(asked);
   ({ cleanup } = surface);
-  const working = page.getByRole("button", { name: /^注文APIのコメント.*Ren が対応しています$/u });
+  const working = page.getByRole("button", { name: /^注文APIのコメント.*Ren が対応中です$/u });
   await expect.element(page.getByRole("button", { name: /^注文APIのコメント/u })).toBeVisible();
   await expect.element(working).not.toBeInTheDocument();
 

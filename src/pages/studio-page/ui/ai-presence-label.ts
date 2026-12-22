@@ -9,7 +9,7 @@ export function toAiState(presence: readonly AiPresence[]): AiPresence["state"] 
 export function toAiLabel(presence: readonly AiPresence[]): string {
   const waiting = presence.filter(({ state }) => state === "waiting");
   if (waiting.length > 0) return t("{0} が待っています", toNames(waiting));
-  return presence.length > 0 ? t("{0} が対応しています", toNames(presence)) : t("AI を接続");
+  return presence.length > 0 ? t("{0} が対応中です", toNames(presence)) : t("AI を接続");
 }
 
 /** 名前を付けずに待っている AI もいる。 */

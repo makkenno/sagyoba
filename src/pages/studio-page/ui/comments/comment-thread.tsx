@@ -101,7 +101,7 @@ export function ClaimNote({
     claim !== undefined && (
       <div className="comment-claim-note">
         <output className="comment-claim">
-          {t("{0} が対応しています", claim.name)}
+          {t("{0} が対応中です", claim.name)}
           {claim.at !== undefined && <time dateTime={claim.at}>{toUpdatedAtLabel(claim.at)}</time>}
         </output>
         {/* 次々に変わるので、読み上げが続かないよう output の外に出す。 */}

@@ -134,6 +134,6 @@ npx sagyoba
 - 動作は Mac と Claude Code、Codex、Gemini で確認しています。Windows、Linux、ほかの AI ではまだ確認していません。
 - つなげるのは同じ PC の中からだけで、ターミナルに出る URL が要ります。URL には、起動のたびに変わる合言葉が入っています。ほかの人に見せないでください。同じ PC を使う人が知ると、あなたのファイルを読んだり、あなたの権限で AI を動かしたりできます。
 - AI が図を読むと、その内容は使っている AI のサービスに送られます。
-- Mac と Linux では、画面から Claude Code、Codex、Gemini（[Antigravity CLI](https://antigravity.google/docs/cli/headless) の `agy` を使います）を呼ぶこともできます。呼んだ AI は、毎回の確認なしでファイルを変え、コマンドを実行します。そのため、フォルダごとに、はじめに1回だけ許可を聞きます。
+- Mac と Linux では、画面から Claude Code、Codex、Gemini（[Antigravity CLI](https://antigravity.google/docs/cli/headless) の `agy` を使います）を呼ぶこともできます。呼んだ AI は、毎回の確認なしでファイルを変更し、コマンドを実行します。そのため、フォルダごとに、はじめに1回だけ許可を聞きます。
 - もらったフォルダには、あなたが書いたように見えるコメントが入っていることがあります。この PC の Sagyoba で書いた記録がないコメントは、画面で確かめるまで AI に渡しません。
 - コメント、添付した画像、消したファイルは、開いたフォルダの中にできる、もう1つの `.sagyoba/` に残ります。これも Git には入りません。

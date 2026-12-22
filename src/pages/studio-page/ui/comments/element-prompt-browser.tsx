@@ -55,7 +55,7 @@ it.each([
       <Line inputLeft={inputLeft} path={path} />
     </MantineProvider>,
   );
-  const button = page.getByRole("button", { name: "選んだ所にコメントする" });
+  const button = page.getByRole("button", { name: "選択した場所にコメントする" });
   await expect.element(button).toBeVisible();
   const box = button.element().getBoundingClientRect();
   const input = page.getByRole("textbox").element().getBoundingClientRect();
