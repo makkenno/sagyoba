@@ -8,7 +8,7 @@ Sagyoba (作業場, "sah-gyoh-bah") is Japanese for "workshop".
 
 [日本語の説明](#日本語)
 
-![A flowchart open in Sagyoba. A comment on the "Charge the card" box asks what happens when the card is declined, and Claude replies that it added a path that emails the customer.](https://unpkg.com/sagyoba/assets/diagram-en.png)
+![A short demo of Sagyoba. A comment on the "Charge the card" box asks what happens when the card is declined, and Claude replies that it added a path that emails the customer.](https://raw.githubusercontent.com/makkenno/sagyoba/main/docs/media/demo-en.gif)
 
 - Your diagrams stay plain files (`.mmd` and `.md`) in a folder of your project. Edit them in the browser or in your editor. Both stay in sync.
 - Click a box, leave a comment, and the AI fixes the diagram and replies there.
@@ -79,7 +79,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 
 Mermaid の図とノートをブラウザで編集し、コメントで AI と話しながら直せる道具です。
 
-![Sagyoba で開いたフローチャート。「カードで支払う」の箱に「カードが使えなかったら、どうなる？」とコメントがあり、Claude が「お客さまにメールで知らせる流れを足しました。」と返事をしている。](https://unpkg.com/sagyoba/assets/diagram-ja.png)
+![Sagyoba を使う様子の短い動画。「カードで支払う」の箱に「カードが使えなかったら、どうなる？」とコメントがあり、Claude が「お客さまにメールで知らせる流れを足しました。」と返事をしている。](https://raw.githubusercontent.com/makkenno/sagyoba/main/docs/media/demo-ja.gif)
 
 - 図は、プロジェクトのフォルダの中の普通のファイル（`.mmd` と `.md`）です。ブラウザで直しても、エディターで直しても、もう片方に反映されます。
 - 箱を押してコメントを書くと、AI が図を直し、その場所に返事をします。

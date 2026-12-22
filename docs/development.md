@@ -348,3 +348,11 @@ pnpm build && pnpm build:cli && node scripts/readme-images.ts
 ```
 
 GitHub のリポジトリが非公開でも npm のページに出るよう、画像は npm のパッケージに入れ、`https://unpkg.com/sagyoba/assets/` から読みます。そのため、画像を足したり変えたりした結果は、次の版を公開するまで readme に出ません。
+
+先頭の動画は `docs/media/` にあります。ffmpeg を入れて、次のコマンドで作り直します。
+
+```sh
+pnpm build && pnpm build:cli && node scripts/readme-video.ts
+```
+
+readme は GIF を GitHub の main ブランチから読むので、push すると GitHub の readme に出ます。npm のページは、次の版を公開すると変わります。MP4 は記事や SNS に載せる用です。画面は本物ですが、AI の返事と図の直しはスクリプトが書いています。
