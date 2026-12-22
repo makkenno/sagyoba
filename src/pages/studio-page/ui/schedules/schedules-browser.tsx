@@ -7,7 +7,12 @@ import {
   type DelayedComment,
   type DelayedCommentChange,
 } from "#shared/delayed-comments.ts";
-import { ScheduleBoardSchema, type ScheduleBoard, type ScheduleChange } from "#shared/schedules.ts";
+import {
+  maxSchedules,
+  ScheduleBoardSchema,
+  type ScheduleBoard,
+  type ScheduleChange,
+} from "#shared/schedules.ts";
 import type { AiCalls, AiFolderChange } from "#shared/sync-protocol.ts";
 import { FolderPathSchema, SyncedFileNameSchema } from "#shared/values.ts";
 import { SchedulesModal } from "./schedules-modal";
@@ -56,23 +61,26 @@ function render(
     root.unmount();
     container.remove();
   });
-  root.render(
-    <MantineProvider>
-      <SchedulesModal
-        isOpen
-        board={board}
-        calls={Object.assign({}, calls, { allowedFolders: allowed })}
-        files={[{ name: today, title: "今日" }]}
-        delayedComments={delayedComments}
-        onChange={onChange}
-        onChangeDelayedComment={onChangeDelayedComment}
-        onChangeFolder={onChangeFolder}
-        onClose={() => {}}
-        onOpenFile={onOpenFile}
-      />
-    </MantineProvider>,
-  );
-  return { onChange, onChangeDelayedComment, onChangeFolder, onOpenFile };
+  const show = (shown: ScheduleBoard) => {
+    root.render(
+      <MantineProvider>
+        <SchedulesModal
+          isOpen
+          board={shown}
+          calls={Object.assign({}, calls, { allowedFolders: allowed })}
+          files={[{ name: today, title: "今日" }]}
+          delayedComments={delayedComments}
+          onChange={onChange}
+          onChangeDelayedComment={onChangeDelayedComment}
+          onChangeFolder={onChangeFolder}
+          onClose={() => {}}
+          onOpenFile={onOpenFile}
+        />
+      </MantineProvider>,
+    );
+  };
+  show(board);
+  return { onChange, onChangeDelayedComment, onChangeFolder, onOpenFile, show };
 }
 
 it("makes a schedule from a template, on the chosen days and until the last day", async () => {
@@ -145,6 +153,42 @@ it("duplicates a schedule into a new one, after the copy is checked and saved", 
     },
   });
   expect(change).not.toHaveProperty("schedule.id", "morning");
+});
+
+const withSchedules = (count: number) =>
+  ScheduleBoardSchema.parse({
+    runs: [],
+    schedules: Array.from({ length: count }, (_, index) => ({
+      ...morning,
+      id: `s-${index}`,
+      title: `予定${index}`,
+    })),
+  });
+const limit = /^予定は20件まで作成できます。/u;
+
+it("says why no schedule can be added at the limit, and still saves an edit", async () => {
+  const { onChange, show } = render(withSchedules(maxSchedules));
+  await expect.element(page.getByText(limit)).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "予定を作成" })).toBeDisabled();
+  await expect.element(page.getByRole("button", { name: "「予定0」を複製" })).toBeDisabled();
+  await page.getByRole("button", { name: "「予定0」を編集" }).click();
+  await page.getByRole("button", { name: "保存する" }).click();
+  expect(onChange).toHaveBeenCalledOnce();
+  show(withSchedules(maxSchedules - 1));
+  await expect.element(page.getByRole("button", { name: "予定を作成" })).toBeEnabled();
+  await expect.element(page.getByText(limit)).not.toBeInTheDocument();
+});
+
+it("keeps what was typed when the limit is reached before saving", async () => {
+  const { show } = render(withSchedules(maxSchedules - 1));
+  await page.getByRole("button", { name: "「予定0」を複製" }).click();
+  await page.getByLabelText("予定の名前").fill("新しい予定");
+  show(withSchedules(maxSchedules));
+  await expect.element(page.getByText(limit)).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "保存する" })).toBeDisabled();
+  await expect.element(page.getByLabelText("予定の名前")).toHaveValue("新しい予定");
+  show(withSchedules(maxSchedules - 1));
+  await expect.element(page.getByRole("button", { name: "保存する" })).toBeEnabled();
 });
 
 it("shows when each run started and how it ended, and opens a file it changed", async () => {

@@ -20,6 +20,8 @@ export type SchedulesProps = DelayedSectionProps & {
 };
 
 type ScheduleOverviewProps = SchedulesProps & {
+  /** 予定の数が上限に達している。 */
+  readonly isFull: boolean;
   readonly onAdd: () => void;
   readonly onDuplicate: (schedule: Schedule) => void;
   readonly onEdit: (schedule: Schedule) => void;
@@ -31,6 +33,7 @@ export function ScheduleOverview({
   calls,
   delayedComments,
   files,
+  isFull,
   onAdd,
   onChange,
   onChangeDelayedComment,
@@ -52,13 +55,20 @@ export function ScheduleOverview({
       </Text>
       <RunFolder calls={calls} onChangeFolder={onChangeFolder} />
       <ScheduleList
+        isFull={isFull}
         runs={runs}
         schedules={schedules}
         onChange={onChange}
         onDuplicate={onDuplicate}
         onEdit={onEdit}
       />
-      <Button className="schedule-add" leftSection={<Plus size={16} />} size="sm" onClick={onAdd}>
+      <Button
+        className="schedule-add"
+        disabled={isFull}
+        leftSection={<Plus size={16} />}
+        size="sm"
+        onClick={onAdd}
+      >
         {t("予定を作成")}
       </Button>
       <DelayedSection

@@ -1,25 +1,32 @@
 import { Button, Chip, Group, NativeSelect, Text, Textarea, TextInput } from "@mantine/core";
 import { useState } from "react";
-import { aiLabels, type AiKind } from "#shared/ai-settings.ts";
 import type { ScheduleDraft } from "#shared/schedules.ts";
 import type { AiCalls } from "#shared/sync-protocol.ts";
 import { t } from "../../../../shared/lib/i18n";
-import { readAiSettings } from "../../model/ai-settings";
-import { toAiSettingsDraft } from "../../model/ai-settings-draft";
-import { AiSettingsFields } from "../ai-settings-fields";
+import { ScheduleAiFields } from "./schedule-ai-fields";
 import { scheduleTemplates, toScheduleDraft, type ScheduleInput } from "./schedule-draft";
 import { everyDay, toRepeat, weekdayChoices, workdays, type Repeat } from "./schedule-labels";
+import { ScheduleLimit } from "./schedule-limit";
 
 type ScheduleFormProps = {
   readonly calls: Pick<AiCalls, "kinds" | "models">;
   readonly initial: ScheduleInput;
+  /** 上限に達していて、この予定を足せない。 */
+  readonly isFull: boolean;
   readonly isNew: boolean;
   readonly onCancel: () => void;
   readonly onSave: (schedule: ScheduleDraft) => void;
 };
 
 /** 予定を作るか、直す。 */
-export function ScheduleForm({ calls, initial, isNew, onCancel, onSave }: ScheduleFormProps) {
+export function ScheduleForm({
+  calls,
+  initial,
+  isFull,
+  isNew,
+  onCancel,
+  onSave,
+}: ScheduleFormProps) {
   const [input, setInput] = useState(initial);
   const change = (changes: Partial<ScheduleInput>) => {
     setInput((current) => Object.assign({}, current, changes));
@@ -30,7 +37,7 @@ export function ScheduleForm({ calls, initial, isNew, onCancel, onSave }: Schedu
       className="schedule-form"
       onSubmit={(event) => {
         event.preventDefault();
-        if (draft !== undefined) onSave(draft);
+        if (draft !== undefined && !isFull) onSave(draft);
       }}
     >
       {isNew && <Templates onChoose={change} />}
@@ -58,12 +65,13 @@ export function ScheduleForm({ calls, initial, isNew, onCancel, onSave }: Schedu
         }}
       />
       <TimeFields input={input} onChange={change} />
-      <AiFields calls={calls} input={input} onChange={change} />
+      <ScheduleAiFields calls={calls} input={input} onChange={change} />
+      {isFull && <ScheduleLimit />}
       <Group gap="xs" justify="flex-end">
         <Button variant="default" onClick={onCancel}>
           {t("キャンセル")}
         </Button>
-        <Button disabled={draft === undefined} type="submit">
+        <Button disabled={draft === undefined || isFull} type="submit">
           {t("保存する")}
         </Button>
       </Group>
@@ -157,36 +165,5 @@ function TimeFields({ input: { days, lastDay, time }, onChange }: FieldsProps) {
         </fieldset>
       )}
     </>
-  );
-}
-
-function AiFields({
-  calls: { kinds, models },
-  input: { ai, kind },
-  onChange,
-}: FieldsProps & Pick<ScheduleFormProps, "calls">) {
-  // 今はこの PC にない AI を選んでいても、消さずに見せる。
-  const choices: readonly AiKind[] = kinds.includes(kind) ? kinds : [kind, ...kinds];
-  return (
-    <div className="schedule-fields">
-      <NativeSelect
-        data={choices.map((choice) => ({ label: aiLabels[choice], value: choice }))}
-        label={t("使う AI")}
-        size="xs"
-        value={kind}
-        onChange={({ currentTarget: { value } }) => {
-          const chosen = choices.find((choice) => choice === value) ?? kind;
-          onChange({ ai: toAiSettingsDraft(readAiSettings(chosen)), kind: chosen });
-        }}
-      />
-      <AiSettingsFields
-        draft={ai}
-        kind={kind}
-        models={models[kind]}
-        onDraft={(draft) => {
-          onChange({ ai: draft });
-        }}
-      />
-    </div>
   );
 }

@@ -4,8 +4,11 @@ import type { Schedule, ScheduleChange, ScheduleRun } from "#shared/schedules.ts
 import { t } from "../../../../shared/lib/i18n";
 import { ConfirmButton } from "../confirm-button";
 import { toNextLabel, toScheduleLabel } from "./schedule-labels";
+import { ScheduleLimit } from "./schedule-limit";
 
 type ScheduleListProps = {
+  /** 上限に達していて、複製できない。 */
+  readonly isFull: boolean;
   readonly onChange: (change: ScheduleChange) => void;
   readonly onDuplicate: (schedule: Schedule) => void;
   readonly onEdit: (schedule: Schedule) => void;
@@ -14,6 +17,7 @@ type ScheduleListProps = {
 };
 
 export function ScheduleList({
+  isFull,
   onChange,
   onDuplicate,
   onEdit,
@@ -21,22 +25,27 @@ export function ScheduleList({
   schedules,
 }: ScheduleListProps) {
   return (
-    <ul className="schedule-list">
-      {schedules.map((schedule) => (
-        <ScheduleItem
-          key={schedule.id}
-          runs={runs.filter((run) => run.schedule === schedule.id)}
-          schedule={schedule}
-          onChange={onChange}
-          onDuplicate={onDuplicate}
-          onEdit={onEdit}
-        />
-      ))}
-    </ul>
+    <>
+      {isFull && <ScheduleLimit />}
+      <ul className="schedule-list">
+        {schedules.map((schedule) => (
+          <ScheduleItem
+            key={schedule.id}
+            isFull={isFull}
+            runs={runs.filter((run) => run.schedule === schedule.id)}
+            schedule={schedule}
+            onChange={onChange}
+            onDuplicate={onDuplicate}
+            onEdit={onEdit}
+          />
+        ))}
+      </ul>
+    </>
   );
 }
 
 function ScheduleItem({
+  isFull,
   onChange,
   onDuplicate,
   onEdit,
@@ -76,6 +85,7 @@ function ScheduleItem({
         </Button>
         <Button
           aria-label={t("「{0}」を複製", title)}
+          disabled={isFull}
           size="compact-xs"
           variant="default"
           onClick={() => {
