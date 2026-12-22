@@ -61,6 +61,9 @@ const toMessages = (file: SyncedFileName, text: CommentLines): readonly PersonMe
   return [...threads, ...deletedThreads].flatMap((thread) => toAllPersonMessages(file, thread));
 };
 
+/** ファイルの中の、人のコメントの全部。写した先の名前を渡すと、写した先で使う値になる。 */
+export const toFileMessages = toMessages;
+
 /** before の後ろに行を足して after にすると増える、人のコメント。 */
 export const findWritten = (
   file: SyncedFileName,

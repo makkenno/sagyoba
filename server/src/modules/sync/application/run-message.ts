@@ -75,16 +75,20 @@ const changeFolder = async (
 
 type CommentChange = Extract<
   FileSyncClientMessage,
-  { readonly type: "comment" | "confirm-comments" | "restore-comments" }
+  { readonly type: "comment" | "confirm-comments" | "copy-comments" | "restore-comments" }
 >;
 
 const isCommentChange = (message: FileSyncClientMessage): message is CommentChange =>
-  ["comment", "confirm-comments", "restore-comments"].includes(message.type);
+  ["comment", "confirm-comments", "copy-comments", "restore-comments"].includes(message.type);
 
-/** コメントを足す、確かめる、元に戻す。 */
+/** コメントを足す、確かめる、写す、元に戻す。 */
 const changeComments = async (message: CommentChange, comments: Comments): Promise<void> => {
   if (message.type === "confirm-comments") {
     await comments.confirm(message.data);
+    return;
+  }
+  if (message.type === "copy-comments") {
+    await comments.copy(message.data);
     return;
   }
   // 元に戻すコメントは、人が今書いたものではないので、確かめたことにしない。

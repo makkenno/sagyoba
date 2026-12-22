@@ -46,6 +46,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 - Attach images to a comment or a chat: choose them with the button, paste them, or drop them.
 - Write a comment now and have it sent hours later, or at a time you choose. It also needs Sagyoba to be running, and is sent the next time you start it if the time has passed.
 - Search the names, the text, and the comments of all your files at once.
+- Duplicate a file. A chat is copied with what you said so far, so you can branch off from there.
 - Sort files into folders by dragging them. Links and comments still work after a file moves.
 - See which files and comments mention the file you have open.
 - Save a diagram as PNG.
@@ -115,6 +116,7 @@ npx sagyoba
 - コメントや会話に、画像を添付できます。ボタンで選ぶほか、貼り付けやドロップでも添付できます。
 - コメントを、何時間か後や、決めた日時に送れます。Sagyoba を閉じているあいだに時刻が過ぎたら、次に開いたときに送ります。
 - すべてのファイルの名前、本文、コメントを、まとめて検索できます。
+- ファイルを複製できます。AI との会話は、話した内容ごと複製して、そこから枝分かれさせられます。
 - ファイルをドラッグして、フォルダに分けられます。動かしても、リンクとコメントは切れません。
 - 開いているファイルに触れている、ほかのファイルやコメントを一覧で見られます。
 - 図を PNG で保存できます。

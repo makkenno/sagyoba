@@ -105,6 +105,7 @@ async function checkChat(page: Page, directory: string): Promise<void> {
   const started = lines.split("\n").filter((line) => line.includes('"id":"c-'));
   assert.equal(started.length, 1, "同じ会話に書き足す");
   await checkChatRename(page, directory);
+  await checkChatCopy(page, directory);
   await until("AI が待つ状態に戻る", () =>
     page.getByRole("button", { exact: true, name: "Claude が待っています" }).isVisible(),
   );
@@ -128,4 +129,21 @@ async function checkChatRename(page: Page, directory: string): Promise<void> {
   assert.match(await readChat(), /sagyoba-mode: chat/u, "名前を変えても会話のまま");
   const chat = page.getByRole("region", { exact: true, name: "設計の相談" });
   assert.equal(await chat.getByText("指示を受け取りました。").count(), 2, "話したことは残る");
+}
+
+/** 会話を複製すると、話したことも写り、確かめ直さなくても続きを話せる。元の会話は変わらない。 */
+async function checkChatCopy(page: Page, directory: string): Promise<void> {
+  const log = path.join(directory, ".sagyoba/comments/相談.md.jsonl");
+  const before = await readFile(log, "utf8");
+  await page.locator(".diagram-list-row", { has: page.locator('[data-file="相談.md"]') }).hover();
+  await page.getByRole("button", { exact: true, name: "設計の相談を複製" }).click();
+  const chat = page.getByRole("region", { exact: true, name: "設計の相談のコピー" });
+  const replies = chat.getByText("指示を受け取りました。");
+  await until("話したことも写る", async () => (await replies.count()) === 2);
+  await chat.getByRole("textbox", { name: "メッセージを書く" }).fill("枝分かれした質問");
+  await page.keyboard.press("Enter");
+  await until("複製した会話の続きを話せる", async () => (await replies.count()) === 3);
+  assert.equal(await readFile(log, "utf8"), before, "元の会話は変わらない");
+  await page.locator('.diagram-list-item[data-file="相談.md"]').click();
+  await page.getByRole("region", { exact: true, name: "設計の相談" }).waitFor();
 }

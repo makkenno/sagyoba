@@ -45,6 +45,16 @@ export function markMessagesSeen(keys: readonly string[]): void {
   if (keys.length > 0) seen.write(new Set([...seen.read(), ...keys]));
 }
 
+/** 会話を複製するとき、写した返事が新しく届いたものに見えないよう、もう見たことにする。 */
+export function markCopySeen(copyName: string, threads: readonly CommentThread[]): void {
+  markMessagesSeen(
+    threads.flatMap(({ id, messages }) => {
+      const answer = messages.findLast(({ by }) => by === "ai");
+      return answer === undefined ? [] : [toMessageKey(copyName, id, answer)];
+    }),
+  );
+}
+
 /** AI の返事を見分ける目印。返事が増えると変わる。 */
 export function toSeenKey(fileName: string, { id, messages }: CommentThread): string {
   return toMessageKey(fileName, id, messages.at(-1));

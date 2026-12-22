@@ -743,6 +743,7 @@ div.diagram-list-item {
 
 /* 図の名前に重ならないよう、日時の行の右端に置く。 */
 .diagram-list-delete.mantine-ActionIcon-root,
+.diagram-list-duplicate.mantine-ActionIcon-root,
 .diagram-list-move.mantine-ActionIcon-root,
 .diagram-list-pin.mantine-ActionIcon-root,
 .diagram-list-side.mantine-ActionIcon-root {
@@ -759,14 +760,27 @@ div.diagram-list-item {
   right: 66px;
 }
 
-/* 下に4つ並べると行の真ん中に重なり、開こうとして押してしまう。 */
+/* 下に4つ以上並べると行の真ん中に重なり、開こうとして押してしまう。 */
+.diagram-list-duplicate.mantine-ActionIcon-root,
 .diagram-list-move.mantine-ActionIcon-root {
   bottom: auto;
   top: 6px;
 }
 
-.diagram-list-row:has(.diagram-list-move) > .diagram-list-item > p:first-of-type {
+.diagram-list-row:has(.diagram-list-move) > .diagram-list-duplicate.mantine-ActionIcon-root {
+  right: 36px;
+}
+
+.diagram-list-row:has(.diagram-list-duplicate, .diagram-list-move)
+  > .diagram-list-item
+  > p:first-of-type {
   padding-right: 24px;
+}
+
+.diagram-list-row:has(.diagram-list-duplicate):has(.diagram-list-move)
+  > .diagram-list-item
+  > p:first-of-type {
+  padding-right: 54px;
 }
 
 /* 狭い画面では、左右に並べられない。 */
@@ -778,7 +792,13 @@ div.diagram-list-item {
 
 /* 名前の入力欄に重ねない。 */
 .diagram-list-row:has(input)
-  > :is(.diagram-list-delete, .diagram-list-move, .diagram-list-pin, .diagram-list-side) {
+  > :is(
+    .diagram-list-delete,
+    .diagram-list-duplicate,
+    .diagram-list-move,
+    .diagram-list-pin,
+    .diagram-list-side
+  ) {
   display: none;
 }
 
@@ -787,6 +807,7 @@ div.diagram-list-item {
   .diagram-list-row:not(:hover, :has(:focus-visible))
     > :is(
       .diagram-list-delete,
+      .diagram-list-duplicate,
       .diagram-list-move:not([aria-expanded="true"]),
       .diagram-list-pin[aria-pressed="false"],
       .diagram-list-side[aria-pressed="false"]

@@ -31,14 +31,7 @@ export function StudioPage() {
     notifications.open(place);
     panels.closeOverlay();
   };
-  useStudioStateReport({
-    commentLogs: fileSync.commentLogs,
-    diagram: activePane.filesState.selectedStudioFile,
-    file: activePane.filesState.fileSync.fileName,
-    path: activePane.filesState.fileSync.filePath,
-    isConnected: fileSync.isConnected,
-    selected: activePane.selected,
-  });
+  useActivePaneReport(fileSync, activePane);
   useHistoryShortcuts({
     onRedo: activePane.history.redoAndClearSelection,
     onUndo: activePane.history.undoAndClearSelection,
@@ -72,6 +65,10 @@ export function StudioPage() {
             void filesState.createFlowchartDiagram(input, folder);
             panels.closeOverlay();
           }}
+          onDuplicateFile={(id) => {
+            void filesState.duplicateFile(id);
+            panels.closeOverlay();
+          }}
           onImportFile={filesState.importMermaidDiagram}
           onDeleteFile={(id) => void filesState.deleteFile(id)}
           onOpenThread={openThread}
@@ -90,4 +87,19 @@ export function StudioPage() {
       }
     />
   );
+}
+
+/** 左右のうち、最後に触ったほうの様子を AI に知らせる。 */
+function useActivePaneReport(
+  { commentLogs, isConnected }: ReturnType<typeof useStudioFiles>["fileSync"],
+  { filesState: { fileSync, selectedStudioFile }, selected }: ReturnType<typeof useStudioPane>,
+): void {
+  useStudioStateReport({
+    commentLogs,
+    diagram: selectedStudioFile,
+    file: fileSync.fileName,
+    path: fileSync.filePath,
+    isConnected,
+    selected,
+  });
 }

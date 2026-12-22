@@ -61,10 +61,11 @@ export function useStudioFiles() {
 
   const { deletedFileNames, ...deletionActions } = deletion;
   const creation = createFileCreation({
+    controller: syncSession.controller,
     deletedFileNames,
     onCreated: showNewFile,
     repository: fileRepository,
-    session,
+    studioFiles,
   });
 
   const selectFile = createFileSelector({

@@ -21,6 +21,7 @@ type FilesPanelProps = Pick<ComponentProps<typeof FileDialogs>, "onCreateFile" |
   readonly header: ReactNode;
   readonly studioFiles: readonly StudioFileSummary[];
   readonly onDeleteFile: (id: string) => void;
+  readonly onDuplicateFile: (id: string) => void;
   /** 検索で見つかったコメントの会話を開く。 */
   readonly onOpenThread: ComponentProps<typeof SearchableFileList>["onOpenThread"];
   readonly onRenameFile: (id: string, title: string) => void;
@@ -40,12 +41,8 @@ export function FilesPanel({
   header,
   onCreateFile,
   onImportFile,
-  onDeleteFile,
-  onOpenThread,
-  onRenameFile,
-  onSelectFile,
-  selectedStudioFileId,
   side,
+  ...list
 }: FilesPanelProps) {
   const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<OpenedDialog>();
@@ -89,17 +86,13 @@ export function FilesPanel({
 
       <div className="diagrams-panel-list">
         <SearchableFileList
+          {...list}
           commentLogs={fileSync.commentLogs}
           folders={panelFolders.list}
           query={query}
           receivedFiles={fileSync.receivedFiles}
-          selectedStudioFileId={selectedStudioFileId}
           sideDocumentId={side.document?.id}
           studioFiles={studioFiles}
-          onDeleteFile={onDeleteFile}
-          onOpenThread={onOpenThread}
-          onRenameFile={onRenameFile}
-          onSelectFile={onSelectFile}
           onToggleSide={side.toggle}
         />
         <UnreadableFileList files={fileSync.unreadableFiles} />

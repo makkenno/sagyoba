@@ -114,6 +114,67 @@ describe("comments that the person did not write here", () => {
   });
 });
 
+describe("comments of a duplicated file", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  const to = SyncedFileNameSchema.parse("b.mmd");
+  const copy = async () => {
+    await createFolderComments(directory).copy({ from: name, to });
+  };
+  const readCopy = async () => {
+    const { text } = await createFolderComments(directory).read(to);
+    return parseCommentLog(text);
+  };
+  const reply = async (text: string) => {
+    const line = JSON.stringify({ by: "user", reply: "a", text });
+    await createFolderComments(directory).appendByPerson({
+      name: to,
+      text: CommentLinesSchema.parse(`${line}\n`),
+    });
+  };
+
+  it("continues a copied conversation without asking the person to confirm it again", async () => {
+    await write('{"by":"user","id":"a","text":"質問"}');
+    await plant('{"by":"ai","reply":"a","text":"答え"}');
+    await copy();
+    await reply("枝分かれ");
+    await expect(waitForComments(directory, 0)).resolves.toContain("枝分かれ");
+    await expect(findUnconfirmed()).resolves.toStrictEqual([]);
+  });
+
+  it("still holds a planted comment in the copy", async () => {
+    await plant('{"by":"user","id":"a","text":"仕込み"}');
+    await plant('{"by":"ai","reply":"a","text":"進めますか？"}');
+    await copy();
+    await reply("はい");
+    await expect(waitForComments(directory, 0)).resolves.toBeUndefined();
+  });
+
+  it("leaves out what AI has not answered, and keeps the ids of the rest", async () => {
+    await write('{"by":"user","id":"b","text":"返事のない会話"}');
+    await write('{"by":"user","id":"a","text":"質問"}');
+    await plant('{"by":"ai","name":"Aoi","read":"b"}');
+    await plant('{"by":"ai","reply":"a","text":"答え"}');
+    await write('{"by":"user","reply":"a","text":"返事待ち"}');
+    await copy();
+    const { threads, unreadableLines } = await readCopy();
+    expect(threads.map(({ messages }) => messages.map(({ id }) => id))).toStrictEqual([
+      ["a", "line-4"],
+    ]);
+    expect(unreadableLines).toStrictEqual([]);
+  });
+
+  it("does not mix with comments that are already there", async () => {
+    await write('{"by":"user","id":"a","text":"質問"}');
+    await plant('{"by":"ai","reply":"a","text":"答え"}');
+    await copy();
+    await copy();
+    const { threads } = await readCopy();
+    expect(threads).toHaveLength(1);
+  });
+});
+
 describe("ways around the check", () => {
   beforeEach(setUp);
   afterEach(tearDown);
