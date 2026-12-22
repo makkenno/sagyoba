@@ -29,7 +29,7 @@ export function NodeGroupMoveControls({ move }: { readonly move: NodeGroupMove }
               </ActionIcon>
             </Tooltip>
           </Menu.Target>
-          <Menu.Dropdown aria-label={t("移す先のグループ")}>
+          <Menu.Dropdown aria-label={t("移動先のグループ")}>
             <GroupMenuItems move={move} />
           </Menu.Dropdown>
         </Menu>
@@ -50,11 +50,11 @@ export function NodeGroupMoveControls({ move }: { readonly move: NodeGroupMove }
   );
 }
 
-/** 移す先のグループを、入れ子が分かるように並べる。 */
+/** 移動先のグループを、入れ子が分かるように並べる。 */
 export function GroupMenuItems({ move }: { readonly move: NodeGroupMove }) {
   return (
     <>
-      <Menu.Label>{t("移す先のグループ")}</Menu.Label>
+      <Menu.Label>{t("移動先のグループ")}</Menu.Label>
       {move.groupItems.map((item) => (
         <Menu.Item
           key={item.group.id}

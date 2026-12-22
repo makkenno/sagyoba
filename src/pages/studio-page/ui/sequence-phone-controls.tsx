@@ -148,7 +148,7 @@ export function SequencePhoneConnectBar({ onCancel }: { readonly onCancel: () =>
       role="toolbar"
     >
       <output className="phone-connect-guide">
-        {t("相手の参加者を押してください。同じ参加者を押すと、自分あてになります")}
+        {t("相手の参加者を選んでください。同じ参加者を選ぶと、自分へのメッセージになります")}
       </output>
       <PhoneBarButton icon={<X size={20} />} label={t("やめる")} onClick={onCancel} />
     </div>

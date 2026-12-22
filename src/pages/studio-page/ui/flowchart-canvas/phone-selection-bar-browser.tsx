@@ -87,7 +87,7 @@ it("connects the pressed node to the node pressed next", async () => {
   await renderPhone(true);
   await userEvent.click(findElement('.react-flow__node[data-id="node_1"]'));
   await page.getByRole("button", { name: "つなぐ", exact: true }).click();
-  await expect.element(page.getByText("つなぐ相手のノードを押してください")).toBeVisible();
+  await expect.element(page.getByText("接続先のノードを選んでください")).toBeVisible();
   await userEvent.click(findElement('.react-flow__node[data-id="node_1"]'));
   expect(onConnect).not.toHaveBeenCalled();
   await userEvent.click(findElement('.react-flow__node[data-id="node_4"]'));

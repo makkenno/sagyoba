@@ -32,8 +32,8 @@ export function SequenceExtensionContent({
     <Stack gap="xs">
       <MultiSelect
         data={messageOptions}
-        label={t("囲うメッセージ")}
-        placeholder={t("ブロックに含めるメッセージを選択")}
+        label={t("枠に含めるメッセージ")}
+        placeholder={t("枠に含めるメッセージを選択")}
         searchable
         value={[...memberMessageIds]}
         onChange={(coveredMessageIds) => {
@@ -86,7 +86,7 @@ function getBranchLabelInputLabel(kind: SequenceExtensionKind): string | undefin
   }
 
   if (kind === "critical") {
-    return t("option 名");
+    return t("選択肢の名前");
   }
 
   return undefined;
@@ -103,7 +103,7 @@ function SequenceNotePlacementField({
     <Select
       allowDeselect={false}
       data={notePlacementOptions}
-      label={t("Note の位置")}
+      label={t("ノートの位置")}
       value={extension.notePlacement ?? "over"}
       onChange={(value) => {
         const notePlacement = toSequenceNotePlacement(value);

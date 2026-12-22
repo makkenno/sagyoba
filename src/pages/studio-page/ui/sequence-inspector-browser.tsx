@@ -130,7 +130,7 @@ it("adds and removes the time a participant is working", async () => {
   await userEvent.click(at(".sequence-participant-node-top", 1));
   await edit();
   await panel.getByRole("button", { name: "処理中の期間を追加" }).click();
-  await panel.getByRole("combobox", { name: "囲うメッセージ" }).click();
+  await panel.getByRole("combobox", { name: "枠に含めるメッセージ" }).click();
   await page.getByRole("option", { name: "1. リクエスト" }).click();
   await expect.poll(() => document.querySelectorAll(".sequence-activation").length).toBe(1);
   await panel.getByRole("button", { name: "処理中の期間を削除" }).click();
