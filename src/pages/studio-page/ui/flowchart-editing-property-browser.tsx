@@ -96,7 +96,9 @@ const uiActionArbitrary = oneof(
   },
   { arbitrary: action("boxSelect", constant(0), [], selectAllWithRectangle), weight: 1 },
   {
-    arbitrary: action("deleteKey", constantFrom("Backspace", "Delete"), [], pressCanvasKey),
+    arbitrary: action("deleteKey", constantFrom("Backspace", "Delete"), [], (_, key) =>
+      pressCanvasKey(key),
+    ),
     weight: 3,
   },
   {

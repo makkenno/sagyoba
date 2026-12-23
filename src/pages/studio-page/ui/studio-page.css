@@ -32,6 +32,14 @@
   overflow: hidden;
 }
 
+/*
+ * 押せないボタンの上でマウスを離すと、ブラウザは mouseup を送らず、ドラッグが終わらない。
+ * マウスを押している間は、押せないボタンを通り抜けて、後ろの要素に届くようにする。
+ */
+body:active button:disabled {
+  pointer-events: none;
+}
+
 [data-mantine-color-scheme="dark"] .app-shell {
   --app-accent: #2dd4bf;
   --app-bg: #111827;
