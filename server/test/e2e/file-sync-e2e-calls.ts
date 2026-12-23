@@ -48,6 +48,7 @@ export async function checkCalls(
   await page.getByRole("textbox", { name: "AI への指示" }).fill("結論から書く");
   await status("保存する").click();
   await until("指示が保存される", () => status("保存する").isDisabled());
+  await page.getByRole("combobox", { name: "同時に呼べる AI の数" }).selectOption("1");
   await page.keyboard.press("Escape");
   await status("AI を接続").click();
   const chosen = await realpath(directory);
@@ -59,6 +60,11 @@ export async function checkCalls(
   await status("許可する").click();
   await status("Claude を呼ぶ").click();
   await until("呼んだ AI が待つ", () => status("Claude が待っています").isVisible());
+  await until("上限に達した理由が出る", () =>
+    page.getByText("上限（1）に達しています").isVisible(),
+  );
+  assert.ok(await status("Claude を呼ぶ").isDisabled(), "上限に達したら、呼べない");
+  await shoot(page, "call-limit");
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { exact: true, name: "コメント" }).first().click();

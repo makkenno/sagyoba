@@ -1,7 +1,7 @@
 /** 同期のサーバー（server）とブラウザのあいだで、.mmd と .md と .html のファイルを同期する決まり。 */
 import { z } from "zod";
 import { AiActivitySchema } from "./ai-activity.ts";
-import { AiKindSchema, AiModelChoiceSchema, AiSettingsSchema } from "./ai-settings.ts";
+import { AiCallsSchema, AiLimitChangeSchema, AiRequestSchema } from "./ai-calls.ts";
 import {
   CommentImageSchema,
   ImageSaveResultSchema,
@@ -73,7 +73,6 @@ const AiPresenceSchema = z
   .readonly();
 export type AiPresence = z.infer<typeof AiPresenceSchema>;
 
-const AiRequestSchema = z.object({ kind: AiKindSchema, settings: AiSettingsSchema }).readonly();
 export type AiRequest = z.infer<typeof AiRequestSchema>;
 
 /** AI を動かすフォルダを選ぶ、許可する、許可を取り消す。選ぶときは、人が入力した場所のまま送る。 */
@@ -83,32 +82,6 @@ const AiFolderChangeSchema = z.discriminatedUnion("action", [
 ]);
 export type AiFolderChange = z.infer<typeof AiFolderChangeSchema>;
 
-const AiCallsSchema = z
-  .object({
-    /** AI を確認なしで動かしてよいと、使う人が許可したフォルダ。 */
-    allowedFolders: z.array(FolderPathSchema).readonly(),
-    /** 次に呼ぶ AI を動かすフォルダ。 */
-    folder: FolderPathSchema,
-    /** この PC に入っている AI。 */
-    kinds: z.array(AiKindSchema).readonly(),
-    /** 最後に入力されたが、見つからなかったフォルダ。 */
-    missingFolder: TypedFolderSchema.optional(),
-    /** 選べるモデルの候補。ここにない名前も使える。 */
-    models: z
-      .object({
-        claude: z.array(AiModelChoiceSchema).readonly(),
-        codex: z.array(AiModelChoiceSchema).readonly(),
-        gemini: z.array(AiModelChoiceSchema).readonly(),
-      })
-      .readonly(),
-    /** 画面から呼んで、今いる AI の名前。 */
-    names: z.array(AiNameSchema).readonly(),
-    /** 画面から呼んで、今いる AI の設定。 */
-    settings: z
-      .array(z.object({ name: AiNameSchema, settings: AiSettingsSchema }).readonly())
-      .readonly(),
-  })
-  .readonly();
 export type AiCalls = z.infer<typeof AiCallsSchema>;
 
 const aiConnectionFields = {
@@ -170,6 +143,8 @@ const NamedFileSchema = z.object({ name: SyncedFileNameSchema }).readonly();
 /** ブラウザからサーバーへの知らせ。 */
 const FileSyncClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ data: AiFolderChangeSchema, type: z.literal("ai-folder") }).readonly(),
+  /** 画面から同時に呼べる AI の数を変える。 */
+  z.object({ data: AiLimitChangeSchema, type: z.literal("ai-call-limit") }).readonly(),
   /** コメントのたびに AI へ渡す指示を変える。 */
   z
     .object({

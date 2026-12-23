@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, realpath, rm, stat, writeFile } from "node:fs/promises"
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { AiCallLimitSchema } from "#shared/ai-settings.ts";
 import { parseCommentLog } from "#shared/comment-log.ts";
 import {
   AiEffortSchema,
@@ -282,6 +283,40 @@ describe("calling AI, when things change", () => {
     await running;
     await expect(readAnswer("a")).resolves.toContain("途中で止められた");
     await expect(calls.read()).resolves.toMatchObject({ names: [] });
+  });
+});
+
+describe("calling AI, up to the limit", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("calls up to four AI until the person chooses another number", async () => {
+    await expect(calls.read()).resolves.toMatchObject({ limit: 4 });
+    await calls.changeLimit(AiCallLimitSchema.parse(6));
+    // 別のフォルダを開いた Sagyoba でも、同じ数になる。
+    const other = createWorkspace(root, () => {});
+    await expect(other.calls.read()).resolves.toMatchObject({ limit: 6 });
+    await writeFile(path.join(root, "config/ai-call-limit.json"), '{"limit":100}');
+    await expect(calls.read()).resolves.toMatchObject({ limit: 4 });
+  });
+
+  it("does not call more AI than the limit, and keeps the running ones when it is lowered", async () => {
+    await allow(root);
+    await calls.changeLimit(AiCallLimitSchema.parse(2));
+    const first = [1, 2].map(async () => {
+      await calls.call({ kind: "claude", settings: {} });
+    });
+    running = Promise.all(first).then(() => {});
+    await eventually(async () => {
+      const { names } = await calls.read();
+      expect(names).toHaveLength(2);
+    });
+    // 上限に達していれば、待たずに終わる。
+    await calls.call({ kind: "claude", settings: {} });
+    await calls.changeLimit(AiCallLimitSchema.parse(1));
+    await calls.call({ kind: "claude", settings: {} });
+    const { names } = await calls.read();
+    expect(names).toHaveLength(2);
   });
 });
 

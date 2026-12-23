@@ -1,5 +1,5 @@
 import type { AiActivity } from "#shared/ai-activity.ts";
-import type { AiKind, AiSettings } from "#shared/ai-settings.ts";
+import type { AiCallLimit, AiKind, AiSettings } from "#shared/ai-settings.ts";
 import type { AiCalls } from "#shared/sync-protocol.ts";
 import type { AiInstructions, FolderPath, TypedFolder } from "#shared/values.ts";
 import type { AiPrompt, AiRun, AiSession } from "../domain/ai-run.ts";
@@ -34,6 +34,12 @@ export interface AiFolders {
   /** 選んだフォルダ。選んでいなければ、Sagyoba を起動したフォルダ。 */
   readonly readChosen: () => Promise<FolderPath>;
   readonly revoke: (folder: FolderPath) => Promise<void>;
+}
+
+/** 画面から同時に呼べる AI の数。この PC の、どのフォルダでも同じ。 */
+export interface CallLimitStore {
+  readonly read: () => Promise<AiCallLimit>;
+  readonly write: (limit: AiCallLimit) => Promise<void>;
 }
 
 /** コメントのたびに AI へ渡す指示。図のフォルダごとに覚える。 */

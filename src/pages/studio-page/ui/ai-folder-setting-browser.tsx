@@ -2,6 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { createRoot } from "react-dom/client";
 import { expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser/context";
+import { AiCallLimitSchema, defaultAiCallLimit, type AiCallLimit } from "#shared/ai-settings.ts";
 import type { AiCalls, AiFolderChange } from "#shared/sync-protocol.ts";
 import type { AiInstructions } from "#shared/values.ts";
 import { AiInstructionsSchema, FolderPathSchema, TypedFolderSchema } from "#shared/values.ts";
@@ -18,6 +19,7 @@ async function openSettings(
   calls: Partial<AiCalls>,
   onChangeInstructions: (instructions: AiInstructions) => void = () => {},
   onChangeTrash: (change: TrashChange) => void = () => {},
+  onChangeLimit: (limit: AiCallLimit) => void = () => {},
 ) {
   const onChangeFolder = vi.fn<(change: AiFolderChange) => void>();
   const container = document.createElement("div");
@@ -35,6 +37,7 @@ async function openSettings(
             allowedFolders: [],
             folder: work,
             kinds: ["claude"],
+            limit: defaultAiCallLimit,
             models: { claude: [], codex: [], gemini: [] },
             names: [],
             settings: [],
@@ -43,6 +46,7 @@ async function openSettings(
           instructions: AiInstructionsSchema.parse("短く"),
           onChangeFolder,
           onChangeInstructions,
+          onChangeLimit,
           onChangeTrash,
         }}
       />
@@ -66,6 +70,15 @@ it("changes the folder where AI runs, and revokes an allowed folder", async () =
   expect(onChangeFolder).toHaveBeenLastCalledWith({ action: "choose", folder: "/other" });
   await page.getByRole("button", { name: "/other の許可を取り消す" }).click();
   expect(onChangeFolder).toHaveBeenLastCalledWith({ action: "revoke", folder: "/other" });
+});
+
+it("changes how many AI can be called at the same time", async () => {
+  const onChangeLimit = vi.fn<(limit: AiCallLimit) => void>();
+  await openSettings({ limit: AiCallLimitSchema.parse(3) }, undefined, undefined, onChangeLimit);
+  const input = page.getByRole("combobox", { name: "同時に呼べる AI の数" });
+  await expect.element(input).toHaveValue("3");
+  await input.selectOptions("8");
+  expect(onChangeLimit.mock.calls).toEqual([[8]]);
 });
 
 it("stays open while typing, even if the keyboard pushes the button off the screen", async () => {
