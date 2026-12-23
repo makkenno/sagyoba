@@ -19,7 +19,7 @@ import type { ScheduleChange } from "#shared/schedules.ts";
 import type { ConfirmedThread } from "#shared/unconfirmed-thread.ts";
 import type { TrashChange } from "#shared/trash.ts";
 import { receiveTrashStatus } from "./trash-status";
-import { createImageExchange } from "./image-exchange";
+import { createExchanges } from "./exchanges";
 import { readSyncKey } from "./sync-key-storage";
 import { toSyncSubprotocol } from "#shared/values.ts";
 import type {
@@ -46,13 +46,13 @@ type FileSyncHandlers = {
 
 const reconnectMilliseconds = 1000;
 let currentSocket: WebSocket | undefined;
-const images = createImageExchange({
-  sendRead: (name) => sendMessage({ data: { name }, type: "read-image" }),
-  sendSave: (image) => sendMessage({ data: image, type: "save-image" }),
-});
+const { images, steps } = createExchanges(sendMessage);
 
 /** コメントに添えた画像を読む、保存する。 */
 export const { load: loadImage, save: saveImage } = images;
+
+/** AI がコメントに応えるまでにしたことを読む。 */
+export const { load: loadSteps } = steps;
 
 /**
  * 同期のサーバーにつなぐ。切れたら、つながるまで試し続ける。返した関数で切る。
@@ -69,6 +69,7 @@ export function connectFileSync(handlers: FileSyncHandlers): () => void {
     if (message === undefined) return;
     if (message.type === "image") images.receive(message.data);
     else if (message.type === "image-saved") images.finishSaving(message.data);
+    else if (message.type === "steps") steps.receive(message.data.id, message.data.steps);
     else if (message.type === "trash") receiveTrashStatus(message.data);
     else if (message.type === "layout") handlers.onLayout(message.data);
     else if (message.type === "folder-failed") handlers.onFolderFailed(message.data);
@@ -104,7 +105,7 @@ export function connectFileSync(handlers: FileSyncHandlers): () => void {
 function receive(
   message: Exclude<
     FileSyncServerMessage,
-    { readonly type: "folder-failed" | "image" | "image-saved" | "layout" | "trash" }
+    { readonly type: "folder-failed" | "image" | "image-saved" | "layout" | "steps" | "trash" }
   >,
   handlers: FileSyncHandlers,
 ): void {
@@ -150,6 +151,7 @@ function sendMessage(message: FileSyncClientMessage): boolean {
 function sendHello(): void {
   sendMessage({ type: "hello" });
   images.reconnect();
+  steps.reconnect();
 }
 
 export function sendFileWrite(request: FileWriteRequest): void {

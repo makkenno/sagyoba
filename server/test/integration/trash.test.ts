@@ -183,3 +183,35 @@ describe("the images of comments", () => {
     expect(errors).not.toHaveLength(0);
   });
 });
+
+const toAnswer = (id: string, steps: string) =>
+  `${toLine({ by: "ai", id, text: "はい" })}${toLine({ by: "ai", count: 1, of: id, steps })}`;
+
+const addSteps = async (...ids: readonly string[]) => {
+  await mkdir(at("steps"), { recursive: true });
+  await Promise.all(
+    ids.map(async (id) => {
+      await writeFile(at("steps", `${id}.json`), "[]");
+    }),
+  );
+};
+
+describe("the steps of answers", () => {
+  useTemporaryFolders();
+
+  it("removes only the old steps whose answer is gone", async () => {
+    const trash = await open();
+    await addSteps("shown", "deleted", "trashed");
+    await writeFile(
+      at("comments", "a.md.jsonl"),
+      `${toAnswer("c-1", "shown")}${toAnswer("c-2", "deleted")}${toLine({ by: "user", delete: "c-2" })}`,
+    );
+    await writeFile(at("trash", `${toStamp(0)}-b.md.jsonl`), toAnswer("c-3", "trashed"));
+    await sweepAfter(trash, 29);
+    await expect(readdir(at("steps"))).resolves.toHaveLength(3);
+    await trash.change({ action: "empty" });
+    await expect(readdir(at("steps"))).resolves.toStrictEqual(["deleted.json", "shown.json"]);
+    await sweepAfter(trash, 2);
+    await expect(readdir(at("steps"))).resolves.toStrictEqual(["shown.json"]);
+  });
+});

@@ -443,6 +443,50 @@
   font-weight: 600;
 }
 
+.answer-steps {
+  color: var(--app-text-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.answer-steps summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.answer-steps p {
+  margin: 4px 0 0;
+}
+
+.answer-steps ol {
+  border-left: 2px solid var(--mantine-color-default-border);
+  list-style: none;
+  margin: 4px 0 0;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 0 0 0 8px;
+}
+
+.answer-steps li {
+  display: flex;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  padding: 2px 0;
+}
+
+.answer-steps li > span {
+  min-width: 0;
+}
+
+.answer-steps li[data-action="say"] > span {
+  color: var(--mantine-color-text);
+}
+
+.answer-steps time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
 .comment-reactions {
   align-items: center;
   display: flex;

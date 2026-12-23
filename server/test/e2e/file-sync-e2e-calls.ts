@@ -73,6 +73,14 @@ export async function checkCalls(
   await until("呼んだ AI が返事をする", () =>
     page.getByText("指示を受け取りました。").first().isVisible(),
   );
+  const steps = page.locator(".answer-steps").first();
+  await steps.getByText("対応の工程（1件）").click();
+  await until("返事の後で、AI がしたことを見返せる", () =>
+    steps.getByText("ファイルを読んでいます: 設計.md").isVisible(),
+  );
+  await shoot(page, "answer-steps");
+  await steps.getByText("対応の工程（1件）").click();
+  await until("工程をたためる", async () => !(await steps.getByRole("list").isVisible()));
 
   await page.keyboard.press("Escape");
   await checkChat(page, directory);

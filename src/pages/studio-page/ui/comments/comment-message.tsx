@@ -5,6 +5,7 @@ import type { CommentMessage } from "#shared/comment-log.ts";
 import type { AiName } from "#shared/values.ts";
 import { toShortText } from "../../model/comments/comment-images";
 import { toUpdatedAtLabel } from "../../model/updated-at-label";
+import { AnswerSteps } from "./answer-steps";
 import { toAuthorName } from "./author-name";
 import { CommentReactions } from "./comment-reactions";
 import { CommentText } from "./comment-text";
@@ -28,7 +29,7 @@ export function CommentMessageView({
   onDelete,
   onReact,
 }: CommentMessageViewProps) {
-  const { at, by, text } = message;
+  const { at, by, steps, text } = message;
   return (
     <li className="comment-message" data-by={by}>
       <div className="comment-message-author">
@@ -51,6 +52,7 @@ export function CommentMessageView({
         )}
       </div>
       <CommentText aiNames={aiNames} text={text} />
+      {steps !== undefined && <AnswerSteps steps={steps} />}
       <CommentReactions canSend={canSend} message={message} onReact={onReact} />
     </li>
   );

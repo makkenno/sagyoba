@@ -891,5 +891,9 @@
   "フォルダの名前": "Folder name",
   "新しいフォルダ": "New folder",
   "この名前はフォルダに使えません。": "This name cannot be used for a folder.",
+  "対応の工程（{0}件）": "Steps of this answer ({0})",
+  "対応の工程": "Steps of this answer",
+  "読み込んでいます": "Loading",
+  "工程の記録が見つかりません。": "The record of the steps was not found.",
   "候補「{0}」を入れる": "Use the suggestion “{0}”"
 }

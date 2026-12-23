@@ -13,6 +13,7 @@ import {
   ReadLineSchema,
   ReplyLineSchema,
   ResolutionLineSchema,
+  StepsLineSchema,
   ThreadLineSchema,
   type CommentedLinkSchema,
   type CommentTargetSchema,
@@ -28,6 +29,8 @@ import {
   type CommentText,
   type Emoji,
   type LineNumber,
+  type StepCount,
+  type StepsId,
   type Suggestion,
   type WrittenAt,
 } from "./values.ts";
@@ -51,17 +54,22 @@ export type CommentClaim = { readonly at: WrittenAt | undefined; readonly name: 
 /** 担当の AI が止まっても、ほかの AI が引き継げるようになるまでの時間。 */
 const claimMilliseconds = 10 * 60 * 1000;
 
+/** AI がその返事までにしたこと。中身は、見るときに読む。 */
+export type CommentSteps = { readonly count: StepCount; readonly id: StepsId };
+
 type WrittenMessage = {
   readonly at: WrittenAt | undefined;
   readonly id: CommentId;
   readonly reactions: readonly CommentReaction[];
+  /** 画面から呼んだ AI の返事だけにある。 */
+  readonly steps?: CommentSteps;
   /** 人の次の一言の候補。使うのは、AI が書いたものだけ。 */
   readonly suggestion: Suggestion | undefined;
   readonly text: CommentText;
 };
 
 /** 行に書いてあった発言。 */
-export type WrittenComment = CommentAuthor & Omit<WrittenMessage, "reactions">;
+export type WrittenComment = CommentAuthor & Omit<WrittenMessage, "reactions" | "steps">;
 
 /** 会話の中の1件。AI が読んだかどうかがあるのは、人が書いたものだけ。 */
 export type CommentMessage =
@@ -114,6 +122,7 @@ function applyLine(reading: Reading, json: unknown, lineNumber: LineNumber): boo
   const { data: line } = LineSchema.safeParse(json);
   if (line === undefined) return false;
   if (("delete" in line || "restore" in line) && applyDeletion(reading, line)) return true;
+  if ("steps" in line && applySteps(reading, line)) return true;
   return applyMark(reading, line) || applyWritten(reading, line, lineNumber);
 }
 
@@ -188,6 +197,15 @@ function markReadByAi(thread: ReadingThread): void {
   thread.unread.length = 0;
 }
 
+/** AI がしたことの行を重ねる。ないコメントを指す行なら false。 */
+function applySteps({ messages }: Reading, line: object): boolean {
+  const { data } = StepsLineSchema.safeParse(line);
+  const found = data === undefined ? undefined : messages.get(data.of);
+  if (data === undefined || found === undefined) return false;
+  found.message.steps = { count: data.count, id: data.steps };
+  return true;
+}
+
 /** 発言か、解決の行を重ねる。 */
 function applyWritten(reading: Reading, line: object, lineNumber: LineNumber): boolean {
   if ("resolve" in line || "reopen" in line) return applyResolution(reading, line);
@@ -249,6 +267,7 @@ function toMessage(
   return {
     isReadByAi: false,
     reactions: new Map(),
+    steps: undefined,
     written: { ...toAuthor(line), at, id, suggestion, text },
   };
 }

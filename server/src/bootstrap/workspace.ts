@@ -6,8 +6,9 @@ import { systemLanguage } from "../adapters/system-language.ts";
 import { createAiFolders } from "../modules/ai-calls/infrastructure/ai-folders.ts";
 import { createInstructionsStore } from "../modules/ai-calls/infrastructure/ai-instructions.ts";
 import { createAiRunner } from "../modules/ai-calls/infrastructure/ai-runner.ts";
+import { createStepsStore } from "../modules/ai-calls/infrastructure/steps-store.ts";
 import { createAiCalls } from "../modules/ai-calls/public.ts";
-import type { AiCalls, InstructionsStore } from "../modules/ai-calls/public.ts";
+import type { AiCalls, InstructionsStore, StepsStore } from "../modules/ai-calls/public.ts";
 import { createAnswerRepository } from "../modules/answers/infrastructure/answer-repository.ts";
 import { createAnswers } from "../modules/answers/public.ts";
 import type { SavedAnswers } from "../modules/answers/public.ts";
@@ -47,6 +48,7 @@ interface Workspace {
   /** 内部のフォルダと、AI が読む説明を用意する。 */
   readonly prepare: (aiGuide: DocumentText) => Promise<void>;
   readonly schedules: Schedules;
+  readonly steps: StepsStore;
   readonly trash: Trash;
 }
 
@@ -75,6 +77,7 @@ export const createWorkspace = (
   const commentRepository = createCommentRepository(directory);
   const delayedCommentRepository = createDelayedCommentRepository(directory);
   const instructions = createInstructionsStore(directory);
+  const steps = createStepsStore(directory);
   const comments = createComments({
     clock: systemClock,
     confirmed: createConfirmedMessages(directory),
@@ -100,7 +103,7 @@ export const createWorkspace = (
   };
   return {
     answers: createAnswers({ repository: answerRepository, runInOrder }),
-    calls: createAiCalls({ ...ai, comments, instructions }),
+    calls: createAiCalls({ ...ai, comments, instructions, steps }),
     comments,
     delayedComments: createDelayedComments({
       clock: systemClock,
@@ -124,6 +127,7 @@ export const createWorkspace = (
       files,
       repository: createScheduleRepository(directory),
     }),
+    steps,
     trash: createTrash({
       clock: systemClock,
       keep: createTrashKeepStore(),

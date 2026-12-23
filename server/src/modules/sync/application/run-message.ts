@@ -4,10 +4,11 @@ import type {
   FileSyncClientMessage,
   FileSyncServerMessage,
 } from "#shared/sync-protocol.ts";
+import type { LoadedSteps } from "#shared/ai-activity.ts";
 import type { FolderChange } from "#shared/folders.ts";
 import { WriteFailureSchema } from "#shared/values.ts";
-import type { FolderKey, FolderPath } from "#shared/values.ts";
-import type { AiCalls, InstructionsStore } from "../../ai-calls/public.ts";
+import type { FolderKey, FolderPath, StepsId } from "#shared/values.ts";
+import type { AiCalls, InstructionsStore, StepsStore } from "../../ai-calls/public.ts";
 import type { SavedAnswers } from "../../answers/public.ts";
 import type { Comments } from "../../comments/public.ts";
 import type { DelayedComments } from "../../delayed-comments/public.ts";
@@ -27,6 +28,7 @@ export interface MessageSource {
   readonly images: SavedImages;
   readonly instructions: InstructionsStore;
   readonly schedules: Schedules;
+  readonly steps: StepsStore;
   readonly trash: Trash;
 }
 
@@ -111,6 +113,15 @@ const runImageRequest = async (
     ? { data: await images.save(message.data), type: "image-saved" }
     : { data: await images.read(message.data.name), type: "image" };
 
+/** 読めなくても、画面が待ち続けないよう、返事をする。 */
+const readSteps = async (id: StepsId, store: StepsStore): Promise<LoadedSteps> => {
+  try {
+    return { id, steps: await store.read(id) };
+  } catch {
+    return { id };
+  }
+};
+
 /** 図のフォルダの中のフォルダを変える。できなければ、画面で知らせられるよう、理由を返す。 */
 const changeFolderTree = async (
   change: FolderChange,
@@ -129,7 +140,9 @@ const changeFolderTree = async (
 const runTask = async (
   message: Exclude<
     FileSyncClientMessage,
-    CommentChange | ImageRequest | { readonly type: "folder" | "hello" | "trash" | "write" }
+    | CommentChange
+    | ImageRequest
+    | { readonly type: "folder" | "hello" | "read-steps" | "trash" | "write" }
   >,
   { answers, calls, delayedComments, files, instructions, schedules }: MessageSource,
 ): Promise<void> => {
@@ -202,6 +215,9 @@ export const runMessage = async (
   }
   if (message.type === "trash") {
     return { data: await source.trash.change(message.data), type: "trash" };
+  }
+  if (message.type === "read-steps") {
+    return { data: await readSteps(message.data.id, source.steps), type: "steps" };
   }
   if (isImageRequest(message)) {
     return await runImageRequest(message, source.images);

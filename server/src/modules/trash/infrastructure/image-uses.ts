@@ -6,12 +6,14 @@ import { CommentLinesSchema } from "#shared/values.ts";
 import { readFolderText } from "../../../adapters/read-text.ts";
 import { listStoredFiles } from "./stored-files.ts";
 
-/** コメントのファイルの、消していないコメントの文。読めない行は、使っているかもしれないので残す。 */
+/** コメントのファイルの、消していないコメントの文と、AI がしたことの ID。読めない行は、使っているかもしれないので残す。 */
 const toShownComments = (text: string): string => {
   const { threads, unreadableLines } = parseCommentLog(CommentLinesSchema.parse(text));
   const lines = text.split("\n");
   return [
-    ...threads.flatMap(({ messages }) => messages.map((message) => message.text)),
+    ...threads.flatMap(({ messages }) =>
+      messages.flatMap(({ steps, text: words }) => [words, steps?.id ?? ""]),
+    ),
     ...unreadableLines.map((line) => lines[line - 1] ?? ""),
   ].join("\n");
 };

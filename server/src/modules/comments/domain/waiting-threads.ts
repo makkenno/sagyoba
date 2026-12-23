@@ -150,6 +150,20 @@ export const withAddedMessages = (
   return { ...known, allMessages: thread.allMessages, messages };
 };
 
+/** 渡した会話に、name が最後に書いた返事。リアクションだけで応えていれば、応えた人の言葉。 */
+export const findAnswer = (
+  known: WaitingThread,
+  text: CommentLines,
+  name: AiName,
+): CommentId | undefined => {
+  const thread = parseCommentLog(text).threads.find(({ id }) => id === known.thread);
+  const messages = thread?.messages ?? [];
+  const lastKnown = messages.findIndex(({ id }) => id === known.messages.at(-1)?.id);
+  const added = lastKnown === -1 ? [] : messages.slice(lastKnown + 1);
+  const answer = added.findLast((message) => message.by === "ai" && message.name === name);
+  return (answer ?? messages[lastKnown])?.id;
+};
+
 /**
  * lastSent まで渡した会話の、続きだけにする。name が自分で書いた返事も、もう知っているので除く。
  * どこまで渡したか分からなければ、全部渡す。
