@@ -592,6 +592,39 @@
   max-width: 100%;
 }
 
+.comment-file {
+  align-items: center;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 6px;
+  display: inline-flex;
+  font-size: 13px;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 10px;
+}
+
+.comment-file svg {
+  flex: none;
+}
+
+.comment-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comment-file-content {
+  font-size: 12px;
+  margin: 0 0 12px;
+  max-height: 60dvh;
+  overflow: auto;
+}
+
+.comment-draft-images .comment-file {
+  height: 56px;
+  max-width: 200px;
+}
+
 .comment-draft-images {
   display: flex;
   flex: 1 0 100%;

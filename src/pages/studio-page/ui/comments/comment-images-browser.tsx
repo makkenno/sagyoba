@@ -22,12 +22,12 @@ afterEach(() => {
   save.mockReset();
 });
 
-function render(text = "") {
+function render(text = "", content = pixel) {
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
   const load = () =>
-    Promise.resolve(text.includes("lost") ? undefined : ImageContentSchema.parse(pixel));
+    Promise.resolve(text.includes("lost") ? undefined : ImageContentSchema.parse(content));
   root.render(
     <MantineProvider>
       <CommentImagesContext value={{ load, save }}>
@@ -65,7 +65,7 @@ function paste(target: Element, files: readonly File[], text?: string) {
   );
 }
 
-const drafts = page.getByRole("list", { name: "添付する画像" }).getByRole("listitem");
+const drafts = page.getByRole("list", { name: "添付するファイル" }).getByRole("listitem");
 
 it("sends a pasted image without text, and saves only the images that are left", async () => {
   save.mockResolvedValue(true);
@@ -74,7 +74,7 @@ it("sends a pasted image without text, and saves only the images that are left",
   await expect.element(page.getByRole("button", { exact: true, name: "送る" })).toBeDisabled();
   paste(input.element(), [toFile("a.png"), toFile("b.png")]);
   await expect.element(drafts).toHaveLength(2);
-  await page.getByRole("button", { name: "画像「a.png」を外す" }).click();
+  await page.getByRole("button", { name: "「a.png」を外す" }).click();
   await page.getByRole("button", { exact: true, name: "送る" }).click();
   await vi.waitFor(() => {
     expect(send).toHaveBeenCalledTimes(1);
@@ -150,4 +150,30 @@ it("shows an attached image, and a larger one when pressed", async () => {
 it("tells when the image file is gone", async () => {
   render("![画面](.sagyoba/images/lost.png)");
   await expect.element(page.getByText("画面（ファイルが見つかりません）")).toBeVisible();
+});
+
+it("attaches a text file by its extension, and sends it as a link", async () => {
+  save.mockResolvedValue(true);
+  const input = render();
+  await expect.element(input).toHaveFocus();
+  paste(input.element(), [toFile("売上.CSV", "application/vnd.ms-excel"), toFile("a.exe", "")]);
+  await expect.element(drafts).toHaveLength(1);
+  await expect.element(drafts.getByText("売上.CSV")).toBeVisible();
+  await page.getByRole("button", { exact: true, name: "送る" }).click();
+  await vi.waitFor(() => {
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+  const name = String(save.mock.calls[0]?.[0].name);
+  expect(name).toMatch(/\.csv$/u);
+  expect(send).toHaveBeenCalledWith(`[売上.CSV](.sagyoba/images/${name})`);
+});
+
+it("shows what is in an attached file when pressed, and offers to download it", async () => {
+  render("[data.json](.sagyoba/images/a.json)", btoa('{"a":1}'));
+  await page.getByRole("button", { name: "data.json" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect.element(dialog.getByText('{"a":1}')).toBeVisible();
+  await expect
+    .element(dialog.getByRole("link", { name: "ダウンロード" }))
+    .toHaveAttribute("download", "data.json");
 });

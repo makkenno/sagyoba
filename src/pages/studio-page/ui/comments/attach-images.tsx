@@ -1,8 +1,8 @@
 import { ActionIcon, FileButton } from "@mantine/core";
-import { ImagePlus } from "lucide-react";
+import { Paperclip } from "lucide-react";
 import type { ReactNode } from "react";
 import { t } from "../../../../shared/lib/i18n";
-import { acceptedImageTypes } from "../../model/comments/comment-images";
+import { acceptedTypes } from "../../model/comments/comment-images";
 
 type AddImages = (files: readonly File[]) => void;
 
@@ -38,7 +38,7 @@ export function ImageDropTarget({
   );
 }
 
-/** 添える画像を選ぶボタン。 */
+/** 添える画像やファイルを選ぶボタン。 */
 export function AttachImagesButton({
   disabled,
   onAdd,
@@ -47,17 +47,17 @@ export function AttachImagesButton({
   readonly onAdd: AddImages;
 }) {
   return (
-    <FileButton multiple accept={acceptedImageTypes} onChange={onAdd}>
+    <FileButton multiple accept={acceptedTypes} onChange={onAdd}>
       {(props) => (
         <ActionIcon
           {...props}
-          aria-label={t("画像を添付")}
+          aria-label={t("ファイルを添付")}
           disabled={disabled}
           size={34}
-          title={t("画像を添付")}
+          title={t("ファイルを添付")}
           variant="default"
         >
-          <ImagePlus size={16} />
+          <Paperclip size={16} />
         </ActionIcon>
       )}
     </FileButton>
