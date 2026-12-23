@@ -4,6 +4,7 @@ import { renderSurface } from "./comment-surface-test-render";
 
 const log = '{"by":"user","id":"t","on":"api","text":"質問"}';
 const card = page.getByRole("region", { name: "コメント: 注文API" });
+const grip = card.getByTitle("引くと動かせます。閉じると元の位置に戻ります。");
 const list = page.getByRole("region", { name: "コメント: 一覧" });
 const listButton = page.getByRole("button", { name: /コメントの一覧/u });
 const closeButton = page.getByRole("button", { name: "コメントを閉じる" });
@@ -41,8 +42,11 @@ function showAsSequence(target: Locator) {
 }
 
 async function drag(target: Locator, x: number, y: number) {
-  const title = target.getByRole("heading").first();
-  await userEvent.dragAndDrop(title, title, {
+  await dragHandle(target.getByRole("heading").first(), x, y);
+}
+
+async function dragHandle(handle: Locator, x: number, y: number) {
+  await userEvent.dragAndDrop(handle, handle, {
     force: true,
     sourcePosition: { x: 5, y: 5 },
     targetPosition: { x: 5 + x, y: 5 + y },
@@ -73,6 +77,14 @@ it("moves the card by the dragged distance and leaves it there when the element 
     setTimeout(resolve, 100);
   });
   expect(readPlace(card)).toEqual({ x: x - 200, y: y + 60 });
+});
+
+it("moves the card by its grip", async () => {
+  await renderThread();
+  const { x, y } = readPlace(card);
+  await expect.element(grip).toBeVisible();
+  await dragHandle(grip, -200, 60);
+  await expect.poll(() => readPlace(card)).toEqual({ x: x - 200, y: y + 60 });
 });
 
 it("stays inside the diagram, and follows the pointer again when it comes back", async () => {
@@ -163,9 +175,10 @@ it("keeps following its element when only pressed", async () => {
   await expect.poll(() => readPlace(card)).toEqual({ x, y: y - 50 });
 });
 
-it("does not move on a narrow screen", async () => {
+it("does not move or show the grip on a narrow screen", async () => {
   await page.viewport(390, 800);
   await renderThread();
+  await expect.element(grip).not.toBeVisible();
   const before = readPlace(card);
   await drag(card, 40, -200);
   await new Promise((resolve) => {

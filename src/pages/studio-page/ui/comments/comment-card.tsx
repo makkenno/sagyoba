@@ -1,6 +1,6 @@
 import { t } from "../../../../shared/lib/i18n";
 import { ActionIcon } from "@mantine/core";
-import { X } from "lucide-react";
+import { GripVertical, X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { CardResizeHandle } from "./card-resize-handle";
 import { readCardWidth } from "./card-width";
@@ -52,6 +52,13 @@ export function CommentCard({
       style={style}
     >
       <header className="comment-card-header" {...dragHandlers}>
+        <span
+          aria-hidden="true"
+          className="comment-card-grip"
+          title={t("引くと動かせます。閉じると元の位置に戻ります。")}
+        >
+          <GripVertical size={14} />
+        </span>
         <h3 className="comment-card-title">{title}</h3>
         <ActionIcon
           aria-label={t("コメントを閉じる")}
