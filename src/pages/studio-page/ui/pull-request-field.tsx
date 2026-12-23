@@ -20,7 +20,7 @@ export function PullRequestField({
     <TextInput
       description={
         isConnected
-          ? t("AI が差分を作り、会話で知らせます。")
+          ? t("「作成」を押すと、AI との会話が開きます。差分ができると、そこにリンクが届きます。")
           : t("つながっていないため、AI に頼めません。")
       }
       error={isInvalid ? t("GitHub の PR の URL を貼ってください。") : undefined}
