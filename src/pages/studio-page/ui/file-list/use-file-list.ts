@@ -25,6 +25,7 @@ export type FileListFolders = Pick<
 export type FileListProps = Pick<
   FileRowActions,
   | "onDeleteFile"
+  | "onDuplicateFile"
   | "onRenameFile"
   | "onSelectFile"
   | "onToggleSide"

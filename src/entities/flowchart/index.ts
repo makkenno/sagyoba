@@ -24,6 +24,7 @@ export {
   moveNodePosition,
   renameDiagram,
   renameNode,
+  retitleFileCopy,
   retitleStudioFile,
   toStudioFileSummary,
   updateEdge,

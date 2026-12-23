@@ -45,6 +45,7 @@ const show = () => {
         selectedStudioFileId={undefined}
         sideDocumentId={undefined}
         onDeleteFile={ignore}
+        onDuplicateFile={ignore}
         onRenameFile={ignore}
         onSelectFile={ignore}
         onToggleSide={ignore}

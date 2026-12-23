@@ -121,6 +121,13 @@ export function renameMarkdownDocument(
   return { ...document, text, title: readMarkdownTitle(text) ?? title };
 }
 
+/** 複製したノートに名前を付ける。見出しがなければ、名前はファイルの名前から決まるので、文は変えない。 */
+export function retitleMarkdownCopy(document: MarkdownDocument, title: string): MarkdownDocument {
+  return findMarkdownHeading(document.text) === undefined
+    ? { ...document, title }
+    : renameMarkdownDocument(document, title);
+}
+
 type TextChange = { readonly end: number; readonly inserted: string; readonly start: number };
 
 /** shown から next への書き換えを、current に重ねる。同じところが変わっていたら、書いたほうを残す。 */

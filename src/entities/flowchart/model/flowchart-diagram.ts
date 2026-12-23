@@ -5,6 +5,7 @@ import {
   isChatDocument,
   isKanbanDocument,
   renameMarkdownDocument,
+  retitleMarkdownCopy,
 } from "./markdown-document";
 import { getNextOrder, swapAdjacentOrder } from "./ordered-items";
 import type {
@@ -87,6 +88,12 @@ export function retitleStudioFile(diagram: StudioFile, title: string): StudioFil
   return diagram.type === "markdown"
     ? renameMarkdownDocument(diagram, title)
     : renameDiagram(diagram, title);
+}
+
+/** 複製したファイルに名前を付ける。HTML は画面から書き換えないので、中の名前も変えない。 */
+export function retitleFileCopy(file: StudioFile, title: string): StudioFile {
+  if (file.type === "html") return file;
+  return file.type === "markdown" ? retitleMarkdownCopy(file, title) : renameDiagram(file, title);
 }
 
 export function renameNode(

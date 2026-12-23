@@ -164,6 +164,7 @@ const FileWriteResultSchema = z.discriminatedUnion("kind", [
 ]);
 export type FileWriteResult = z.infer<typeof FileWriteResultSchema>;
 
+const CopySchema = z.object({ from: SyncedFileNameSchema, to: SyncedFileNameSchema }).readonly();
 const NamedFileSchema = z.object({ name: SyncedFileNameSchema }).readonly();
 
 /** ブラウザからサーバーへの知らせ。 */
@@ -184,6 +185,8 @@ const FileSyncClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ data: SyncedCommentsSchema, type: z.literal("comment") }).readonly(),
   /** 人が中身を確かめたので、AI に渡してよい。 */
   z.object({ data: ConfirmedThreadSchema, type: z.literal("confirm-comments") }).readonly(),
+  /** 会話を複製するとき、話したことも写す。 */
+  z.object({ data: CopySchema, type: z.literal("copy-comments") }).readonly(),
   /** 後で送るコメントを足す、取り消す、すぐに送る。 */
   z.object({ data: DelayedCommentChangeSchema, type: z.literal("delayed-comment") }).readonly(),
   /** ファイルを消す（ごみ箱のフォルダに移す）。 */

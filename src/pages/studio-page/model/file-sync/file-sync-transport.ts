@@ -210,6 +210,11 @@ export function sendCommentConfirmation(thread: ConfirmedThread): void {
   sendMessage({ data: thread, type: "confirm-comments" });
 }
 
+/** 会話を複製するとき、話したことも写す。 */
+export function sendCommentCopy(from: SyncedFileName, to: SyncedFileName): void {
+  sendMessage({ data: { from, to }, type: "copy-comments" });
+}
+
 /** 消したファイルを元に戻すとき、付いていたコメントも戻す。 */
 export function sendRestoredComments(comments: SyncedComments): void {
   sendMessage({ data: comments, type: "restore-comments" });
