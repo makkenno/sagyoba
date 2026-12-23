@@ -7,8 +7,9 @@ import { createAiFolders } from "../modules/ai-calls/infrastructure/ai-folders.t
 import { createInstructionsStore } from "../modules/ai-calls/infrastructure/ai-instructions.ts";
 import { createAiRunner } from "../modules/ai-calls/infrastructure/ai-runner.ts";
 import { createCallLimitStore } from "../modules/ai-calls/infrastructure/call-limit-store.ts";
+import { createStepsStore } from "../modules/ai-calls/infrastructure/steps-store.ts";
 import { createAiCalls } from "../modules/ai-calls/public.ts";
-import type { AiCalls, InstructionsStore } from "../modules/ai-calls/public.ts";
+import type { AiCalls, InstructionsStore, StepsStore } from "../modules/ai-calls/public.ts";
 import { createAnswerRepository } from "../modules/answers/infrastructure/answer-repository.ts";
 import { createAnswers } from "../modules/answers/public.ts";
 import type { SavedAnswers } from "../modules/answers/public.ts";
@@ -48,6 +49,7 @@ interface Workspace {
   /** 内部のフォルダと、AI が読む説明を用意する。 */
   readonly prepare: (aiGuide: DocumentText) => Promise<void>;
   readonly schedules: Schedules;
+  readonly steps: StepsStore;
   readonly trash: Trash;
 }
 
@@ -65,6 +67,17 @@ export const createFolderComments = (directory: string): Comments =>
     runInOrder: createRunInOrder(),
   });
 
+/** AI を動かすもの。画面から呼ぶときも、予定で動かすときも、同じ許可で動かす。 */
+const createAiParts = (directory: string, onError: (error: unknown) => void) => ({
+  clock: systemClock,
+  directory: FolderPathSchema.parse(directory),
+  folders: createAiFolders(directory),
+  guide: toGuidePath(directory),
+  language: systemLanguage,
+  onError,
+  runner: createAiRunner(),
+});
+
 /** 図のフォルダを読み書きする処理を組み立てる。 */
 export const createWorkspace = (
   directory: string,
@@ -76,6 +89,7 @@ export const createWorkspace = (
   const commentRepository = createCommentRepository(directory);
   const delayedCommentRepository = createDelayedCommentRepository(directory);
   const instructions = createInstructionsStore(directory);
+  const steps = createStepsStore(directory);
   const comments = createComments({
     clock: systemClock,
     confirmed: createConfirmedMessages(directory),
@@ -89,19 +103,16 @@ export const createWorkspace = (
     repository: fileRepository,
     runInOrder,
   });
-  /** AI を動かすもの。画面から呼ぶときも、予定で動かすときも、同じ許可で動かす。 */
-  const ai = {
-    clock: systemClock,
-    directory: FolderPathSchema.parse(directory),
-    folders: createAiFolders(directory),
-    guide: toGuidePath(directory),
-    language: systemLanguage,
-    onError,
-    runner: createAiRunner(),
-  };
+  const ai = createAiParts(directory, onError);
   return {
     answers: createAnswers({ repository: answerRepository, runInOrder }),
-    calls: createAiCalls({ ...ai, comments, instructions, limits: createCallLimitStore() }),
+    calls: createAiCalls({
+      ...ai,
+      comments,
+      instructions,
+      limits: createCallLimitStore(),
+      steps,
+    }),
     comments,
     delayedComments: createDelayedComments({
       clock: systemClock,
@@ -125,6 +136,7 @@ export const createWorkspace = (
       files,
       repository: createScheduleRepository(directory),
     }),
+    steps,
     trash: createTrash({
       clock: systemClock,
       keep: createTrashKeepStore(),

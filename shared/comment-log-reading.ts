@@ -4,6 +4,7 @@ import type {
   CommentClaim,
   CommentMessage,
   CommentReaction,
+  CommentSteps,
   CommentTarget,
   CommentThread,
   WrittenComment,
@@ -18,6 +19,7 @@ type ReactionKey = z.infer<typeof ReactionKeySchema>;
 export type ReadingMessage = {
   isReadByAi: boolean;
   readonly reactions: Map<ReactionKey, CommentReaction>;
+  steps: CommentSteps | undefined;
   readonly written: WrittenComment;
 };
 
@@ -51,8 +53,11 @@ export function toThread(
   { claim, id: threadId, isResolved, messages, on }: ReadingThread,
   deletedIds: ReadonlySet<CommentId>,
 ): CommentThread {
-  const allMessages = messages.map(({ isReadByAi, reactions, written }): CommentMessage => {
-    const shared = { reactions: [...reactions.values()] };
+  const allMessages = messages.map(({ isReadByAi, reactions, steps, written }): CommentMessage => {
+    const shared = {
+      reactions: [...reactions.values()],
+      ...(steps === undefined ? {} : { steps }),
+    };
     return written.by === "user"
       ? { ...written, ...shared, isReadByAi }
       : { ...written, ...shared };

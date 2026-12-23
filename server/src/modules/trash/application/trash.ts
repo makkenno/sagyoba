@@ -1,9 +1,10 @@
 import { ByteCountSchema, ItemCountSchema } from "#shared/trash.ts";
-import type { StoredAmount, TrashChange, TrashStatus } from "#shared/trash.ts";
+import type { StoredAmount, TrashChange, TrashKeep, TrashStatus } from "#shared/trash.ts";
 import type { Clock } from "../../../shared/clock.ts";
 import { runInBackground } from "../../../shared/run-in-background.ts";
 import type { RunInOrder } from "../../../shared/run-in-order.ts";
 import { MillisecondsSchema } from "../../../shared/values.ts";
+import type { Instant } from "../../../shared/values.ts";
 import { isExpired, toUnusedSince } from "../domain/stored-items.ts";
 import type { StoredImage, TrashItem } from "../domain/stored-items.ts";
 import type { TrashKeepStore, TrashRepository } from "./ports.ts";
@@ -30,6 +31,43 @@ const toAmount = (
   count: ItemCountSchema.parse(counted.length),
 });
 
+/** ごみ箱のファイルと、そこだけで使っていたものを消す。 */
+const empty = async (repository: TrashRepository) => {
+  // 中のコメントを消すと、どの画像を使っていたか分からなくなるので、先に調べる。
+  const [items, images, steps] = await Promise.all([
+    repository.listItems(),
+    repository.listImages(),
+    repository.listSteps(),
+  ]);
+  await Promise.all([
+    ...items.map(async ({ name }) => {
+      await repository.removeItem(name);
+    }),
+    ...images
+      .filter(({ usedBy }) => usedBy === "trash")
+      .map(async ({ name }) => {
+        await repository.removeImage(name);
+      }),
+    ...steps
+      .filter(({ usedBy }) => usedBy === "trash")
+      .map(async ({ id }) => {
+        await repository.removeSteps(id);
+      }),
+  ]);
+};
+
+/** AI がしたことのうち、返事が残っていないものを消す。 */
+const sweepSteps = async (repository: TrashRepository, days: TrashKeep, now: Instant) => {
+  const steps = await repository.listSteps();
+  await Promise.all(
+    steps
+      .filter(({ usedBy, writtenAt }) => usedBy === "nothing" && isExpired(writtenAt, now, days))
+      .map(async ({ id }) => {
+        await repository.removeSteps(id);
+      }),
+  );
+};
+
 /** 削除したファイルと、使われなくなった画像を、日数がたったら消す。 */
 export const createTrash = ({ clock, keep, onError, repository, runInOrder }: TrashOptions) => {
   const readStatus = async (): Promise<TrashStatus> => {
@@ -50,21 +88,6 @@ export const createTrash = ({ clock, keep, onError, repository, runInOrder }: Tr
     };
   };
 
-  const empty = async () => {
-    // 中のコメントを消すと、どの画像を使っていたか分からなくなるので、先に調べる。
-    const [items, images] = await Promise.all([repository.listItems(), repository.listImages()]);
-    await Promise.all([
-      ...items.map(async ({ name }) => {
-        await repository.removeItem(name);
-      }),
-      ...images
-        .filter(({ usedBy }) => usedBy === "trash")
-        .map(async ({ name }) => {
-          await repository.removeImage(name);
-        }),
-    ]);
-  };
-
   const sweep = async () => {
     const days = await keep.read();
     const now = clock.now();
@@ -76,6 +99,7 @@ export const createTrash = ({ clock, keep, onError, repository, runInOrder }: Tr
           await repository.removeItem(name);
         }),
     );
+    await sweepSteps(repository, days, now);
     // 自動で消さない設定でも、いつから使われていないかは、正しく記録しておく。
     const unused = toUnusedSince(
       await repository.listImages(),
@@ -103,7 +127,7 @@ export const createTrash = ({ clock, keep, onError, repository, runInOrder }: Tr
         if (change.action === "keep") {
           await keep.write(change.keep);
         } else if (change.action === "empty") {
-          await empty();
+          await empty(repository);
         }
         return await readStatus();
       }),

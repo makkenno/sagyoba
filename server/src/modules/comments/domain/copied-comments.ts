@@ -7,7 +7,17 @@ import { isWaitingForAi } from "./waiting-threads.ts";
 const toId = (value: unknown): CommentId | undefined => CommentIdSchema.safeParse(value).data;
 
 /** ほかのコメントを指す欄。 */
-const pointers = ["delete", "react", "read", "reopen", "reply", "resolve", "restore", "unreact"];
+const pointers = [
+  "delete",
+  "of",
+  "react",
+  "read",
+  "reopen",
+  "reply",
+  "resolve",
+  "restore",
+  "unreact",
+];
 
 /** 返事を待っている会話の、最後の返事より後の発言。 */
 const toUnanswered = (thread: CommentThread): readonly CommentId[] => {

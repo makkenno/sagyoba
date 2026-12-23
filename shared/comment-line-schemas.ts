@@ -9,6 +9,8 @@ import {
   orMissing,
   QuoteContextSchema,
   QuoteSchema,
+  StepCountSchema,
+  StepsIdSchema,
   SuggestionSchema,
   WrittenAtSchema,
 } from "./values.ts";
@@ -55,6 +57,12 @@ export const ResolutionLineSchema = z.union([
   z.object({ resolve: CommentIdSchema }),
   z.object({ reopen: CommentIdSchema }),
 ]);
+/** AI がしたことを、返事に結び付ける。of は返事の ID で、中身は別のファイルにある。 */
+export const StepsLineSchema = z.object({
+  count: StepCountSchema,
+  of: CommentIdSchema,
+  steps: StepsIdSchema,
+});
 const messageFields = {
   ...writerFields,
   id: orMissing(CommentIdSchema),

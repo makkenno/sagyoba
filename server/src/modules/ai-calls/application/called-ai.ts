@@ -1,19 +1,22 @@
 import type { AiActivity } from "#shared/ai-activity.ts";
 import type { AiKind, AiSettings } from "#shared/ai-settings.ts";
+import { StepCountSchema } from "#shared/values.ts";
 import type { AiName, CommentId, FolderPath } from "#shared/values.ts";
 import type { Clock } from "../../../shared/clock.ts";
 import type { Language } from "../../../shared/language.ts";
 import { runInBackground } from "../../../shared/run-in-background.ts";
-import { MillisecondsSchema } from "../../../shared/values.ts";
+import { MillisecondsSchema, toWrittenAt } from "../../../shared/values.ts";
 import type { FilePath } from "../../../shared/values.ts";
 import { toThreadLine, toUnsent } from "../../comments/public.ts";
 import type { Comments, PresenceMark, WaitingThread } from "../../comments/public.ts";
 import { AiFailureSchema, toFallback } from "../domain/ai-run.ts";
 import type { AiRun } from "../domain/ai-run.ts";
 import { toAddedPrompt, toPrompt } from "../domain/prompts.ts";
+import { createStepRecorder } from "../domain/step-recorder.ts";
+import type { StepRecorder } from "../domain/step-recorder.ts";
 import { createConversations } from "./conversations.ts";
 import type { Conversation, Conversations } from "./conversations.ts";
-import type { AiRunner, AiRunOptions, InstructionsStore } from "./ports.ts";
+import type { AiRunner, AiRunOptions, InstructionsStore, StepsStore } from "./ports.ts";
 
 /** 担当と対応中の印が切れる前に、書き直す間隔。 */
 const renewInterval = MillisecondsSchema.parse(4 * 60_000);
@@ -37,6 +40,7 @@ export interface CalledAiOptions {
   readonly runner: AiRunner;
   readonly settings: AiSettings;
   readonly signal: AbortSignal;
+  readonly steps: Pick<StepsStore, "save">;
 }
 
 /** 「読んだ」と書いて引き受ける。ほかの AI が先に引き受けていたら undefined。 */
@@ -55,6 +59,31 @@ interface Answered {
   readonly run: AiRun;
 }
 
+/** 応えるあいだに使う、知らせる先。 */
+interface Reports {
+  readonly presence: PresenceMark;
+  readonly recorder: StepRecorder;
+}
+
+/** AI がしたことを残し、返事から見返せるようにする。 */
+const saveSteps = async (
+  { comments, name, steps }: CalledAiOptions,
+  waiting: WaitingThread,
+  recorder: StepRecorder,
+): Promise<void> => {
+  const done = recorder.list();
+  const answer = await comments.findAnswer(waiting, name);
+  if (done.length === 0 || answer === undefined) {
+    return;
+  }
+  const id = await steps.save(done);
+  await comments.writeAs(name, [waiting], () => ({
+    count: StepCountSchema.parse(done.length),
+    of: answer,
+    steps: id,
+  }));
+};
+
 /** 動かす直前に許可を確かめ、取り消されていたら動かさない。 */
 const runIfAllowed = async (
   { checkAllowed, kind, runner, signal }: CalledAiOptions,
@@ -71,10 +100,11 @@ const runUntilAnswered = async (
   options: CalledAiOptions,
   waiting: WaitingThread,
   remembered: Conversation | undefined,
-  presence: PresenceMark,
+  { presence, recorder }: Reports,
 ): Promise<Answered> => {
-  const { comments, folder, instructions, name, settings, signal } = options;
+  const { clock, comments, folder, instructions, name, settings, signal } = options;
   const onActivity = (activity: AiActivity) => {
+    recorder.add(activity, toWrittenAt(clock.now()));
     runInBackground(
       async () => {
         await presence.showActivity(activity);
@@ -128,9 +158,13 @@ const answer = async (
       // 印を書けなくても、AI は動かし続ける。
     });
   });
+  const recorder = createStepRecorder();
   try {
     const remembered = conversations.recall(waiting);
-    const { lastSent, run } = await runUntilAnswered(options, waiting, remembered, presence);
+    const { lastSent, run } = await runUntilAnswered(options, waiting, remembered, {
+      presence,
+      recorder,
+    });
     // AI が返事を書かずに終わったら、代わりに書く。返事のないままだと、同じコメントで動かし続けてしまう。
     const text = toFallback({ isStopped: signal.aborted, kind, language, run });
     await comments.writeAs(name, await comments.keepMine([waiting], name), ({ thread }) => ({
@@ -138,6 +172,11 @@ const answer = async (
       text,
     }));
     conversations.remember(waiting, run.kind === "finished" ? run.session : undefined, lastSent);
+    try {
+      await saveSteps(options, waiting, recorder);
+    } catch {
+      // したことを残せなくても、返事は届いているので、次のコメントを待つ。
+    }
   } finally {
     stopRenewing();
   }

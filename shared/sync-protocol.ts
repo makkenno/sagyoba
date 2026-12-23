@@ -1,6 +1,6 @@
 /** 同期のサーバー（server）とブラウザのあいだで、.mmd と .md と .html のファイルを同期する決まり。 */
 import { z } from "zod";
-import { AiActivitySchema } from "./ai-activity.ts";
+import { AiActivitySchema, LoadedStepsSchema, NamedStepsSchema } from "./ai-activity.ts";
 import { AiCallsSchema, AiLimitChangeSchema, AiRequestSchema } from "./ai-calls.ts";
 import {
   CommentImageSchema,
@@ -176,6 +176,7 @@ const FileSyncClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("hello") }).readonly(),
   /** コメントに添えた画像を読む。 */
   z.object({ data: NamedImageSchema, type: z.literal("read-image") }).readonly(),
+  z.object({ data: NamedStepsSchema, type: z.literal("read-steps") }).readonly(),
   /** 消したファイルを元に戻すとき、付いていたコメントを全部戻す。人が今書いたものではない。 */
   z.object({ data: SyncedCommentsSchema, type: z.literal("restore-comments") }).readonly(),
   /** コメントに添える画像を、コメントを送る前に保存する。 */
@@ -218,6 +219,8 @@ const FileSyncServerMessageSchema = z.discriminatedUnion("type", [
   z.object({ data: AiConnectionsSchema, type: z.literal("presence") }).readonly(),
   /** ファイルがなくなった。 */
   z.object({ data: NamedFileSchema, type: z.literal("removed") }).readonly(),
+  /** 読んだ、AI がコメントに応えるまでにしたこと。 */
+  z.object({ data: LoadedStepsSchema, type: z.literal("steps") }).readonly(),
   /** ごみ箱の様子。 */
   z.object({ data: TrashStatusSchema, type: z.literal("trash") }).readonly(),
   /** 書いた結果。 */

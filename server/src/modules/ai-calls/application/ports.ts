@@ -1,7 +1,7 @@
-import type { AiActivity } from "#shared/ai-activity.ts";
+import type { AiActivity, AiSteps } from "#shared/ai-activity.ts";
 import type { AiCallLimit, AiKind, AiSettings } from "#shared/ai-settings.ts";
 import type { AiCalls } from "#shared/sync-protocol.ts";
-import type { AiInstructions, FolderPath, TypedFolder } from "#shared/values.ts";
+import type { AiInstructions, FolderPath, StepsId, TypedFolder } from "#shared/values.ts";
 import type { AiPrompt, AiRun, AiSession } from "../domain/ai-run.ts";
 
 export interface AiRunOptions {
@@ -46,4 +46,12 @@ export interface CallLimitStore {
 export interface InstructionsStore {
   readonly read: () => Promise<AiInstructions>;
   readonly write: (instructions: AiInstructions) => Promise<void>;
+}
+
+/** AI がコメントに応えるまでにしたこと。コメントのファイルが大きくならないよう、別に置く。 */
+export interface StepsStore {
+  /** なければ undefined。 */
+  readonly read: (id: StepsId) => Promise<AiSteps | undefined>;
+  /** 残した場所の ID を返す。 */
+  readonly save: (steps: AiSteps) => Promise<StepsId>;
 }

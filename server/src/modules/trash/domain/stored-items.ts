@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ByteCount, TrashKeep } from "#shared/trash.ts";
-import type { ImageName } from "#shared/values.ts";
+import type { ImageName, StepsId } from "#shared/values.ts";
 import type { Instant } from "../../../shared/values.ts";
 
 /** ごみ箱のフォルダにあるファイルの名前。はじめに、移した時刻が付いている。 */
@@ -18,6 +18,13 @@ export interface StoredImage {
   readonly bytes: ByteCount;
   readonly name: ImageName;
   readonly usedBy: "file" | "nothing" | "trash";
+}
+
+/** AI がコメントに応えるまでにしたこと。usedBy は、返事が残っている所。 */
+export interface StoredSteps {
+  readonly id: StepsId;
+  readonly usedBy: StoredImage["usedBy"];
+  readonly writtenAt: Instant;
 }
 
 /** 画像が使われていないと、はじめに分かった時刻。 */

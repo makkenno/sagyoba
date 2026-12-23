@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
+import { AiActivitySchema } from "#shared/ai-activity.ts";
+import type { AiSteps } from "#shared/ai-activity.ts";
+import { parseCommentLog } from "#shared/comment-log.ts";
 import {
   AiInstructionsSchema,
   AiNameSchema,
   CommentLinesSchema,
   CommentTextSchema,
   FolderPathSchema,
+  StepsIdSchema,
   SyncedFileNameSchema,
 } from "#shared/values.ts";
 import type { SyncedFileName } from "#shared/values.ts";
@@ -32,6 +36,7 @@ const createWorld = () => {
       // はじめは何も起きない。
     },
   };
+  const saved: AiSteps[] = [];
   const timers = new Set<number>();
   const clock: Clock = {
     now: () => InstantSchema.parse(time.now),
@@ -78,7 +83,7 @@ const createWorld = () => {
     },
     runInOrder: createRunInOrder(),
   });
-  return { clock, comments, log, time, timers };
+  return { clock, comments, log, saved, time, timers };
 };
 
 const run = async (
@@ -112,6 +117,12 @@ const run = async (
     },
     settings: {},
     signal: abort.signal,
+    steps: {
+      save: async (steps) => {
+        world.saved.push(steps);
+        return await Promise.resolve(StepsIdSchema.parse("s"));
+      },
+    },
   });
 };
 
@@ -180,5 +191,28 @@ describe("called AI", () => {
     const line = runs[1]?.prompt.split("\n").find((text) => text.startsWith('{"file"')) ?? "";
     const given = [...line.matchAll(/"text":"(?<text>[^"]*)"/gu)].map(({ groups }) => groups?.text);
     expect(given).toStrictEqual(texts);
+  });
+});
+
+describe("the steps of called AI", () => {
+  it("keeps what AI did, and links it to the answer", async () => {
+    const world = createWorld();
+    const abort = new AbortController();
+    const activity = AiActivitySchema.parse({ action: "read", detail: "a.ts" });
+    const work = ({ onActivity }: AiRunOptions) => {
+      onActivity(activity);
+      world.log.text += '{"by":"ai","name":"Codex","reply":"a","text":"直しました"}\n';
+      world.time.onSleep = () => {
+        abort.abort();
+      };
+    };
+    await run(world, work, abort);
+    expect(world.saved).toStrictEqual([[{ activity, at: "2026-01-31T09:00:00.000Z" }]]);
+    const { threads, unreadableLines } = parseCommentLog(CommentLinesSchema.parse(world.log.text));
+    expect(threads[0]?.messages.map(({ steps, text }) => ({ steps, text }))).toStrictEqual([
+      { steps: undefined, text: "直して" },
+      { steps: { count: 1, id: "s" }, text: "直しました" },
+    ]);
+    expect(unreadableLines).toStrictEqual([]);
   });
 });

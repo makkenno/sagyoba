@@ -1,11 +1,23 @@
 import type { SyncedComments } from "#shared/sync-protocol.ts";
 import { CommentLinesSchema } from "#shared/values.ts";
-import type { AiName, CommentId, CommentText, SyncedFileName } from "#shared/values.ts";
+import type {
+  AiName,
+  CommentId,
+  CommentText,
+  StepCount,
+  StepsId,
+  SyncedFileName,
+} from "#shared/values.ts";
 import type { Clock } from "../../../shared/clock.ts";
 import type { RunInOrder } from "../../../shared/run-in-order.ts";
 import { MillisecondsSchema, toWrittenAt } from "../../../shared/values.ts";
 import type { Milliseconds } from "../../../shared/values.ts";
-import { findWaitingThreads, isStillMine, withAddedMessages } from "../domain/waiting-threads.ts";
+import {
+  findAnswer,
+  findWaitingThreads,
+  isStillMine,
+  withAddedMessages,
+} from "../domain/waiting-threads.ts";
 import type { WaitingThread } from "../domain/waiting-threads.ts";
 import { createConfirmations } from "./confirmations.ts";
 import type { CommentRepository, ConfirmedMessages, PresenceRepository } from "./ports.ts";
@@ -28,8 +40,9 @@ interface WaitOptions {
   readonly signal?: AbortSignal;
 }
 
-/** 会話に足す行の中身。返事か、「読んだ」の印。 */
+/** 会話に足す行の中身。返事か、「読んだ」の印か、したことの置き場所。 */
 type AiLine =
+  | { readonly count: StepCount; readonly of: CommentId; readonly steps: StepsId }
   | { readonly read: CommentId }
   | { readonly reply: CommentId; readonly text: CommentText };
 
@@ -67,6 +80,9 @@ export const createComments = ({
       );
       return await keepConfirmed(added.filter((thread) => thread !== undefined));
     },
+    /** 渡した会話に name が書いた、最後の返事。会話がもうなければ undefined。 */
+    findAnswer: async (waiting: WaitingThread, name: AiName): Promise<CommentId | undefined> =>
+      findAnswer(waiting, await readText(waiting.file), name),
     /** まだだれも応えていない、name が担当の会話。 */
     keepMine: async (
       threads: readonly WaitingThread[],

@@ -54,6 +54,17 @@ export const ImageNameSchema = z
   .brand<"ImageName">();
 export type ImageName = z.infer<typeof ImageNameSchema>;
 
+/** AI がコメントに応えるまでにしたことを残した、ファイルの名前になる ID。 */
+export const StepsIdSchema = z
+  .string()
+  .regex(/^[\w-]{1,64}$/u)
+  .brand<"StepsId">();
+export type StepsId = z.infer<typeof StepsIdSchema>;
+
+/** AI がしたことの数。 */
+export const StepCountSchema = z.int().min(1).brand<"StepCount">();
+export type StepCount = z.infer<typeof StepCountSchema>;
+
 /** 添えられる画像1枚の大きさの上限（MB）。base64 にすると約1.3倍になり、画面から届く知らせの上限（16 MB）に収まる。 */
 export const maxImageMegabytes = 10;
 
@@ -151,10 +162,10 @@ export const AiNameSchema = z
   .brand<"AiName">();
 export type AiName = z.infer<typeof AiNameSchema>;
 
-/** AI が今していることの中身。ファイルの名前やコマンドなど、1行で出せる長さにする。 */
+/** AI がしていることの中身。ファイルの名前、コマンド、話した言葉など。後で見返せるよう、言葉は長めに残す。 */
 export const AiActivityDetailSchema = z
   .string()
-  .transform((text) => text.replaceAll(/\s+/gu, " ").trim().slice(0, 200))
+  .transform((text) => text.replaceAll(/\s+/gu, " ").trim().slice(0, 1000))
   .pipe(z.string().min(1))
   .brand<"AiActivityDetail">();
 

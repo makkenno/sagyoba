@@ -17,3 +17,9 @@ export function toUpcomingLabel(at: string, now = new Date()): string {
 function toTime(date: Date): string {
   return `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
+
+/** 秒まで入れた時刻。短いあいだに続いたことを並べるときに使う。 */
+export function toClockLabel(at: string): string {
+  const date = new Date(at);
+  return `${toTime(date)}:${String(date.getSeconds()).padStart(2, "0")}`;
+}
