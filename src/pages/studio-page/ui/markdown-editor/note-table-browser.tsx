@@ -91,7 +91,7 @@ it("comments on the text selected in a cell", async () => {
   selectInput(container, 0);
   await userEvent.keyboard("{Shift>}{ArrowRight}{ArrowRight}{/Shift}");
   await expect.poll(() => readQuote(container)).toMatchObject({ quote: "みか" });
-  expect(readShownSelection(container)?.quote).toBe("みか");
+  expect(readShownSelection(container)?.isCommentedBy(readQuote(container))).toBe(true);
 });
 
 it("opens the Markdown only with the button, and leaves selected text alone", async () => {

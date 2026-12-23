@@ -1,7 +1,8 @@
 import { VisuallyHidden } from "@mantine/core";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId, useRef } from "react";
-import type { DiffFile } from "../../../../entities/flowchart";
+import type { DiffFile } from "#shared/diff-text.ts";
+import type { DiffMark } from "../../model/comments/diff-line-places";
 import { t } from "../../../../shared/lib/i18n";
 import { DiffLines } from "./diff-lines";
 
@@ -15,12 +16,16 @@ const statusLabels = {
 
 type DiffFileViewProps = {
   readonly file: DiffFile;
+  /** 差分の中で、何番目のファイルか。 */
+  readonly fileIndex: number;
   readonly isOpen: boolean;
+  /** このファイルの、コメントの付いた行。 */
+  readonly marks: readonly DiffMark[];
   readonly onToggle: () => void;
 };
 
 /** 1つのファイルの差分。名前の行は、読んでいるあいだ上に残る。 */
-export function DiffFileView({ file, isOpen, onToggle }: DiffFileViewProps) {
+export function DiffFileView({ file, fileIndex, isOpen, marks, onToggle }: DiffFileViewProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const bodyId = useId();
   const status = statusLabels[file.status];
@@ -55,17 +60,22 @@ export function DiffFileView({ file, isOpen, onToggle }: DiffFileViewProps) {
         </span>
       </button>
       <div hidden={!isOpen} id={bodyId}>
-        {isOpen && <DiffFileBody file={file} />}
+        {isOpen && <DiffFileBody file={file} fileIndex={fileIndex} marks={marks} />}
       </div>
     </section>
   );
 }
 
-function DiffFileBody({ file: { hidden, hunks } }: { readonly file: DiffFile }) {
+function DiffFileBody({
+  file,
+  fileIndex,
+  marks,
+}: Pick<DiffFileViewProps, "file" | "fileIndex" | "marks">) {
+  const { hidden, hunks } = file;
   if (hidden === "binary") {
     return <p>{t("バイナリファイルのため、中身は表示できません。")}</p>;
   }
   if (hidden === "combined") return <p>{t("マージの差分は表示できません。")}</p>;
   if (hunks.length === 0) return <p>{t("行の変更はありません。")}</p>;
-  return <DiffLines hunks={hunks} />;
+  return <DiffLines file={file} fileIndex={fileIndex} marks={marks} />;
 }

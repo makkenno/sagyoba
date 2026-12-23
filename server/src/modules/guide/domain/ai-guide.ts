@@ -1,5 +1,6 @@
 import { DocumentTextSchema } from "../../../shared/values.ts";
 import type { DocumentText } from "../../../shared/values.ts";
+import { diffGuide } from "./diff-guide.ts";
 import { folderGuide } from "./folder-guide.ts";
 import { kanbanGuide } from "./kanban-guide.ts";
 import type { ShellCommand } from "./shell-command.ts";
@@ -49,7 +50,7 @@ You can also put .html files in the parent folder to explain something visually.
 A .md file with the line \`<!-- sagyoba-mode: chat -->\` right after its title is a chat. The page shows only its comments, as one conversation, and not the text of the file.
 Answer in the thread the person wrote in, as with any comment. Do not write your answer in the file, do not remove that line, and do not resolve the thread.
 
-${[kanbanGuide, folderGuide].join("\n\n")}
+${[diffGuide, kanbanGuide, folderGuide].join("\n\n")}
 
 ## What the person is looking at: state.json
 

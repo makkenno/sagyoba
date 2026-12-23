@@ -3,6 +3,9 @@
   --diff-added-number-bg: #ccffd8;
   --diff-added-text: #116329;
   --diff-heading-bg: #ddf4ff;
+  --diff-mark-bg: rgb(234 179 8 / 16%);
+  --diff-mark-line: #ca8a04;
+  --diff-mark-open-bg: rgb(234 179 8 / 26%);
   --diff-removed-bg: #ffebe9;
   --diff-removed-number-bg: #ffd7d5;
   --diff-removed-text: #a40e26;
@@ -21,6 +24,9 @@
   --diff-added-number-bg: rgb(63 185 80 / 30%);
   --diff-added-text: #7ee787;
   --diff-heading-bg: rgb(56 139 253 / 15%);
+  --diff-mark-bg: rgb(250 204 21 / 14%);
+  --diff-mark-line: #facc15;
+  --diff-mark-open-bg: rgb(250 204 21 / 22%);
   --diff-removed-bg: rgb(248 81 73 / 15%);
   --diff-removed-number-bg: rgb(248 81 73 / 30%);
   --diff-removed-text: #ffa198;
@@ -123,7 +129,9 @@
 
 .diff-row {
   display: grid;
-  grid-template-columns: 44px 44px 20px minmax(0, 1fr);
+  grid-template-columns: 88px 20px minmax(0, 1fr) auto;
+  /* 開いたコメントの行を見せるとき、ファイルの名前の行に隠れないようにする。 */
+  scroll-margin-block: 48px;
 }
 
 .diff-row-heading {
@@ -138,6 +146,49 @@
 .diff-row-mark {
   color: var(--app-text-muted);
   user-select: none;
+}
+
+.diff-row-numbers {
+  background: none;
+  border: 0;
+  color: inherit;
+  display: grid;
+  font: inherit;
+  grid-template-columns: 44px 44px;
+  padding: 0;
+}
+
+button.diff-row-numbers {
+  cursor: pointer;
+  /* 行番号の上で引いて行を選ぶとき、文字を選ばない。 */
+  user-select: none;
+}
+
+button.diff-row-numbers:hover .diff-row-number,
+button.diff-row-numbers:focus-visible .diff-row-number {
+  color: var(--app-accent);
+  text-decoration: underline;
+}
+
+button.diff-row-numbers:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: -2px;
+}
+
+.diff-row-pins {
+  display: flex;
+  gap: 4px;
+  padding-inline: 4px 12px;
+}
+
+/* 図の上に重ねる印と違い、行の中に並べ、行と一緒にスクロールさせる。 */
+.diff-row-pins > .comment-pin {
+  box-shadow: none;
+  font-size: 11px;
+  height: 20px;
+  min-width: 24px;
+  position: relative;
+  visibility: visible;
 }
 
 .diff-row-number {
@@ -180,4 +231,18 @@
 
 .diff-row[data-kind="note"] {
   color: var(--app-text-muted);
+}
+
+/* コメントの付いた行。追加と削除の色を残し、左の線と薄い色を重ねる。 */
+.diff-row[data-mark] {
+  background-image: linear-gradient(var(--diff-mark-bg), var(--diff-mark-bg));
+  box-shadow: inset 3px 0 0 var(--diff-mark-line);
+}
+
+.diff-row[data-mark="open"] {
+  background-image: linear-gradient(var(--diff-mark-open-bg), var(--diff-mark-open-bg));
+}
+
+.diff-row[data-mark] .diff-row-number {
+  background: none;
 }

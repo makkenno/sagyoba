@@ -1,4 +1,4 @@
-import type { DiffSource } from "../../../../entities/flowchart";
+import type { DiffSource } from "#shared/diff-text.ts";
 import { t } from "../../../../shared/lib/i18n";
 
 /** 差分の先頭に書いた、PR とリポジトリとコミット。書いていないものは出さない。 */

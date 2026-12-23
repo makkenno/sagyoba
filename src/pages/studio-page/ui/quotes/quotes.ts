@@ -1,7 +1,8 @@
 import { CommentIdSchema, type CommentId } from "#shared/values.ts";
 import type { CommentTarget, CommentThread } from "#shared/comment-log.ts";
 import { QuotedTextSchema } from "#shared/comment-line-schemas.ts";
-import type { CommentedText, QuotedText, QuoteSelection } from "./commented-text";
+import type { CommentedText, QuotedText, QuoteSelection, ShownSelection } from "./commented-text";
+import { readDiffSelection } from "./diff-selection";
 import {
   findHtmlCommentAt,
   markHtmlQuotes,
@@ -11,20 +12,43 @@ import {
 import { isTouchScreen } from "./is-touch-screen";
 import { isNoteFocused, markNoteQuotes, readNoteSelection, selectNoteQuote } from "./note-quotes";
 
-/** ノートか HTML で選んでいる文。選んでいなければ undefined。 */
+/** ノートか HTML で選んでいる文か、差分で選んでいる行。選んでいなければ undefined。 */
 export function readQuote(surface: HTMLElement | null): CommentTarget {
-  return QuotedTextSchema.safeParse(readSelection(surface)).data;
+  const { diff } = findSources(surface);
+  return diff === undefined
+    ? QuotedTextSchema.safeParse(readSelection(surface)).data
+    : readDiffSelection(diff)?.on;
 }
 
 /** 選んだ文のそばにボタンを出す位置。見えていなければ undefined。 */
-export function readShownSelection(surface: HTMLElement): QuoteSelection | undefined {
-  const { editor, frame } = findSources(surface);
-  const source = editor ?? frame;
-  if (source === undefined || (editor !== undefined && !isNoteFocused(editor))) return undefined;
-  const selection = readSelection(surface);
+export function readShownSelection(surface: HTMLElement): ShownSelection | undefined {
+  const { diff, editor, frame } = findSources(surface);
+  if (diff !== undefined) return keepShown(diff, readDiffSelection(diff));
+  if (editor !== undefined && !isNoteFocused(editor)) return undefined;
+  return keepShown(editor ?? frame, toShownSelection(readSelection(surface)));
+}
+
+/** 中身の見えている所に、選んだ所が出ているときだけ返す。 */
+function keepShown(
+  source: HTMLElement | undefined,
+  selection: ShownSelection | undefined,
+): ShownSelection | undefined {
+  if (source === undefined || selection === undefined) return undefined;
   const { bottom, top } = source.getBoundingClientRect();
-  const isShown = selection !== undefined && selection.bottom > top && selection.top < bottom;
-  return isShown ? selection : undefined;
+  return selection.bottom > top && selection.top < bottom ? selection : undefined;
+}
+
+function toShownSelection(selection: QuoteSelection | undefined): ShownSelection | undefined {
+  return (
+    selection && {
+      ...selection,
+      isCommentedBy: (on) =>
+        typeof on === "object" &&
+        "quote" in on &&
+        on.quote === selection.quote &&
+        selection.isAt(on),
+    }
+  );
 }
 
 /** コメントを付けた文を見せる。 */
@@ -78,6 +102,7 @@ function readSelection(surface: HTMLElement | null): QuoteSelection | undefined 
 
 function findSources(surface: HTMLElement | null) {
   return {
+    diff: surface?.querySelector<HTMLElement>(".diff-document-files") ?? undefined,
     editor: surface?.querySelector<HTMLElement>(".cm-editor") ?? undefined,
     frame: surface?.querySelector<HTMLIFrameElement>(".html-document iframe") ?? undefined,
   };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { importDiffDocument } from "./diff-document";
-import { readDiffFiles, readDiffSource } from "./diff-text";
+import { readDiffFiles, readDiffSource } from "#shared/diff-text.ts";
 
 const toDiff = (...lines: readonly string[]) => `${lines.join("\n")}\n`;
 

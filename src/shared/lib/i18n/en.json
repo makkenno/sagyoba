@@ -910,5 +910,13 @@
   "マージの差分は表示できません。": "Merge diffs cannot be shown.",
   "この行は長いため、残りの{0}文字を省いています。": "This line is long. {0|character is|characters are} left out.",
   "差分として読める所がありません。": "There is nothing here that can be read as a diff.",
-  "候補「{0}」を入れる": "Use the suggestion “{0}”"
+  "候補「{0}」を入れる": "Use the suggestion “{0}”",
+  "{0} の{1}行目": "{0}, line {1}",
+  "{0} の変更前の{1}行目": "{0}, line {1} before the change",
+  "{0} の{1}〜{2}行目": "{0}, lines {1}–{2}",
+  "{0} の変更前の{1}〜{2}行目": "{0}, lines {1}–{2} before the change",
+  "{0} の変更前の{1}行目から、変更後の{2}行目まで": "{0}, from line {1} before the change to line {2} after it",
+  "{0} の変更後の{1}行目から、変更前の{2}行目まで": "{0}, from line {1} after the change to line {2} before it",
+  "{0}にコメントする": "Comment on {0}",
+  "押すとコメントを書けます。引くと、続いた行を選べます。": "Press to comment. Drag to select several lines."
 }

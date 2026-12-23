@@ -47,6 +47,23 @@ export async function checkDiff(page: Page, directory: string) {
     return existsSync(log) && (await readFile(log, "utf8")).includes("なぜ速くなりますか？");
   });
 
+  await page.keyboard.press("Escape");
+  await diff.getByRole("button", { name: "search.ts の1行目にコメントする" }).click();
+  await page.getByRole("textbox", { name: "コメントを書く" }).fill("この行は？");
+  await page.keyboard.press("Enter");
+  await until("行に付けたコメントが、行の場所と一緒に残る", async () =>
+    (await readFile(log, "utf8")).includes(
+      '"on":{"line":1,"path":"search.ts","side":"after"},"text":"この行は？"',
+    ),
+  );
+  await diff.getByRole("button", { name: /^search\.ts の1行目のコメント/u }).waitFor();
+  // 返事を待つ会話を残すと、後の確認で呼ぶ AI が、先にこれに応える。
+  await page.getByRole("button", { name: "解決済みにする" }).click();
+  await until("行の会話を解決できる", async () =>
+    (await readFile(log, "utf8")).includes('"resolve":'),
+  );
+  await page.keyboard.press("Escape");
+
   await writeFile(file, text.replace("const fast = 2;", "const fast = 3;"));
   await diff.getByText("const fast = 3;").waitFor();
   assert.equal(

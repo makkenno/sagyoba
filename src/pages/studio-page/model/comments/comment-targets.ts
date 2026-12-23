@@ -1,6 +1,7 @@
 import { t } from "../../../../shared/lib/i18n";
 import type { DiagramElements } from "../diagram-elements";
 import type { CommentedLink, CommentTarget } from "#shared/comment-log.ts";
+import { findDiffLineId, toDiffLinesLabel } from "./diff-line-places";
 import { ElementNameSchema, LinkLabelSchema } from "#shared/values.ts";
 
 /** 画面の要素を、ファイルに書いた名前で指す。図の要素でなければ undefined。 */
@@ -20,6 +21,7 @@ export function toCommentTarget(elements: DiagramElements, id: string): CommentT
 export function findCommentedId(elements: DiagramElements, on: CommentTarget): string | undefined {
   if (typeof on === "string") return findNamedId(elements, on);
   if (on === undefined) return undefined;
+  if ("path" in on) return findDiffLineId(elements.diffFiles, on);
   return "quote" in on ? findQuotedCardId(elements, on.quote) : findLinkId(elements, on);
 }
 
@@ -69,6 +71,7 @@ function toTargetLabel({ boxes, groups }: DiagramElements, on: CommentTarget): s
   };
   if (typeof on === "string") return toLabel(on);
   if ("quote" in on) return t("「{0}」", on.quote);
+  if ("path" in on) return toDiffLinesLabel(on);
   const ends = `${toLabel(on.from)} → ${toLabel(on.to)}`;
   return on.label === undefined ? ends : t("{0}（{1}）", on.label, ends);
 }

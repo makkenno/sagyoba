@@ -1,11 +1,13 @@
 import {
   isKanbanDocument,
   isWrittenDocument,
+  readDiffDocument,
   readKanban,
   toDiagramFileElements,
   type StudioFile,
   type WrittenDocument,
 } from "../../../entities/flowchart";
+import type { DiffFile } from "#shared/diff-text.ts";
 
 /** name は、AI がファイルの中で見つけられる、ファイルに書いた名前。 */
 type NamedElement = { readonly id: string; readonly label: string; readonly name: string };
@@ -19,12 +21,17 @@ type NamedLink = {
 
 export type DiagramElements = {
   readonly boxes: readonly NamedElement[];
+  /** 差分の中のファイル。差分でなければ undefined。 */
+  readonly diffFiles?: readonly DiffFile[];
   readonly groups: readonly NamedElement[];
   readonly links: readonly NamedLink[];
 };
 
 /** 図の箱・グループ・線を、ファイルに書いた名前で表す。 */
 export function toDiagramElements(diagram: StudioFile): DiagramElements {
+  if (diagram.type === "diff") {
+    return { boxes: [], diffFiles: readDiffDocument(diagram), groups: [], links: [] };
+  }
   if (isWrittenDocument(diagram)) return { boxes: toCards(diagram), groups: [], links: [] };
   if (diagram.type === "flowchart") {
     return {

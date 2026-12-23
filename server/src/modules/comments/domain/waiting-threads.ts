@@ -15,12 +15,15 @@ import type {
 } from "#shared/values.ts";
 import { toWrittenAt, WaitingLineSchema } from "../../../shared/values.ts";
 import type { Instant, WaitingLine } from "../../../shared/values.ts";
+import type { DiffExcerpt } from "./diff-excerpt.ts";
 
 /** 最後に返事をした AI が作業中のとき、ほかの AI が代わりに応えるまでの時間。 */
 const partnerMilliseconds = 30_000;
 
 /** 人が返事を待っている会話。 */
 export type WaitingThread = Pick<CommentThread, "allMessages" | "messages" | "on"> & {
+  /** 差分のファイルに付いた会話の、PR の情報と、付けた行のまわり。 */
+  readonly diff?: DiffExcerpt | undefined;
   readonly file: SyncedFileName;
   readonly thread: CommentId;
 };
@@ -177,12 +180,20 @@ const toGivenText = ({ by, text }: CommentMessage): CommentText | ShownText =>
   by === "user" ? text : showInvisible(text);
 
 /** AI が始めた会話なら、付けた文の前後は画面に出ず、人も確かめていないので渡さない。 */
-const toGivenTarget = (on: CommentTarget, first: CommentMessage | undefined): CommentTarget =>
-  first?.by !== "user" && typeof on === "object" && "quote" in on ? { quote: on.quote } : on;
+const toGivenTarget = (on: CommentTarget, first: CommentMessage | undefined): unknown => {
+  if (first?.by === "user" || typeof on !== "object") {
+    return on;
+  }
+  if ("quote" in on) {
+    return { quote: on.quote };
+  }
+  return "path" in on ? { ...on, path: showInvisible(on.path) } : on;
+};
 
 /** 会話の場所を先に、言葉を後に書く。 */
 export const toThreadLine = ({
   allMessages,
+  diff,
   file,
   messages,
   on,
@@ -195,6 +206,7 @@ export const toThreadLine = ({
       replyIn: toCommentPath(file),
       thread,
       on: toGivenTarget(on, allMessages[0]),
+      diff,
       messages: messages.map((message) => ({
         id: message.id,
         by: message.by,

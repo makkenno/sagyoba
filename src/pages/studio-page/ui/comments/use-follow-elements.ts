@@ -58,12 +58,17 @@ function toPlace(
   }
   if (item.dataset.follow === "outline") return toOutlinePlace(frameBox, element);
   if (item.dataset.follow === "button") return toButtonPlace(surface, frameBox, item, element);
-  const point = toAnchorPoint(element);
-  const x = point.x - frameBox.x;
-  const y = point.y - frameBox.y;
-  return item.dataset.follow === "card"
-    ? toCardPlace(frameBox, item, { left: toLeftEdge(element, point.x) - frameBox.x, x, y })
-    : toPinPlace(frameBox, { x: x + Number(item.dataset.stack ?? 0) * stackGap, y });
+  if (item.dataset.follow === "card") return toElementCardPlace(frameBox, item, element);
+  const { x, y } = toAnchorPoint(element);
+  const stack = Number(item.dataset.stack ?? 0) * stackGap;
+  return toPinPlace(frameBox, { x: x - frameBox.x + stack, y: y - frameBox.y });
+}
+
+function toElementCardPlace(frameBox: DOMRect, card: HTMLElement, element: Element) {
+  if (element.matches(".diff-row")) return toUnderRowPlace(frameBox, card, element);
+  const { x, y } = toAnchorPoint(element);
+  const left = toLeftEdge(element, x) - frameBox.x;
+  return toCardPlace(frameBox, card, { left, x: x - frameBox.x, y: y - frameBox.y });
 }
 
 function toOutlinePlace(frameBox: DOMRect, element: Element) {
@@ -166,6 +171,20 @@ function toCardPlace(
   return {
     opacity: "1",
     translate: `${limit(wanted, card.offsetWidth, frameBox.width, handleGap)}px ${limit(y - 24, card.offsetHeight, frameBox.height, edgeGap)}px`,
+  };
+}
+
+/** 差分の行では、読んでいるコードを隠さないよう、行のすぐ下に出す。入らなければ上。 */
+function toUnderRowPlace(frameBox: DOMRect, card: HTMLElement, row: Element) {
+  const box = row.getBoundingClientRect();
+  const below = box.bottom - frameBox.y + edgeGap;
+  const above = box.top - frameBox.y - card.offsetHeight - edgeGap;
+  const isBelow = below + card.offsetHeight + edgeGap <= frameBox.height || above < edgeGap;
+  const left = (row.querySelector(".diff-row-text") ?? row).getBoundingClientRect().left;
+  if (card.dataset.side !== "right") card.dataset.side = "right";
+  return {
+    opacity: "1",
+    translate: `${limit(left - frameBox.x, card.offsetWidth, frameBox.width, handleGap)}px ${limit(isBelow ? below : above, card.offsetHeight, frameBox.height, edgeGap)}px`,
   };
 }
 

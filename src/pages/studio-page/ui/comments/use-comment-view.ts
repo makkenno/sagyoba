@@ -1,6 +1,7 @@
 import { useWindowEvent } from "@mantine/hooks";
 import { use, useRef, useState, type RefObject } from "react";
 import type { CommentTarget } from "#shared/comment-log.ts";
+import type { DiffLinesTarget } from "#shared/diff-lines.ts";
 import type { CommentId } from "#shared/values.ts";
 import { ActivePaneContext } from "../../model/active-pane-context";
 import { closedCommentView, type CommentView } from "../../model/comments/comment-view";
@@ -94,6 +95,9 @@ export function useCommentView({
       setView({ kind: "edit" });
     },
     startOn: draftOn,
+    startOnLines: (on: DiffLinesTarget) => {
+      setView({ kind: "draft", on });
+    },
     view,
   };
 }

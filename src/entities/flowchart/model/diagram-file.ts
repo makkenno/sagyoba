@@ -44,11 +44,4 @@ export type {
   MarkdownDocument,
   WrittenDocument,
 } from "./markdown-types";
-export {
-  readDiffFiles,
-  readDiffSource,
-  type DiffFile,
-  type DiffHunk,
-  type DiffLine,
-  type DiffSource,
-} from "./diff-text";
+export { readDiffDocument } from "./diff-document";

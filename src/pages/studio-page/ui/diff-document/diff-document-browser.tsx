@@ -68,9 +68,9 @@ it("shows the PR, the numbered lines, and folds each file", async () => {
   await expect.element(page.getByText("const next = 2;")).toBeVisible();
   const rows = [...document.querySelectorAll<HTMLElement>(".diff-row")];
   expect(rows.map((row) => [...row.children].map(({ textContent }) => textContent))).toEqual([
-    ["1", "1", " ", "const kept = 1;"],
-    ["2", "", "-", "const old = 1;"],
-    ["", "2", "+", "const next = 2;"],
+    ["11", " ", "const kept = 1;"],
+    ["2", "-", "const old = 1;"],
+    ["2", "+", "const next = 2;"],
   ]);
 
   const file = page.getByRole("button", { name: /src\/a\.ts/u });

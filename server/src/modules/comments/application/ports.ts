@@ -1,6 +1,6 @@
 import type { AiActivity } from "#shared/ai-activity.ts";
 import type { AiPresence, SyncedComments } from "#shared/sync-protocol.ts";
-import type { AiName, SyncedFileName } from "#shared/values.ts";
+import type { AiName, FileText, SyncedFileName } from "#shared/values.ts";
 import type { FilePath } from "../../../shared/values.ts";
 import type { MessageKey } from "../domain/unconfirmed.ts";
 
@@ -13,6 +13,9 @@ export interface CommentRepository {
   readonly prepare: () => Promise<void>;
   readonly read: (name: SyncedFileName) => Promise<SyncedComments>;
 }
+
+/** コメントの付いたファイルの中身を読む。なければ undefined。 */
+export type ReadFile = (name: SyncedFileName) => Promise<FileText | undefined>;
 
 /** この PC の画面で人が書いたか、確かめたコメントの記録。 */
 export interface ConfirmedMessages {

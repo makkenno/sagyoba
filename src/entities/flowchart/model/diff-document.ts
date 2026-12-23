@@ -1,4 +1,4 @@
-import { readDiffSource } from "./diff-text";
+import { readDiffFiles, readDiffSource, type DiffFile } from "#shared/diff-text.ts";
 import type { DiffDocument } from "./markdown-types";
 import { untitledImportTitles } from "./untitled-import";
 
@@ -13,4 +13,13 @@ export function importDiffDocument(text: string): DiffDocument {
     type: "diff",
     updatedAt: now,
   };
+}
+
+const readFiles = new WeakMap<DiffDocument, readonly DiffFile[]>();
+
+/** 差分の中のファイル。画面のあちこちで使うので、同じ差分は1度だけ読む。 */
+export function readDiffDocument(document: DiffDocument): readonly DiffFile[] {
+  const files = readFiles.get(document) ?? readDiffFiles(document.text);
+  readFiles.set(document, files);
+  return files;
 }
