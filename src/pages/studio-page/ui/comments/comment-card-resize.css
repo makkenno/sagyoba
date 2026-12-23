@@ -33,7 +33,7 @@
       [data-kind="sequence"],
       [data-kind="markdown"]
     )
-    .comment-card:not([data-anchor])
+    .comment-card:not([data-anchor], [data-place-x])
     .comment-card-resize {
     left: 0;
     right: auto;

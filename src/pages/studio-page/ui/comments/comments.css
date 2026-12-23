@@ -147,14 +147,17 @@
   width: min(320px, calc(100% - 16px));
 }
 
-/* 位置が決まるまで見せない。visibility で隠すと、入力欄にフォーカスできない。 */
-.comment-card[data-anchor] {
+.comment-card:is([data-anchor], [data-place-x]) {
   left: 0;
-  opacity: 0;
   top: 0;
 }
 
-.comment-card:not([data-anchor]) {
+/* 位置が決まるまで見せない。visibility で隠すと、入力欄にフォーカスできない。 */
+.comment-card[data-anchor] {
+  opacity: 0;
+}
+
+.comment-card:not([data-anchor], [data-place-x]) {
   left: 12px;
   top: 48px;
 }
@@ -165,7 +168,7 @@
     [data-kind="sequence"],
     [data-kind="markdown"]
   )
-  :is(.comment-card:not([data-anchor]), .comment-unread) {
+  :is(.comment-card:not([data-anchor], [data-place-x]), .comment-unread) {
   left: auto;
   right: 12px;
 }
@@ -324,6 +327,19 @@
   top: -10px;
   width: calc(100% + 24px);
   z-index: 1;
+}
+
+/* 狭い画面では、吹き出しを下に固定するので、動かさない。 */
+@media (min-width: 761px) {
+  .comment-card-header {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .comment-card-header:active {
+    cursor: grabbing;
+  }
 }
 
 .comment-card-title {

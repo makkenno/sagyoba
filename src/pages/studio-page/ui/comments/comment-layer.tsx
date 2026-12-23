@@ -52,12 +52,15 @@ export function CommentLayer({
         surfaceRef={surfaceRef}
         onOpenThread={openThread}
       />
-      <OpenCommentCard
-        comments={comments}
-        controls={controls}
-        elements={elements}
-        onOpenThread={openThread}
-      />
+      {/* 閉じたら外して、手で動かした位置を忘れる。 */}
+      {(view.kind === "list" || view.kind === "draft" || view.kind === "thread") && (
+        <OpenCommentCard
+          comments={comments}
+          controls={controls}
+          elements={elements}
+          onOpenThread={openThread}
+        />
+      )}
     </>
   );
 }

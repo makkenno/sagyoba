@@ -1,6 +1,5 @@
 import type { CommentId } from "#shared/values.ts";
 import { t } from "../../../../shared/lib/i18n";
-import { findCommentedId, toTargetTitle } from "../../model/comments/comment-targets";
 import type { Comments } from "../../model/comments/comments";
 import type { DiagramElements } from "../../model/diagram-elements";
 import { isTouchScreen } from "../quotes/is-touch-screen";
@@ -8,6 +7,7 @@ import { CommentCard } from "./comment-card";
 import { CommentFormAt } from "./comment-form-at";
 import { CommentList } from "./comment-list";
 import { CommentThreadView, DeletedComment } from "./comment-thread";
+import { useCardProps } from "./use-card-props";
 import type { CommentControls } from "./use-comment-view";
 
 type OpenCommentCardProps = {
@@ -25,17 +25,18 @@ export function OpenCommentCard({
   onOpenThread,
 }: OpenCommentCardProps) {
   const { close, view } = controls;
+  const toCardProps = useCardProps(elements);
   const threadId = view.kind === "thread" ? view.id : undefined;
   const thread = comments.threads.find(({ id }) => id === threadId);
   const deletedThread = comments.deletedThreads.find(({ id }) => id === threadId);
 
   if (view.kind === "list") {
     return (
-      <CommentCard anchorId={undefined} title={t("一覧")} onClose={close}>
+      <CommentCard {...toCardProps()} title={t("一覧")} onClose={close}>
         <CommentList
           canSend={comments.canSend}
           threads={comments.threads}
-          toTitle={({ on }) => toTargetTitle(elements, on)}
+          toTitle={({ on }) => toCardProps(on).title}
           unreadableLines={comments.unreadableLines}
           onOpen={onOpenThread}
           onSetResolved={comments.setResolved}
@@ -46,11 +47,7 @@ export function OpenCommentCard({
   if (view.kind === "draft") {
     const { on } = view;
     return (
-      <CommentCard
-        anchorId={findCommentedId(elements, on)}
-        title={toTargetTitle(elements, on)}
-        onClose={close}
-      >
+      <CommentCard {...toCardProps(on)} onClose={close}>
         {/* 後で送るときは、送るまで会話がないので、開いたまま、待っているコメントを見せる。 */}
         <CommentFormAt
           comments={comments}
@@ -67,11 +64,7 @@ export function OpenCommentCard({
   }
   if (deletedThread !== undefined) {
     return (
-      <CommentCard
-        anchorId={findCommentedId(elements, deletedThread.on)}
-        title={toTargetTitle(elements, deletedThread.on)}
-        onClose={close}
-      >
+      <CommentCard {...toCardProps(deletedThread.on)} onClose={close}>
         <DeletedComment
           canSend={comments.canSend}
           label={t("会話を削除しました。")}
@@ -84,12 +77,7 @@ export function OpenCommentCard({
   }
   return (
     thread !== undefined && (
-      <CommentCard
-        key={thread.id}
-        anchorId={findCommentedId(elements, thread.on)}
-        title={toTargetTitle(elements, thread.on)}
-        onClose={close}
-      >
+      <CommentCard {...toCardProps(thread.on)} key={thread.id} onClose={close}>
         <CommentThreadView
           comments={comments}
           isFocusedWhenShown={view.kind === "thread" && !view.isFocusKept}
