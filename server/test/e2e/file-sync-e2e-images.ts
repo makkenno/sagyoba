@@ -66,4 +66,5 @@ async function checkTextFile(
   await shoot(page, "file-open");
   await page.keyboard.press("Escape");
   await until("ファイルを閉じる", async () => (await page.getByRole("dialog").count()) === 0);
+  await shoot(page, "file-sent");
 }

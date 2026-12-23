@@ -592,7 +592,9 @@
   max-width: 100%;
 }
 
-.comment-file {
+/* Mantine のボタンの見た目に負けないよう、置く場所も書く。 */
+.comment-message-text .comment-file,
+.comment-draft-images .comment-file {
   align-items: center;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: 6px;
