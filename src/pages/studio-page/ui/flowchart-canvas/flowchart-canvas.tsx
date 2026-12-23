@@ -48,7 +48,7 @@ const connectionLineContainerStyle = {
 } as const;
 
 export type FlowchartCanvasProps = {
-  readonly diagram: FlowchartDiagram | undefined;
+  readonly diagram: FlowchartDiagram;
   /**
    * false にすると、ノードを動かすことだけができる。ツールバー、名前と線の編集、線をつなぐ操作、
    * グループの操作の欄、Delete キーでの削除を出さない。省略すると true（sagyoba のアプリ）。
@@ -76,63 +76,7 @@ export type FlowchartCanvasProps = {
   readonly onSelectNodes?: (nodeIds: readonly string[]) => void;
 };
 
-export function FlowchartCanvas({
-  diagram,
-  editable,
-  keyboardScope,
-  groupActions,
-  onBeginNodeMove,
-  onChangeEdgeLabel,
-  onChangeNodeLabel,
-  onClearSelection,
-  onCommitNodePositions,
-  onConnectElements,
-  onCreateNode,
-  onPasteNodes,
-  onAutoLayout,
-  onRemoveEdge,
-  onRemoveElements,
-  onSelectElement,
-  onSelectNodes,
-  selectedElement,
-  selectedGroupId,
-}: FlowchartCanvasProps) {
-  if (diagram === undefined) {
-    return (
-      <section className="canvas-empty" aria-label={t("フローチャートキャンバス")}>
-        {t("ファイルを作成または選択してください。")}
-      </section>
-    );
-  }
-
-  return (
-    <FlowchartCanvasContent
-      diagram={diagram}
-      editable={editable}
-      keyboardScope={keyboardScope}
-      groupActions={groupActions}
-      selectedElement={selectedElement}
-      selectedGroupId={selectedGroupId}
-      onBeginNodeMove={onBeginNodeMove}
-      onChangeEdgeLabel={onChangeEdgeLabel}
-      onChangeNodeLabel={onChangeNodeLabel}
-      onClearSelection={onClearSelection}
-      onCommitNodePositions={onCommitNodePositions}
-      onConnectElements={onConnectElements}
-      onCreateNode={onCreateNode}
-      onPasteNodes={onPasteNodes}
-      onAutoLayout={onAutoLayout}
-      onRemoveEdge={onRemoveEdge}
-      onRemoveElements={onRemoveElements}
-      onSelectElement={onSelectElement}
-      onSelectNodes={onSelectNodes}
-    />
-  );
-}
-
-function FlowchartCanvasContent(
-  props: FlowchartCanvasProps & { readonly diagram: FlowchartDiagram },
-) {
+export function FlowchartCanvas(props: FlowchartCanvasProps) {
   const { diagram, editable = true, onSelectNodes, selectedElement } = props;
   const keyboard = useCanvasKeyboardScope(props.keyboardScope ?? "window");
   const canvas = useFlowchartCanvas({ ...props, canDelete: editable && keyboard.isActive });

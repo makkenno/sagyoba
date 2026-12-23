@@ -69,11 +69,6 @@
   line-height: 1.8;
 }
 
-.chat-note-empty {
-  color: var(--app-text-muted);
-  margin: 0;
-}
-
 @media (max-width: 760px) {
   .chat-note-column {
     padding: 16px;

@@ -59,8 +59,8 @@ it("slides the list out of the window together with the canvas", async () => {
   const slot = document.querySelector<HTMLElement>(".diagrams-slot");
   expect(slot?.inert).toBe(true);
   await expect.element(list()).not.toBeInTheDocument();
-  // 画面の端からのすき間だけが残る。
-  await expect.poll(readCanvasLeft).toBe(10);
+  // すき間を残さず、画面の端まで広がる。
+  await expect.poll(readCanvasLeft).toBe(0);
   await handle("メニューを表示").click();
   await expect.poll(readCanvasLeft).toBe(before);
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(1280);
@@ -87,7 +87,7 @@ it("resizes the menu by dragging its edge, and remembers the width", async () =>
   await expect.poll(readWidth).toBe(252);
   await drag(120);
   await expect.poll(readWidth).toBe(372);
-  await expect.poll(readCanvasLeft).toBe(392);
+  await expect.poll(readCanvasLeft).toBe(372);
 
   root?.unmount();
   await openStudio(1280);

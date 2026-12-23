@@ -66,7 +66,6 @@
   height: 100%;
   /* 横に動かせる幅を作らない。 */
   overflow-x: clip;
-  padding: 10px;
   width: 100%;
 }
 
@@ -483,7 +482,7 @@
   padding: 14px;
 }
 
-/* 図一覧と、その右のすき間が占める幅。数として動かせるように登録する。 */
+/* 図一覧が占める幅。数として動かせるように登録する。 */
 @property --diagrams-space {
   inherits: true;
   initial-value: 0px;
@@ -506,7 +505,7 @@
 }
 
 .app-layout[data-diagrams="true"] {
-  --diagrams-space: calc(min(var(--menu-width, 252px), 50vw) + 10px);
+  --diagrams-space: min(var(--menu-width, 252px), 50vw);
 }
 
 /* 引いているあいだは、指やマウスに遅れずに付いていく。 */
@@ -514,13 +513,13 @@
   transition: none;
 }
 
-/* メニューとキャンバスのすき間。左右に引くと、メニューの幅が変わる。 */
+/* メニューとキャンバスの境目。左右に引くと、メニューの幅が変わる。 */
 .menu-resize {
   background: none;
   border: 0;
   bottom: 0;
   cursor: ew-resize;
-  left: calc(var(--diagrams-space) - 11px);
+  left: calc(var(--diagrams-space) - 6px);
   margin: 0;
   padding: 0;
   position: absolute;
@@ -559,9 +558,24 @@
   grid-row: 1;
   grid-template-rows: minmax(0, 1fr);
   justify-self: end;
-  margin-right: 10px;
   min-height: 0;
   width: var(--diagrams-width);
+}
+
+/* 画面の端まで使う。外側は囲まず、隣との境目にだけ線を引く。 */
+.diagrams-slot > .app-panel,
+.canvas-pane-body :is(.app-panel, .canvas-panel, .canvas-empty) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.diagrams-slot > .app-panel {
+  border-right: 1px solid var(--app-border);
+}
+
+.canvas-pane-body .comment-layer {
+  border-radius: 0;
 }
 
 .app-canvas-area {
@@ -576,7 +590,6 @@
 
 .canvas-panes {
   display: grid;
-  gap: 10px;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
@@ -590,19 +603,23 @@
 .canvas-pane {
   display: flex;
   flex-direction: column;
-  gap: 4px;
   min-height: 0;
   min-width: 0;
 }
 
+.canvas-pane + .canvas-pane {
+  border-left: 1px solid var(--app-border);
+}
+
 .canvas-pane-header {
   align-items: center;
+  border-bottom: 1px solid var(--app-border);
   color: var(--app-text-muted);
   display: flex;
   font-size: 13px;
   gap: 8px;
   justify-content: space-between;
-  min-height: 24px;
+  min-height: 33px;
   padding: 0 14px;
 }
 
@@ -636,7 +653,7 @@
   display: flex;
   height: 56px;
   justify-content: center;
-  left: calc(max(var(--diagrams-space) - 16px, 0px) - 1px);
+  left: max(var(--diagrams-space) - 12px, -1px);
   position: absolute;
   top: calc(50% - 28px);
   width: 24px;
@@ -2615,10 +2632,6 @@ div.diagram-list-item-selected {
 
 /* もっと狭いときは、パネルをキャンバスの上に重ねる（use-panel-layout.ts の幅とそろえる）。 */
 @media (max-width: 760px) {
-  .app-main {
-    padding: 6px;
-  }
-
   .app-layout,
   .app-layout[data-diagrams="true"] {
     --diagrams-space: 0px;
@@ -2645,7 +2658,6 @@ div.diagram-list-item-selected {
 
   .diagrams-slot {
     left: 0;
-    margin-right: 0;
     transition: translate 220ms var(--app-ease-out);
   }
 
@@ -2658,7 +2670,7 @@ div.diagram-list-item-selected {
   }
 
   .panel-handle.mantine-UnstyledButton-root[aria-expanded="true"] {
-    left: calc(var(--diagrams-width) - 7px);
+    left: calc(var(--diagrams-width) - 12px);
   }
 
   @starting-style {
@@ -2680,7 +2692,6 @@ div.diagram-list-item-selected {
   .app-layout-backdrop {
     background: rgb(15 23 42 / 32%);
     border: 0;
-    border-radius: 8px;
     inset: 0;
     padding: 0;
     position: absolute;
