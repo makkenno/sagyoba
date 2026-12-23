@@ -30,6 +30,10 @@ export function DiagramCanvas({ main, side }: DiagramCanvasProps) {
             setIsActive(false);
           }}
           onRename={main.renameNote}
+          onSwap={() => {
+            // 右のものを左で開くと、左右が入れ替わる。
+            void main.filesState.selectFile(document?.id);
+          }}
         >
           <PaneCanvas name="main" other={side} pane={main} />
         </CanvasPane>
