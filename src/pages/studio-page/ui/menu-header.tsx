@@ -3,6 +3,7 @@ import { ActionIcon, Indicator, Title } from "@mantine/core";
 import { CalendarClock } from "lucide-react";
 import { t } from "../../../shared/lib/i18n";
 import { AiStatus, type AiStatusProps } from "./ai-status";
+import { AppCharacter } from "./common/app-character";
 import { NotificationMenu, type NotificationMenuProps } from "./notification-menu";
 import { SettingsMenu, type AiSettingProps } from "./settings-menu";
 
@@ -22,6 +23,7 @@ export function MenuHeader({
   return (
     <header className="menu-header">
       <Title className="app-title" order={1}>
+        <AppCharacter size={22} />
         Sagyoba
       </Title>
       <NotificationMenu {...notifications} />
