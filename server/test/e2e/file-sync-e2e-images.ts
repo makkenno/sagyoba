@@ -39,4 +39,32 @@ export async function checkImages(
   await shoot(page, "image-large");
   await page.keyboard.press("Escape");
   await until("大きい画像を閉じる", async () => (await page.getByRole("dialog").count()) === 0);
+  await checkTextFile(page, folder, shoot);
+}
+
+async function checkTextFile(
+  page: Page,
+  folder: string,
+  shoot: (page: Page, name: string) => Promise<unknown>,
+): Promise<void> {
+  const replies = page.getByText("指示を受け取りました。");
+  const before = await replies.count();
+  const table = Buffer.from("品名,数\nりんご,3\n");
+  await page
+    .locator('.comment-form input[type="file"]')
+    .setInputFiles({ buffer: table, mimeType: "text/csv", name: "在庫.csv" });
+  await page.getByRole("list", { name: "添付するファイル" }).getByText("在庫.csv").waitFor();
+  await shoot(page, "file-draft");
+  await page.getByRole("button", { exact: true, name: "送る" }).click();
+  const file = page.getByRole("button", { exact: true, name: "在庫.csv" });
+  await file.waitFor();
+  const saved = (await readdir(folder)).find((name) => name.endsWith(".csv")) ?? "";
+  assert.ok(table.equals(await readFile(path.join(folder, saved))), "選んだファイルのまま残る");
+  await until("ファイルを添えても、AI が返事をする", async () => (await replies.count()) > before);
+  await file.click();
+  await page.getByRole("dialog").getByText("りんご,3").waitFor();
+  await shoot(page, "file-open");
+  await page.keyboard.press("Escape");
+  await until("ファイルを閉じる", async () => (await page.getByRole("dialog").count()) === 0);
+  await shoot(page, "file-sent");
 }

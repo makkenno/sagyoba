@@ -22,7 +22,7 @@ type CommentFormProps = {
   readonly suggestion: SuggestedMessage | undefined;
 };
 
-/** コメントの入力欄。Enter で送り、Shift+Enter で改行する。画像は、ボタンで選ぶほか、貼り付けやドロップでも添えられる。 */
+/** コメントの入力欄。Enter で送り、Shift+Enter で改行する。画像やファイルは、ボタンで選ぶほか、貼り付けやドロップでも添えられる。 */
 export function CommentForm({
   aiNames,
   canSend,

@@ -1,5 +1,6 @@
 import { ActionIcon } from "@mantine/core";
-import { X } from "lucide-react";
+import { FileText, X } from "lucide-react";
+import { isPicture } from "#shared/image-paths.ts";
 import { t } from "../../../../shared/lib/i18n";
 import type { DraftImage } from "../../model/comments/comment-images";
 
@@ -9,16 +10,23 @@ type DraftImagesProps = {
   readonly onRemove: (name: string) => void;
 };
 
-/** 送る前の画像の一覧。 */
+/** 送る前の画像やファイルの一覧。 */
 export function DraftImages({ disabled, images, onRemove }: DraftImagesProps) {
   return (
     images.length > 0 && (
-      <ul aria-label={t("添付する画像")} className="comment-draft-images">
+      <ul aria-label={t("添付するファイル")} className="comment-draft-images">
         {images.map(({ label, name, url }) => (
           <li key={name}>
-            <img alt={label} src={url} title={label} />
+            {isPicture(name) ? (
+              <img alt={label} src={url} title={label} />
+            ) : (
+              <span className="comment-file" title={label}>
+                <FileText aria-hidden size={16} />
+                <span>{label}</span>
+              </span>
+            )}
             <ActionIcon
-              aria-label={t("画像「{0}」を外す", label)}
+              aria-label={t("「{0}」を外す", label)}
               color="dark"
               disabled={disabled}
               radius="xl"

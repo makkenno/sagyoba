@@ -8,7 +8,7 @@ import {
 } from "../../model/comments/comment-images";
 import { CommentImagesContext } from "./comment-images-context";
 
-/** コメントに添える画像。外したものが残らないよう、送るときに保存する。 */
+/** コメントに添える画像やファイル。外したものが残らないよう、送るときに保存する。 */
 export function useImageDraft() {
   const { save } = use(CommentImagesContext);
   const [images, setImages] = useState<readonly DraftImage[]>([]);
@@ -28,7 +28,7 @@ export function useImageDraft() {
         added.length === files.length
           ? undefined
           : t(
-              "添付できるのは、1枚 {0} MB までの PNG、JPEG、GIF、WebP の画像です。",
+              "添付できるのは、1つ {0} MB までの画像（PNG、JPEG、GIF、WebP）、PDF、テキスト（txt、json、csv、md など）です。",
               maxImageMegabytes,
             ),
       );
@@ -49,7 +49,7 @@ export function useImageDraft() {
       const results = await Promise.all(images.map(({ content, name }) => save({ content, name })));
       setIsSaving(false);
       if (results.includes(false)) {
-        setProblem(t("画像を保存できませんでした。もう一度送ってください。"));
+        setProblem(t("ファイルを保存できませんでした。もう一度送ってください。"));
         return undefined;
       }
       setImages([]);
