@@ -28,7 +28,7 @@ export async function checkNewDiagrams(page: Page, directory: string) {
   const countFiles = async () =>
     (await readdir(directory)).filter((name) => name.endsWith(".mmd")).length;
   const before = await countFiles();
-  await page.getByRole("button", { name: "新規作成" }).click();
+  await page.getByRole("button", { exact: true, name: "新規作成" }).click();
   await page.getByRole("radio", { exact: true, name: "フローチャート" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /作成/u }).last().click();
   await until("作った図が、すぐファイルになる", async () => (await countFiles()) === before + 1);
