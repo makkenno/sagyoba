@@ -25,11 +25,6 @@
   color: var(--app-accent);
 }
 
-/* 名前から離し、「閉じる」の隣に置く。 */
-.create-in-side-button {
-  margin-left: auto;
-}
-
 /* 低い画面でも、最後の種類まで選べるようにする。 */
 .create-in-side-menu {
   max-height: calc(100dvh - 24px);

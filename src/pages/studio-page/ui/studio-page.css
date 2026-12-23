@@ -632,6 +632,7 @@ body:active button:disabled {
 }
 
 .canvas-pane-header > strong {
+  margin-right: auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -6,15 +6,13 @@ import { ActivePaneContext } from "../model/active-pane-context";
 import { EditableTitle } from "./common/editable-title";
 
 type CanvasPaneProps = {
-  /** 名前の横に出す、この画面だけのボタン。 */
-  readonly actions?: ReactNode;
   readonly children: ReactNode;
   /** 左右に並べているうちの、最後に触ったほうか。 */
   readonly isActive: boolean;
   readonly name: "main" | "side";
   readonly onActivate: () => void;
-  /** 並べるのをやめる。左のものは閉じられないので undefined。 */
-  readonly onClose?: () => void;
+  /** これを閉じて並べるのをやめ、もう片方だけを開いたままにする。 */
+  readonly onClose: () => void;
   /** 名前を変える。ここで変えられないものなら undefined。 */
   readonly onRename: ((title: string) => void) | undefined;
   /** 左右を入れ替える。2つの間に1つだけ出すので、右のものでは undefined。 */
@@ -25,7 +23,6 @@ type CanvasPaneProps = {
 
 /** 左右に並べる画面の1つ分。 */
 export function CanvasPane({
-  actions,
   children,
   isActive,
   name,
@@ -67,18 +64,17 @@ export function CanvasPane({
               </ActionIcon>
             </Tooltip>
           )}
-          {actions}
-          {onClose !== undefined && (
-            <ActionIcon
-              aria-label={t("右の「{0}」を閉じる", title)}
-              color="gray"
-              size="sm"
-              variant="subtle"
-              onClick={onClose}
-            >
-              <X size={16} />
-            </ActionIcon>
-          )}
+          <ActionIcon
+            aria-label={
+              name === "main" ? t("左の「{0}」を閉じる", title) : t("右の「{0}」を閉じる", title)
+            }
+            color="gray"
+            size="sm"
+            variant="subtle"
+            onClick={onClose}
+          >
+            <X size={16} />
+          </ActionIcon>
         </div>
       )}
       <ActivePaneContext value={isActive}>

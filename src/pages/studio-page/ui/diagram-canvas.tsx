@@ -30,6 +30,7 @@ export function DiagramCanvas({ main, side }: DiagramCanvasProps) {
           onActivate={() => {
             setIsActive(false);
           }}
+          onClose={main.filesState.closeMain}
           onRename={main.renameNote}
           onSwap={() => {
             // 右のものを左で開くと、左右が入れ替わる。
@@ -40,7 +41,6 @@ export function DiagramCanvas({ main, side }: DiagramCanvasProps) {
         </CanvasPane>
         {isSplit && (
           <CanvasPane
-            actions={<CreateInSide filesState={main.filesState} />}
             isActive={isActive}
             name="side"
             title={document.title}

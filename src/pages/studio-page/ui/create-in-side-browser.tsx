@@ -50,7 +50,7 @@ async function createInSide(kind: string) {
   await page.getByRole("menuitem", { name: kind, exact: true }).click();
 }
 
-it("creates a file on the right of the open note, and replaces it with another new one", async () => {
+it("creates a file on the right of the open note, and offers it again only after closing one", async () => {
   await expect.element(createButton()).not.toBeInTheDocument();
   await createNote("読んでいるノート");
 
@@ -60,9 +60,13 @@ it("creates a file on the right of the open note, and replaces it with another n
     .poll(() => document.querySelector<HTMLElement>("[data-pane=side]")?.dataset.active)
     .toBe("true");
 
+  // 並べているあいだは、3つ目が開くように見えるので出さない。
+  await expect.element(createButton()).not.toBeInTheDocument();
+
+  await page.getByRole("button", { name: "右の「フローチャート」を閉じる" }).click();
   await createInSide("カンバン");
   await expect.poll(readPaneTitles).toEqual(["読んでいるノート", "カンバン"]);
-  // 替える前のものも、一覧に残る。
+  // 閉じたものも、一覧に残る。
   expect(await repository.list()).toHaveLength(3);
 });
 

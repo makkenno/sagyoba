@@ -12,7 +12,7 @@ import { useFileDeletion } from "./use-file-deletion";
 import { useDiagramEditors } from "./use-diagram-editors";
 import { createFileCreation } from "./file-creation";
 import { createFileSaver } from "./file-saving";
-import { createFileSelector, createFileLinks } from "./file-opening";
+import { createFileLinks, createMainOpening } from "./file-opening";
 import { useSideDocument, useSideState, type SideDocument } from "./use-side-document";
 
 const fileRepository = createIndexedDbFileRepository();
@@ -69,13 +69,13 @@ export function useStudioFiles() {
     studioFiles,
   });
 
-  const selectFile = createFileSelector({
+  const main = createMainOpening({
     repository: fileRepository,
     selectedStudioFile,
     setSelectedStudioFile,
     side,
   });
-  const newFileNotice = useNewFileNotice(selectedStudioFile?.id, side.opened?.id, selectFile);
+  const newFileNotice = useNewFileNotice(selectedStudioFile?.id, side.opened?.id, main.selectFile);
   const fileSync = useFileSync(syncSession, {
     applyToSelected: editors.applyDiagramUpdate,
     studioFiles,
@@ -84,20 +84,20 @@ export function useStudioFiles() {
       (shouldOpen ? showNewFile : showSaved)(diagram);
     },
     onFileCreated: newFileNotice.addNewFile,
-    onOpenStudioFile: selectFile,
+    onOpenStudioFile: main.selectFile,
     repository: fileRepository,
     selectedStudioFile,
     side,
   });
 
   return {
-    ...createFileLinks(fileSync.listedFiles, { selectFile, selectedStudioFile, side }),
+    ...createFileLinks(fileSync.listedFiles, { ...main, selectedStudioFile, side }),
     ...creation,
     ...deletionActions,
     studioFiles: fileSync.listedFiles,
     fileSync,
     mermaidCode: toCode(selectedStudioFile),
-    selectFile,
+    ...main,
     selectedStudioFile,
     ...editors,
     newFileNotice,
