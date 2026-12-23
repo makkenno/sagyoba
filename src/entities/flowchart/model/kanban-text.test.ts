@@ -116,6 +116,32 @@ describe("kanban text", () => {
   });
 });
 
+describe("kanban notes and code", () => {
+  it.each(["## b", "# b", "```\ncode", "````\n```\n````", "~~~\n```", "```js\n## b\n- c"])(
+    "keeps every card and column when a note has %j",
+    (note) => {
+      const text = "## A\n\n- [ ] a\n- [ ] b\n\n## B\n\n1. c\n\n## C\n\n- [x] d\n";
+      const titles = [
+        ["A", "a", "b"],
+        ["B", "c"],
+        ["C", "d"],
+      ];
+      const changed = changeKanbanCard("a#0", `a\n${note}`)(text);
+      expect(toTitles(changed)).toStrictEqual(titles);
+      expect(readKanban(changed)[0].cards[0].note).toBe(note);
+      expect(toTitles(changeKanbanCard("c#0", `c\n${note}`)(text))).toStrictEqual(titles);
+      // 動かして戻すと、元の文に戻る。
+      const moved = moveKanbanCard("a#0", 2)(changed);
+      expect(moveKanbanCard("a#0", 0, "b#0")(moved)).toBe(changed);
+    },
+  );
+
+  it("does not hide columns after unclosed code outside of cards", () => {
+    const text = "## A\n\n```\na\n\n## B\n\n- b\n  ```\n  c\n  ```\n\n## C\n\n- d\n";
+    expect(toTitles(text)).toStrictEqual([["A"], ["B", "b"], ["C", "d"]]);
+  });
+});
+
 describe("kanban columns", () => {
   it("moves a column with everything in it, and back to the same text", () => {
     const moved = moveKanbanColumn(0, 2)(board);
@@ -133,7 +159,8 @@ describe("kanban columns", () => {
   });
 
   it("does not hide other columns in unclosed code by moving a column", () => {
-    const text = "## A\n\n## B\n\n```\nb\n";
+    const text = "## A\n\n```\na\n\n## B\n\n```js\nb\n";
+    expect(toTitles(text)).toStrictEqual([["A"], ["B"]]);
     expect(moveKanbanColumn(1, 0)(text)).toBe(text);
   });
 

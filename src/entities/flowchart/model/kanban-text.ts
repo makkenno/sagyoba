@@ -1,3 +1,12 @@
+import {
+  columnPattern,
+  itemPattern,
+  lazyPattern,
+  type LineKind,
+  toLineKinds,
+  toMarkerWidth,
+  topHeadingPattern,
+} from "./kanban-lines";
 import { toUniqueCardText } from "./unique-card-text";
 
 /** カードの場所。start は最初の行、end は最後の行の次。 */
@@ -43,14 +52,6 @@ type OpenColumn = {
 
 /** ボードの md を書き換える。変えられないときは、渡された文をそのまま返す。 */
 export type KanbanEdit = (text: string) => string;
-
-const columnPattern = /^ {0,3}##(?:[ \t]+(?<title>.*?))?(?:[ \t]+#+)?[ \t]*$/u;
-const topHeadingPattern = /^ {0,3}#(?:[ \t]|$)/u;
-const fencePattern = /^\s*(?:```|~~~)/u;
-const itemPattern =
-  /^(?<prefix>(?:[-*+]|\d+[.)])(?:[ \t]+\[(?<check>[ xX])\](?=[ \t]|$))?(?:[ \t]+|$))(?<title>.*)$/u;
-/** 字下げしなくても、前の項目の続きになる文。 */
-const lazyPattern = /^[^\s#`~<>|=-]/u;
 
 /** 見出し（##）を列、その下の項目をカードとして読む。 */
 export function readKanban(text: string): readonly KanbanColumn[] {
@@ -183,9 +184,6 @@ function readColumns(lines: readonly string[]): readonly ColumnLines[] {
   }));
 }
 
-/** 行の役割。text は字下げのない文、continued は字下げした文かコードの中。 */
-type LineKind = "blank" | "column" | "continued" | "item" | "text" | "title";
-
 /** 列の見出しから、次の見出しの前までを1つの列にする。 */
 function findColumns(lines: readonly string[]): readonly OpenColumn[] {
   const kinds = toLineKinds(lines);
@@ -225,24 +223,6 @@ function isLazy(line: string, card: OpenCard | undefined, index: number): boolea
   return card?.end === index && lazyPattern.test(line);
 }
 
-/** コードの中の「##」や「-」は、列やカードにしない。 */
-function toLineKinds(lines: readonly string[]): readonly LineKind[] {
-  let isInFence = false;
-  return lines.map((line) => {
-    const kind = isInFence && line.trim() !== "" ? "continued" : toLineKind(line);
-    if (fencePattern.test(line)) isInFence = !isInFence;
-    return kind;
-  });
-}
-
-function toLineKind(line: string): LineKind {
-  if (line.trim() === "") return "blank";
-  if (columnPattern.test(line)) return "column";
-  if (topHeadingPattern.test(line)) return "title";
-  if (itemPattern.test(line)) return "item";
-  return /^[ \t]/u.test(line) ? "continued" : "text";
-}
-
 /** 列の始まりか、ボード全体の見出し。 */
 function isBoundary(line: string): boolean {
   return columnPattern.test(line) || topHeadingPattern.test(line);
@@ -273,7 +253,7 @@ function readTitles(lines: readonly string[]): readonly string[] {
 function toCardLines(prefix: string, cardText: string): readonly string[] {
   const [title, ...note] = cardText.trim().split("\n");
   // 「1. 」のような長い印でも、続きの文がカードの中に入る深さにする。
-  const indent = " ".repeat((prefix.trim().split(/\s/u).at(0)?.length ?? 1) + 1);
+  const indent = " ".repeat(toMarkerWidth(prefix));
   return [
     prefix + title.trim(),
     ...note.map((line) => (line.trim() === "" ? "" : indent + line.trimEnd())),
@@ -282,9 +262,8 @@ function toCardLines(prefix: string, cardText: string): readonly string[] {
 
 /** カードを入れる。すぐ前か後ろが見出しなら、空の行で離す。 */
 function insertCard(lines: readonly string[], at: number, card: readonly string[]) {
-  const before = lines.at(at - 1) ?? "";
   const after = lines.at(at) ?? "";
-  const isFirst = columnPattern.test(before) && !itemPattern.test(after);
+  const isFirst = toLineKinds(lines).at(at - 1) === "column" && !itemPattern.test(after);
   const added = [...(isFirst ? [""] : []), ...card, ...(isBoundary(after) ? [""] : [])];
   return { count: added.length, lines: lines.toSpliced(at, 0, ...added) };
 }
