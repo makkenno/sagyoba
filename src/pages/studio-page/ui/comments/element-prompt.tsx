@@ -28,10 +28,10 @@ export function ElementPrompt({ anchorId, onComment, onEdit }: ElementPromptProp
       )}
       {onComment !== undefined && (
         <Button
-          aria-label={t("選んだ所にコメントする")}
+          aria-label={t("選択した場所にコメントする")}
           leftSection={<MessageSquarePlus size={14} />}
           size="compact-sm"
-          title={t("選んだ所にコメントする")}
+          title={t("選択した場所にコメントする")}
           onClick={onComment}
         >
           {t("コメント")}

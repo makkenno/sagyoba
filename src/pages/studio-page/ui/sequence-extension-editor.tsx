@@ -101,13 +101,13 @@ function isSecondParticipantDisabled(extension: SequenceExtension): boolean {
 
 function toSecondParticipantLabel(extension: SequenceExtension): string {
   if (extension.kind === "activation") {
-    return t("Activation では未使用");
+    return t("活性化では使いません");
   }
 
   if (extension.kind === "note") {
     return extension.notePlacement === "over" || extension.notePlacement === undefined
-      ? t("またがる相手")
-      : t("left/right では未使用");
+      ? t("ノートをまたがせる参加者")
+      : t("左右に置くときは使いません");
   }
 
   return t("相手");

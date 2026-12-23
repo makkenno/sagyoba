@@ -148,7 +148,7 @@ it("marks only the file that AI is working on", async () => {
     ],
   ]);
   show();
-  const mark = page.getByLabelText("Aoi が対応しています");
+  const mark = page.getByLabelText("Aoi が対応中です");
   await expect.element(mark).toBeVisible();
   expect(mark.element().closest('[data-file="order.mmd"]')).not.toBeNull();
   expect(document.querySelectorAll(".diagram-list-working")).toHaveLength(1);

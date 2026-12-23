@@ -21,7 +21,7 @@ export function CommentTools({ controls, threads }: CommentToolsProps) {
   if (view.kind === "picking") {
     return (
       <div className="comment-tools">
-        <output className="comment-picking">{t("コメントを付ける所を押してください")}</output>
+        <output className="comment-picking">{t("コメントを付ける場所を選んでください")}</output>
         <Button size="compact-sm" variant="default" onClick={close}>
           {t("やめる")}
         </Button>
@@ -46,7 +46,7 @@ export function CommentTools({ controls, threads }: CommentToolsProps) {
           aria-label={
             workingAis === undefined
               ? listLabel
-              : `${listLabel}${t("、")}${t("{0} が対応しています", workingAis.join(t("、")))}`
+              : `${listLabel}${t("、")}${t("{0} が対応中です", workingAis.join(t("、")))}`
           }
           className="comment-list-button"
           leftSection={<MessagesSquare size={14} />}

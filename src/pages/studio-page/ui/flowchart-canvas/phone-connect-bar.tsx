@@ -10,7 +10,7 @@ export function PhoneConnectBar({ onCancel }: { readonly onCancel: () => void })
       className="flow-canvas-toolbar phone-bar phone-selection-bar"
       role="toolbar"
     >
-      <output className="phone-connect-guide">{t("つなぐ相手のノードを押してください")}</output>
+      <output className="phone-connect-guide">{t("接続先のノードを選んでください")}</output>
       <PhoneBarButton icon={<X size={20} />} label={t("やめる")} onClick={onCancel} />
     </div>
   );

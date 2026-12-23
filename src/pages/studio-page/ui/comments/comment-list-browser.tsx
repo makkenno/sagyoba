@@ -16,7 +16,7 @@ it("marks the list button and only the row that AI is working on", async () => {
   const surface = await renderSurface(log);
   ({ cleanup } = surface);
   const button = page.getByRole("button", {
-    name: "コメントの一覧（未解決 2件）、Ren が対応しています",
+    name: "コメントの一覧（未解決 2件）、Ren が対応中です",
   });
   await expect.element(button).toBeVisible();
   expect(button.element().querySelector(".comment-pin-working")).not.toBeNull();
@@ -24,7 +24,7 @@ it("marks the list button and only the row that AI is working on", async () => {
   expect(getComputedStyle(button.element()).overflow).toBe("visible");
 
   await button.click();
-  await expect.element(page.getByLabelText("Ren が対応しています", { exact: true })).toBeVisible();
+  await expect.element(page.getByLabelText("Ren が対応中です", { exact: true })).toBeVisible();
   const rows = [...document.querySelectorAll(".comment-list-row")];
   expect(rows.map((row) => row.querySelector(".diagram-list-working") !== null)).toEqual([
     false,

@@ -13,7 +13,7 @@ export function WorkingMark({ workingAis }: WorkingMarkProps) {
   return (
     workingAis !== undefined && (
       <span className="diagram-list-working">
-        <Circle aria-label={t("{0} が対応しています", workingAis.join(t("、")))} size={8} />
+        <Circle aria-label={t("{0} が対応中です", workingAis.join(t("、")))} size={8} />
       </span>
     )
   );

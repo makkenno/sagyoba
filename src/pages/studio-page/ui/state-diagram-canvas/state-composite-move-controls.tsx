@@ -35,8 +35,8 @@ export function StateCompositeMoveControls({ move }: { readonly move: CompositeM
               </ActionIcon>
             </Tooltip>
           </Menu.Target>
-          <Menu.Dropdown aria-label={t("移す先の複合状態")}>
-            <Menu.Label>{t("移す先の複合状態")}</Menu.Label>
+          <Menu.Dropdown aria-label={t("移動先の複合状態")}>
+            <Menu.Label>{t("移動先の複合状態")}</Menu.Label>
             {move.items.map((item) => (
               <Menu.Item
                 key={item.id}

@@ -58,7 +58,7 @@ export function toTargetTitle(elements: DiagramElements, on: CommentTarget): str
   const isQuote = typeof on === "object" && "quote" in on;
   return isQuote || findCommentedId(elements, on) !== undefined
     ? label
-    : t("{0}（今はない）", label);
+    : t("{0}（見つかりません）", label);
 }
 
 function toTargetLabel({ boxes, groups }: DiagramElements, on: CommentTarget): string | undefined {

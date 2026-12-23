@@ -183,7 +183,7 @@ describe("comment targets", () => {
   it("shows what a comment was about even after the element is gone", () => {
     expect(toTargetTitle(elements, parseLog('{"text":"a"}').threads[0]?.on)).toBe("全体");
     expect(toTargetTitle(elements, api)).toBe("注文API");
-    expect(toTargetTitle(elements, ElementNameSchema.parse("old"))).toBe("old（今はない）");
+    expect(toTargetTitle(elements, ElementNameSchema.parse("old"))).toBe("old（見つかりません）");
     expect(toTargetTitle(elements, link("保存"))).toBe("保存（注文API → db）");
   });
 });

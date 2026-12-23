@@ -63,7 +63,7 @@ export async function checkAnswers(page: Page, directory: string) {
   const [thread] = parseCommentLog(CommentLinesSchema.parse(await readFile(log, "utf8"))).threads;
   assert.equal(
     thread?.messages[0]?.text,
-    "HTML で答えた内容です。\n1枚目: 入れない\n2枚目: （未回答）\nメモ: cを短く\nデッキ: 雑学",
+    "HTML のフォームに入力した回答です。\n1枚目: 入れない\n2枚目: （未回答）\nメモ: cを短く\nデッキ: 雑学",
   );
   assert.equal(thread?.on, undefined, "ファイルの全体に付く");
   await page

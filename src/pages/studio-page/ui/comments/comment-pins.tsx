@@ -76,9 +76,7 @@ function CommentPin({
       <button
         aria-expanded={isOpen}
         aria-label={
-          workingAi === undefined
-            ? label
-            : `${label}${t("、")}${t("{0} が対応しています", workingAi)}`
+          workingAi === undefined ? label : `${label}${t("、")}${t("{0} が対応中です", workingAi)}`
         }
         className="comment-pin"
         data-anchor={anchorId}
