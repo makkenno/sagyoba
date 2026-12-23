@@ -1,14 +1,11 @@
 import { useRef, type MouseEvent, type PointerEvent, type RefObject } from "react";
-import { limitCardPlace, type CardPlace } from "./use-follow-elements";
+import { limitCardPlace, type PlaceInSurface } from "./use-follow-elements";
 
-/** comments.css で、吹き出しを画面の下に固定する幅とそろえる。 */
-const pinnedQuery = "(max-width: 760px)";
-/** これより動くまでは、押しただけとみなす。 */
-const startDistance = 3;
+const dragThresholdPx = 3;
 
 type Drag = {
   readonly card: HTMLElement;
-  readonly place: CardPlace;
+  readonly place: PlaceInSurface;
   readonly pointerId: number;
   readonly surface: Element;
   readonly x: number;
@@ -18,10 +15,9 @@ type Drag = {
 type UseCardDragInput = {
   readonly cardRef: RefObject<HTMLElement | null>;
   readonly isMoved: boolean;
-  readonly onMove: (place: CardPlace) => void;
+  readonly onMove: (place: PlaceInSurface) => void;
 };
 
-/** 吹き出しの見出しに付ける。引くと、図を隠さない所へ吹き出しを動かせる。 */
 export function useCardDrag({ cardRef, isMoved, onMove }: UseCardDragInput) {
   const dragRef = useRef<Drag>(undefined);
 
@@ -31,12 +27,13 @@ export function useCardDrag({ cardRef, isMoved, onMove }: UseCardDragInput) {
     },
     onMouseDown: (event: MouseEvent) => {
       // 書きかけの欄からフォーカスを移さない。
-      if (canDrag(event)) event.preventDefault();
+      if (canDrag(event, cardRef.current)) event.preventDefault();
     },
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       const card = cardRef.current;
       const surface = card?.offsetParent ?? undefined;
-      if (card === null || surface === undefined || !event.isPrimary || !canDrag(event)) return;
+      if (card === null || surface === undefined || !event.isPrimary) return;
+      if (!canDrag(event, card)) return;
       event.currentTarget.setPointerCapture(event.pointerId);
       const cardBox = card.getBoundingClientRect();
       const box = surface.getBoundingClientRect();
@@ -54,19 +51,23 @@ export function useCardDrag({ cardRef, isMoved, onMove }: UseCardDragInput) {
       if (drag?.pointerId !== pointerId) return;
       const x = clientX - drag.x;
       const y = clientY - drag.y;
-      if (!isMoved && Math.hypot(x, y) < startDistance) return;
+      if (!isMoved && Math.hypot(x, y) < dragThresholdPx) return;
       const wanted = { x: drag.place.x + x, y: drag.place.y + y };
       onMove(limitCardPlace(wanted, drag.card, drag.surface.getBoundingClientRect()));
     },
   };
 }
 
-/** 見出しの中の、閉じるボタンと幅を変える端は除く。 */
-function canDrag({ button, target }: MouseEvent): boolean {
+function canDrag({ button, target }: MouseEvent, card: HTMLElement | null): boolean {
   return (
     button === 0 &&
-    !matchMedia(pinnedQuery).matches &&
+    card !== null &&
+    !isPinnedToScreen(card) &&
     target instanceof Element &&
     target.closest("button") === null
   );
+}
+
+function isPinnedToScreen(card: HTMLElement): boolean {
+  return getComputedStyle(card).position === "fixed";
 }

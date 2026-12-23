@@ -329,7 +329,6 @@
   z-index: 1;
 }
 
-/* 狭い画面では、吹き出しを下に固定するので、動かさない。 */
 @media (min-width: 761px) {
   .comment-card-header {
     cursor: grab;

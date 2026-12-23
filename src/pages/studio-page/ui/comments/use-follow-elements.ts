@@ -3,19 +3,18 @@ import { defaultCardWidth } from "./card-width";
 import { toAnchorPoint } from "./comment-anchor";
 import { createElementFinder, type ElementFinder } from "./element-finder";
 
-/** 手で動かした吹き出しの左上。.comment-surface の左上から測る。 */
-export type CardPlace = { readonly x: number; readonly y: number };
+export type PlaceInSurface = { readonly x: number; readonly y: number };
 
 const edgeGap = 8;
 /** 左右の端には、パネルの取っ手がある。 */
 const handleGap = 30;
+const movedCardGap = edgeGap;
 const stackGap = 26;
 /** 箱の辺にある、線をつなぐ点を隠さない。 */
 const belowGap = 14;
 
 /**
  * data-anchor を付けた印と吹き出しを、その ID の要素に付いて動かす。
- * 手で動かした吹き出し（data-place-x と data-place-y）は、要素に付いて動かさず、その位置に出す。
  * ドラッグ・拡大・整列のどれで動いても追えるよう、出ているあいだだけ毎フレーム位置を読む。
  * 要素を探すのは重いので、図の中身が変わったときだけにする。
  */
@@ -72,24 +71,25 @@ function toPlace(
   return toPinPlace(frameBox, { x: x - frameBox.x + stack, y: y - frameBox.y });
 }
 
-/** 図が狭くなるか、吹き出しが大きくなっても、全体が見える所に収める。 */
 function toMovedCardPlace(frameBox: DOMRect, card: HTMLElement) {
   const wanted = { x: Number(card.dataset.placeX), y: Number(card.dataset.placeY) };
   const { x, y } = limitCardPlace(wanted, card, frameBox);
-  // 幅を変えるときに、左の端を動かさない。
-  if (card.dataset.side !== "right") card.dataset.side = "right";
+  putResizeHandleOnRight(card);
   return { opacity: "1", translate: `${x}px ${y}px` };
 }
 
-/** 一覧は初めから左右の端の近くに出るので、つかんだときにずれないよう、上下と同じだけ空ける。 */
+function putResizeHandleOnRight(card: HTMLElement): void {
+  if (card.dataset.side !== "right") card.dataset.side = "right";
+}
+
 export function limitCardPlace(
-  { x, y }: CardPlace,
+  { x, y }: PlaceInSurface,
   card: HTMLElement,
   { height, width }: DOMRect,
-): CardPlace {
+): PlaceInSurface {
   return {
-    x: limit(x, card.offsetWidth, width, edgeGap),
-    y: limit(y, card.offsetHeight, height, edgeGap),
+    x: limit(x, card.offsetWidth, width, movedCardGap),
+    y: limit(y, card.offsetHeight, height, movedCardGap),
   };
 }
 

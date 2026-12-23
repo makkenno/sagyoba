@@ -20,14 +20,12 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-/** 図の左上から測った、吹き出しの位置。 */
 function readPlace(target: Locator) {
   const { left, top } = target.element().getBoundingClientRect();
   const surface = target.element().closest(".comment-surface")?.getBoundingClientRect();
   return { x: Math.round(left - (surface?.left ?? 0)), y: Math.round(top - (surface?.top ?? 0)) };
 }
 
-/** 図の右下の角から、吹き出しの右下の角までの間。 */
 function readGap(target: Locator) {
   const { bottom, right } = target.element().getBoundingClientRect();
   const surface = target.element().closest(".comment-surface")?.getBoundingClientRect();
@@ -37,13 +35,11 @@ function readGap(target: Locator) {
   };
 }
 
-/** シーケンス図などでは、一覧を右の端にそろえる。 */
 function showAsSequence(target: Locator) {
   const surface = target.element().closest<HTMLElement>(".comment-surface");
   if (surface !== null) surface.dataset.kind = "sequence";
 }
 
-/** 題名をつかんで、本物のマウスで引く。 */
 async function drag(target: Locator, x: number, y: number) {
   const title = target.getByRole("heading").first();
   await userEvent.dragAndDrop(title, title, {
@@ -84,19 +80,18 @@ it("stays inside the diagram, and follows the pointer again when it comes back",
   const before = readPlace(card);
   const title = card.getByRole("heading").first().element();
   const { x, y } = title.getBoundingClientRect();
-  // マウスでは画面の外まで引けないので、イベントを直接送る。
   vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockReturnValue();
-  const fire = (type: string, distance: number) => {
+  const dispatchPointer = (type: string, distance: number) => {
     const point = { clientX: x + distance, clientY: y + distance };
     const init = { bubbles: true, button: 0, isPrimary: true, pointerId: 1, ...point };
     title.dispatchEvent(new PointerEvent(type, init));
   };
-  fire("pointerdown", 0);
-  fire("pointermove", 3000);
+  dispatchPointer("pointerdown", 0);
+  dispatchPointer("pointermove", 3000);
   await expect.poll(() => readGap(card)).toEqual({ x: 8, y: 8 });
-  fire("pointermove", -20);
+  dispatchPointer("pointermove", -20);
   await expect.poll(() => readPlace(card)).toEqual({ x: before.x - 20, y: before.y - 20 });
-  fire("pointerup", -20);
+  dispatchPointer("pointerup", -20);
 });
 
 it("keeps the place and the focus from a draft to its thread", async () => {
@@ -157,12 +152,11 @@ it("moves the list, which has no element", async () => {
   await expect.poll(() => readPlace(list)).toEqual({ x: x + 300, y: y + 100 });
 });
 
-it("stays where it is when only pressed", async () => {
+it("keeps following its element when only pressed", async () => {
   const { node } = await renderThread();
   const { x, y } = readPlace(card);
   await card.getByRole("heading").first().click();
   expect(readPlace(card)).toEqual({ x, y });
-  // 押しただけなら、まだ要素に付いて動く。
   node
     .element()
     .setAttribute("style", "height:60px;left:300px;position:absolute;top:150px;width:120px");

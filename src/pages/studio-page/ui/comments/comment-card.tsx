@@ -5,7 +5,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { CardResizeHandle } from "./card-resize-handle";
 import { readCardWidth } from "./card-width";
 import { useCardDrag } from "./use-card-drag";
-import type { CardPlace } from "./use-follow-elements";
+import type { PlaceInSurface } from "./use-follow-elements";
 import { useKeyboardHeight } from "./use-keyboard-height";
 import { usePressOutside } from "./use-press-outside";
 
@@ -20,13 +20,12 @@ type CommentCardProps = {
   readonly anchorId: string | undefined;
   readonly children: ReactNode;
   readonly onClose: () => void;
-  readonly onMove: (place: CardPlace) => void;
-  /** 手で動かした位置。なければ、要素か道具のそばに出す。 */
-  readonly place: CardPlace | undefined;
+  readonly onMove: (place: PlaceInSurface) => void;
+  readonly place: PlaceInSurface | undefined;
   readonly title: string;
 };
 
-/** コメントの吹き出し。広い画面では、見出しを引いて動かせ、幅も変えられる。スマホでは、外を押しても閉じる。 */
+/** コメントの吹き出し。広い画面では幅を変えられる。スマホでは、外を押しても閉じる。 */
 export function CommentCard({
   anchorId,
   children,
