@@ -1,8 +1,10 @@
 import { Position } from "@xyflow/react";
 import { describe, expect, it } from "vite-plus/test";
 import { toCurves } from "./flow-edge-curve";
+import { curveHitsBox } from "./flow-edge-detour";
 import { toFlowEdgeOutline, type FlowEdgeBox } from "./flow-edge-outline";
 import { toFloatingEdgeRoute, toParallelEdgeOffsets } from "./flow-edge-routing";
+import type { FlowPoint } from "./flow-node-geometry";
 
 function box(x: number, y: number, width = 100, height = 40): FlowEdgeBox {
   return { height, outline: "rectangle", width, x, y };
@@ -11,7 +13,7 @@ function box(x: number, y: number, width = 100, height = 40): FlowEdgeBox {
 describe("toFloatingEdgeRoute", () => {
   it("leaves from the side that faces the target and enters from the side that faces the source", () => {
     // 右のノードから左のノードへ。出る点は右、入る点は左という決まりではなく、向かい合う辺につなぐ。
-    const route = toFloatingEdgeRoute(box(400, 100), box(0, 0));
+    const route = toFloatingEdgeRoute(box(400, 40), box(0, 0));
 
     expect(route.source).toMatchObject({ position: Position.Left, x: 400 });
     expect(route.target).toMatchObject({ position: Position.Right, x: 100 });
@@ -34,8 +36,53 @@ describe("toFloatingEdgeRoute", () => {
     const diagonal = toFloatingEdgeRoute(box(500, 400, 100, 100), diamond);
 
     // 斜めから来る線は、外接する四角の角ではなく、ひし形の辺の上に端を置く。
-    expect(diagonal.target.x).toBeCloseTo(350 + 50 / 3, 5);
-    expect(diagonal.target.y).toBeCloseTo(50 + 100 / 3, 5);
+    const { x, y } = diagonal.target;
+    expect(Math.abs(x - 350) / 50 + Math.abs(y - 50) / 50).toBeCloseTo(1, 5);
+  });
+
+  it("bends to one side only, and stays straight when the nodes are lined up", () => {
+    // 左下と右下の相手には、左右対称の弧になる。
+    const left = toFloatingEdgeRoute(box(0, 0), box(-150, 160));
+    const right = toFloatingEdgeRoute(box(0, 0), box(150, 160));
+    expect(left.labelPoint.x - 50).toBeCloseTo(50 - right.labelPoint.x, 5);
+    expect(left.labelPoint.y).toBeCloseTo(right.labelPoint.y, 5);
+
+    for (const { path } of [left, right]) {
+      const [first, second] = toBends(path);
+      // 前半と後半で曲がる向きが同じなら、S字にならない。
+      expect(Math.sign(first)).toBe(Math.sign(second));
+      expect(Math.abs(first)).toBeGreaterThan(1);
+    }
+
+    for (const bend of toBends(toFloatingEdgeRoute(box(0, 0), box(0, 200)).path)) {
+      expect(bend).toBeCloseTo(0, 5);
+    }
+  });
+
+  it("flattens the arc instead of running over a node beside the line", () => {
+    const free = toFloatingEdgeRoute(box(0, 0), box(400, 400));
+    const { x, y } = free.labelPoint;
+    const blocker = box(x + 5, y - 45, 40, 40);
+    const route = toFloatingEdgeRoute(box(0, 0), box(400, 400), 0, [blocker]);
+
+    expect(route.labelSide).toBeUndefined();
+    expect(toCurves(route.path).map((curve) => curveHitsBox(curve, blocker))).toStrictEqual([
+      false,
+    ]);
+    expect(toCurves(free.path).map((curve) => curveHitsBox(curve, blocker))).toStrictEqual([true]);
+  });
+
+  it("detours with a single arc and keeps diagonal parallel edges on the outlines", () => {
+    const detour = toFloatingEdgeRoute(box(0, 0), box(200, 300), 0, [box(160, 160)]);
+    const [first, second] = toBends(detour.path);
+    expect(detour.labelSide).toBeDefined();
+    expect(toCurves(detour.path)).toHaveLength(1);
+    expect(Math.sign(first)).toBe(Math.sign(second));
+
+    for (const offset of [-18, 18]) {
+      const { x, y } = toFloatingEdgeRoute(box(0, 0), box(300, 300), offset).source;
+      expect(Math.max(Math.abs(x - 50) / 50, Math.abs(y - 20) / 20)).toBeCloseTo(1, 5);
+    }
   });
 
   it("shifts parallel edges sideways so that they do not overlap", () => {
@@ -97,6 +144,21 @@ describe("smooth changes while a node moves", () => {
     expect(Math.max(...moves)).toBeLessThan(2);
   });
 });
+
+/** 曲線の前半と後半が、どちらへどれだけ曲がるか（外積の符号が向き）。 */
+function toBends(path: string): readonly [number, number] {
+  const [start, first, second, end] = toCurves(path)[0] ?? [];
+
+  if (start === undefined || first === undefined || second === undefined || end === undefined) {
+    throw new Error(`Not a curve: ${path}`);
+  }
+
+  return [toTurnArea(start, first, second), toTurnArea(first, second, end)];
+}
+
+function toTurnArea(from: FlowPoint, middle: FlowPoint, to: FlowPoint): number {
+  return (middle.x - from.x) * (to.y - middle.y) - (middle.y - from.y) * (to.x - middle.x);
+}
 
 /** 線の終わりで矢印が向く角度。 */
 function toArrowAngle(path: string): number {

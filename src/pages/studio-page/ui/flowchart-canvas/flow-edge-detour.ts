@@ -1,3 +1,4 @@
+import { toPointOnCurve, type Curve } from "./flow-edge-curve";
 import { toBoxCenter, toFacingPosition, toOutlinePoint } from "./flow-edge-outline";
 import type { FlowEdgeBox, FlowEdgeRoute } from "./flow-edge-outline";
 import type { FlowPoint } from "./flow-node-geometry";
@@ -9,10 +10,16 @@ import type { FlowPoint } from "./flow-node-geometry";
 const obstacleMargin = 20;
 /** よける点を、線の端に寄せすぎないための範囲（線の長さに対する割合）。 */
 const waypointRange = { max: 0.8, min: 0.2 };
+/** 曲線を短い線分に分ける位置。 */
+const curveSampleRatios = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1] as const;
 
 export type DetourWaypoint = FlowPoint & {
+  /** 元の線からよける幅。 */
+  readonly distance: number;
   /** 元の線からよけた向き。 */
   readonly direction: FlowPoint;
+  /** 元の線のどこでよけるか（線の長さに対する割合）。 */
+  readonly ratio: number;
 };
 
 /**
@@ -51,6 +58,8 @@ export function toDetourWaypoint(
 
   return {
     direction: { x: normal.x * sign, y: normal.y * sign },
+    distance: Math.abs(detour),
+    ratio: middle / length,
     x: source.x + along.x * middle + normal.x * detour,
     y: source.y + along.y * middle + normal.y * detour,
   };
@@ -97,15 +106,29 @@ function toPointString(point: FlowPoint): string {
   return `${point.x} ${point.y}`;
 }
 
+/** 曲線が、少し広げた箱と交わるか。短い線分に分けて調べる。 */
+export function curveHitsBox(curve: Curve, box: FlowEdgeBox, margin = obstacleMargin): boolean {
+  const points = curveSampleRatios.map((ratio) => toPointOnCurve(curve, ratio));
+
+  return points
+    .slice(1)
+    .some((point, index) => segmentHitsBox(points[index] ?? point, point, box, margin));
+}
+
 /** 線分が、少し広げた箱と交わるか（Liang–Barsky の線分の切り取り）。 */
-function segmentHitsBox(start: FlowPoint, end: FlowPoint, box: FlowEdgeBox): boolean {
+function segmentHitsBox(
+  start: FlowPoint,
+  end: FlowPoint,
+  box: FlowEdgeBox,
+  margin = obstacleMargin,
+): boolean {
   const deltaX = end.x - start.x;
   const deltaY = end.y - start.y;
   const checks = [
-    [-deltaX, start.x - (box.x - obstacleMargin)],
-    [deltaX, box.x + box.width + obstacleMargin - start.x],
-    [-deltaY, start.y - (box.y - obstacleMargin)],
-    [deltaY, box.y + box.height + obstacleMargin - start.y],
+    [-deltaX, start.x - (box.x - margin)],
+    [deltaX, box.x + box.width + margin - start.x],
+    [-deltaY, start.y - (box.y - margin)],
+    [deltaY, box.y + box.height + margin - start.y],
   ] as const;
   let enter = 0;
   let exit = 1;
