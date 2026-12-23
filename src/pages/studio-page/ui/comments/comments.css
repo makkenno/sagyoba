@@ -49,7 +49,7 @@
   right: 12px;
 }
 
-.comment-surface[data-kind="html"] .comment-tools {
+.comment-surface:is([data-kind="diff"], [data-kind="html"]) .comment-tools {
   left: auto;
   right: 12px;
   top: 10px;
@@ -159,7 +159,12 @@
   top: 48px;
 }
 
-.comment-surface:is([data-kind="html"], [data-kind="sequence"], [data-kind="markdown"])
+.comment-surface:is(
+    [data-kind="diff"],
+    [data-kind="html"],
+    [data-kind="sequence"],
+    [data-kind="markdown"]
+  )
   :is(.comment-card:not([data-anchor]), .comment-unread) {
   left: auto;
   right: 12px;

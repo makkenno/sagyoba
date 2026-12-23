@@ -76,6 +76,7 @@ function toPassages(lines: readonly (readonly [string, PassagePlace])[]): Passag
 /** 人が読む文だけにする。行の番号が変わらないよう、消した所の改行は残す。 */
 function toWrittenText({ name, text }: SyncedFile): string {
   if (name.endsWith(".html")) return toHtmlText(text);
+  if (name.endsWith(".diff")) return text;
   // 箱の位置や、画面の種類を表す行は、Sagyoba が書いたもの。
   return text.replaceAll(
     /^[ \t]*(?:%%[ \t]*(?:layout[ \t]|sagyoba-mode:)|<!-- sagyoba-mode:).*$/gmu,

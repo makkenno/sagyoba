@@ -104,9 +104,9 @@ function FileName({ name }: { readonly name: string | undefined }) {
   );
 }
 
-/** HTML は見るだけで、画面からは書き換えない。 */
+/** HTML と差分は見るだけで、画面からは書き換えない。 */
 function isRenamable(fileName: string | undefined): boolean {
-  return fileName === undefined || !fileName.endsWith(".html");
+  return fileName === undefined || !/\.(?:diff|html)$/u.test(fileName);
 }
 
 function toHint(fileName: string | undefined): string {

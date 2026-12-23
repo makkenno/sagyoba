@@ -84,3 +84,11 @@ it("counts a name written with the folder of the file, but not with another fold
     { lineNumber: 3 },
   ]);
 });
+
+it("does not count the names in a diff, but counts the comments on it", () => {
+  const line = JSON.stringify({ by: "user", id: "c-1", text: "order.mmd と同じ？" });
+  const texts = { "PR-1.diff": "+++ order.mmd\n+order.mmd", "order.mmd": "" };
+  expect(find("order.mmd", texts, { "PR-1.diff": line }).map(({ kind }) => kind)).toEqual([
+    "comment",
+  ]);
+});

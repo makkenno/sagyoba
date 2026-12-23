@@ -27,7 +27,7 @@ export function createStudioFileFromTemplate(
 ): StudioFile {
   if (template.type === "markdown") return createMarkdownFromTemplate(template, input);
 
-  if (template.type === "html") {
+  if (template.type === "diff" || template.type === "html") {
     return { ...template, createdAt: input.now, id: input.id, updatedAt: input.now };
   }
 
@@ -90,9 +90,9 @@ export function retitleStudioFile(diagram: StudioFile, title: string): StudioFil
     : renameDiagram(diagram, title);
 }
 
-/** 複製したファイルに名前を付ける。HTML は画面から書き換えないので、中の名前も変えない。 */
+/** 複製したファイルに名前を付ける。HTML と差分は画面から書き換えないので、中の名前も変えない。 */
 export function retitleFileCopy(file: StudioFile, title: string): StudioFile {
-  if (file.type === "html") return file;
+  if (file.type === "diff" || file.type === "html") return file;
   return file.type === "markdown" ? retitleMarkdownCopy(file, title) : renameDiagram(file, title);
 }
 

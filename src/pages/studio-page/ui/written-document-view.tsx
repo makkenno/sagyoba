@@ -3,6 +3,7 @@ import {
   type KanbanEdit,
   type WrittenDocument,
 } from "../../../entities/flowchart";
+import { DiffDocumentView } from "./diff-document/diff-document-view";
 import { HtmlDocumentView } from "./html-document/html-document-view";
 import type { HtmlAnswers } from "./html-document/use-html-answers";
 import { KanbanBoard } from "./kanban/kanban-board";
@@ -16,7 +17,7 @@ type WrittenDocumentViewProps = {
   readonly onOpenFile: (name: string) => boolean;
 };
 
-/** ノートは書けて、HTML は見るだけ。印のあるノートは、カンバンとして出す。 */
+/** ノートは書けて、HTML と差分は見るだけ。印のあるノートは、カンバンとして出す。 */
 export function WrittenDocumentView({
   answers,
   document,
@@ -24,6 +25,7 @@ export function WrittenDocumentView({
   onEditKanban,
   onOpenFile,
 }: WrittenDocumentViewProps) {
+  if (document.type === "diff") return <DiffDocumentView document={document} />;
   if (document.type === "html") {
     return <HtmlDocumentView answers={answers} document={document} onOpenFile={onOpenFile} />;
   }

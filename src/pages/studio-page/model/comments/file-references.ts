@@ -48,10 +48,18 @@ export function findFileReferences({
   return files
     .filter(({ name }) => name !== fileName)
     .flatMap((file) =>
-      findInText(file, received.get(file.name)?.text ?? "", isMentioned).concat(
+      findInText(file, toReferringText(file, received), isMentioned).concat(
         findInComments(file, logs, isMentioned),
       ),
     );
+}
+
+/** 差分はほかの場所のコードなので、中に出てくる名前は、このフォルダのファイルへの参照ではない。 */
+function toReferringText(
+  { name }: LinkedFile,
+  received: FindFileReferencesInput["received"],
+): string {
+  return name.endsWith(".diff") ? "" : (received.get(name)?.text ?? "");
 }
 
 type IsMentioned = (text: string) => boolean;

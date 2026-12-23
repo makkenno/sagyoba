@@ -1,4 +1,4 @@
-/** .mmd と .md と .html のファイルとの同期のための公開口。図の種類によらず使う。 */
+/** .mmd と .md と .html と .diff のファイルとの同期のための公開口。図の種類によらず使う。 */
 export { importDiagramFile } from "./diagram-file-import";
 export { alignDiagramFile, mergeDiagramFile, toDiagramFileElements } from "./diagram-file-merge";
 export type { DiagramFileSource } from "./diagram-file-text";
@@ -38,4 +38,17 @@ export {
   type KanbanEdit,
 } from "./kanban-text";
 export { isWrittenDocument } from "./markdown-types";
-export type { HtmlDocument, MarkdownDocument, WrittenDocument } from "./markdown-types";
+export type {
+  DiffDocument,
+  HtmlDocument,
+  MarkdownDocument,
+  WrittenDocument,
+} from "./markdown-types";
+export {
+  readDiffFiles,
+  readDiffSource,
+  type DiffFile,
+  type DiffHunk,
+  type DiffLine,
+  type DiffSource,
+} from "./diff-text";
