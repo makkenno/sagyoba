@@ -14,7 +14,8 @@ type CallAiProps = {
 
 /** この PC の AI を、画面から起動する。フォルダごとに、はじめに1回許可してもらう。 */
 export function CallAi({ calls, onChangeFolder, onCall }: CallAiProps) {
-  const { allowedFolders, folder, kinds, models, names } = calls;
+  const { allowedFolders, folder, kinds, limit, models, names } = calls;
+  const isFull = names.length >= limit;
   // 呼んだ AI が一覧に出るまで、続けて押せないようにする。
   const [countWhenCalled, setCountWhenCalled] = useState<number>();
   return (
@@ -29,11 +30,20 @@ export function CallAi({ calls, onChangeFolder, onCall }: CallAiProps) {
         <Text size="xs">{t("AI が作業するフォルダ（メニューの設定で変更できます）")}</Text>
         <p className="ai-status-message">{folder}</p>
       </div>
+      {isFull && (
+        <Text size="sm">
+          {t(
+            "同時に呼べる AI の数の上限（{0}）に達しています。AI を止めるか、メニューの設定で上限を増やすと呼べます。",
+            limit,
+          )}
+        </Text>
+      )}
       {allowedFolders.includes(folder) ? (
         kinds.map((kind) => (
           <CallAiForm
             key={kind}
-            isCalling={countWhenCalled === names.length}
+            isCalling={!isFull && countWhenCalled === names.length}
+            isFull={isFull}
             kind={kind}
             models={models[kind]}
             onCall={(settings) => {

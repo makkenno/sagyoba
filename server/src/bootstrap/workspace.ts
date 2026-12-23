@@ -6,6 +6,7 @@ import { systemLanguage } from "../adapters/system-language.ts";
 import { createAiFolders } from "../modules/ai-calls/infrastructure/ai-folders.ts";
 import { createInstructionsStore } from "../modules/ai-calls/infrastructure/ai-instructions.ts";
 import { createAiRunner } from "../modules/ai-calls/infrastructure/ai-runner.ts";
+import { createCallLimitStore } from "../modules/ai-calls/infrastructure/call-limit-store.ts";
 import { createAiCalls } from "../modules/ai-calls/public.ts";
 import type { AiCalls, InstructionsStore } from "../modules/ai-calls/public.ts";
 import { createAnswerRepository } from "../modules/answers/infrastructure/answer-repository.ts";
@@ -100,7 +101,7 @@ export const createWorkspace = (
   };
   return {
     answers: createAnswers({ repository: answerRepository, runInOrder }),
-    calls: createAiCalls({ ...ai, comments, instructions }),
+    calls: createAiCalls({ ...ai, comments, instructions, limits: createCallLimitStore() }),
     comments,
     delayedComments: createDelayedComments({
       clock: systemClock,

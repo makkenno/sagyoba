@@ -129,7 +129,9 @@ const changeFolderTree = async (
 const runTask = async (
   message: Exclude<
     FileSyncClientMessage,
-    CommentChange | ImageRequest | { readonly type: "folder" | "hello" | "trash" | "write" }
+    | CommentChange
+    | ImageRequest
+    | { readonly type: "ai-call-limit" | "folder" | "hello" | "trash" | "write" }
   >,
   { answers, calls, delayedComments, files, instructions, schedules }: MessageSource,
 ): Promise<void> => {
@@ -202,6 +204,10 @@ export const runMessage = async (
   }
   if (message.type === "trash") {
     return { data: await source.trash.change(message.data), type: "trash" };
+  }
+  if (message.type === "ai-call-limit") {
+    await source.calls.changeLimit(message.data.limit);
+    return { data: await readConnections(source), type: "presence" };
   }
   if (isImageRequest(message)) {
     return await runImageRequest(message, source.images);

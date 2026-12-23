@@ -1,3 +1,4 @@
+import type { AiConnections } from "#shared/sync-protocol.ts";
 import {
   fileSyncMetaName,
   fileSyncPath,
@@ -5,7 +6,7 @@ import {
   type FileSyncClientMessage,
   type FileSyncServerMessage,
   type FileWriteResult,
-  type AiConnections,
+  type AiCalls,
   type AiFolderChange,
   type AiRequest,
   type SyncedAnswers,
@@ -173,6 +174,11 @@ export function sendAiCall(request: AiRequest): void {
 /** AI を動かすフォルダを選ぶ、許可する、許可を取り消す。 */
 export function sendAiFolderChange(change: AiFolderChange): void {
   sendMessage({ data: change, type: "ai-folder" });
+}
+
+/** 画面から同時に呼べる AI の数を変える。 */
+export function sendAiCallLimit(limit: AiCalls["limit"]): void {
+  sendMessage({ data: { limit }, type: "ai-call-limit" });
 }
 
 /** コメントのたびに AI へ渡す指示を変える。 */

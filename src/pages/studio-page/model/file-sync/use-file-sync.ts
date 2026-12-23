@@ -7,6 +7,7 @@ import type { FileSyncProblem } from "./file-sync-entry";
 import { toListedFiles, type ReceivedFiles } from "./listed-files";
 import {
   sendAiCall,
+  sendAiCallLimit,
   sendAiDismissal,
   sendAiFolderChange,
   sendAiInstructions,
@@ -177,6 +178,7 @@ function toShownConnection({ hasFailed, isConnected, server }: Connection) {
       onCall: sendAiCall,
       onChangeDelayedComment: sendDelayedCommentChange,
       onChangeFolder: sendAiFolderChange,
+      onChangeLimit: sendAiCallLimit,
       onChangeInstructions: sendAiInstructions,
       onChangeSchedule: sendScheduleChange,
       onChangeTrash: sendTrashChange,

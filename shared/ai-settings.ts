@@ -24,3 +24,13 @@ export const AiModelChoiceSchema = z
   .object({ efforts: z.array(AiEffortSchema).readonly(), name: AiModelSchema })
   .readonly();
 export type AiModelChoice = z.infer<typeof AiModelChoiceSchema>;
+
+/** 選べる、画面から同時に呼べる AI の数の上限。多いほど、PC の負荷と AI の利用量が増える。 */
+export const maxAiCallLimit = 8;
+
+/** 画面から同時に呼べる AI の数。押し間違いで、たくさん動かさないために決める。 */
+export const AiCallLimitSchema = z.int().min(1).max(maxAiCallLimit).brand<"AiCallLimit">();
+export type AiCallLimit = z.infer<typeof AiCallLimitSchema>;
+
+/** 選んでいないときの数。 */
+export const defaultAiCallLimit = AiCallLimitSchema.parse(4);

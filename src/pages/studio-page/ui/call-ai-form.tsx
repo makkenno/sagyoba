@@ -11,6 +11,8 @@ import { AiSettingsFields } from "./ai-settings-fields";
 type CallAiFormProps = {
   /** 呼んだ AI が一覧に出るまで、続けて押せないようにする。 */
   readonly isCalling: boolean;
+  /** 上限まで呼んでいるので、もう呼べない。 */
+  readonly isFull: boolean;
   readonly kind: AiKind;
   /** モデルの候補。 */
   readonly models: readonly AiModelChoice[];
@@ -18,7 +20,7 @@ type CallAiFormProps = {
 };
 
 /** モデルと考える深さを選んで、AI を呼ぶ。 */
-export function CallAiForm({ isCalling, kind, models, onCall }: CallAiFormProps) {
+export function CallAiForm({ isCalling, isFull, kind, models, onCall }: CallAiFormProps) {
   const [draft, setDraft] = useState(() => toAiSettingsDraft(readAiSettings(kind)));
   const settings = toAiSettings(draft, models);
   return (
@@ -26,14 +28,14 @@ export function CallAiForm({ isCalling, kind, models, onCall }: CallAiFormProps)
       className="ai-call-form"
       onSubmit={(event) => {
         event.preventDefault();
-        if (settings === undefined) return;
+        if (isFull || settings === undefined) return;
         writeAiSettings(kind, settings);
         onCall(settings);
       }}
     >
       <AiSettingsFields draft={draft} kind={kind} models={models} onDraft={setDraft} />
       <Button
-        disabled={settings === undefined}
+        disabled={isFull || settings === undefined}
         leftSection={<Bot size={14} />}
         loading={isCalling}
         size="compact-sm"

@@ -2,6 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
+import { AiCallLimitSchema, defaultAiCallLimit } from "#shared/ai-settings.ts";
 import type { AiCalls, AiFolderChange, AiPresence, AiRequest } from "#shared/sync-protocol.ts";
 import { AiActivitySchema } from "#shared/ai-activity.ts";
 import {
@@ -28,6 +29,7 @@ const noCalls: AiCalls = {
   allowedFolders: [work],
   folder: work,
   kinds: [],
+  limit: defaultAiCallLimit,
   models: { claude: [toModel("opus", ["low", "max"])], codex: [], gemini: [] },
   names: [],
   settings: [],
@@ -196,6 +198,20 @@ it("shows what the working AI is doing", async () => {
   expect(item.getBoundingClientRect().width).toBeLessThan(320);
 });
 
+it("says why no more AI can be called at the limit", async () => {
+  const calls: AiCalls = { ...noCalls, kinds: ["claude"], names: [claude] };
+  render([{ name: claude, state: "waiting" }], { ...calls, limit: AiCallLimitSchema.parse(1) });
+  await page.getByRole("button", { name: "Claude が待っています" }).click();
+  await expect.element(page.getByText(/上限（1）に達しています/u)).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Claude を呼ぶ" })).toBeDisabled();
+
+  cleanup();
+  render([{ name: claude, state: "waiting" }], { ...calls, limit: AiCallLimitSchema.parse(2) });
+  await page.getByRole("button", { name: "Claude が待っています" }).click();
+  await expect.element(page.getByText(/に達しています/u)).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Claude を呼ぶ" })).toBeEnabled();
+});
+
 it("asks before stopping AI in the middle of its work", async () => {
   onDismiss.mockClear();
   render([{ name: claude, state: "working" }], { ...noCalls, names: [claude] });
@@ -254,6 +270,7 @@ it("guides to connecting AI where a comment is written, until one is there", asy
             onCall,
             onChangeFolder,
             onChangeInstructions: () => {},
+            onChangeLimit: () => {},
             onChangeTrash: () => {},
             onDismiss,
             presence,

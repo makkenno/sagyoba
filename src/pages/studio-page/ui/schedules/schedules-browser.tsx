@@ -13,6 +13,7 @@ import {
   type ScheduleBoard,
   type ScheduleChange,
 } from "#shared/schedules.ts";
+import { defaultAiCallLimit } from "#shared/ai-settings.ts";
 import type { AiCalls, AiFolderChange } from "#shared/sync-protocol.ts";
 import { FolderPathSchema, SyncedFileNameSchema } from "#shared/values.ts";
 import { SchedulesModal } from "./schedules-modal";
@@ -23,6 +24,7 @@ const calls: AiCalls = {
   allowedFolders: [work],
   folder: work,
   kinds: ["claude", "codex"],
+  limit: defaultAiCallLimit,
   models: { claude: [], codex: [], gemini: [] },
   names: [],
   settings: [],

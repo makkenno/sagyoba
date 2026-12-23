@@ -2,11 +2,15 @@ import { changeLanguage, readLanguageSetting, t } from "../../../shared/lib/i18n
 import { ActionIcon, Popover, SegmentedControl, Stack, useMantineColorScheme } from "@mantine/core";
 import { MonitorCog, Moon, Settings, Sun } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
+import { AiCallLimitSetting, type AiCallLimitSettingProps } from "./ai-call-limit-setting";
 import { AiFolderSetting, type AiFolderSettingProps } from "./ai-folder-setting";
 import { AiInstructionsSetting, type AiInstructionsSettingProps } from "./ai-instructions-setting";
 import { TrashSetting, type TrashSettingProps } from "./trash-setting";
 
-export type AiSettingProps = AiFolderSettingProps & AiInstructionsSettingProps & TrashSettingProps;
+export type AiSettingProps = AiFolderSettingProps &
+  AiInstructionsSettingProps &
+  Pick<AiCallLimitSettingProps, "onChangeLimit"> &
+  TrashSettingProps;
 
 /** 画面の設定。 */
 export function SettingsMenu({ ai }: { readonly ai: AiSettingProps | undefined }) {
@@ -49,7 +53,10 @@ export function SettingsMenu({ ai }: { readonly ai: AiSettingProps | undefined }
             />
           )}
           {ai !== undefined && ai.calls.kinds.length > 0 && (
-            <AiFolderSetting calls={ai.calls} onChangeFolder={ai.onChangeFolder} />
+            <>
+              <AiFolderSetting calls={ai.calls} onChangeFolder={ai.onChangeFolder} />
+              <AiCallLimitSetting limit={ai.calls.limit} onChangeLimit={ai.onChangeLimit} />
+            </>
           )}
           {ai !== undefined && <TrashSetting onChangeTrash={ai.onChangeTrash} />}
         </Stack>

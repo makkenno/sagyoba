@@ -1,4 +1,4 @@
-import type { AiSettings } from "#shared/ai-settings.ts";
+import type { AiCallLimit, AiSettings } from "#shared/ai-settings.ts";
 import type { AiCalls as AiCallsState, AiRequest } from "#shared/sync-protocol.ts";
 import type { AiName, FolderPath, TypedFolder } from "#shared/values.ts";
 import { runInBackground } from "../../../shared/run-in-background.ts";
@@ -6,10 +6,7 @@ import { toFreeName } from "../domain/ai-name.ts";
 import { runCalledAi } from "./called-ai.ts";
 import type { CalledAiOptions } from "./called-ai.ts";
 import { MillisecondsSchema } from "../../../shared/values.ts";
-import type { AiFolders } from "./ports.ts";
-
-/** 押し間違いで、たくさん動かさないための上限。 */
-const maxCalls = 4;
+import type { AiFolders, CallLimitStore } from "./ports.ts";
 
 /** 別の Sagyoba で許可が取り消されていないかを確かめる間隔。 */
 const allowedInterval = MillisecondsSchema.parse(2000);
@@ -19,6 +16,7 @@ type AiCallsOptions = Omit<
   "checkAllowed" | "folder" | "kind" | "name" | "settings" | "signal"
 > & {
   readonly folders: AiFolders;
+  readonly limits: CallLimitStore;
   readonly onError: (error: unknown) => void;
 };
 
@@ -55,7 +53,7 @@ const runWhileAllowed = async (
 
 /** 画面から AI を呼び、帰す。動かすフォルダと、その許可も、画面から変える。 */
 export const createAiCalls = (options: AiCallsOptions) => {
-  const { comments, folders, onError, runner } = options;
+  const { comments, folders, limits, onError, runner } = options;
   const called = new Map<AiName, CalledAi>();
   let missingFolder: TypedFolder | undefined;
 
@@ -68,13 +66,14 @@ export const createAiCalls = (options: AiCallsOptions) => {
     },
     /** 呼んだ AI を帰すまで終わらない。 */
     call: async ({ kind, settings }: AiRequest): Promise<void> => {
-      const [folder, allowed, ais] = await Promise.all([
+      const [folder, allowed, limit, ais] = await Promise.all([
         folders.readChosen(),
         folders.readAllowed(),
+        limits.read(),
         comments.readPresence(),
       ]);
       const canCall = allowed.includes(folder) && runner.kinds.includes(kind);
-      if (!canCall || called.size >= maxCalls) {
+      if (!canCall || called.size >= limit) {
         return;
       }
       const name = toFreeName(kind, [...called.keys(), ...ais.flatMap((ai) => ai.name ?? [])]);
@@ -88,6 +87,10 @@ export const createAiCalls = (options: AiCallsOptions) => {
         called.delete(name);
       }
     },
+    /** 減らしても、もう動いている AI は止めない。 */
+    changeLimit: async (limit: AiCallLimit): Promise<void> => {
+      await limits.write(limit);
+    },
     choose: async (input: TypedFolder): Promise<void> => {
       const folder = await folders.findFolder(input);
       missingFolder = folder === undefined ? input : undefined;
@@ -99,9 +102,10 @@ export const createAiCalls = (options: AiCallsOptions) => {
       called.get(name)?.abort.abort();
     },
     read: async (): Promise<AiCallsState> => {
-      const [folder, allowedFolders, models] = await Promise.all([
+      const [folder, allowedFolders, limit, models] = await Promise.all([
         folders.readChosen(),
         folders.readAllowed(),
+        limits.read(),
         runner.readModels(),
       ]);
       const names = [...called.keys()];
@@ -110,6 +114,7 @@ export const createAiCalls = (options: AiCallsOptions) => {
         allowedFolders,
         folder,
         kinds: runner.kinds,
+        limit,
         missingFolder,
         models,
         names,
