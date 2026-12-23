@@ -4,6 +4,7 @@ import { CommentedDiagram } from "./commented-diagram";
 import { HistoryControlsContext } from "./common/history-controls-context";
 import { MermaidCodeContext } from "./common/mermaid-code-context";
 import { SplitContext } from "./common/split-context";
+import { CreateInSide } from "./create-in-side";
 import { DiagramCanvasByType } from "./diagram-canvas-by-type";
 import { ElementEditorFields } from "./element-editor-fields";
 import { FileChangeStyle } from "./file-change-style";
@@ -39,6 +40,7 @@ export function DiagramCanvas({ main, side }: DiagramCanvasProps) {
         </CanvasPane>
         {isSplit && (
           <CanvasPane
+            actions={<CreateInSide filesState={main.filesState} />}
             isActive={isActive}
             name="side"
             title={document.title}
@@ -51,6 +53,7 @@ export function DiagramCanvas({ main, side }: DiagramCanvasProps) {
             <PaneCanvas name="side" other={main} pane={side} />
           </CanvasPane>
         )}
+        {!isSplit && <CreateInSide filesState={main.filesState} />}
       </div>
     </SplitContext>
   );

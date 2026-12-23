@@ -13,7 +13,7 @@ import { useDiagramEditors } from "./use-diagram-editors";
 import { createFileCreation } from "./file-creation";
 import { createFileSaver } from "./file-saving";
 import { createFileSelector, createFileLinks } from "./file-opening";
-import { useSideDocument, useSideState } from "./use-side-document";
+import { useSideDocument, useSideState, type SideDocument } from "./use-side-document";
 
 const fileRepository = createIndexedDbFileRepository();
 
@@ -64,6 +64,7 @@ export function useStudioFiles() {
     controller: syncSession.controller,
     deletedFileNames,
     onCreated: showNewFile,
+    inSide: { besideId: selectedStudioFile?.id, open: toSideOpener(showSaved, side) },
     repository: fileRepository,
     studioFiles,
   });
@@ -101,6 +102,15 @@ export function useStudioFiles() {
     ...editors,
     newFileNotice,
     side,
+  };
+}
+
+/** 新しく作ったものを一覧に入れ、右に開いて、すぐ編集できるようにする。 */
+function toSideOpener(showSaved: (file: StudioFile) => void, side: SideDocument) {
+  return (file: StudioFile) => {
+    showSaved(file);
+    side.show(file);
+    side.setIsActive(true);
   };
 }
 
