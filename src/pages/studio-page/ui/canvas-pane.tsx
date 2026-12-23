@@ -1,5 +1,5 @@
-import { ActionIcon } from "@mantine/core";
-import { X } from "lucide-react";
+import { ActionIcon, Tooltip } from "@mantine/core";
+import { ArrowLeftRight, X } from "lucide-react";
 import type { ReactNode, SyntheticEvent } from "react";
 import { t } from "../../../shared/lib/i18n";
 import { ActivePaneContext } from "../model/active-pane-context";
@@ -15,6 +15,8 @@ type CanvasPaneProps = {
   readonly onClose?: () => void;
   /** 名前を変える。ここで変えられないものなら undefined。 */
   readonly onRename: ((title: string) => void) | undefined;
+  /** 左右を入れ替える。2つの間に1つだけ出すので、右のものでは undefined。 */
+  readonly onSwap?: () => void;
   /** 並べているときだけ出す、見分けるための名前。 */
   readonly title: string | undefined;
 };
@@ -27,6 +29,7 @@ export function CanvasPane({
   onActivate,
   onClose,
   onRename,
+  onSwap,
   title,
 }: CanvasPaneProps) {
   return (
@@ -48,6 +51,19 @@ export function CanvasPane({
           <strong>
             {onRename === undefined ? title : <EditableTitle title={title} onRename={onRename} />}
           </strong>
+          {onSwap !== undefined && (
+            <Tooltip label={t("左右を入れ替える")}>
+              <ActionIcon
+                aria-label={t("左右を入れ替える")}
+                color="gray"
+                size="sm"
+                variant="subtle"
+                onClick={onSwap}
+              >
+                <ArrowLeftRight size={16} />
+              </ActionIcon>
+            </Tooltip>
+          )}
           {onClose !== undefined && (
             <ActionIcon
               aria-label={t("右の「{0}」を閉じる", title)}
