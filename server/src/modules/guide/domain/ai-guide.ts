@@ -1,5 +1,6 @@
 import { DocumentTextSchema } from "../../../shared/values.ts";
 import type { DocumentText } from "../../../shared/values.ts";
+import { chatGuide } from "./chat-guide.ts";
 import { diffGuide } from "./diff-guide.ts";
 import { folderGuide } from "./folder-guide.ts";
 import { kanbanGuide } from "./kanban-guide.ts";
@@ -45,12 +46,7 @@ You can also put .html files in the parent folder to explain something visually.
   - Do not add a button to send the form. The page shows its own button, and the answers reach you as a comment on the file.
   - The answers so far, by the \`id\` of the control, are in \`answers/<file name>.json\`. Only read it.
 
-## Chat notes
-
-A .md file with the line \`<!-- sagyoba-mode: chat -->\` right after its title is a chat. The page shows only its comments, as one conversation, and not the text of the file.
-Answer in the thread the person wrote in, as with any comment. Do not write your answer in the file, do not remove that line, and do not resolve the thread.
-
-${[diffGuide, kanbanGuide, folderGuide].join("\n\n")}
+${[chatGuide, diffGuide, kanbanGuide, folderGuide].join("\n\n")}
 
 ## What the person is looking at: state.json
 
