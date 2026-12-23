@@ -20,7 +20,13 @@ import {
 } from "../domain/waiting-threads.ts";
 import type { WaitingThread } from "../domain/waiting-threads.ts";
 import { createConfirmations } from "./confirmations.ts";
-import type { CommentRepository, ConfirmedMessages, PresenceRepository } from "./ports.ts";
+import { createGiving } from "./giving.ts";
+import type {
+  CommentRepository,
+  ConfirmedMessages,
+  PresenceRepository,
+  ReadFile,
+} from "./ports.ts";
 
 const checkInterval = MillisecondsSchema.parse(500);
 
@@ -28,6 +34,7 @@ interface CommentsOptions {
   readonly clock: Clock;
   readonly confirmed: ConfirmedMessages;
   readonly presence: PresenceRepository;
+  readonly readFile: ReadFile;
   readonly repository: CommentRepository;
   readonly runInOrder: RunInOrder;
 }
@@ -46,11 +53,19 @@ type AiLine =
   | { readonly read: CommentId }
   | { readonly reply: CommentId; readonly text: CommentText };
 
+/** ファイルのコメントの行を読む。 */
+const createReadText =
+  (repository: Pick<CommentRepository, "read">) => async (name: SyncedFileName) => {
+    const { text } = await repository.read(name);
+    return text;
+  };
+
 /** 図に付けたコメントを読み書きし、人の言葉を待つ。 */
 export const createComments = ({
   clock,
   confirmed,
   presence,
+  readFile,
   repository,
   runInOrder,
 }: CommentsOptions) => {
@@ -59,15 +74,14 @@ export const createComments = ({
       await repository.append(lines);
     });
   };
-  const readText = async (name: SyncedFileName) => {
-    const { text } = await repository.read(name);
-    return text;
-  };
+  const readText = createReadText(repository);
   const { keepConfirmed, ...confirmations } = createConfirmations({
     confirmed,
     repository,
     runInOrder,
   });
+
+  const toGiven = createGiving({ keepConfirmed, readFile });
 
   return {
     ...confirmations,
@@ -78,7 +92,7 @@ export const createComments = ({
       const added = await Promise.all(
         threads.map(async (known) => withAddedMessages(known, await readText(known.file))),
       );
-      return await keepConfirmed(added.filter((thread) => thread !== undefined));
+      return await toGiven(added.filter((thread) => thread !== undefined));
     },
     /** 渡した会話に name が書いた、最後の返事。会話がもうなければ undefined。 */
     findAnswer: async (waiting: WaitingThread, name: AiName): Promise<CommentId | undefined> =>
@@ -115,7 +129,7 @@ export const createComments = ({
         const [logs, ais] = await Promise.all([repository.list(), presence.read()]);
         const now = clock.now();
         // oxlint-disable-next-line no-await-in-loop
-        const threads = await keepConfirmed(findWaitingThreads(logs, { ais, name, now }));
+        const threads = await toGiven(findWaitingThreads(logs, { ais, name, now }));
         if (signal?.aborted === true) {
           return [];
         }

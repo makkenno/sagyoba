@@ -1,5 +1,6 @@
 import { readFlowchartModeComment } from "./c4-mermaid-import";
 import { importDiagramMermaid } from "./diagram-import";
+import { importDiffDocument } from "./diff-document";
 import { importHtmlDocument } from "./html-document";
 import { importMarkdownDocument } from "./markdown-document";
 import { frontmatterPattern } from "./flowchart-file-text";
@@ -18,6 +19,7 @@ const blankHeaderPattern =
 export function importDiagramFile(text: string, name: string): Promise<StudioFile> {
   if (name.endsWith(".md")) return Promise.resolve(importMarkdownDocument(text));
   if (name.endsWith(".html")) return Promise.resolve(importHtmlDocument(text));
+  if (name.endsWith(".diff")) return Promise.resolve(importDiffDocument(text));
   const blank = toBlankDiagram(toMermaidCode(text));
   return blank === undefined ? importDiagramMermaid(text) : Promise.resolve(blank);
 }

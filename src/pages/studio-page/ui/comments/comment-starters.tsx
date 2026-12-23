@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Comments } from "../../model/comments/comments";
 import { isTouchScreen } from "../quotes/is-touch-screen";
 import type { DiagramElements } from "../../model/diagram-elements";
+import { DiffCommentStarters } from "./diff-comment-starters";
 import { CommentPins } from "./comment-pins";
 import { EditElementContext } from "./edit-element-context";
 import {
@@ -55,7 +56,9 @@ export function CommentStarters({
       <SendCommentContext value={comments?.canSend === true ? send : undefined}>
         <CommentOnElementContext value={isEnabled ? startOn : undefined}>
           <EditElementContext value={hasEditor ? startEditing : undefined}>
-            <CardPinsContext value={renderCardPins}>{children}</CardPinsContext>
+            <DiffCommentStarters comments={comments} controls={controls} files={elements.diffFiles}>
+              <CardPinsContext value={renderCardPins}>{children}</CardPinsContext>
+            </DiffCommentStarters>
           </EditElementContext>
         </CommentOnElementContext>
       </SendCommentContext>

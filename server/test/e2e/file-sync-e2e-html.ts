@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import type { FrameLocator, Page } from "playwright";
 import { checkAnswers } from "./file-sync-e2e-answers.ts";
+import { checkDiff } from "./file-sync-e2e-diff.ts";
 import { openNewFile } from "./file-sync-e2e-open.ts";
 import { until } from "./file-sync-e2e-until.ts";
 
@@ -76,6 +77,7 @@ export async function checkHtml(page: Page, directory: string) {
     return (await name.evaluate((item: HTMLElement) => item.dataset.file)) === "order.mmd";
   });
   await checkAnswers(page, directory);
+  await checkDiff(page, directory);
 }
 
 /** HTML が外へ読みに行ったら、届いた場所を覚えるサーバー。 */

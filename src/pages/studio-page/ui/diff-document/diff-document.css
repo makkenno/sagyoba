@@ -1,0 +1,248 @@
+.app-panel.diff-document {
+  --diff-added-bg: #e6ffec;
+  --diff-added-number-bg: #ccffd8;
+  --diff-added-text: #116329;
+  --diff-heading-bg: #ddf4ff;
+  --diff-mark-bg: rgb(234 179 8 / 16%);
+  --diff-mark-line: #ca8a04;
+  --diff-mark-open-bg: rgb(234 179 8 / 26%);
+  --diff-removed-bg: #ffebe9;
+  --diff-removed-number-bg: #ffd7d5;
+  --diff-removed-text: #a40e26;
+
+  display: grid;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+
+[data-mantine-color-scheme="dark"] .app-panel.diff-document {
+  --diff-added-bg: rgb(46 160 67 / 15%);
+  --diff-added-number-bg: rgb(63 185 80 / 30%);
+  --diff-added-text: #7ee787;
+  --diff-heading-bg: rgb(56 139 253 / 15%);
+  --diff-mark-bg: rgb(250 204 21 / 14%);
+  --diff-mark-line: #facc15;
+  --diff-mark-open-bg: rgb(250 204 21 / 22%);
+  --diff-removed-bg: rgb(248 81 73 / 15%);
+  --diff-removed-number-bg: rgb(248 81 73 / 30%);
+  --diff-removed-text: #ffa198;
+}
+
+/* 右上には、コメントのボタンが重なる。 */
+.diff-document-bar {
+  align-items: center;
+  border-bottom: 1px solid var(--app-border);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 4px 12px;
+  min-height: 45px;
+  padding: 6px 200px 6px 16px;
+}
+
+.diff-document-bar a {
+  color: var(--app-accent);
+  font-weight: 600;
+}
+
+.diff-document-repo {
+  overflow-wrap: anywhere;
+}
+
+.diff-document-files {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.diff-document-files p {
+  color: var(--app-text-muted);
+  font-size: 13px;
+  margin: 0;
+  padding: 12px 16px;
+}
+
+.diff-file {
+  border-bottom: 1px solid var(--app-border);
+}
+
+.diff-file > button {
+  align-items: center;
+  background: var(--app-empty-bg);
+  border: 0;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 13px;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 16px 6px 10px;
+  position: sticky;
+  text-align: start;
+  top: 0;
+  width: 100%;
+  z-index: 1;
+}
+
+.diff-file > button:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: -2px;
+}
+
+.diff-file > button > svg {
+  flex: none;
+}
+
+.diff-file-path {
+  flex: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.diff-file-status {
+  color: var(--app-text-muted);
+  font-size: 12px;
+}
+
+.diff-file-added {
+  color: var(--diff-added-text);
+}
+
+.diff-file-removed {
+  color: var(--diff-removed-text);
+}
+
+.diff-chunk {
+  content-visibility: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  /* diff-lines.tsx の lineHeight と合わせる。 */
+  line-height: 20px;
+}
+
+.diff-row {
+  display: grid;
+  grid-template-columns: 88px 20px minmax(0, 1fr) auto;
+  /* 開いたコメントの行を見せるとき、ファイルの名前の行に隠れないようにする。 */
+  scroll-margin-block: 48px;
+}
+
+.diff-row-heading {
+  background: var(--diff-heading-bg);
+  color: var(--app-text-muted);
+  overflow-wrap: anywhere;
+  padding: 0 16px 0 108px;
+}
+
+/* 選んでコピーしたときに、コードだけが入るようにする。 */
+.diff-row-number,
+.diff-row-mark {
+  color: var(--app-text-muted);
+  user-select: none;
+}
+
+.diff-row-numbers {
+  background: none;
+  border: 0;
+  color: inherit;
+  display: grid;
+  font: inherit;
+  grid-template-columns: 44px 44px;
+  padding: 0;
+}
+
+button.diff-row-numbers {
+  cursor: pointer;
+  /* 行番号の上で引いて行を選ぶとき、文字を選ばない。 */
+  user-select: none;
+}
+
+button.diff-row-numbers:hover .diff-row-number,
+button.diff-row-numbers:focus-visible .diff-row-number {
+  color: var(--app-accent);
+  text-decoration: underline;
+}
+
+button.diff-row-numbers:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: -2px;
+}
+
+.diff-row-pins {
+  display: flex;
+  gap: 4px;
+  padding-inline: 4px 12px;
+}
+
+/* 図の上に重ねる印と違い、行の中に並べ、行と一緒にスクロールさせる。 */
+.diff-row-pins > .comment-pin {
+  box-shadow: none;
+  font-size: 11px;
+  height: 20px;
+  min-width: 24px;
+  position: relative;
+  visibility: visible;
+}
+
+.diff-row-number {
+  font-variant-numeric: tabular-nums;
+  padding-right: 8px;
+  text-align: end;
+}
+
+.diff-row-mark {
+  text-align: center;
+}
+
+.diff-row-text {
+  min-height: 20px;
+  overflow-wrap: anywhere;
+  padding-right: 16px;
+  tab-size: 4;
+  white-space: pre-wrap;
+}
+
+.diff-row-text em {
+  color: var(--app-text-muted);
+}
+
+.diff-row[data-kind="added"] {
+  background: var(--diff-added-bg);
+}
+
+.diff-row[data-kind="added"] .diff-row-number {
+  background: var(--diff-added-number-bg);
+}
+
+.diff-row[data-kind="removed"] {
+  background: var(--diff-removed-bg);
+}
+
+.diff-row[data-kind="removed"] .diff-row-number {
+  background: var(--diff-removed-number-bg);
+}
+
+.diff-row[data-kind="note"] {
+  color: var(--app-text-muted);
+}
+
+/* コメントの付いた行。追加と削除の色を残し、左の線と薄い色を重ねる。 */
+.diff-row[data-mark] {
+  background-image: linear-gradient(var(--diff-mark-bg), var(--diff-mark-bg));
+  box-shadow: inset 3px 0 0 var(--diff-mark-line);
+}
+
+.diff-row[data-mark="open"] {
+  background-image: linear-gradient(var(--diff-mark-open-bg), var(--diff-mark-open-bg));
+}
+
+.diff-row[data-mark] .diff-row-number {
+  background: none;
+}

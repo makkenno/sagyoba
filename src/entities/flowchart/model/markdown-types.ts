@@ -13,11 +13,14 @@ export type MarkdownDocument = {
 /** AI が作った HTML。ファイルの中身を、そのまま画面に出す。 */
 export type HtmlDocument = Omit<MarkdownDocument, "type"> & { readonly type: "html" };
 
+/** PR などの差分。先頭に PR の情報を書ける。画面では見るだけで、書き換えない。 */
+export type DiffDocument = Omit<MarkdownDocument, "type"> & { readonly type: "diff" };
+
 /** 箱や線ではなく、文でできているもの。 */
-export type WrittenDocument = HtmlDocument | MarkdownDocument;
+export type WrittenDocument = DiffDocument | HtmlDocument | MarkdownDocument;
 
 export function isWrittenDocument<TDiagram extends { readonly type: string }>(
   diagram: TDiagram,
 ): diagram is Extract<TDiagram, WrittenDocument> {
-  return diagram.type === "html" || diagram.type === "markdown";
+  return diagram.type === "diff" || diagram.type === "html" || diagram.type === "markdown";
 }

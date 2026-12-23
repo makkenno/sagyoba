@@ -1,5 +1,6 @@
 /** コメントのファイルの、1行ごとの形。 */
 import { z } from "zod";
+import { DiffLineNumberSchema, DiffPathSchema } from "./diff-values.ts";
 import {
   CommentIdSchema,
   CommentTextSchema,
@@ -29,9 +30,23 @@ export const QuotedTextSchema = z
   })
   .readonly();
 
+/** 差分の行番号が、変更前と変更後のどちらのファイルのものか。 */
+const DiffSideSchema = z.enum(["after", "before"]);
+
+/** 差分の行を指す。続いた行なら、終わりの行も書く。endSide は、始まりと違う側のときだけ書く。 */
+export const DiffLinesTargetSchema = z
+  .object({
+    endLine: DiffLineNumberSchema.optional(),
+    endSide: DiffSideSchema.optional(),
+    line: DiffLineNumberSchema,
+    path: DiffPathSchema,
+    side: DiffSideSchema,
+  })
+  .readonly();
+
 /** コメントを付けた所。ファイルに書いた名前で指す。図の全体なら undefined。 */
 export const CommentTargetSchema = z
-  .union([ElementNameSchema, QuotedTextSchema, CommentedLinkSchema])
+  .union([ElementNameSchema, QuotedTextSchema, DiffLinesTargetSchema, CommentedLinkSchema])
   .optional();
 
 /** 書き忘れや間違いがあっても、残りは読めるようにする欄。 */

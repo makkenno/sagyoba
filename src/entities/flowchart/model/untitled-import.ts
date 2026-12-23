@@ -4,6 +4,7 @@ import type { StudioFile } from "./types";
 /** タイトルのない Mermaid を読み込んだときに付ける名前。 */
 export const untitledImportTitles = {
   class: t("インポートしたクラス図"),
+  diff: t("インポートした差分"),
   er: t("インポートしたER図"),
   flowchart: t("インポートしたフローチャート"),
   html: t("インポートしたHTML"),

@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
-import type { QuoteSelection } from "./commented-text";
+import type { ShownSelection } from "./commented-text";
 import { quoteChangeEvent } from "./quote-events";
 import { readShownSelection } from "./quotes";
 
@@ -7,8 +7,8 @@ import { readShownSelection } from "./quotes";
 export function useShownSelection(
   surfaceRef: RefObject<HTMLElement | null>,
   isEnabled: boolean,
-): QuoteSelection | undefined {
-  const [selection, setSelection] = useState<QuoteSelection>();
+): ShownSelection | undefined {
+  const [selection, setSelection] = useState<ShownSelection>();
 
   useEffect(() => {
     const surface = surfaceRef.current;

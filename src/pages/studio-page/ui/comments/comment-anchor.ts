@@ -6,6 +6,7 @@ const elementAttributes = [
   ["[data-participant-id]", "data-participant-id"],
   ["[data-fragment-id]", "data-fragment-id"],
   ["[data-card-id]", "data-card-id"],
+  ["[data-diff-line-id]", "data-diff-line-id"],
   [".react-flow__node[data-id]", "data-id"],
   [".react-flow__edge[data-id]", "data-id"],
   ["[data-group-id]", "data-group-id"],

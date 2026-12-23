@@ -1,7 +1,5 @@
 import type { CommentId } from "#shared/values.ts";
 import type { RefObject } from "react";
-import type { CommentTarget } from "#shared/comment-log.ts";
-import type { QuoteSelection } from "../quotes/commented-text";
 import type { Comments } from "../../model/comments/comments";
 import { useShownSelection } from "../quotes/use-shown-selection";
 import { CommentTools } from "./comment-tools";
@@ -29,7 +27,7 @@ export function CommentPrompts({
   const selection = useShownSelection(surfaceRef, view.kind !== "draft");
   const opened = comments.threads.find(({ id }) => view.kind === "thread" && id === view.id)?.on;
   // 会話を開くと、その文が選ばれる。同じ文には、ボタンを出さない。
-  const isOpened = selection !== undefined && isSelected(opened, selection);
+  const isOpened = selection !== undefined && selection.isCommentedBy(opened);
 
   return (
     <>
@@ -47,11 +45,5 @@ export function CommentPrompts({
         <SelectionCommentButton selection={selection} surfaceRef={surfaceRef} onStart={start} />
       )}
     </>
-  );
-}
-
-function isSelected(on: CommentTarget, selection: QuoteSelection): boolean {
-  return (
-    typeof on === "object" && "quote" in on && on.quote === selection.quote && selection.isAt(on)
   );
 }

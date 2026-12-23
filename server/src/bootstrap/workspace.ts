@@ -1,6 +1,7 @@
 import path from "node:path";
 import { internalFolder } from "#shared/sync-protocol.ts";
 import { FolderPathSchema } from "#shared/values.ts";
+import type { FileText, SyncedFileName } from "#shared/values.ts";
 import { systemClock } from "../adapters/system-clock.ts";
 import { systemLanguage } from "../adapters/system-language.ts";
 import { createAiFolders } from "../modules/ai-calls/infrastructure/ai-folders.ts";
@@ -23,7 +24,7 @@ import { createDelayedComments } from "../modules/delayed-comments/public.ts";
 import type { DelayedComments } from "../modules/delayed-comments/public.ts";
 import { createFileRepository } from "../modules/files/infrastructure/file-repository.ts";
 import { createFiles } from "../modules/files/public.ts";
-import type { Files } from "../modules/files/public.ts";
+import type { FileRepository, Files } from "../modules/files/public.ts";
 import { createImageRepository } from "../modules/images/infrastructure/image-repository.ts";
 import { createImages } from "../modules/images/public.ts";
 import type { SavedImages } from "../modules/images/public.ts";
@@ -57,12 +58,21 @@ interface Workspace {
 export const toGuidePath = (directory: string): FilePath =>
   FilePathSchema.parse(path.join(directory, internalFolder, "README.md"));
 
+/** コメントの付いたファイルの中身を読む。 */
+const toReadFile =
+  (repository: Pick<FileRepository, "read">) =>
+  async (name: SyncedFileName): Promise<FileText | undefined> => {
+    const file = await repository.read(name);
+    return file?.text;
+  };
+
 /** 図のフォルダのコメント。コメントを待つコマンドは、これだけを使う。 */
 export const createFolderComments = (directory: string): Comments =>
   createComments({
     clock: systemClock,
     confirmed: createConfirmedMessages(directory),
     presence: createPresenceRepository(directory),
+    readFile: toReadFile(createFileRepository(directory)),
     repository: createCommentRepository(directory),
     runInOrder: createRunInOrder(),
   });
@@ -94,6 +104,7 @@ export const createWorkspace = (
     clock: systemClock,
     confirmed: createConfirmedMessages(directory),
     presence: createPresenceRepository(directory),
+    readFile: toReadFile(fileRepository),
     repository: commentRepository,
     runInOrder,
   });

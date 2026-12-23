@@ -6,6 +6,7 @@ import {
   AiInstructionsSchema,
   AiNameSchema,
   CommentLinesSchema,
+  FileTextSchema,
   CommentTextSchema,
   FolderPathSchema,
   StepsIdSchema,
@@ -71,6 +72,7 @@ const createWorld = () => {
         }),
       read: async () => await Promise.resolve([]),
     },
+    readFile: async () => await Promise.resolve(FileTextSchema.parse("")),
     repository: {
       append: async ({ text }) => {
         await settled();

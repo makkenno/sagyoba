@@ -2,7 +2,7 @@ import { t } from "../../../../shared/lib/i18n";
 import { Button } from "@mantine/core";
 import { MessageSquarePlus } from "lucide-react";
 import type { RefObject } from "react";
-import type { QuoteSelection } from "../quotes/commented-text";
+import type { ShownSelection } from "../quotes/commented-text";
 
 const gap = 8;
 const size = { height: 28, width: 112 };
@@ -14,7 +14,7 @@ export function SelectionCommentButton({
   surfaceRef,
 }: {
   readonly onStart: () => void;
-  readonly selection: QuoteSelection;
+  readonly selection: ShownSelection;
   readonly surfaceRef: RefObject<HTMLElement | null>;
 }) {
   return (

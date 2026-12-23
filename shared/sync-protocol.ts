@@ -1,4 +1,4 @@
-/** 同期のサーバー（server）とブラウザのあいだで、.mmd と .md と .html のファイルを同期する決まり。 */
+/** 同期のサーバー（server）とブラウザのあいだで、.mmd と .md と .html と .diff のファイルを同期する決まり。 */
 import { z } from "zod";
 import { AiActivitySchema, LoadedStepsSchema, NamedStepsSchema } from "./ai-activity.ts";
 import { AiCallsSchema, AiLimitChangeSchema, AiRequestSchema } from "./ai-calls.ts";

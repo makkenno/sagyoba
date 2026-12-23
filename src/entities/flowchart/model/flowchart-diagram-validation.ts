@@ -18,7 +18,7 @@ export function isDiagram(value: unknown): value is StudioFile {
 function isWritten(value: unknown): value is WrittenDocument {
   return (
     isObjectRecord(value) &&
-    (value.type === "html" || value.type === "markdown") &&
+    (value.type === "diff" || value.type === "html" || value.type === "markdown") &&
     ["createdAt", "id", "text", "title", "updatedAt"].every((key) => typeof value[key] === "string")
   );
 }

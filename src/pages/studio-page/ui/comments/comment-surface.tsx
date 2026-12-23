@@ -41,6 +41,8 @@ export function CommentSurface({
   const surfaceRef = useRef<HTMLDivElement>(null);
   const elements = toDiagramElements(diagram);
   const isKanban = isKanbanDocument(diagram);
+  // 差分の印も、行と一緒にスクロールさせる。
+  const hasPinsInCards = isKanban || diagram.type === "diff";
   // カンバンでは、文ではなくカードにコメントを付ける。
   const hasQuotes = isWrittenDocument(diagram) && !isKanban;
   const controls = useCommentView({
@@ -99,7 +101,7 @@ export function CommentSurface({
         controls={controls}
         elements={elements}
         hasEditor={editor !== undefined}
-        hasPinsInCards={isKanban}
+        hasPinsInCards={hasPinsInCards}
       >
         {children}
       </CommentStarters>
@@ -108,7 +110,7 @@ export function CommentSurface({
         controls={controls}
         editor={editor}
         elements={elements}
-        hasPinsInCards={isKanban}
+        hasPinsInCards={hasPinsInCards}
         surfaceRef={surfaceRef}
       />
     </div>
