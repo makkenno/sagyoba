@@ -38,7 +38,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 
 - Draw flowcharts (including C4), sequence, class, state, and ER diagrams without knowing the Mermaid syntax.
 - Write notes in Markdown, with tables you edit cell by cell, and view HTML pages that your AI made.
-- Chat with your AI in a note of its own: choose "Chat with AI" under "New".
+- Chat with your AI in a note of its own: choose "Chat with AI" under "New". If you do not name it, the AI gives it a title that sums up your first message.
 - Move cards on a kanban board that is a plain Markdown file: choose "Kanban" under "New".
 - Press "Comment", then a box, a line, or some text, to ask for a change.
 - Ask AI to do something at a set time, such as a board every morning, and see when it ran and what it made. It runs only while Sagyoba is running.
