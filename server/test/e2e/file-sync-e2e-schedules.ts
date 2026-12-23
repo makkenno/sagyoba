@@ -9,14 +9,14 @@ export async function checkSchedules(
   shoot: (page: Page, name: string) => Promise<unknown>,
 ): Promise<void> {
   const button = (name: RegExp | string) => page.getByRole("button", { exact: true, name });
-  await button("AI の予定").click();
-  await button("予定を作る").click();
+  await button("AI のスケジュール実行").click();
+  await button("予定を作成").click();
   await button("朝のカンバン").click();
-  await page.getByRole("textbox", { name: "AI に頼むこと" }).fill("予定の頼み");
+  await page.getByRole("textbox", { name: "依頼内容" }).fill("予定の頼み");
   await shoot(page, "schedule-form");
   await button("保存する").click();
   await page.getByText(/^毎日 09:00・Claude/u).waitFor();
-  await page.getByText(/^次は /u).waitFor();
+  await page.getByText(/^次回 /u).waitFor();
 
   await button("「朝のカンバン」を今すぐ実行").click();
   await button("「朝のカンバン」の実行を止める").waitFor();
@@ -38,7 +38,7 @@ export async function checkSchedules(
   );
 
   await page.reload();
-  await button("AI の予定").click();
+  await button("AI のスケジュール実行").click();
   await button("「朝のカンバン」を削除").click();
   await button("「朝のカンバン」を削除").click();
   await until("消しても、結果は残る", async () => {

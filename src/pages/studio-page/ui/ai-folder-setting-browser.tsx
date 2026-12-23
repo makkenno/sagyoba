@@ -11,7 +11,7 @@ import { SettingsMenu } from "./settings-menu";
 import "@mantine/core/styles.css";
 
 const work = FolderPathSchema.parse("/work");
-const folderInput = page.getByRole("textbox", { name: "AI を動かすフォルダ" });
+const folderInput = page.getByRole("textbox", { name: "AI が作業するフォルダ" });
 
 /** 設定を開いたところから始める。 */
 async function openSettings(

@@ -101,6 +101,9 @@ export const ScheduleRunSchema = z
   .readonly();
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 
+/** 予定の数の上限。押し間違いや誤った操作で、たくさん動かさないため。 */
+export const maxSchedules = 20;
+
 /** 画面に出す、予定と記録。記録は新しい順。 */
 export const ScheduleBoardSchema = z
   .object({

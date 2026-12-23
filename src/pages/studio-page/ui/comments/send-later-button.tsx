@@ -89,7 +89,7 @@ export function SendLaterButton({ disabled, onChoose }: SendLaterButtonProps) {
           </Button>
           <Text c="dimmed" size="xs">
             {t(
-              "その時刻に接続している AI が返信します。Sagyoba を閉じていたら、次に開いたときに送ります。",
+              "その時刻に接続している AI が返信します。Sagyoba を閉じていた場合は、次に開いたときに送信します。",
             )}
           </Text>
         </div>

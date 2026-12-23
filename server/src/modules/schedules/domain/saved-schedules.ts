@@ -1,14 +1,12 @@
+import { maxSchedules } from "#shared/schedules.ts";
 import type { Schedule, ScheduleDraft } from "#shared/schedules.ts";
 import type { WrittenAt } from "#shared/values.ts";
-
-/** 押し間違いや誤った操作で、たくさん動かさないための上限。 */
-const maxSchedules = 20;
 
 const toTiming = ({ days, lastDay, state, time }: ScheduleDraft) =>
   JSON.stringify([days, lastDay, state, time]);
 
 /**
- * 予定を足すか、書き換える。
+ * 予定を足すか、書き換える。上限に達していたら足さない。画面では、その前に理由を出して止める。
  * 時刻などを変えたら、もう過ぎた時刻の分がすぐに動かないよう、今からの分だけを動かす。
  */
 export const putSchedule = (

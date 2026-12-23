@@ -43,7 +43,7 @@ export const scheduleTemplates: readonly ScheduleTemplate[] = [
   {
     days: everyDay,
     prompt: t(
-      "「今日のカンバン.md」と、今日の Git の履歴を読んで、今日の振り返りを「振り返り 日付.md」に書いてください。できたこと、残ったこと、明日の最初の1つを、短くまとめてください。",
+      "「今日のカンバン.md」と今日の Git の履歴を読んで、今日の振り返りを「振り返り 日付.md」に書いてください。できたこと、残ったこと、明日最初にやることを短くまとめてください。",
     ),
     time: "18:00",
     title: t("夕方の振り返り"),
@@ -54,7 +54,7 @@ export const scheduleTemplates: readonly ScheduleTemplate[] = [
       "この1週間の振り返りノートと Git の履歴を読んで、「週のまとめ 日付.md」に要約してください。進んだこと、止まっていること、来週に回すことに分けてください。",
     ),
     time: "16:00",
-    title: t("週1回の要約"),
+    title: t("週のまとめ"),
   },
 ];
 
@@ -86,6 +86,12 @@ export function toInput(schedule: Schedule): ScheduleInput {
     time,
     title,
   };
+}
+
+/** 複製の元と見分けられる名前にした、別の予定。名前は、入力できる長さに収める。 */
+export function toCopiedInput(schedule: Schedule): ScheduleInput {
+  const title = t("{0} のコピー", schedule.title.slice(0, 70));
+  return Object.assign({}, toInput(schedule), { id: crypto.randomUUID(), title });
 }
 
 /** 保存できる形にする。足りないものや、使えないものがあれば undefined。 */

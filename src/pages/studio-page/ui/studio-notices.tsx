@@ -15,7 +15,7 @@ type StudioNoticesProps = {
   readonly side: StudioPane;
 };
 
-/** 画面の上に出す知らせと、AI の予定の画面。知らせは、重ならないように縦に並べる。 */
+/** 画面の上に出す知らせと、AI のスケジュール実行の画面。知らせは、重ならないように縦に並べる。 */
 export function StudioNotices({ main, onSelectFile, schedules, side }: StudioNoticesProps) {
   const { filesState, history } = main;
   useUnreadTitle(filesState.fileSync.commentLogs);

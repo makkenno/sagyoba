@@ -26,7 +26,7 @@ export function CallAi({ calls, onChangeFolder, onCall }: CallAiProps) {
         {t("すぐに返信がほしいときに使います。呼んだ AI は、コメントを待って返信します。")}
       </Text>
       <div className="ai-status-folder">
-        <Text size="xs">{t("AI を動かすフォルダ（メニューの設定で変更できます）")}</Text>
+        <Text size="xs">{t("AI が作業するフォルダ（メニューの設定で変更できます）")}</Text>
         <p className="ai-status-message">{folder}</p>
       </div>
       {allowedFolders.includes(folder) ? (

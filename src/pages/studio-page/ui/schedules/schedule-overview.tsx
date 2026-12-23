@@ -20,7 +20,10 @@ export type SchedulesProps = DelayedSectionProps & {
 };
 
 type ScheduleOverviewProps = SchedulesProps & {
+  /** 予定の数が上限に達している。 */
+  readonly isFull: boolean;
   readonly onAdd: () => void;
+  readonly onDuplicate: (schedule: Schedule) => void;
   readonly onEdit: (schedule: Schedule) => void;
 };
 
@@ -30,10 +33,12 @@ export function ScheduleOverview({
   calls,
   delayedComments,
   files,
+  isFull,
   onAdd,
   onChange,
   onChangeDelayedComment,
   onChangeFolder,
+  onDuplicate,
   onEdit,
   onOpenFile,
 }: ScheduleOverviewProps) {
@@ -45,13 +50,26 @@ export function ScheduleOverview({
     <div className="schedules">
       <Text size="sm">
         {t(
-          "決めた時刻に、AI に仕事を頼めます。Sagyoba を開いているあいだだけ動きます。閉じていたあいだに時刻が過ぎた予定は、次に開いたときに1回だけ動かします。",
+          "決めた時刻に、AI に作業を頼めます。予定が実行されるのは、Sagyoba を開いているあいだだけです。閉じているあいだに時刻を過ぎた予定は、次に開いたときに1回だけ実行します。",
         )}
       </Text>
       <RunFolder calls={calls} onChangeFolder={onChangeFolder} />
-      <ScheduleList runs={runs} schedules={schedules} onChange={onChange} onEdit={onEdit} />
-      <Button className="schedule-add" leftSection={<Plus size={16} />} size="sm" onClick={onAdd}>
-        {t("予定を作る")}
+      <ScheduleList
+        isFull={isFull}
+        runs={runs}
+        schedules={schedules}
+        onChange={onChange}
+        onDuplicate={onDuplicate}
+        onEdit={onEdit}
+      />
+      <Button
+        className="schedule-add"
+        disabled={isFull}
+        leftSection={<Plus size={16} />}
+        size="sm"
+        onClick={onAdd}
+      >
+        {t("予定を作成")}
       </Button>
       <DelayedSection
         delayedComments={delayedComments}

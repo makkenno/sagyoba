@@ -61,11 +61,11 @@ function toDaysLabel(days: readonly Weekday[]): string {
 
 /** 次にいつ動くか。 */
 export function toNextLabel(schedule: Schedule, now = new Date()): string {
-  if (schedule.state === "off") return t("止めています");
+  if (schedule.state === "off") return t("オフ");
   const next = toNextDue(schedule, now);
   return next === undefined
-    ? t("期間が終わりました")
-    : t("次は {0}", toUpcomingLabel(next.toISOString(), now));
+    ? t("実行期間が終了しました")
+    : t("次回 {0}", toUpcomingLabel(next.toISOString(), now));
 }
 
 const outcomeLabels: Readonly<Record<RunOutcome["kind"], string>> = {

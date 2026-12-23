@@ -17,7 +17,7 @@ type DelayedCommentsProps = {
 export function DelayedComments({ comments, onChange, toTitle }: DelayedCommentsProps) {
   return (
     comments.length > 0 && (
-      <ul aria-label={t("後で送るコメント")} className="delayed-comments">
+      <ul aria-label={t("送信予定のコメント")} className="delayed-comments">
         {comments.map((comment) => (
           <li key={comment.id}>
             <span className="delayed-comment-time">{toTimeLabel(comment)}</span>
@@ -34,9 +34,9 @@ export function DelayedComments({ comments, onChange, toTitle }: DelayedComments
                 {t("今すぐ送る")}
               </Button>
               <ConfirmButton
-                accessibleLabel={t("送るのを取り消す")}
+                accessibleLabel={t("送信を取り消す")}
                 label={t("取り消す")}
-                question={t("取り消すと、この文は消えます。取り消しますか？")}
+                question={t("取り消すと、このコメントは削除されます。取り消しますか？")}
                 onConfirm={() => {
                   onChange({ action: "cancel", id: comment.id });
                 }}
@@ -54,6 +54,6 @@ const overdueMilliseconds = 60_000;
 
 function toTimeLabel({ sendAt }: DelayedComment, now = Date.now()): string {
   return now - Date.parse(sendAt) > overdueMilliseconds
-    ? t("ファイルか会話が削除されているため、送れません。元に戻すと送ります。")
-    : t("{0} に送ります", toUpcomingLabel(sendAt));
+    ? t("ファイルか会話が削除されているため、送信できません。元に戻すと送信されます。")
+    : t("{0} に送信", toUpcomingLabel(sendAt));
 }

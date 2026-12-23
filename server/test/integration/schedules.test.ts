@@ -4,7 +4,7 @@ import path from "node:path";
 import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { ScheduleDraftSchema } from "#shared/schedules.ts";
+import { maxSchedules, ScheduleDraftSchema } from "#shared/schedules.ts";
 import type { ScheduleChange } from "#shared/schedules.ts";
 import { CommentTextSchema, FolderPathSchema } from "#shared/values.ts";
 import { AiFailureSchema } from "../../src/modules/ai-calls/domain/ai-run.ts";
@@ -300,12 +300,24 @@ describe("schedules moved by the person", () => {
         {
           outcome: {
             kind: "failed",
-            reason: `このフォルダで AI を動かす許可がありません: ${directory}`,
+            reason: `このフォルダでは AI の実行が許可されていません: ${directory}`,
           },
         },
       ]);
     });
     expect(app.ran).not.toHaveBeenCalled();
+  });
+
+  it("adds no schedule past the limit, but still changes one", async () => {
+    const app = open();
+    for (let index = 0; index <= maxSchedules; index += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- 1件ずつ足す。
+      await app.schedules.change(toSave({ id: `s-${index}` }));
+    }
+    await app.schedules.change(toSave({ id: "s-0", title: "変えた名前" }));
+    const { schedules } = await app.schedules.read();
+    expect(schedules).toHaveLength(maxSchedules);
+    expect(schedules[0]).toMatchObject({ id: "s-0", title: "変えた名前" });
   });
 
   it("does not run again when only the request changes, and forgets a deleted schedule", async () => {

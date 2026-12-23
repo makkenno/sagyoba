@@ -16,7 +16,7 @@ export async function checkDelayedComments(
   const button = (name: string) => page.getByRole("button", { exact: true, name });
   const readLog = () => readFile(path.join(directory, ".sagyoba/comments/相談.md.jsonl"), "utf8");
   const input = page.getByRole("textbox", { name: "メッセージを書く" });
-  const waiting = page.getByRole("list", { name: "後で送るコメント" }).getByRole("listitem");
+  const waiting = page.getByRole("list", { name: "送信予定のコメント" }).getByRole("listitem");
   const replies = page.getByText("指示を受け取りました。");
   const before = await replies.count();
 
@@ -39,11 +39,11 @@ export async function checkDelayedComments(
   await button("後で送る").click();
   await button("明日の 9:00").click();
   await waiting.getByText("やめるコメント").waitFor();
-  await button("AI の予定").click();
-  const dialog = page.getByRole("dialog", { name: "AI の予定" });
+  await button("AI のスケジュール実行").click();
+  const dialog = page.getByRole("dialog", { name: "AI のスケジュール実行" });
   await dialog.getByText("やめるコメント").waitFor();
-  await dialog.getByRole("button", { name: "送るのを取り消す" }).click();
-  await dialog.getByRole("button", { name: "送るのを取り消す" }).click();
+  await dialog.getByRole("button", { name: "送信を取り消す" }).click();
+  await dialog.getByRole("button", { name: "送信を取り消す" }).click();
   await until("取り消すと、一覧から消える", async () => (await waiting.count()) === 0);
   await button("閉じる").click();
   assert.equal((await readLog()).includes("やめるコメント"), false, "取り消したものは送らない");

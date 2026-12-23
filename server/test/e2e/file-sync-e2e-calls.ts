@@ -43,7 +43,7 @@ export async function checkCalls(
   assert.equal(folder, await realpath(process.cwd()), "はじめは、起動したフォルダで動かす");
   await page.keyboard.press("Escape");
   await status("設定").click();
-  await page.getByRole("textbox", { name: "AI を動かすフォルダ" }).fill(directory);
+  await page.getByRole("textbox", { name: "AI が作業するフォルダ" }).fill(directory);
   await status("変更").click();
   await page.getByRole("textbox", { name: "AI への指示" }).fill("結論から書く");
   await status("保存する").click();

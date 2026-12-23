@@ -202,7 +202,7 @@ it("asks before stopping AI in the middle of its work", async () => {
   await page.getByRole("button", { name: "Claude が対応しています" }).click();
   const stop = page.getByRole("button", { name: "Claude を止める" });
   await stop.click();
-  await expect.element(page.getByText("途中の作業が止まります。止めますか？")).toBeVisible();
+  await expect.element(page.getByText("実行中の作業を中止しますか？")).toBeVisible();
   await page.getByRole("button", { name: "やめる" }).click();
   await stop.click();
   expect(onDismiss).not.toHaveBeenCalled();

@@ -79,7 +79,7 @@ function FolderForm({ folder, missingFolder, onChangeFolder }: FolderFormProps) 
       <TextInput
         description={t("変更は、次に呼ぶ AI から反映されます。")}
         error={missingFolder === draft && t("このフォルダは見つかりません。")}
-        label={t("AI を動かすフォルダ")}
+        label={t("AI が作業するフォルダ")}
         maxLength={4096}
         size="xs"
         value={draft}
