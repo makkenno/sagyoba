@@ -80,7 +80,7 @@ export async function checkWithoutKey(browser: Browser, url: string) {
   const page = await context.newPage();
   await page.goto(new URL(url).origin);
   await until("合言葉がないと、つながらない", async () =>
-    (await page.getByRole("alert").allTextContents()).join("").includes("つながりません"),
+    (await page.getByRole("alert").allTextContents()).join("").includes("接続できません"),
   );
   await shoot(page, "0-without-key");
   assert.equal(await page.locator(".diagram-list-item[data-file]").count(), 0);

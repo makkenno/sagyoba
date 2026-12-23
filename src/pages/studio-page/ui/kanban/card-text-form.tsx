@@ -11,7 +11,7 @@ type CardTextFormProps = {
   readonly text: string;
 };
 
-/** カードの文の入力欄。Enter か外を押すと決まり、Escape でやめる。1行目がカードの名前になる。 */
+/** カードの内容の入力欄。Enter か外を押すと決まり、Escape でやめる。1行目がカードの名前になる。 */
 export function CardTextForm({ onClose, onSubmit, submitLabel, text }: CardTextFormProps) {
   const [draft, setDraft] = useState(text);
   const isCancelledRef = useRef(false);
@@ -33,7 +33,7 @@ export function CardTextForm({ onClose, onSubmit, submitLabel, text }: CardTextF
       <Textarea
         ref={focusWhenShown}
         autosize
-        aria-label={t("カードの文")}
+        aria-label={t("カードの内容")}
         maxRows={12}
         minRows={2}
         placeholder={t("1行目が名前、2行目からがメモ")}

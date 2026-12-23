@@ -99,7 +99,7 @@ async function checkTouch(page: Page, directory: string) {
   assert.equal(await card.count(), 0, "文を押しても、会話は開かない");
   await phone.getByRole("button", { name: "この文のコメントを開く" }).tap();
   await card.waitFor();
-  assert.equal(await isWriting(), false, "印を押すと、キーボードをしまう");
+  assert.equal(await isWriting(), false, "印を押すと、キーボードを閉じる");
   await input.getByText("一つ目").tap();
   await until("広い画面では、会話を開いたままノートに書ける", isWriting);
   assert.equal(await card.count(), 1, "広い画面では、外を押しても会話は閉じない");
@@ -187,7 +187,7 @@ async function checkPhoneHeader(phone: Page) {
   });
   await line.tap();
   await until("書いているあいだは、書式のボタンに替わる", async () => !(await tools.isVisible()));
-  await phone.getByRole("button", { name: "キーボードをしまう" }).tap();
+  await phone.getByRole("button", { name: "キーボードを閉じる" }).tap();
   await until("書くのをやめると、コメントのボタンが戻る", () => tools.isVisible());
   await sleep(300);
   assert.deepEqual(await line.boundingBox(), before);

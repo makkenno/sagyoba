@@ -35,7 +35,7 @@ export function FoundPassages({
   };
   return (
     passages.length > 0 && (
-      <ul className="found-passages" aria-label={t("「{0}」の中で見つかった所", file.title)}>
+      <ul className="found-passages" aria-label={t("「{0}」の検索結果", file.title)}>
         {passages.map((passage, index) => (
           // 同じコメントの別の行もあるので、順番で見分ける。
           // oxlint-disable-next-line react/no-array-index-key
