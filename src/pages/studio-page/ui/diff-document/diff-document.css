@@ -1,4 +1,5 @@
-.app-panel.diff-document {
+.app-panel.diff-document,
+.diff-sample {
   --diff-added-bg: #e6ffec;
   --diff-added-number-bg: #ccffd8;
   --diff-added-text: #116329;
@@ -9,7 +10,9 @@
   --diff-removed-bg: #ffebe9;
   --diff-removed-number-bg: #ffd7d5;
   --diff-removed-text: #a40e26;
+}
 
+.app-panel.diff-document {
   display: grid;
   gap: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -19,7 +22,8 @@
   padding: 0;
 }
 
-[data-mantine-color-scheme="dark"] .app-panel.diff-document {
+[data-mantine-color-scheme="dark"] .app-panel.diff-document,
+[data-mantine-color-scheme="dark"] .diff-sample {
   --diff-added-bg: rgb(46 160 67 / 15%);
   --diff-added-number-bg: rgb(63 185 80 / 30%);
   --diff-added-text: #7ee787;
@@ -245,4 +249,58 @@ button.diff-row-numbers:focus-visible {
 
 .diff-row[data-mark] .diff-row-number {
   background: none;
+}
+
+/* ダイアログは .app-shell の外に出るので、文字の色をここで決める。 */
+.diff-sample {
+  --app-text-muted: var(--mantine-color-dimmed);
+
+  align-content: center;
+  display: grid;
+  gap: 12px;
+  height: 100%;
+  text-align: start;
+}
+
+.diff-sample .diff-chunk {
+  content-visibility: visible;
+}
+
+.diff-sample > p {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 10px;
+  display: flex;
+  font-size: 14px;
+  gap: 6px;
+  justify-self: end;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 80%;
+  padding: 8px 12px;
+}
+
+.diff-sample > p > svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+/* 小さい見本では、行番号を省いて1行に収め、下の名前に重ねない。 */
+.create-diagram-option .diff-sample {
+  grid-template-columns: minmax(0, 1fr);
+  height: 184px;
+  overflow: hidden;
+  zoom: 0.5;
+
+  .diff-row {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .diff-row-numbers {
+    display: none;
+  }
+
+  .diff-row-text {
+    overflow: hidden;
+    white-space: pre;
+  }
 }

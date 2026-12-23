@@ -1,5 +1,6 @@
 import { isChatDocument, isKanbanDocument, type StudioFile } from "../../../entities/flowchart";
 import { ChatSample } from "./chat-note/chat-sample";
+import { DiffSample } from "./diff-document/diff-sample";
 import { DiagramSample } from "./diagram-sample";
 import { KanbanSample } from "./kanban/kanban-sample";
 import { MarkdownPreview } from "./markdown-editor/markdown-preview";
@@ -15,6 +16,7 @@ export function CreationSample({
   readonly sample: string;
   readonly type: StudioFile["type"];
 }) {
+  if (type === "diff") return <DiffSample text={sample} />;
   if (isChatDocument({ text: sample, type })) return <ChatSample />;
   if (isKanbanDocument({ text: sample, type })) return <KanbanSample text={sample} />;
   return type === "markdown" ? (

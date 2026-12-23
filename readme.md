@@ -40,6 +40,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 - Write notes in Markdown, with tables you edit cell by cell, and view HTML pages that your AI made.
 - Chat with your AI in a note of its own: choose "Chat with AI" under "New".
 - Move cards on a kanban board that is a plain Markdown file: choose "Kanban" under "New".
+- Read a pull request and ask about its lines: choose "Pull request diff" under "New" and paste the URL. AI makes the diff.
 - Press "Comment", then a box, a line, or some text, to ask for a change.
 - Ask AI to do something at a set time, such as a board every morning, and see when it ran and what it made. It runs only while Sagyoba is running.
 - When the AI suggests what you might write next, press Tab in the empty reply box to put it in.
@@ -109,6 +110,7 @@ npx sagyoba
 - Mermaid の書き方を知らなくても、フローチャート（C4 を含む）、シーケンス図、クラス図、状態遷移図、ER 図を描けます。
 - Markdown のノートを書けます。表は、セルを押してそのまま直せます。AI が作った HTML も見られます。
 - 「新規作成」の「AI との会話」で、AI と話すだけのノートを作れます。
+- 「新規作成」の「PR の差分」に PR の URL を貼ると、AI が差分のファイルを作ります。行を選んで質問できます。
 - 「新規作成」の「カンバン」で、カードを列に並べて動かせます。中身は普通の Markdown です。
 - 「コメント」を押してから箱や線、文を選ぶと、直してほしいことを書けます。
 - 毎朝のカンバン作りなどを、決めた時刻に AI へ頼めます。いつ動いて何ができたかも見られます。Sagyoba を開いているあいだだけ動きます。

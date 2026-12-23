@@ -14,6 +14,7 @@ type FilesPanelProps = Pick<ComponentProps<typeof FileDialogs>, "onCreateFile" |
     ComponentProps<typeof SearchableFileList>,
     "commentLogs" | "receivedFiles"
   > & {
+    readonly isConnected: boolean;
     readonly folders: Parameters<typeof usePanelFolders>[0];
     readonly unreadableFiles: ComponentProps<typeof UnreadableFileList>["files"];
   };
@@ -99,6 +100,7 @@ export function FilesPanel({
       </div>
       <FileDialogs
         createFolder={panelFolders.createFolder}
+        isConnected={fileSync.isConnected}
         opened={dialog}
         onClose={() => {
           setDialog(undefined);

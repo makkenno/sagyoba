@@ -1,7 +1,7 @@
 /** 差分の確認。見るだけで、ノートと左右に並べて開け、コメントを付けられる。 */
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Page } from "playwright";
 import { openNewFile, readOpenFile } from "./file-sync-e2e-open.ts";
@@ -77,4 +77,34 @@ export async function checkDiff(page: Page, directory: string) {
     .getByRole("button", { name: /を閉じる$/u })
     .click();
   await until("右を閉じられる", async () => (await page.locator(".canvas-pane").count()) === 1);
+}
+
+/** 「新規作成」に PR の URL を貼ると、新しい会話で、差分を作るよう AI に頼む。 */
+export async function checkDiffRequest(page: Page, directory: string) {
+  const name = "shop PR 34 の差分.md";
+  const log = path.join(directory, `.sagyoba/comments/${name}.jsonl`);
+  await page.getByRole("button", { exact: true, name: "新規作成" }).click();
+  await page.getByRole("radio", { exact: true, name: "PR の差分" }).click();
+  await page
+    .getByRole("textbox", { name: "PR の URL" })
+    .fill("https://github.com/owner/shop/pull/34/files");
+  await page.getByRole("button", { exact: true, name: "作成" }).click();
+
+  await until("PR の URL が、AI への頼みとして残る", async () => {
+    return (
+      existsSync(log) &&
+      (await readFile(log, "utf8")).includes('\\nhttps://github.com/owner/shop/pull/34"')
+    );
+  });
+  assert.ok(
+    (await readFile(path.join(directory, name), "utf8")).includes("<!-- sagyoba-mode: chat -->"),
+    "頼んだ会話がファイルになる",
+  );
+  assert.equal(await readOpenFile(page), name, "頼んだ会話を開く");
+
+  // 返事を待つ会話を残すと、後の確認で呼ぶ AI が、先にこれに応える。
+  const reply = /"id":"(?<id>[^"]+)"/u.exec(await readFile(log, "utf8"))?.groups?.id;
+  assert.ok(reply !== undefined, "頼みに ID が付く");
+  await appendFile(log, `${JSON.stringify({ by: "ai", reply, text: "差分を作りました。" })}\n`);
+  await page.getByText("差分を作りました。").first().waitFor();
 }
