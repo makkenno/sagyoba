@@ -114,20 +114,33 @@
 }
 
 .comment-card {
-  grid-template-columns: minmax(0, 1fr);
   background: var(--app-panel-bg);
   border: 1px solid var(--app-border);
   border-radius: 8px;
   box-shadow: 0 12px 32px var(--app-shadow-strong);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 64px);
+  position: absolute;
+  width: min(320px, calc(100% - 16px));
+}
+
+.comment-card-body,
+.comment-card.element-editor {
+  /* 中身より高くしたとき、余りを行に配らず下に残す。 */
+  align-content: start;
   display: grid;
   gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
-  max-height: calc(100% - 64px);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 10px 12px 12px;
-  position: absolute;
-  width: min(320px, calc(100% - 16px));
+}
+
+.comment-card-body {
+  flex: auto;
+  min-height: 0;
 }
 
 .comment-card:is([data-anchor], [data-place-x]) {
@@ -217,7 +230,8 @@
   gap: 4px;
 }
 
-.comment-card > * {
+.comment-card-body > *,
+.element-editor > * {
   width: 100%;
 }
 
@@ -287,19 +301,13 @@
   margin-left: auto;
 }
 
-/* 一番下から開いても、題名と閉じるボタンが見えるようにする。 */
-.comment-card > .comment-card-header {
+.comment-card-header {
   align-items: center;
-  background: var(--app-panel-bg);
+  border-radius: inherit;
   display: flex;
+  flex: none;
   gap: 8px;
-  margin: -10px -12px 0;
   padding: 10px 12px 4px;
-  position: sticky;
-  /* 固定される所は吹き出しの余白の内側から測るので、余白の分だけ上げる。 */
-  top: -10px;
-  width: calc(100% + 24px);
-  z-index: 1;
 }
 
 .comment-card-grip {
@@ -747,7 +755,7 @@
 }
 
 /* 会話が長くても、画面が狭くても、返信の欄がいつも見えるようにする。 */
-.comment-card > .comment-form {
+.comment-card-body > .comment-form {
   background: var(--app-panel-bg);
   bottom: -12px;
   margin: -6px 0;

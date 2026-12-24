@@ -261,7 +261,7 @@ it("stays where it was moved to when its element is gone", async () => {
   await expect.poll(() => readPlace(lostCard)).toEqual({ x: x - 200, y: y + 60 });
 });
 
-it("moves the list from the right edge, and then widens it to the right", async () => {
+it("moves the list from the right edge, and then resizes it there", async () => {
   ({ cleanup } = await renderSurface(log));
   await listButton.click();
   const { x, y } = readPlace(list);
@@ -269,7 +269,7 @@ it("moves the list from the right edge, and then widens it to the right", async 
   await drag(list, -300, 100);
   await expect.poll(() => readPlace(list)).toEqual({ x: x - 300, y: y + 100 });
 
-  page.getByRole("button", { name: "コメントの幅を変える" }).element().focus();
+  page.getByRole("button", { name: "コメントの大きさを変える" }).element().focus();
   await userEvent.keyboard("{ArrowRight}");
   await expect.poll(() => list.element().getBoundingClientRect().width).toBe(340);
   expect(readPlace(list)).toEqual({ x: x - 300, y: y + 100 });
