@@ -41,17 +41,24 @@ function readSurroundings(page: Document, range: Range, quote: string) {
 }
 
 export function selectHtmlQuote(frame: HTMLIFrameElement, quoted: QuotedText): void {
-  const page = frame.contentDocument;
-  const range = page === null ? undefined : findQuote(page, quoted);
+  const page = readLoadedPage(frame);
+  const range = page === undefined ? undefined : findQuote(page, quoted);
   range?.startContainer.parentElement?.scrollIntoView({ block: "center" });
+}
+
+/** 枠の中のページ。読み込みの途中では body がまだないことがあるので、終わるまでは undefined。 */
+function readLoadedPage({ contentDocument }: HTMLIFrameElement): Document | undefined {
+  return contentDocument === null || contentDocument.readyState === "loading"
+    ? undefined
+    : contentDocument;
 }
 
 /** 文に目印を付ける。HTML の中身は書き換えない。 */
 export function markHtmlQuotes(frame: HTMLIFrameElement, comments: readonly CommentedText[]): void {
-  const { contentDocument: page } = frame;
+  const page = readLoadedPage(frame);
   const view = page?.defaultView;
   const key = JSON.stringify(comments);
-  if (page === null || !view || markedPages.get(page)?.key === key) return;
+  if (page === undefined || !view || markedPages.get(page)?.key === key) return;
   const marks = comments.flatMap(({ id, ...quoted }) => {
     const range = findQuote(page, quoted);
     return range === undefined ? [] : [{ id, range }];
