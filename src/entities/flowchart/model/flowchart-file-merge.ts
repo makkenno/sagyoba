@@ -132,6 +132,7 @@ function toNodeContent(node: FlowchartNode): string {
     node.label,
     node.shape,
     node.kind ?? "",
+    node.color ?? "",
     node.technology ?? "",
     node.description ?? "",
     toMermaidId(node.groupId ?? ""),

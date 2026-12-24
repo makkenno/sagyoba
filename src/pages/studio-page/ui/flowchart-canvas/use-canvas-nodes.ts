@@ -144,6 +144,7 @@ function toCanvasFlowNodes({
     .map((node): FlowCanvasNode => ({
       id: node.id,
       data: {
+        color: node.color,
         description: node.description,
         isEditing: editingNodeId === node.id,
         kind: node.kind,

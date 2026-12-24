@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { importFlowchartMermaid } from "./flowchart-import";
 import { generateFlowchartMermaid } from "./flowchart-mermaid";
+import { flowchartNodeColors } from "./flowchart-node-colors";
 import { flowchartNodeShapes } from "./flowchart-shapes";
 import { flowchartEdgeTypes } from "./flowchart-edge-types";
 import { isDiagram } from "./flowchart-diagram-validation";
@@ -122,5 +123,26 @@ it("reads a network access diagram of design-atlas as a plain flowchart, with al
   expect(diagram.edges[0]).toMatchObject({
     label: "TCP 443\n[SG: web から]",
     type: "dotted-arrow",
+  });
+});
+
+describe("Mermaid flowchart node colors", () => {
+  it("round trips node colors, and leaves other styles out of the diagram", async () => {
+    const nodes = flowchartNodeColors.map((color, index) => ({
+      color: color.id,
+      id: `N${index}`,
+      label: color.label,
+      order: index,
+      position: { x: 0, y: 0 },
+      shape: "process" as const,
+    }));
+    const plain = await importFlowchartMermaid("flowchart TB\nA --> B\nstyle A fill:#123456");
+    expect(plain.nodes.map((node) => node.color)).toEqual([undefined, undefined]);
+    const code = generateFlowchartMermaid({ ...plain, edges: [], nodes });
+    const diagram = await importFlowchartMermaid(code);
+    expect(diagram.nodes.map((node) => node.color)).toEqual(nodes.map((node) => node.color));
+    expect(isDiagram(diagram)).toBe(true);
+    const overridden = await importFlowchartMermaid(`${code}\nstyle N0 fill:#123456`);
+    expect(overridden.nodes[0].color).toBeUndefined();
   });
 });

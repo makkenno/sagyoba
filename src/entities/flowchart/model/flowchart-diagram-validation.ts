@@ -1,5 +1,6 @@
 import { isEdgeType } from "./flowchart-edge-types";
 import { isFlowchartMode, isFlowchartNodeKind } from "./flowchart-node-kinds";
+import { resolveFlowchartNodeColor } from "./flowchart-node-colors";
 import { isNodeShape } from "./flowchart-shapes";
 import { isSequenceDiagram } from "./sequence-diagram-validation";
 import { isTextDiagram } from "./text-diagram-validation";
@@ -76,11 +77,12 @@ function isFlowchartNode(value: unknown): value is FlowchartDiagram["nodes"][num
   );
 }
 
-/** なくてもよい項目（グループ、種類、C4 の説明と技術）。あるなら正しい形かを確かめる。 */
+/** なくてもよい項目（グループ、種類、色、C4 の説明と技術）。あるなら正しい形かを確かめる。 */
 function hasOptionalNodeFields(value: Record<string, unknown>): boolean {
   return (
     isOptionalString(value.groupId) &&
     isOptionalNodeKind(value.kind) &&
+    (value.color === undefined || resolveFlowchartNodeColor(value.color) !== undefined) &&
     isOptionalString(value.description) &&
     isOptionalString(value.technology)
   );

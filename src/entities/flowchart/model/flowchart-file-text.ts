@@ -1,6 +1,11 @@
 import { toKeptLines } from "./flowchart-file-kept-lines";
 import { isC4Mode } from "./flowchart-node-kinds";
-import { generateFlowchartMermaid, toMermaidId } from "./flowchart-mermaid";
+import {
+  generateFlowchartBody,
+  generateFlowchartMermaid,
+  toMermaidId,
+  toNodeColorLines,
+} from "./flowchart-mermaid";
 import { writeLayoutComments } from "./layout-comments";
 import type { FlowchartDiagram, FlowchartEdge } from "./types";
 
@@ -52,7 +57,12 @@ export function writeFlowchartFileText(
         ...previousText.split(/\r?\n/u).filter((line) => directivePattern.test(line)),
       ];
   const footer = toKeptLines({ diagram, previousEdges, previousText });
-  const code = [...header, generateFlowchartMermaid(diagram), ...footer].join("\n");
+  const code = [
+    ...header,
+    generateFlowchartBody(diagram),
+    ...footer,
+    ...toNodeColorLines(diagram),
+  ].join("\n");
 
   return writeLayoutComments(
     code,

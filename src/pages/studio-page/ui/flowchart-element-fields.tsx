@@ -45,6 +45,7 @@ export function FlowchartElementFields({
       onChangeNodeLabel={(nodeId, label) => void filesState.updateNodeLabel(nodeId, label)}
       onChangeNodeDetails={(nodeId, details) => void filesState.updateNodeDetails(nodeId, details)}
       onChangeNodeKind={(nodeId, kind) => void filesState.updateNodeKind(nodeId, kind)}
+      onChangeNodeColor={(nodeId, color) => void filesState.updateNodeColor(nodeId, color)}
       onChangeNodeShape={(nodeId, shape) => void filesState.updateNodeShape(nodeId, shape)}
       onRemoveEdge={selection.removeEdgeAndClearSelection}
       onRemoveNode={selection.removeNodeAndClearSelection}

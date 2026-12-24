@@ -14,6 +14,7 @@ import type {
   StudioFile,
   FlowchartDiagram,
   StudioFileSummary,
+  FlowchartNodeColor,
   FlowchartNodeKind,
   FlowchartPosition,
   NodeShape,
@@ -160,6 +161,19 @@ export function changeNodeShape(
         shape: input.shape,
       };
     }),
+  };
+}
+
+/** 箱の色を変える。undefined なら、色のない箱に戻す。 */
+export function changeNodeColor(
+  diagram: FlowchartDiagram,
+  input: { readonly color: FlowchartNodeColor | undefined; readonly nodeId: string },
+): FlowchartDiagram {
+  return {
+    ...diagram,
+    nodes: diagram.nodes.map((node) =>
+      node.id === input.nodeId ? { ...node, color: input.color } : node,
+    ),
   };
 }
 

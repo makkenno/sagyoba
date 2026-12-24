@@ -21,6 +21,17 @@ export type FlowchartNodeKind =
   | "c4-queue"
   | "c4-system";
 
+/** 箱に選べる色。C4 のモードでは、色が要素の種類を表すので使わない。 */
+export type FlowchartNodeColor =
+  | "blue"
+  | "gray"
+  | "green"
+  | "orange"
+  | "pink"
+  | "purple"
+  | "red"
+  | "yellow";
+
 export type NodeShape =
   | "asymmetric"
   | "bang"
@@ -193,6 +204,8 @@ export type StudioFileSummary = {
 
 export type FlowchartNode = {
   readonly id: string;
+  /** 選んだ色。ないときはテーマの色で描く。C4 のモードでは使わない。 */
+  readonly color?: FlowchartNodeColor;
   /** C4 の要素の説明。C4 のモードでだけ使う。 */
   readonly description?: string;
   readonly groupId?: string;

@@ -2,10 +2,12 @@ import { t } from "../../../../shared/lib/i18n";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { use, useEffect, useRef, useState } from "react";
 import {
+  resolveFlowchartNodeColor,
   resolveFlowchartNodeKind,
   resolveNodeShape,
   toC4NodeText,
   type C4NodeText,
+  type FlowchartNodeColor,
   type FlowchartNodeKind,
   type NodeShape,
 } from "../../../../entities/flowchart";
@@ -13,7 +15,16 @@ import { FlowCanvasEditableContext } from "./flow-canvas-editable-context";
 import { FlowChangeHighlightContext } from "./flow-change-highlight-context";
 import { NodeShapeFrame } from "./flow-node-shape-frame";
 
+declare module "react" {
+  interface CSSProperties {
+    readonly "--node-color-fill"?: string;
+    readonly "--node-color-stroke"?: string;
+    readonly "--node-color-text"?: string;
+  }
+}
+
 type FlowNodeData = Record<string, unknown> & {
+  readonly color?: FlowchartNodeColor;
   readonly description?: string;
   readonly isEditing: boolean;
   readonly kind?: FlowchartNodeKind;
@@ -32,11 +43,23 @@ export function FlowNode({ data, dragging, id, selected }: NodeProps<FlowCanvasN
   const c4Text = toC4NodeText(data);
   const editable = use(FlowCanvasEditableContext);
   const isFileChanged = use(FlowChangeHighlightContext).nodeIds.includes(id);
-  const className = getFlowNodeClassName(data.shape, data.kind, dragging, selected);
+  const color = resolveFlowchartNodeColor(data.color);
+  const className = [
+    getFlowNodeClassName(data.shape, data.kind, dragging, selected),
+    ...(color === undefined ? [] : ["flow-node-colored"]),
+    ...(isFileChanged ? ["flow-file-changed"] : []),
+  ].join(" ");
 
   return (
     <div
-      className={isFileChanged ? `${className} flow-file-changed` : className}
+      className={className}
+      style={
+        color && {
+          "--node-color-fill": color.fill,
+          "--node-color-stroke": color.stroke,
+          "--node-color-text": color.text,
+        }
+      }
       onDoubleClick={(event) => {
         event.stopPropagation();
         if (editable) data.onBeginEdit(id);

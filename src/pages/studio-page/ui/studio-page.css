@@ -1506,6 +1506,14 @@ div.diagram-list-item-selected {
   --flow-node-frame-outline-opacity: 0.66;
 }
 
+/* 色を選んだ箱。選んでいるあいだの枠の色は、後ろの .flow-node-selected が勝つ。 */
+.flow-node-colored {
+  --flow-node-detail-stroke: var(--node-color-stroke);
+  --flow-node-fill: var(--node-color-fill);
+  --flow-node-stroke: var(--node-color-stroke);
+  color: var(--node-color-text);
+}
+
 /* C4 の要素。配色は C4 でよく使われる色に合わせ、明るい・暗いテーマで同じにする。 */
 .flow-node-kind-c4-person {
   --flow-node-fill: #08427b;
