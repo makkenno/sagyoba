@@ -1,8 +1,7 @@
 import { t } from "../../../shared/lib/i18n";
-import { Button } from "@mantine/core";
-import { Plus, Upload } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import type { StudioFileSummary } from "../../../entities/flowchart";
+import { FilesPanelActions } from "./files-panel-actions";
 import { UnreadableFileList } from "./unreadable-file-list";
 import { FileDialogs, type OpenedDialog } from "./file-list/file-dialogs";
 import { FileListTools } from "./file-list/file-list-tools";
@@ -32,6 +31,7 @@ type FilesPanelProps = Pick<ComponentProps<typeof FileDialogs>, "onCreateFile" |
     readonly document: { readonly id: string } | undefined;
     readonly toggle: (id: string) => void;
   };
+  readonly trail: ComponentProps<typeof FilesPanelActions>["trail"];
 };
 
 /** 左のメニュー。AI の様子と設定、ファイルの一覧。 */
@@ -42,6 +42,7 @@ export function FilesPanel({
   onCreateFile,
   onImportFile,
   side,
+  trail,
   ...list
 }: FilesPanelProps) {
   const [query, setQuery] = useState("");
@@ -55,28 +56,13 @@ export function FilesPanel({
     <section className="app-panel diagrams-panel" aria-label={t("ファイル")}>
       <div className="app-panel-header diagrams-panel-header">
         {header}
-        <Button
-          className="diagrams-panel-create-button"
-          fullWidth
-          leftSection={<Plus size={16} />}
-          size="sm"
-          onClick={() => {
-            panelFolders.startCreating();
-          }}
-        >
-          {t("新規作成")}
-        </Button>
-        <Button
-          fullWidth
-          variant="default"
-          leftSection={<Upload size={16} />}
-          size="sm"
-          onClick={() => {
+        <FilesPanelActions
+          trail={trail}
+          onCreate={panelFolders.startCreating}
+          onImport={() => {
             setDialog("import");
           }}
-        >
-          {t("Mermaid からインポート")}
-        </Button>
+        />
         <FileListTools
           query={query}
           onAddFolder={folders.canChange ? panelFolders.startAdding : undefined}

@@ -709,6 +709,7 @@ body:active button:disabled {
 }
 
 .diagrams-panel-create-button {
+  flex: 1;
   justify-content: center;
 }
 
