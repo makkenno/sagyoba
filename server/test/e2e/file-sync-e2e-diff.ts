@@ -72,6 +72,7 @@ export async function checkDiff(page: Page, directory: string) {
     text.replace("const fast = 2;", "const fast = 3;"),
     "画面からは書き換えない",
   );
+  await checkRename(page, file);
   await page
     .locator(".canvas-pane")
     .nth(1)
@@ -117,6 +118,33 @@ async function checkReview(page: Page, log: string) {
   await page.getByText("2件中 2件に AI が返信").click();
   await shoot(page, "review-answered");
   await page.keyboard.press("Escape");
+}
+
+/** 左右を入れ替えて、右に出した差分と HTML の名前を、帯の上で変える。 */
+async function checkRename(page: Page, file: string) {
+  const title = page.locator("[data-pane=side] .canvas-pane-title");
+  const rename = async (before: string, after: string) => {
+    await title.getByText(before, { exact: true }).dblclick();
+    await title.getByRole("textbox", { name: "名前" }).fill(after);
+    await page.keyboard.press("Enter");
+    await title.getByText(after, { exact: true }).waitFor();
+  };
+  const before = await readFile(file, "utf8");
+  await page.getByRole("button", { name: "左右を入れ替える" }).click();
+  await rename("検索を速くする", "検索の見直し");
+  await until("右の差分の名前が、ファイルに書かれる", async () => {
+    return (await readFile(file, "utf8")) === before.replace("検索を速くする", "検索の見直し");
+  });
+
+  const html = path.join(path.dirname(file), "page.html");
+  const htmlBefore = await readFile(html, "utf8");
+  const row = page.locator(".diagram-list-row", { has: page.locator('[data-file="page.html"]') });
+  await row.hover();
+  await row.getByRole("button", { name: /を右に並べて開く$/u }).click();
+  await rename("注文の説明", "注文 & 発送");
+  await until("右の HTML の名前が、ファイルに書かれる", async () => {
+    return (await readFile(html, "utf8")) === htmlBefore.replace("注文の説明", "注文 &amp; 発送");
+  });
 }
 
 /** 「新規作成」に PR の URL を貼ると、新しい会話で、差分を作るよう AI に頼む。 */
