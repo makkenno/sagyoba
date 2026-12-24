@@ -14,6 +14,7 @@ import type { Comments } from "../../comments/public.ts";
 import type { DelayedComments } from "../../delayed-comments/public.ts";
 import type { Files } from "../../files/public.ts";
 import type { SavedImages } from "../../images/public.ts";
+import type { ReviewDrafts } from "../../review-drafts/public.ts";
 import type { Schedules } from "../../schedules/public.ts";
 import type { Trash } from "../../trash/public.ts";
 
@@ -27,6 +28,7 @@ export interface MessageSource {
   readonly files: Files;
   readonly images: SavedImages;
   readonly instructions: InstructionsStore;
+  readonly reviewDrafts: ReviewDrafts;
   readonly schedules: Schedules;
   readonly steps: StepsStore;
   readonly trash: Trash;
@@ -38,17 +40,19 @@ export const readConnections = async ({
   comments,
   delayedComments,
   instructions,
+  reviewDrafts,
   schedules,
 }: Pick<
   MessageSource,
-  "calls" | "comments" | "delayedComments" | "instructions" | "schedules"
+  "calls" | "comments" | "delayedComments" | "instructions" | "reviewDrafts" | "schedules"
 >): Promise<AiConnections> => {
-  const [ais, readCalls, readDelayed, readInstructions, readSchedules, unconfirmed] =
+  const [ais, readCalls, readDelayed, readInstructions, readReview, readSchedules, unconfirmed] =
     await Promise.all([
       comments.readPresence(),
       calls.read(),
       delayedComments.list(),
       instructions.read(),
+      reviewDrafts.list(),
       schedules.read(),
       comments.findUnconfirmed(),
     ]);
@@ -57,6 +61,7 @@ export const readConnections = async ({
     calls: readCalls,
     delayedComments: readDelayed,
     instructions: readInstructions,
+    reviewDrafts: readReview,
     schedules: readSchedules,
     unconfirmed,
   };
@@ -136,6 +141,24 @@ const changeFolderTree = async (
   }
 };
 
+type UnsentChange = Extract<
+  FileSyncClientMessage,
+  { readonly type: "delayed-comment" | "review-draft" }
+>;
+
+const isUnsentChange = (message: FileSyncClientMessage): message is UnsentChange =>
+  ["delayed-comment", "review-draft"].includes(message.type);
+
+/** まだ AI に渡していない、後で送るコメントと、レビューの下書きを変える。 */
+const changeUnsent = async (
+  message: UnsentChange,
+  { delayedComments, reviewDrafts }: Pick<MessageSource, "delayedComments" | "reviewDrafts">,
+): Promise<void> => {
+  await (message.type === "delayed-comment"
+    ? delayedComments.change(message.data)
+    : reviewDrafts.change(message.data));
+};
+
 /** 返事のいらない知らせ。 */
 const runTask = async (
   message: Exclude<
@@ -146,8 +169,13 @@ const runTask = async (
         readonly type: "ai-call-limit" | "folder" | "hello" | "read-steps" | "trash" | "write";
       }
   >,
-  { answers, calls, delayedComments, files, instructions, schedules }: MessageSource,
+  source: MessageSource,
 ): Promise<void> => {
+  if (isUnsentChange(message)) {
+    await changeUnsent(message, source);
+    return;
+  }
+  const { answers, calls, files, instructions, schedules } = source;
   switch (message.type) {
     case "ai-folder": {
       await changeFolder(message.data, { calls, schedules });
@@ -164,10 +192,6 @@ const runTask = async (
     case "call-ai": {
       // 帰すまで終わらない。
       await calls.call(message.data);
-      break;
-    }
-    case "delayed-comment": {
-      await delayedComments.change(message.data);
       break;
     }
     case "delete": {
@@ -234,7 +258,7 @@ export const runMessage = async (
   }
   await runTask(message, source);
   // 押したスイッチなどが、次の確認を待たずに変わるようにする。
-  return ["delayed-comment", "schedule"].includes(message.type)
+  return ["delayed-comment", "review-draft", "schedule"].includes(message.type)
     ? { data: await readConnections(source), type: "presence" }
     : undefined;
 };

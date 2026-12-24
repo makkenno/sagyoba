@@ -31,6 +31,8 @@ ignore:
   - .vite
   # Vitest 5 がテストの失敗時に撮った画面を置く場所。
   - .vitest
+  # 開発サーバーが同期する、手元の図のフォルダ。Git には入れない。
+  - diagrams
   - node_modules
   - dist
   - dist-cli

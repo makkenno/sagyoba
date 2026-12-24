@@ -76,6 +76,9 @@ export function useCommentView({
     openList: () => {
       setView({ kind: "list" });
     },
+    openReview: () => {
+      setView({ kind: "review" });
+    },
     openThread: (id: CommentId, isFocusKept = false) => {
       setView({ id, isFocusKept, kind: "thread" });
     },

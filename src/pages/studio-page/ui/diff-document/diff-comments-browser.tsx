@@ -1,24 +1,17 @@
-import { MantineProvider } from "@mantine/core";
-import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
-import { parseCommentLog, type CommentTarget } from "#shared/comment-log.ts";
-import {
-  CommentIdSchema,
-  CommentLinesSchema,
-  SyncedFileNameSchema,
-  type CommentId,
-} from "#shared/values.ts";
-import type { DiffDocument } from "../../../../entities/flowchart";
-import { CommentSurfaceHarness } from "../comments/comment-surface-harness";
-import { DiffDocumentView } from "./diff-document-view";
-import "@mantine/core/styles.css";
-import "../studio-page.css";
+import type { CommentTarget } from "#shared/comment-log.ts";
+import { CommentIdSchema, type CommentId } from "#shared/values.ts";
+import { renderDiff } from "./diff-comments-test-render";
 
 const start = vi.fn<(on: CommentTarget, text: string) => CommentId>(() =>
   CommentIdSchema.parse("new"),
 );
 let cleanup = () => {};
+
+function render(log = "") {
+  cleanup = renderDiff({ log, start });
+}
 
 beforeEach(async () => {
   await page.viewport(1200, 800);
@@ -28,72 +21,6 @@ afterEach(() => {
   document.getSelection()?.removeAllRanges();
   cleanup();
 });
-
-const big = Array.from({ length: 3000 }, (_, index) => `+line ${index + 1}\n`).join("");
-const text = `diff --git a/a.ts b/a.ts
---- a/a.ts
-+++ b/a.ts
-@@ -1,3 +1,3 @@
- const kept = 1;
--const old = 1;
-+const next = 2;
- const last = 3;
-diff --git a/big.txt b/big.txt
---- a/big.txt
-+++ b/big.txt
-@@ -0,0 +1,3000 @@
-${big}`;
-const diff: DiffDocument = {
-  createdAt: "",
-  id: "a",
-  text,
-  title: "差分",
-  type: "diff",
-  updatedAt: "",
-};
-
-const nothing = () => {};
-
-function render(log = "") {
-  const container = document.createElement("div");
-  container.style.cssText = "display:grid;height:600px;width:900px";
-  document.body.append(container);
-  const root = createRoot(container);
-  root.render(
-    <MantineProvider>
-      <CommentSurfaceHarness
-        comments={{
-          ...parseCommentLog(CommentLinesSchema.parse(log)),
-          aiNames: [],
-          ais: [],
-          canSend: true,
-          changeDelayed: nothing,
-          confirm: nothing,
-          delayed: [],
-          fileName: SyncedFileNameSchema.parse("a.diff"),
-          findFirstToRead: () => 0,
-          knownAiNames: [],
-          markSeen: nothing,
-          reply: nothing,
-          sendLater: nothing,
-          setDeleted: nothing,
-          setReaction: nothing,
-          setResolved: nothing,
-          start,
-          unconfirmed: [],
-          unreadThreads: [],
-        }}
-        diagram={diff}
-      >
-        <DiffDocumentView document={diff} />
-      </CommentSurfaceHarness>
-    </MantineProvider>,
-  );
-  cleanup = () => {
-    root.unmount();
-    container.remove();
-  };
-}
 
 const toLine = (name: string) => page.getByRole("button", { exact: true, name });
 const first = toLine("a.ts の1行目にコメントする");

@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import type { Comments } from "../../model/comments/comments";
-import { isTouchScreen } from "../quotes/is-touch-screen";
 import type { DiagramElements } from "../../model/diagram-elements";
 import { DiffCommentStarters } from "./diff-comment-starters";
-import { CommentPins } from "./comment-pins";
 import { EditElementContext } from "./edit-element-context";
 import {
   CardPinsContext,
@@ -11,7 +9,7 @@ import {
   SendCommentContext,
   StartCommentContext,
 } from "./start-comment-context";
-import { toPins } from "./to-pins";
+import { createCardPins } from "./card-pins";
 import type { CommentControls } from "./use-comment-view";
 
 /** 図やノートの中の道具に、コメントを書き始める操作と、編集を開く操作と、カードの中に置く印を渡す。使えない所では渡さない。 */
@@ -31,26 +29,12 @@ export function CommentStarters({
   /** スクロールに遅れず付いて動くよう、印を図の上に重ねず、カードの中に置くか。 */
   readonly hasPinsInCards: boolean;
 }) {
-  const { openThread, start, startEditing, startOn, view } = controls;
+  const { openThread, start, startEditing, startOn } = controls;
   const isEnabled = comments !== undefined;
   const send = (text: string) => {
     if (comments !== undefined) openThread(comments.start(undefined, text), true);
   };
-  const cardPins = hasPinsInCards ? toPins(elements, comments?.threads) : [];
-  const renderCardPins = (id: string) => {
-    const pins = cardPins.filter(({ anchorId }) => anchorId === id);
-    return pins.length === 0 ? undefined : (
-      <CommentPins
-        isInCard
-        elements={elements}
-        openId={view.kind === "thread" ? view.id : undefined}
-        pins={pins}
-        onOpen={(threadId) => {
-          openThread(threadId, isTouchScreen());
-        }}
-      />
-    );
-  };
+  const renderCardPins = createCardPins({ comments, controls, elements, hasPinsInCards });
   return (
     <StartCommentContext value={isEnabled ? start : undefined}>
       <SendCommentContext value={comments?.canSend === true ? send : undefined}>

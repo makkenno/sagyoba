@@ -1,5 +1,10 @@
 import { isExpired, parseCommentLog } from "#shared/comment-log.ts";
-import type { CommentMessage, CommentTarget, CommentThread } from "#shared/comment-log.ts";
+import type {
+  CommentLog,
+  CommentMessage,
+  CommentTarget,
+  CommentThread,
+} from "#shared/comment-log.ts";
 import { isMentioned } from "#shared/mentions.ts";
 import { showInvisible } from "#shared/show-invisible.ts";
 import { toCommentPath } from "#shared/sync-protocol.ts";
@@ -25,6 +30,8 @@ export type WaitingThread = Pick<CommentThread, "allMessages" | "messages" | "on
   /** 差分のファイルに付いた会話の、PR の情報と、付けた行のまわり。 */
   readonly diff?: DiffExcerpt | undefined;
   readonly file: SyncedFileName;
+  /** この会話でまとめて頼まれた、まだ返事のない会話。まとめて頼んだものでなければ undefined。 */
+  readonly review?: readonly WaitingThread[] | undefined;
   readonly thread: CommentId;
 };
 
@@ -91,6 +98,30 @@ const isForOther = ({ messages }: CommentThread, { name, now, others }: Waiter):
   return partner !== undefined && canAnswerSoon(partner, messages.at(-1)?.at, now);
 };
 
+const toWaiting = (
+  file: SyncedFileName,
+  { allMessages, id, messages, on }: CommentThread,
+): WaitingThread => ({ allMessages, file, messages, on, thread: id });
+
+/** この会話でまとめて頼まれた会話。人が頼んだものだけを数える。 */
+const toReview = ({ allMessages, review }: CommentThread) =>
+  allMessages[0]?.by === "user" ? review : undefined;
+
+/**
+ * まとめて頼んだ会話か。頼んだ先の会話と一緒に渡すので、1つずつは渡さない。
+ * 頼んだ先に返事が付いた後に人が書き足したら、ふつうの会話に戻る。
+ */
+const createIsBundled = ({ deletedThreads, threads }: CommentLog) => {
+  const bundled = new Set(
+    [...threads, ...deletedThreads].flatMap((thread) => toReview(thread) ?? []),
+  );
+  const waiting = new Set(
+    threads.flatMap((thread) => (isWaitingForAi(thread) ? (toReview(thread) ?? []) : [])),
+  );
+  return ({ id, messages }: CommentThread): boolean =>
+    bundled.has(id) && (messages.length === 1 || waiting.has(id));
+};
+
 /**
  * 人のコメントに、まだ返事のない会話。
  * 自分の名前（name）を渡すと、ほかの AI が応えている途中の会話は出さない。
@@ -104,22 +135,29 @@ export const findWaitingThreads = (
   const others = ais.flatMap((ai) =>
     ai.name === undefined || ai.name === name ? [] : [{ name: ai.name, state: ai.state }],
   );
-  return logs.flatMap(({ name: file, text }) =>
-    parseCommentLog(text)
-      .threads.filter(
+  return logs.flatMap(({ name: file, text }) => {
+    const log = parseCommentLog(text);
+    const isBundled = createIsBundled(log);
+    return log.threads
+      .filter(
         (thread) =>
           isWaitingForAi(thread) &&
+          !isBundled(thread) &&
           !isTakenByOther(thread, name, now) &&
           !isForOther(thread, { name, now, others }),
       )
-      .map(({ allMessages, id, messages, on }) => ({
-        allMessages,
-        file,
-        messages,
-        on,
-        thread: id,
-      })),
-  );
+      .map((thread) => {
+        const review = toReview(thread);
+        return review === undefined
+          ? toWaiting(file, thread)
+          : {
+              ...toWaiting(file, thread),
+              review: log.threads
+                .filter((current) => review.includes(current.id) && isWaitingForAi(current))
+                .map((current) => toWaiting(file, current)),
+            };
+      });
+  });
 };
 
 /** 人の最後の言葉に、まだだれも応えていない、name が担当の会話か。 */
@@ -150,7 +188,8 @@ export const withAddedMessages = (
   if (thread === undefined || !isAnswered || !added.some(({ by }) => by === "user")) {
     return undefined;
   }
-  return { ...known, allMessages: thread.allMessages, messages };
+  // まとめて頼まれた会話は、もう渡してある。
+  return { ...known, allMessages: thread.allMessages, messages, review: undefined };
 };
 
 /** 渡した会話に、name が最後に書いた返事。リアクションだけで応えていれば、応えた人の言葉。 */
@@ -204,28 +243,29 @@ const toGivenTarget = (on: CommentTarget, first: CommentMessage | undefined): un
   return "path" in on ? { ...on, path: showInvisible(on.path) } : on;
 };
 
+// oxlint-disable sort-keys
+const toGivenMessages = ({ messages }: WaitingThread) =>
+  messages.map((message) => ({ id: message.id, by: message.by, text: toGivenText(message) }));
+
+/** まとめて頼まれた会話。PR の情報はどれも同じなので、頼んだ先の会話にだけ書く。 */
+const toGivenReview = (waiting: WaitingThread) => ({
+  thread: waiting.thread,
+  on: toGivenTarget(waiting.on, waiting.allMessages[0]),
+  lines: waiting.diff?.lines,
+  messages: toGivenMessages(waiting),
+});
+
 /** 会話の場所を先に、言葉を後に書く。 */
-export const toThreadLine = ({
-  allMessages,
-  diff,
-  file,
-  messages,
-  on,
-  thread,
-}: WaitingThread): WaitingLine =>
-  // oxlint-disable sort-keys
+export const toThreadLine = (waiting: WaitingThread): WaitingLine =>
   WaitingLineSchema.parse(
     JSON.stringify({
-      file,
-      replyIn: toCommentPath(file),
-      thread,
-      on: toGivenTarget(on, allMessages[0]),
-      diff,
-      messages: messages.map((message) => ({
-        id: message.id,
-        by: message.by,
-        text: toGivenText(message),
-      })),
+      file: waiting.file,
+      replyIn: toCommentPath(waiting.file),
+      thread: waiting.thread,
+      on: toGivenTarget(waiting.on, waiting.allMessages[0]),
+      diff: waiting.diff,
+      messages: toGivenMessages(waiting),
+      review: waiting.review?.map((current) => toGivenReview(current)),
     }),
   );
 // oxlint-enable sort-keys

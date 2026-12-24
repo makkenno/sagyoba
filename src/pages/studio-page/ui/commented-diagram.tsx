@@ -33,9 +33,8 @@ export function CommentedDiagram({
     fileName === undefined
       ? undefined
       : toComments({
-          ais: fileSync.ai?.presence ?? [],
+          ...toAiFields(fileSync.ai),
           canSend: fileSync.isConnected,
-          delayed: fileSync.ai?.delayedComments ?? [],
           fileName,
           logs: fileSync.commentLogs,
           seenMessages,
@@ -56,4 +55,11 @@ export function CommentedDiagram({
       )}
     </LinkedFilesProvider>
   );
+}
+
+/** つながっていないあいだは、AI も、まだ渡していないコメントも分からない。 */
+function toAiFields(ai: CommentedDiagramProps["fileSync"]["ai"]) {
+  return ai === undefined
+    ? { ais: [], delayed: [], reviewDrafts: [] }
+    : { ais: ai.presence, delayed: ai.delayedComments, reviewDrafts: ai.reviewDrafts };
 }

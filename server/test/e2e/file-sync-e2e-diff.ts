@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Page } from "playwright";
+import { shoot } from "./e2e-servers.ts";
 import { openNewFile, readOpenFile } from "./file-sync-e2e-open.ts";
 import { until } from "./file-sync-e2e-until.ts";
 
@@ -77,6 +78,45 @@ export async function checkDiff(page: Page, directory: string) {
     .getByRole("button", { name: /を閉じる$/u })
     .click();
   await until("右を閉じられる", async () => (await page.locator(".canvas-pane").count()) === 1);
+  await checkReview(page, log);
+}
+
+/** 下書きをためて、1つの依頼として頼む。 */
+async function checkReview(page: Page, log: string) {
+  const readLog = () => readFile(log, "utf8");
+  await page.getByRole("button", { name: "search.ts の1行目にコメントする" }).click();
+  await page.getByRole("textbox", { name: "コメントを書く" }).fill("名前を短くして");
+  await shoot(page, "review-write");
+  await page.getByRole("button", { name: "レビューに追加" }).click();
+  await page.getByRole("button", { name: "レビュー中 1件" }).waitFor();
+  await page.getByRole("button", { name: "search.ts の変更前の1行目にコメントする" }).click();
+  await page.getByRole("textbox", { name: "コメントを書く" }).fill("消してよい？");
+  await page.getByRole("button", { name: "レビューに追加" }).click();
+  await page.getByRole("button", { name: "レビュー中 2件" }).waitFor();
+  assert.equal((await readLog()).includes("名前を短くして"), false, "頼むまで、AI に渡さない");
+
+  await page.reload();
+  await page.getByRole("button", { name: "search.ts の1行目の下書き" }).waitFor();
+  await shoot(page, "review-drafts");
+  await page.getByRole("button", { name: "レビュー中 2件" }).click();
+  await page.getByRole("textbox", { name: "全体への一言（任意）" }).fill("テストも足して");
+  await shoot(page, "review-request");
+  await page.getByRole("button", { name: "2件をまとめて頼む" }).click();
+  await page.getByText("2件中 0件に AI が返信").waitFor();
+  assert.equal(await page.getByRole("button", { name: /^レビュー中/u }).count(), 0);
+
+  const request = /"id":"(?<id>[^"]+)","review":\["(?<one>[^"]+)","(?<two>[^"]+)"\]/u.exec(
+    await readLog(),
+  )?.groups;
+  assert.ok(request !== undefined, "全体を頼む会話に、各コメントが並ぶ");
+  // 返事を待つ会話を残すと、後の確認で呼ぶ AI が、先にこれに応える。
+  const replies = [request.one, request.two, request.id].map(
+    (reply) => `${JSON.stringify({ by: "ai", reply, text: "直しました。" })}\n`,
+  );
+  await appendFile(log, replies.join(""));
+  await page.getByText("2件中 2件に AI が返信").click();
+  await shoot(page, "review-answered");
+  await page.keyboard.press("Escape");
 }
 
 /** 「新規作成」に PR の URL を貼ると、新しい会話で、差分を作るよう AI に頼む。 */

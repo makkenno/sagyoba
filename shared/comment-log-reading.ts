@@ -33,6 +33,7 @@ export type ReadingThread = {
   isResolved: boolean;
   readonly messages: ReadingMessage[];
   readonly on: CommentTarget;
+  readonly review: readonly CommentId[] | undefined;
   /** AI がまだ読んでいない発言。 */
   readonly unread: ReadingMessage[];
 };
@@ -50,7 +51,7 @@ export type Reading = {
 
 /** 読み終えた会話。 */
 export function toThread(
-  { claim, id: threadId, isResolved, messages, on }: ReadingThread,
+  { claim, id: threadId, isResolved, messages, on, review }: ReadingThread,
   deletedIds: ReadonlySet<CommentId>,
 ): CommentThread {
   const allMessages = messages.map(({ isReadByAi, reactions, steps, written }): CommentMessage => {
@@ -70,5 +71,6 @@ export function toThread(
     // はじめのコメントの ID は会話の ID と同じで、消すと会話ごと消える。
     messages: allMessages.filter(({ id }) => id === threadId || !deletedIds.has(id)),
     on,
+    ...(review === undefined ? {} : { review }),
   };
 }

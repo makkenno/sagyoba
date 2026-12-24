@@ -20,7 +20,9 @@ export function DiffCommentStarters({
 }) {
   return (
     <CommentOnLinesContext value={comments === undefined ? undefined : startOnLines}>
-      <DiffMarksContext value={toDiffMarks(files, comments?.threads ?? [], view)}>
+      <DiffMarksContext
+        value={toDiffMarks(files, comments?.threads ?? [], view, comments?.review?.drafts)}
+      >
         {children}
       </DiffMarksContext>
     </CommentOnLinesContext>

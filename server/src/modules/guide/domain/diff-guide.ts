@@ -47,4 +47,18 @@ ${indent(makeDiffCommand)}
 - Do not answer from the diff alone. Also read the code at the commit \`head\`, such as the whole function and the places that call it: \`git -C '<repo>' show <head>:<path>\` and \`git -C '<repo>' grep -nw <word> <head>\`. For the code before the change, use \`base\`. Do not check out another branch there, and do not read the files as they are in the folder: they can be at another commit.
   - If a commit is missing there, get it again with \`git fetch\` as above.
   - Without \`repo\`, read a file with \`gh api -H 'Accept: application/vnd.github.raw' 'repos/<owner>/<name>/contents/<path>?ref=<head>'\`.
-- Answer in the thread. Do not post anything to the pull request unless the person asks for it.`);
+- Answer in the thread. Do not post anything to the pull request unless the person asks for it.
+
+### Comments sent together
+
+The person can collect comments while they read a diff, and send them to one AI as one request. You get it as one thread on the whole file, with the comments in \`review\`. Each has its own \`thread\`, \`on\`, \`lines\` and \`messages\`. What the person wrote in the thread itself is about all of them.
+
+- Take only the thread itself with a \`read\` line. The comments in \`review\` come with it.
+- Read all the comments before you change anything, and do them as one piece of work. When two of them do not fit together, ask in the thread of one of them, and do the rest.
+- Never change the files or the branch that the person has open. Work in a folder of its own, on a new branch that starts at \`head\`: \`git -C '<repo>' worktree add -b review-<number> <folder> <head>\`. If the person's instructions or the ones in the repository say where such folders go, put it there. Otherwise put it next to \`<repo>\`, as \`<name of repo>-review-<number>\`. If you made one for this diff before and it has your earlier commits, go on in it.
+- If the pull request has commits newer than \`head\` (\`gh pr view '<url>' --json headRefOid\`), start at the newest one, and say so in your last reply.
+- Follow the instructions of the repository, and run its checks. Commit the changes there. Do not push, and do not post to the pull request, unless the person asks. To push later, push to the branch of the pull request: \`git push <remote> review-<number>:<headRefName>\`.
+- Reply in the thread of every comment, with its own id: \`{"by":"ai","reply":"<thread>","text":"..."}\`. Say what you changed. When it is a question, answer it. When you did not change something, say why, or ask. Do not resolve the threads: the person does that after they look at the change.
+- Make a new diff file that has your changes, as in "Make a diff file from a pull request", with the same \`base\` and your last commit as \`head\`. Leave the old file as it is.
+- Reply in the thread itself last, because this ends the request. Say how many of the comments you dealt with (as in "2 of 3") and what is left, what the checks said, the folder, the branch and the commit, that nothing is pushed, and link to the new diff file.
+- Without \`repo\`, or when the folder is not there, do not clone it. Ask in the thread itself where the repository is.`);

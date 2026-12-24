@@ -1,11 +1,11 @@
 import { t } from "../../../../shared/lib/i18n";
-import { ActionIcon, CloseButton } from "@mantine/core";
-import { SendHorizontal } from "lucide-react";
+import { CloseButton } from "@mantine/core";
 import { useState } from "react";
 import { AttachImagesButton, ImageDropTarget } from "./attach-images";
 import { ConnectAiNote } from "./connect-ai-note";
 import { DraftImages } from "./draft-images";
 import { MentionInput } from "./mention-input";
+import { SendButtons } from "./send-buttons";
 import { SendLaterButton } from "./send-later-button";
 import { useImageDraft } from "./use-image-draft";
 import { useSuggestion, type SuggestedMessage } from "./use-suggestion";
@@ -16,6 +16,8 @@ type CommentFormProps = {
   /** 出したときに、入力欄へフォーカスを移すか。 */
   readonly isFocusedWhenShown: boolean;
   readonly label: string;
+  /** レビューの下書きに足す。ためられない所では undefined。 */
+  readonly onAddToReview?: ((text: string) => void) | undefined;
   readonly onSend: (text: string) => void;
   readonly onSendLater: (text: string, sendAt: Date) => void;
   /** 空の入力欄に薄く出し、Tab で入れられる、次の一言の候補。 */
@@ -28,6 +30,7 @@ export function CommentForm({
   canSend,
   isFocusedWhenShown,
   label,
+  onAddToReview,
   onSend,
   onSendLater,
   suggestion,
@@ -87,9 +90,16 @@ export function CommentForm({
             });
           }}
         />
-        <ActionIcon aria-label={t("送る")} disabled={!isSendable} size={34} onClick={send}>
-          <SendHorizontal size={16} />
-        </ActionIcon>
+        <SendButtons
+          disabled={!isSendable}
+          onAddToReview={
+            onAddToReview &&
+            (() => {
+              void sendWith(onAddToReview);
+            })
+          }
+          onSend={send}
+        />
       </ImageDropTarget>
     </>
   );

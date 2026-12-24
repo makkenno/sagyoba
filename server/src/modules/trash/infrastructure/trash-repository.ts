@@ -26,8 +26,8 @@ const UnusedSchema = z.record(ImageNameSchema, WrittenAtSchema);
 interface TrashRepositoryOptions {
   readonly directory: string;
   readonly onError: (error: unknown) => void;
-  /** 時刻が来るのを待っているコメントの文。 */
-  readonly readDelayedTexts: () => Promise<readonly string[]>;
+  /** 時刻が来るのを待っているコメントと、レビューの下書きの文。 */
+  readonly readUnsentTexts: () => Promise<readonly string[]>;
   readonly readLayout: () => Promise<FileLayout>;
 }
 
@@ -37,17 +37,17 @@ const toTrashFolder = (directory: string): string => path.join(directory, intern
 const createUseFinder = async ({
   directory,
   onError,
-  readDelayedTexts,
+  readUnsentTexts,
   readLayout,
 }: TrashRepositoryOptions): Promise<(name: ImageName | StepsId) => StoredImage["usedBy"]> => {
   try {
     const layout = await readLayout();
-    const [files, delayed, trash] = await Promise.all([
+    const [files, unsent, trash] = await Promise.all([
       readFileTexts(directory, layout),
-      readDelayedTexts(),
+      readUnsentTexts(),
       readTrashTexts(toTrashFolder(directory)),
     ]);
-    const used = [...files, ...delayed].join("\n");
+    const used = [...files, ...unsent].join("\n");
     const usedInTrash = trash.join("\n");
     return (name) => {
       if (used.includes(name)) {

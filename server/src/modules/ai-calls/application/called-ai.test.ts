@@ -196,6 +196,63 @@ describe("called AI", () => {
   });
 });
 
+describe("called AI with a review", () => {
+  it("runs once for all the comments, and follows up in the same session", async () => {
+    const world = createWorld();
+    world.log.text = [
+      '{"by":"user","id":"all","review":["one","two"],"text":"まとめて"}',
+      '{"by":"user","id":"one","text":"1つ目"}',
+      '{"by":"user","id":"two","text":"2つ目"}',
+      "",
+    ].join("\n");
+    const abort = new AbortController();
+    const runs: AiRunOptions[] = [];
+    const work = (options: AiRunOptions) => {
+      runs.push(options);
+      if (runs.length === 1) {
+        world.log.text += '{"by":"ai","name":"Codex","reply":"one","text":"直した"}\n';
+        world.log.text += '{"by":"ai","name":"Codex","reply":"all","text":"2件中 1件"}\n';
+        return;
+      }
+      abort.abort();
+    };
+    world.time.onSleep = () => {
+      world.log.text += '{"by":"user","reply":"two","text":"こっちは？"}\n';
+    };
+    await run(world, work, abort);
+    expect(runs).toHaveLength(2);
+    expect(runs[0]?.prompt).toMatch(/1つ目.*2つ目[^]*Comments sent together/u);
+    expect(runs[1]).toMatchObject({ session: "s-1" });
+    expect(runs[1]?.prompt).toContain("こっちは？");
+    expect(runs[1]?.prompt).not.toContain("1つ目");
+  });
+
+  it("hands over what the person adds to one of the comments meanwhile", async () => {
+    const world = createWorld();
+    world.log.text = [
+      '{"by":"user","id":"all","review":["one"],"text":"まとめて"}',
+      '{"by":"user","id":"one","text":"1つ目"}',
+      "",
+    ].join("\n");
+    const abort = new AbortController();
+    const runs: AiRunOptions[] = [];
+    const work = (options: AiRunOptions) => {
+      runs.push(options);
+      if (runs.length === 1) {
+        world.log.text += '{"by":"user","reply":"one","text":"やっぱり別の名前で"}\n';
+        world.log.text += '{"by":"ai","name":"Codex","reply":"one","text":"直した"}\n';
+        world.log.text += '{"by":"ai","name":"Codex","reply":"all","text":"1件中 1件"}\n';
+        return;
+      }
+      world.log.text += '{"by":"ai","name":"Codex","reply":"one","text":"名前も変えた"}\n';
+      abort.abort();
+    };
+    await run(world, work, abort);
+    expect(runs).toHaveLength(2);
+    expect(runs[1]?.prompt).toContain("やっぱり別の名前で");
+  });
+});
+
 describe("the steps of called AI", () => {
   it("keeps what AI did, and links it to the answer", async () => {
     const world = createWorld();

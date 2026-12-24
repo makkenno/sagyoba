@@ -42,6 +42,7 @@ function renderChat() {
                 ais: [],
                 canSend: true,
                 delayed: [],
+                reviewDrafts: [],
                 fileName,
                 logs: new Map([[fileName, CommentLinesSchema.parse(longLog)]]),
                 seenMessages: new Set(),

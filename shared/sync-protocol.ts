@@ -8,7 +8,7 @@ import {
   LoadedImageSchema,
   NamedImageSchema,
 } from "./comment-images.ts";
-import { DelayedCommentChangeSchema, DelayedCommentSchema } from "./delayed-comments.ts";
+import { DelayedMessageSchema, ReviewDraftMessageSchema, unsentFields } from "./unsent-comments.ts";
 import { FileWriteRequestSchema, SyncedFileSchema } from "./synced-file.ts";
 import { FileLayoutSchema, FolderChangeSchema } from "./folders.ts";
 import { ScheduleBoardSchema, ScheduleChangeSchema } from "./schedules.ts";
@@ -87,8 +87,7 @@ export type AiCalls = z.infer<typeof AiCallsSchema>;
 const aiConnectionFields = {
   ais: z.array(AiPresenceSchema).readonly(),
   calls: AiCallsSchema,
-  /** 時刻が来るのを待っているコメント。送る時刻の早い順。 */
-  delayedComments: z.array(DelayedCommentSchema).readonly(),
+  ...unsentFields,
   /** コメントのたびに、AI へ渡す指示。 */
   instructions: AiInstructionsSchema,
   /** 決まった時刻に AI へ頼む予定と、動かした記録。 */
@@ -163,7 +162,9 @@ const FileSyncClientMessageSchema = z.discriminatedUnion("type", [
   /** 会話を複製するとき、話したことも写す。 */
   z.object({ data: CopySchema, type: z.literal("copy-comments") }).readonly(),
   /** 後で送るコメントを足す、取り消す、すぐに送る。 */
-  z.object({ data: DelayedCommentChangeSchema, type: z.literal("delayed-comment") }).readonly(),
+  DelayedMessageSchema,
+  /** レビューの下書きを足す、消す、まとめて頼む。 */
+  ReviewDraftMessageSchema,
   /** ファイルを消す（ごみ箱のフォルダに移す）。 */
   z.object({ data: NamedFileSchema, type: z.literal("delete") }).readonly(),
   /** 画面から呼んだ AI を止める。 */

@@ -33,7 +33,11 @@ export function CommentPrompts({
   return (
     <>
       <PaneTools>
-        <CommentTools controls={controls} threads={comments.threads} />
+        <CommentTools
+          controls={controls}
+          draftCount={comments.review?.drafts.length ?? 0}
+          threads={comments.threads}
+        />
       </PaneTools>
       {view.kind === "closed" && (
         <UnreadNotice
