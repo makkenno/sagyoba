@@ -79,6 +79,8 @@ export async function checkDiff(page: Page, directory: string) {
     .getByRole("button", { name: /を閉じる$/u })
     .click();
   await until("右を閉じられる", async () => (await page.locator(".canvas-pane").count()) === 1);
+  // 名前の確認で左右を入れ替えたので、左にはメモが残っている。
+  await page.locator('[data-file="PR-12.diff"]').click();
   await checkReview(page, log);
 }
 
