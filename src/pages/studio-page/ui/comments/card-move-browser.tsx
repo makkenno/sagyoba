@@ -6,6 +6,7 @@ const log = '{"by":"user","id":"t","on":"api","text":"質問"}';
 const card = page.getByRole("region", { name: "コメント: 注文API" });
 const grip = card.getByTitle("引くと動かせます。閉じると元の位置に戻ります。");
 const list = page.getByRole("region", { name: "コメント: 一覧" });
+const whole = page.getByRole("region", { name: "コメント: 全体" });
 const listButton = page.getByRole("button", { name: /コメントの一覧/u });
 const closeButton = page.getByRole("button", { name: "コメントを閉じる" });
 let cleanup = () => {};
@@ -52,6 +53,23 @@ async function openThread() {
   await listButton.click();
   await page.getByRole("button", { name: /質問/u }).click();
   await expect.element(card).toBeVisible();
+}
+
+async function openDraft() {
+  page.getByRole("button", { exact: true, name: "注文API" }).element().focus();
+  await userEvent.keyboard("c");
+  await expect.element(card).toBeVisible();
+}
+
+async function openList() {
+  if (list.query() === null) await listButton.click();
+  await expect.element(list).toBeVisible();
+}
+
+async function openWhole() {
+  await openList();
+  await page.getByRole("button", { name: /全部のこと/u }).click();
+  await expect.element(whole).toBeVisible();
 }
 
 async function renderThread() {
@@ -150,6 +168,64 @@ it("does not take the place over to a card on another element", async () => {
   await linePin.click();
   await expect.poll(() => readPlace(lineCard)).toEqual(automatic);
 });
+
+it.each([
+  {
+    from: "a draft",
+    moved: card,
+    openMoved: openDraft,
+    openNext: openList,
+    shown: list,
+    to: "the list",
+  },
+  {
+    from: "a thread",
+    moved: card,
+    openMoved: openThread,
+    openNext: openList,
+    shown: list,
+    to: "the list",
+  },
+  {
+    from: "a thread on the whole",
+    moved: whole,
+    openMoved: openWhole,
+    openNext: openList,
+    shown: list,
+    to: "the list",
+  },
+  {
+    from: "the list",
+    moved: list,
+    openMoved: openList,
+    openNext: openWhole,
+    shown: whole,
+    to: "a thread on the whole",
+  },
+  {
+    from: "a thread",
+    moved: card,
+    openMoved: openThread,
+    openNext: openWhole,
+    shown: whole,
+    to: "a thread on the whole",
+  },
+])(
+  "does not take the place over from $from to $to",
+  async ({ moved, openMoved, openNext, shown }) => {
+    ({ cleanup } = await renderSurface(`${log}\n{"by":"user","id":"w","text":"全部のこと"}`));
+    await openNext();
+    const automatic = readPlace(shown);
+    await closeButton.click();
+
+    await openMoved();
+    const { x, y } = readPlace(moved);
+    await drag(moved, -200, 60);
+    await expect.poll(() => readPlace(moved)).toEqual({ x: x - 200, y: y + 60 });
+    await openNext();
+    await expect.poll(() => readPlace(shown)).toEqual(automatic);
+  },
+);
 
 it("keeps following its element when only pressed", async () => {
   const { node } = await renderThread();
