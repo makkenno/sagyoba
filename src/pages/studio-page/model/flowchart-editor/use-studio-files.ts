@@ -12,8 +12,8 @@ import { useFileDeletion } from "./use-file-deletion";
 import { useDiagramEditors } from "./use-diagram-editors";
 import { createFileCreation } from "./file-creation";
 import { createFileSaver } from "./file-saving";
-import { createFileSelector, createFileLinks } from "./file-opening";
-import { useSideDocument, useSideState } from "./use-side-document";
+import { createFileLinks, createMainOpening } from "./file-opening";
+import { useSideDocument, useSideState, type SideDocument } from "./use-side-document";
 
 const fileRepository = createIndexedDbFileRepository();
 
@@ -64,17 +64,18 @@ export function useStudioFiles() {
     controller: syncSession.controller,
     deletedFileNames,
     onCreated: showNewFile,
+    inSide: { besideId: selectedStudioFile?.id, open: toSideOpener(showSaved, side) },
     repository: fileRepository,
     studioFiles,
   });
 
-  const selectFile = createFileSelector({
+  const main = createMainOpening({
     repository: fileRepository,
     selectedStudioFile,
     setSelectedStudioFile,
     side,
   });
-  const newFileNotice = useNewFileNotice(selectedStudioFile?.id, side.opened?.id, selectFile);
+  const newFileNotice = useNewFileNotice(selectedStudioFile?.id, side.opened?.id, main.selectFile);
   const fileSync = useFileSync(syncSession, {
     applyToSelected: editors.applyDiagramUpdate,
     studioFiles,
@@ -83,24 +84,33 @@ export function useStudioFiles() {
       (shouldOpen ? showNewFile : showSaved)(diagram);
     },
     onFileCreated: newFileNotice.addNewFile,
-    onOpenStudioFile: selectFile,
+    onOpenStudioFile: main.selectFile,
     repository: fileRepository,
     selectedStudioFile,
     side,
   });
 
   return {
-    ...createFileLinks(fileSync.listedFiles, { selectFile, selectedStudioFile, side }),
+    ...createFileLinks(fileSync.listedFiles, { ...main, selectedStudioFile, side }),
     ...creation,
     ...deletionActions,
     studioFiles: fileSync.listedFiles,
     fileSync,
     mermaidCode: toCode(selectedStudioFile),
-    selectFile,
+    ...main,
     selectedStudioFile,
     ...editors,
     newFileNotice,
     side,
+  };
+}
+
+/** 新しく作ったものを一覧に入れ、右に開いて、すぐ編集できるようにする。 */
+function toSideOpener(showSaved: (file: StudioFile) => void, side: SideDocument) {
+  return (file: StudioFile) => {
+    showSaved(file);
+    side.show(file);
+    side.setIsActive(true);
   };
 }
 

@@ -72,7 +72,8 @@ type HunkGroups = {
 };
 
 const sourcePattern = /^# (?<key>base|head|pr|repo|title):[ \t]*(?<value>\S.*)$/gmu;
-const fileStartPattern = /^(?:diff --(?:git|cc|combined) |--- )/mu;
+/** 最初のファイルの始まり。これより前が、先頭の欄。 */
+export const fileStartPattern = /^(?:diff --(?:git|cc|combined) |--- )/mu;
 const hunkPattern =
   /^@@ -(?<before>\d+)(?:,(?<beforeSize>\d+))? \+(?<after>\d+)(?:,(?<afterSize>\d+))? @@/u;
 

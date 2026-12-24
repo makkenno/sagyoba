@@ -69,6 +69,7 @@ it("lists every kind at one level with a sample of each diagram", async () => {
       "AI との会話",
       "ノート（Markdown）",
       "カンバン",
+      "PR の差分",
       "フローチャート",
       "シーケンス図",
       "クラス図",
@@ -250,4 +251,23 @@ it("does not offer groups in a C4 system context diagram", async () => {
   await expect
     .element(page.getByRole("button", { name: "グループにする" }))
     .not.toBeInTheDocument();
+});
+
+it("asks for a PR URL instead of a title, and needs a connection to ask AI for the diff", async () => {
+  await choose("PR の差分");
+  await expect.element(page.getByRole("textbox", { name: "タイトル" })).not.toBeInTheDocument();
+  await expect
+    .poll(() => document.querySelector(".create-diagram-preview")?.textContent)
+    .toContain("else backorder(order);");
+
+  const url = page.getByRole("textbox", { name: "PR の URL" });
+  await url.fill("https://github.com/acme/shop/issues/1");
+  await expect.element(page.getByText("GitHub の PR の URL を貼ってください。")).toBeVisible();
+
+  await url.fill("https://github.com/acme/shop/pull/12");
+  await expect
+    .element(page.getByText("GitHub の PR の URL を貼ってください。"))
+    .not.toBeInTheDocument();
+  await expect.element(page.getByText("つながっていないため、AI に頼めません。")).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "作成", exact: true })).toBeDisabled();
 });

@@ -41,3 +41,20 @@ it("marks the selected one of the same words on an HTML page", async () => {
   expect(press(first)).toBeUndefined();
   expect(press(second)).toBe("c-1");
 });
+
+it("waits until the page is loaded before it marks a comment", async () => {
+  const page = await openPage("<p>確認</p>");
+  const line = JSON.stringify({ by: "user", id: "c-1", on: { quote: "確認" }, text: "これは？" });
+  const { threads } = parseCommentLog(CommentLinesSchema.parse(line));
+  // 読み込みの途中で、まだ body がない。
+  const { body } = page;
+  body.remove();
+  Object.defineProperty(page, "readyState", { configurable: true, value: "loading" });
+  markQuotes(surface, threads);
+
+  page.documentElement.append(body);
+  Reflect.deleteProperty(page, "readyState");
+  markQuotes(surface, threads);
+  const { height, x, y } = page.querySelectorAll("p")[0].getBoundingClientRect();
+  expect(findPressedComment(surface, { x: x + 4, y: y + height / 2 })).toBe("c-1");
+});

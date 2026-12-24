@@ -1,8 +1,7 @@
 import { t } from "../../../shared/lib/i18n";
-import { Button } from "@mantine/core";
-import { Plus, Upload } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import type { StudioFileSummary } from "../../../entities/flowchart";
+import { FilesPanelActions } from "./files-panel-actions";
 import { UnreadableFileList } from "./unreadable-file-list";
 import { FileDialogs, type OpenedDialog } from "./file-list/file-dialogs";
 import { FileListTools } from "./file-list/file-list-tools";
@@ -14,6 +13,7 @@ type FilesPanelProps = Pick<ComponentProps<typeof FileDialogs>, "onCreateFile" |
     ComponentProps<typeof SearchableFileList>,
     "commentLogs" | "receivedFiles"
   > & {
+    readonly isConnected: boolean;
     readonly folders: Parameters<typeof usePanelFolders>[0];
     readonly unreadableFiles: ComponentProps<typeof UnreadableFileList>["files"];
   };
@@ -55,28 +55,12 @@ export function FilesPanel({
     <section className="app-panel diagrams-panel" aria-label={t("ファイル")}>
       <div className="app-panel-header diagrams-panel-header">
         {header}
-        <Button
-          className="diagrams-panel-create-button"
-          fullWidth
-          leftSection={<Plus size={16} />}
-          size="sm"
-          onClick={() => {
-            panelFolders.startCreating();
-          }}
-        >
-          {t("新規作成")}
-        </Button>
-        <Button
-          fullWidth
-          variant="default"
-          leftSection={<Upload size={16} />}
-          size="sm"
-          onClick={() => {
+        <FilesPanelActions
+          onCreate={panelFolders.startCreating}
+          onImport={() => {
             setDialog("import");
           }}
-        >
-          {t("Mermaid からインポート")}
-        </Button>
+        />
         <FileListTools
           query={query}
           onAddFolder={folders.canChange ? panelFolders.startAdding : undefined}
@@ -99,6 +83,7 @@ export function FilesPanel({
       </div>
       <FileDialogs
         createFolder={panelFolders.createFolder}
+        isConnected={fileSync.isConnected}
         opened={dialog}
         onClose={() => {
           setDialog(undefined);

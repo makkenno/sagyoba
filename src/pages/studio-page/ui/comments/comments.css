@@ -34,6 +34,7 @@
   visibility: hidden;
 }
 
+/* 画面の上の帯に出す（pane-header.css）。帯のない所では、左上に重ねる。 */
 .comment-tools {
   align-items: center;
   display: flex;
@@ -41,24 +42,6 @@
   left: 12px;
   position: absolute;
   top: 12px;
-}
-
-/* シーケンス図とノートは、左上に題名や切り替えがある。 */
-.comment-surface[data-kind="sequence"] .comment-tools {
-  left: auto;
-  right: 12px;
-}
-
-.comment-surface:is([data-kind="diff"], [data-kind="html"]) .comment-tools {
-  left: auto;
-  right: 12px;
-  top: 10px;
-}
-
-.comment-surface[data-kind="markdown"] .comment-tools {
-  left: auto;
-  right: 92px;
-  top: 10px;
 }
 
 .comment-picking {
@@ -157,20 +140,10 @@
   opacity: 0;
 }
 
+/* 上の帯の右にあるコメントのボタンの、すぐ下に出す。 */
 .comment-card:not([data-anchor], [data-place-x]) {
-  left: 12px;
-  top: 48px;
-}
-
-.comment-surface:is(
-    [data-kind="diff"],
-    [data-kind="html"],
-    [data-kind="sequence"],
-    [data-kind="markdown"]
-  )
-  :is(.comment-card:not([data-anchor], [data-place-x]), .comment-unread) {
-  left: auto;
   right: 12px;
+  top: 12px;
 }
 
 .comment-unread {
@@ -181,10 +154,10 @@
   box-shadow: 0 8px 24px var(--app-shadow-strong);
   display: flex;
   gap: 4px;
-  left: 12px;
   padding: 10px 8px 10px 12px;
   position: absolute;
-  top: 48px;
+  right: 12px;
+  top: 12px;
   touch-action: none;
   transition:
     opacity 200ms var(--app-ease-out),
@@ -627,6 +600,41 @@
   max-width: 100%;
 }
 
+/* Mantine のボタンの見た目に負けないよう、置く場所も書く。 */
+.comment-message-text .comment-file,
+.comment-draft-images .comment-file {
+  align-items: center;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 6px;
+  display: inline-flex;
+  font-size: 13px;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 10px;
+}
+
+.comment-file svg {
+  flex: none;
+}
+
+.comment-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comment-file-content {
+  font-size: 12px;
+  margin: 0 0 12px;
+  max-height: 60dvh;
+  overflow: auto;
+}
+
+.comment-draft-images .comment-file {
+  height: 56px;
+  max-width: 200px;
+}
+
 .comment-draft-images {
   display: flex;
   flex: 1 0 100%;
@@ -872,13 +880,9 @@
     min-height: 36px;
   }
 
-  .comment-surface[data-kind="markdown"] .comment-tools {
-    top: 5px;
-  }
-
   /*
    * 指している所のそばには収まらないので、画面の下から全幅で出す。キーボードが出たら、その上に上げる。
-   * 図の種類ごとの位置の指定より優先させるため、同じ数の条件を重ねる。
+   * 広い画面での位置の指定より優先させるため、同じ数の条件を重ねる。
    */
   .comment-surface[data-kind] .comment-card.comment-card {
     border-radius: 14px 14px 0 0;
@@ -1020,4 +1024,48 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+/* レビューの下書き。送ったコメントと見分けられるよう、黄色と点線で表す。 */
+.comment-pin.review-draft-pin,
+.review-open-button.mantine-Button-root,
+.review-add-button.mantine-Button-root:not(:disabled) {
+  background: light-dark(#fff6dc, #3d3110);
+  border-color: light-dark(#dfae35, #a3801f);
+  color: light-dark(#7a4f00, #ffe08a);
+}
+
+.comment-pin.review-draft-pin {
+  border-style: dashed;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
+.review-form-buttons {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.review-request {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.review-progress {
+  font-size: 13px;
+  width: 100%;
+}
+
+.review-progress summary {
+  cursor: pointer;
+}
+
+.review-progress ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
 }

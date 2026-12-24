@@ -35,9 +35,8 @@ export function FileListItem({
 }: FileListItemProps) {
   const [isRenaming, setIsRenaming] = useState(false);
   const fileName = toFileName(diagram.id);
-  const canRename = isSelected && isRenamable(fileName);
   const startRenaming = () => {
-    if (canRename) setIsRenaming(true);
+    if (isSelected) setIsRenaming(true);
   };
   const className = isSelected
     ? "diagram-list-item diagram-list-item-selected"
@@ -61,7 +60,7 @@ export function FileListItem({
       aria-keyshortcuts="F2"
       className={className}
       data-file={fileName}
-      title={canRename ? toHint(fileName) : fileName}
+      title={isSelected ? toHint(fileName) : fileName}
       onClick={onSelect}
       onDoubleClick={startRenaming}
       onKeyDown={(event) => {
@@ -102,11 +101,6 @@ function FileName({ name }: { readonly name: string | undefined }) {
       </Text>
     )
   );
-}
-
-/** HTML と差分は見るだけで、画面からは書き換えない。 */
-function isRenamable(fileName: string | undefined): boolean {
-  return fileName === undefined || !/\.(?:diff|html)$/u.test(fileName);
 }
 
 function toHint(fileName: string | undefined): string {

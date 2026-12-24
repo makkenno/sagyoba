@@ -8,8 +8,8 @@ import type { SideDocument } from "./use-side-document";
 
 type SelectFile = (id: string | undefined) => Promise<void>;
 
-/** 図を左で開く。undefined なら、どの図も開いていない状態にする。 */
-export function createFileSelector({
+/** 左で開くものを選ぶ操作。 */
+export function createMainOpening({
   repository,
   selectedStudioFile,
   setSelectedStudioFile,
@@ -19,8 +19,9 @@ export function createFileSelector({
   readonly selectedStudioFile: StudioFile | undefined;
   readonly setSelectedStudioFile: (diagram: StudioFile | undefined) => void;
   readonly side: SideDocument;
-}): SelectFile {
-  return async (id: string | undefined) => {
+}) {
+  /** 図を左で開く。undefined なら、どの図も開いていない状態にする。 */
+  const selectFile: SelectFile = async (id) => {
     if (id !== undefined && id === side.document?.id) {
       // 右のものを左で開くときは、左右を入れ替える。
       setSelectedStudioFile(side.document);
@@ -32,6 +33,14 @@ export function createFileSelector({
     setSelectedStudioFile(diagram);
     side.setIsActive(false);
   };
+  /** 左のものを閉じ、右に並べていたものだけを開いたままにする。 */
+  const closeMain = () => {
+    if (side.document === undefined) return;
+    setSelectedStudioFile(side.document);
+    side.close();
+  };
+
+  return { closeMain, selectFile };
 }
 
 /** ノートのリンクから、同じフォルダのファイルを開く。開けるファイルがなければ false。 */

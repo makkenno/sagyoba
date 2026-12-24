@@ -1,5 +1,6 @@
 import { t } from "../../../../shared/lib/i18n";
 import type { StudioFile } from "../../../../entities/flowchart";
+import type { PullRequest } from "./pull-request-url";
 import {
   blankFlowchartTemplate,
   c4ComponentTemplate,
@@ -18,6 +19,8 @@ import {
 } from "../../../../entities/flowchart";
 
 export type FlowchartCreationInput = {
+  /** 差分を見たい PR。「PR の差分」を選んだときだけ渡す。 */
+  readonly pullRequest?: PullRequest | undefined;
   readonly templateId: string;
   readonly title: string;
 };
@@ -27,6 +30,8 @@ type FlowchartCreationOption = {
   readonly id: string;
   /** 選ぶ前に見せる見本。図なら Mermaid、ノートなら Markdown。 */
   readonly sample: string;
+  /** 見本の種類。作るファイルと違うときだけ書く。 */
+  readonly sampleType?: StudioFile["type"];
   readonly template: StudioFile;
   readonly title: string;
 };
@@ -43,6 +48,20 @@ const markdownSample = t(
 const kanbanSample = t(
   "# カンバン\n\n<!-- sagyoba-mode: kanban -->\n\n## 未着手\n\n- [ ] 取り寄せの日数を決める\n- [ ] 送料を見直す\n\n## 作業中\n\n- [ ] 在庫を確かめる\n\n## 完了\n\n- [x] 注文の流れを図にする\n",
 );
+
+const diffSample = `diff --git a/order.ts b/order.ts
+--- a/order.ts
++++ b/order.ts
+@@ -1,3 +1,4 @@
+ function ship(order) {
+-  send(order);
++  if (order.stock > 0) send(order);
++  else backorder(order);
+ }
+`;
+
+/** 「PR の差分」の ID。差分は AI が作るので、これだけは PR の URL を聞く。 */
+export const pullRequestOptionId = "pull-request-diff";
 
 /** 「新規作成」に並べる順。先頭のものが、はじめから選ばれている。C4 の図の名前は、公式（c4model.com）の図の名前に合わせる。 */
 export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
@@ -66,6 +85,14 @@ export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
     sample: kanbanSample,
     template: kanbanTemplate,
     title: t("カンバン"),
+  },
+  {
+    defaultTitle: t("PR の差分"),
+    id: pullRequestOptionId,
+    sample: diffSample,
+    sampleType: "diff",
+    template: chatTemplate,
+    title: t("PR の差分"),
   },
   {
     defaultTitle: t("フローチャート"),

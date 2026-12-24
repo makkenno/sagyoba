@@ -119,11 +119,13 @@ it("shows the extension of a file next to its title", async () => {
     .toStrictEqual(["注文の流れ.mmd", "メモ.md", "資料.html", "保存だけの図"]);
 });
 
-it("shows a different icon for a chat, a kanban, a note and a diagram", async () => {
+it("shows a different icon and color for each kind of file", async () => {
   studioFiles = [
     { ...toSummary("file:dir:talk.md", "相談"), isChat: true, type: "markdown" },
     { ...toSummary("file:dir:board.md", "進み具合"), isKanban: true, type: "markdown" },
     { ...toSummary("file:dir:memo.md", "メモ"), type: "markdown" },
+    { ...toSummary("file:dir:PR-1.diff", "直し"), type: "diff" },
+    { ...toSummary("file:dir:page.html", "資料"), type: "html" },
     toSummary("file:dir:order.mmd", "注文の流れ"),
   ];
   show();
@@ -133,7 +135,11 @@ it("shows a different icon for a chat, a kanban, a note and a diagram", async ()
         icon.getAttribute("aria-label"),
       ),
     )
-    .toStrictEqual(["会話", "カンバン", "ノート", "図"]);
+    .toStrictEqual(["会話", "カンバン", "ノート", "差分", "HTML", "図"]);
+  const colors = [...document.querySelectorAll(".diagram-list-kind")].map(
+    (icon) => getComputedStyle(icon).color,
+  );
+  expect(new Set(colors).size).toBe(6);
 });
 
 it("marks only the file that AI is working on", async () => {

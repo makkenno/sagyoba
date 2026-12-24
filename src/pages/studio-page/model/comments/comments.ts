@@ -3,6 +3,7 @@ import type {
   DelayedCommentChange,
   DelayedPlace,
 } from "#shared/delayed-comments.ts";
+import { toReview, type Review } from "./review";
 import {
   sendCommentConfirmation,
   sendCommentLines,
@@ -17,11 +18,9 @@ import {
   toThreadLine,
 } from "./comment-lines";
 import type { CommentLog, CommentTarget, CommentThread } from "#shared/comment-log.ts";
-import { aiKinds, aiLabels } from "#shared/ai-settings.ts";
 import { type AiPresence } from "#shared/sync-protocol.ts";
 import type { ConfirmedThread, UnconfirmedThread } from "#shared/unconfirmed-thread.ts";
 import {
-  AiNameSchema,
   CommentTextSchema,
   WrittenAtSchema,
   type AiName,
@@ -29,7 +28,7 @@ import {
   type SyncedFileName,
 } from "#shared/values.ts";
 import { readLog, type CommentLogs } from "../file-sync/comment-log-store";
-import { readCommentLog } from "./read-comment-log";
+import { readCommentLog, toKnownAiNames } from "./read-comment-log";
 import { findFirstToRead, isUnread, markSeen } from "./seen-messages";
 
 export type Comments = CommentLog & {
@@ -52,6 +51,8 @@ export type Comments = CommentLog & {
   /** AI の返事を見た。 */
   readonly markSeen: (threads: readonly CommentThread[]) => void;
   readonly reply: (threadId: CommentId, text: string) => void;
+  /** まとめて頼むまでためる下書き。差分でなければない。 */
+  readonly review?: Review | undefined;
   /** sendAt の時刻に送る。 */
   readonly sendLater: (place: DelayedPlace, text: string, sendAt: Date) => void;
   /** リアクションを付ける。false なら取り消す。 */
@@ -74,6 +75,7 @@ type ToCommentsInput = {
   readonly delayed: readonly DelayedComment[];
   readonly fileName: SyncedFileName;
   readonly logs: CommentLogs;
+  readonly reviewDrafts: Parameters<typeof toReview>[1];
   readonly seenMessages: ReadonlySet<string>;
   readonly unconfirmed: readonly UnconfirmedThread[];
 };
@@ -88,6 +90,7 @@ export function toComments({
   delayed,
   fileName,
   logs,
+  reviewDrafts,
   seenMessages,
   unconfirmed,
 }: ToCommentsInput): Comments {
@@ -110,6 +113,7 @@ export function toComments({
     reply: (threadId, text) => {
       sendCommentLines(fileName, toReplyLine(threadId, text));
     },
+    review: fileName.endsWith(".diff") ? toReview(fileName, reviewDrafts) : undefined,
     sendLater: (place, text, sendAt) => {
       sendDelayedCommentChange({
         action: "add",
@@ -139,18 +143,6 @@ export function toComments({
     unconfirmed: unconfirmed.filter(({ name }) => name === fileName),
     unreadThreads: log.threads.filter((thread) => isUnread(seenMessages, fileName, thread)),
   };
-}
-
-/** つながっている AI、この画面から呼べる AI、このファイルに書いたことのある AI の名前。 */
-function toKnownAiNames(
-  aiNames: readonly AiName[],
-  threads: readonly CommentThread[],
-): readonly AiName[] {
-  const authors = threads.flatMap(({ messages }) =>
-    messages.flatMap((message) => (message.by === "ai" ? (message.name ?? []) : [])),
-  );
-  const callable = aiKinds.map((kind) => AiNameSchema.parse(aiLabels[kind]));
-  return [...new Set([...aiNames, ...callable, ...authors])];
 }
 
 export type ThreadCounts = { readonly open: number; readonly unread: number };

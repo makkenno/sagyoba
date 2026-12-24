@@ -82,6 +82,15 @@ it("shows the PR, the numbered lines, and folds each file", async () => {
   await expect.element(page.getByText("const next = 2;")).toBeVisible();
 });
 
+it("colors the code by the extension of the file", async () => {
+  render(small);
+  await expect.element(page.getByText("const next = 2;")).toBeVisible();
+  const words = [...document.querySelectorAll<HTMLElement>(".diff-token-keyword")];
+  expect(words.map(({ textContent }) => textContent)).toEqual(["const", "const", "const"]);
+  const [text] = document.querySelectorAll(".diff-row-text");
+  expect(getComputedStyle(text).color).not.toBe(getComputedStyle(words[0]).color);
+});
+
 it("does not make a link of a URL that is not on the web", async () => {
   render(`# pr: javascript:alert(1)\n${small}`);
   await expect.element(page.getByText("javascript:alert(1)")).toBeVisible();

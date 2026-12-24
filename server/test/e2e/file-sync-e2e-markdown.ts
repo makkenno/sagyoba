@@ -18,7 +18,7 @@ export async function checkMarkdown(page: Page, directory: string) {
   await until("一覧からノートを開ける", async () => {
     return (await input.count()) === 1 && (await input.innerText()).includes("決めること");
   });
-  await page.getByRole("heading", { name: "決めること" }).waitFor();
+  await page.locator(".note").getByRole("heading", { name: "決めること" }).waitFor();
   assert.equal(await read(), text, "開いただけでは書き換えない");
 
   await input.focus();

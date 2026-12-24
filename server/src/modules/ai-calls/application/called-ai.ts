@@ -1,7 +1,7 @@
 import type { AiActivity } from "#shared/ai-activity.ts";
 import type { AiKind, AiSettings } from "#shared/ai-settings.ts";
 import { StepCountSchema } from "#shared/values.ts";
-import type { AiName, CommentId, FolderPath } from "#shared/values.ts";
+import type { AiName, FolderPath } from "#shared/values.ts";
 import type { Clock } from "../../../shared/clock.ts";
 import type { Language } from "../../../shared/language.ts";
 import { runInBackground } from "../../../shared/run-in-background.ts";
@@ -53,9 +53,9 @@ const takeThread = async (
   return mine;
 };
 
-/** AI を動かした結果と、どこまで渡したか。 */
+/** AI を動かした結果と、渡したところまでの会話。 */
 interface Answered {
-  readonly lastSent: CommentId | undefined;
+  readonly given: readonly WaitingThread[];
   readonly run: AiRun;
 }
 
@@ -118,24 +118,32 @@ const runUntilAnswered = async (
   const prompt = toPrompt(
     { ...options, instructions: await instructions.read() },
     toThreadLine(toUnsent(waiting, remembered?.lastSent, name)),
-    remembered !== undefined,
+    {
+      hasReview: (waiting.review ?? []).length > 0,
+      isContinued: remembered !== undefined,
+    },
   );
   const { session } = remembered ?? {};
   let run = await runIfAllowed(options, { ...shared, prompt, session });
-  let lastSent = waiting.messages.at(-1)?.id;
-  let [added] = await comments.findAdded([waiting]);
+  // まとめて頼まれた会話にも、書き足されていることがある。
+  let given = [waiting, ...(waiting.review ?? [])];
+  let [added] = await comments.findAdded(given);
   while (added !== undefined && run.kind === "finished" && !signal.aborted) {
+    const { file, thread } = added;
+    const known = given.find((one) => one.file === file && one.thread === thread);
     // 会話の続きなので、順に動かす。
     // oxlint-disable-next-line no-await-in-loop
     const current = { ...options, instructions: await instructions.read() };
-    const next = toAddedPrompt(current, toThreadLine(toUnsent(added, lastSent, name)));
+    const unsent = toUnsent(added, known?.messages.at(-1)?.id, name);
+    const next = toAddedPrompt(current, toThreadLine(unsent));
     // oxlint-disable-next-line no-await-in-loop
     run = await runIfAllowed(options, { ...shared, prompt: next, session: run.session });
-    lastSent = added.messages.at(-1)?.id;
+    const latest = added;
+    given = given.map((one) => (one === known ? latest : one));
     // oxlint-disable-next-line no-await-in-loop
-    [added] = await comments.findAdded([added]);
+    [added] = await comments.findAdded(given);
   }
-  return { lastSent, run };
+  return { given, run };
 };
 
 /** AI に応えてもらい、次に続けるための会話を覚える。 */
@@ -161,7 +169,7 @@ const answer = async (
   const recorder = createStepRecorder();
   try {
     const remembered = conversations.recall(waiting);
-    const { lastSent, run } = await runUntilAnswered(options, waiting, remembered, {
+    const { given, run } = await runUntilAnswered(options, waiting, remembered, {
       presence,
       recorder,
     });
@@ -171,7 +179,11 @@ const answer = async (
       reply: thread,
       text,
     }));
-    conversations.remember(waiting, run.kind === "finished" ? run.session : undefined, lastSent);
+    // まとめて頼まれた会話の続きにも、同じ AI の会話で応える。何をどう直したかを覚えている。
+    for (const known of given) {
+      const session = run.kind === "finished" ? run.session : undefined;
+      conversations.remember(known, session, known.messages.at(-1)?.id);
+    }
     try {
       await saveSteps(options, waiting, recorder);
     } catch {

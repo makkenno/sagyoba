@@ -15,8 +15,3 @@
   display: grid;
   height: 1lh;
 }
-
-/* 長い名前を省くための切り取りで、入力欄の枠が欠けないようにする。 */
-.canvas-pane-header > strong:has(.editable-title-input) {
-  overflow: visible;
-}

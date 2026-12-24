@@ -186,6 +186,20 @@ it("keeps a state in its composite however far it is dragged", async () => {
     .toEqual(["Review", expect.toSatisfy((x: number) => x > 400)]);
 });
 
+it("ends a drag that is released over a disabled button", async () => {
+  const container = await renderImported();
+  const before = stateOf(await readSavedStateDiagram(), "Done")?.position;
+  const button = page.getByRole("button", { name: "状態を貼り付け", exact: true });
+  await expect.element(button).toBeDisabled();
+  // 閉じる途中のインポートの画面をつかまないようにする。
+  await expect.poll(() => document.querySelector(".mantine-Modal-overlay")).toBeNull();
+  // ブラウザは、押せないボタンの上で離したことをページに知らせない。本物のマウスの操作で確かめる。
+  await userEvent.dragAndDrop(nodeOf(container, "Done"), button, { force: true, steps: 6 });
+  await expect
+    .poll(async () => stateOf(await readSavedStateDiagram(), "Done")?.position)
+    .not.toEqual(before);
+});
+
 it("does not connect states inside separate composites", async () => {
   const container = await renderImported();
   await userEvent.click(nodeOf(container, "Idle"));

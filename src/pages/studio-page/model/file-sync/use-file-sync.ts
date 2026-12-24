@@ -158,6 +158,7 @@ function toShownConnection({ hasFailed, isConnected, server }: Connection) {
     directory,
     directoryKey,
     instructions,
+    reviewDrafts,
     schedules,
     unconfirmed,
   } = server;
@@ -184,6 +185,7 @@ function toShownConnection({ hasFailed, isConnected, server }: Connection) {
       onChangeTrash: sendTrashChange,
       onDismiss: sendAiDismissal,
       presence: ais,
+      reviewDrafts,
       schedules,
     },
     directoryKey,

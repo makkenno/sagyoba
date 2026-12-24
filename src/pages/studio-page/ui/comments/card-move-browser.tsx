@@ -36,11 +36,6 @@ function readGap(target: Locator) {
   };
 }
 
-function showAsSequence(target: Locator) {
-  const surface = target.element().closest<HTMLElement>(".comment-surface");
-  if (surface !== null) surface.dataset.kind = "sequence";
-}
-
 async function drag(target: Locator, x: number, y: number) {
   await dragHandle(target.getByRole("heading").first(), x, y);
 }
@@ -156,14 +151,6 @@ it("does not take the place over to a card on another element", async () => {
   await expect.poll(() => readPlace(lineCard)).toEqual(automatic);
 });
 
-it("moves the list, which has no element", async () => {
-  ({ cleanup } = await renderSurface(log));
-  await listButton.click();
-  const { x, y } = readPlace(list);
-  await drag(list, 300, 100);
-  await expect.poll(() => readPlace(list)).toEqual({ x: x + 300, y: y + 100 });
-});
-
 it("keeps following its element when only pressed", async () => {
   const { node } = await renderThread();
   const { x, y } = readPlace(card);
@@ -198,10 +185,9 @@ it("stays where it was moved to when its element is gone", async () => {
   await expect.poll(() => readPlace(lostCard)).toEqual({ x: x - 200, y: y + 60 });
 });
 
-it("moves a list that starts at the right edge, and then widens it to the right", async () => {
+it("moves the list from the right edge, and then widens it to the right", async () => {
   ({ cleanup } = await renderSurface(log));
   await listButton.click();
-  showAsSequence(list);
   const { x, y } = readPlace(list);
   expect(readGap(list).x).toBe(12);
   await drag(list, -300, 100);

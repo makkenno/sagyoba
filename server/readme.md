@@ -11,8 +11,9 @@ server/src/
     files/         図とノートのファイル
     comments/      コメントと、AI がいる印
     ai-calls/      画面から AI を呼ぶ処理と、その許可
-    images/        コメントに添えた画像
+    images/        コメントに添えた画像やファイル
     delayed-comments/  後で送るコメント
+    review-drafts/  まとめて頼むまでためる、レビューの下書き
     trash/         削除したファイルと、使われなくなった画像の片付け
     schedules/     決まった時刻に AI へ頼む予定と、動かした記録
     guide/         AI が読む説明、はじめての人への案内

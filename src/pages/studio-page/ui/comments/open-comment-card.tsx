@@ -1,4 +1,3 @@
-import type { CommentId } from "#shared/values.ts";
 import { t } from "../../../../shared/lib/i18n";
 import type { Comments } from "../../model/comments/comments";
 import type { DiagramElements } from "../../model/diagram-elements";
@@ -6,7 +5,8 @@ import { isTouchScreen } from "../quotes/is-touch-screen";
 import { CommentCard } from "./comment-card";
 import { CommentFormAt } from "./comment-form-at";
 import { CommentList } from "./comment-list";
-import { CommentThreadView, DeletedComment } from "./comment-thread";
+import { OpenThreadCard } from "./open-thread-card";
+import { ReviewRequest } from "./review-request";
 import { useCardProps } from "./use-card-props";
 import type { CommentControls } from "./use-comment-view";
 
@@ -14,7 +14,7 @@ type OpenCommentCardProps = {
   readonly comments: Comments;
   readonly controls: CommentControls;
   readonly elements: DiagramElements;
-  readonly onOpenThread: (id: CommentId) => void;
+  readonly onOpenThread: (id: Comments["threads"][number]["id"]) => void;
 };
 
 /** 開いている一覧・会話・書きかけのコメント。 */
@@ -26,9 +26,6 @@ export function OpenCommentCard({
 }: OpenCommentCardProps) {
   const { close, view } = controls;
   const toCardProps = useCardProps(elements);
-  const threadId = view.kind === "thread" ? view.id : undefined;
-  const thread = comments.threads.find(({ id }) => id === threadId);
-  const deletedThread = comments.deletedThreads.find(({ id }) => id === threadId);
 
   if (view.kind === "list") {
     return (
@@ -44,6 +41,22 @@ export function OpenCommentCard({
       </CommentCard>
     );
   }
+  if (view.kind === "review") {
+    return (
+      comments.review !== undefined && (
+        <CommentCard {...toCardProps()} title={t("まとめて頼む")} onClose={close}>
+          <ReviewRequest
+            comments={comments}
+            review={comments.review}
+            toTitle={({ on }) => toCardProps(on).title}
+            onSent={(id) => {
+              controls.openThread(id, true);
+            }}
+          />
+        </CommentCard>
+      )
+    );
+  }
   if (view.kind === "draft") {
     const { on } = view;
     return (
@@ -55,6 +68,7 @@ export function OpenCommentCard({
           label={t("コメントを書く")}
           place={{ kind: "start", on }}
           suggestion={undefined}
+          onAddedToReview={close}
           onSend={(text) => {
             controls.openThread(comments.start(on, text), isTouchScreen());
           }}
@@ -62,28 +76,15 @@ export function OpenCommentCard({
       </CommentCard>
     );
   }
-  if (deletedThread !== undefined) {
-    return (
-      <CommentCard {...toCardProps(deletedThread.on)} onClose={close}>
-        <DeletedComment
-          canSend={comments.canSend}
-          label={t("会話を削除しました。")}
-          onRestore={() => {
-            comments.setDeleted(deletedThread.id, false);
-          }}
-        />
-      </CommentCard>
-    );
-  }
   return (
-    thread !== undefined && (
-      <CommentCard {...toCardProps(thread.on)} key={thread.id} onClose={close}>
-        <CommentThreadView
-          comments={comments}
-          isFocusedWhenShown={view.kind === "thread" && !view.isFocusKept}
-          thread={thread}
-        />
-      </CommentCard>
+    view.kind === "thread" && (
+      <OpenThreadCard
+        comments={comments}
+        controls={controls}
+        toCardProps={toCardProps}
+        view={view}
+        onOpenThread={onOpenThread}
+      />
     )
   );
 }

@@ -49,7 +49,7 @@ const keyboardBarHeight = 56;
 
 /** 上のボタンと、下のキーボードに隠れている高さ。書いている行を、そのあいだに出す。 */
 function readCoveredHeight({ dom, scrollDOM }: EditorView) {
-  const toolbar = dom.closest(".markdown-editor")?.querySelector(".note-toolbar");
+  const toolbar = dom.closest(".canvas-pane")?.querySelector(".note-toolbar");
   const viewport = window.visualViewport;
   if (toolbar?.checkVisibility() !== true || viewport === null) return {};
   const shown = scrollDOM.getBoundingClientRect();

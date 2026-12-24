@@ -6,9 +6,11 @@ import { HistoryControlsContext } from "./history-controls-context";
 
 const noHistory = undefined;
 
-/** キャンバスの操作バーに置く、元に戻す・やり直す。 */
+/** キャンバスの操作バーと、画面の上の帯に置く、元に戻す・やり直す。 */
 export function HistoryButtons({ size = "xl" }: { readonly size?: "md" | "xl" }) {
   const iconSize = size === "xl" ? 20 : 16;
+  // 画面の上の帯では、ほかのボタンとそろえて枠を出さない。
+  const look = size === "xl" ? { variant: "default" } : { color: "gray", variant: "subtle" };
   const history = use(HistoryControlsContext);
   return history === undefined ? (
     noHistory
@@ -19,7 +21,7 @@ export function HistoryButtons({ size = "xl" }: { readonly size?: "md" | "xl" })
           aria-label={t("元に戻す")}
           disabled={!history.canUndo}
           size={size}
-          variant="default"
+          {...look}
           onClick={history.onUndo}
         >
           <RotateCcw size={iconSize} />
@@ -30,7 +32,7 @@ export function HistoryButtons({ size = "xl" }: { readonly size?: "md" | "xl" })
           aria-label={t("やり直す")}
           disabled={!history.canRedo}
           size={size}
-          variant="default"
+          {...look}
           onClick={history.onRedo}
         >
           <RotateCw size={iconSize} />

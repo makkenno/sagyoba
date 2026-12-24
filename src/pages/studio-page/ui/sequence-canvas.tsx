@@ -1,5 +1,5 @@
 import { t } from "../../../shared/lib/i18n";
-import { Text, Title } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { useRef } from "react";
 import { normalizeSequenceDiagram, type SequenceDiagram } from "../../../entities/flowchart";
 import { useIsPhone } from "./comments/is-phone";
@@ -29,11 +29,6 @@ export function SequenceCanvas({ actions, diagram, onSelect, selection }: Sequen
 
   return (
     <section className="sequence-canvas app-panel" aria-label={t("シーケンス図キャンバス")}>
-      <div className="sequence-canvas-header">
-        <Title className="app-panel-title" order={2}>
-          {diagram.title}
-        </Title>
-      </div>
       <SequenceDiagramEditor
         actions={actions}
         diagram={diagram}

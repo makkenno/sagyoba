@@ -4,9 +4,7 @@ import type { DiffLine } from "#shared/diff-text.ts";
 import type { DiffPath } from "#shared/diff-values.ts";
 import { t } from "../../../../shared/lib/i18n";
 import { toDiffLinesLabel } from "../../model/comments/diff-line-places";
-
-/** 1行に出す文字の数。圧縮したコードのような長い行で、画面が止まらないようにする。 */
-const maxLineLength = 2000;
+import { maxLineLength, type CodeToken } from "./diff-code-tokens";
 
 const marks = { added: "+", context: " ", note: "\\", removed: "-" } as const;
 
@@ -22,6 +20,8 @@ type DiffRowViewProps = {
   /** この行に付いたコメントの印。 */
   readonly pins: ReactNode;
   readonly row: DiffRow;
+  /** 色を付けた文字。色を付けない行は undefined。 */
+  readonly tokens: readonly CodeToken[] | undefined;
 };
 
 /** 差分の1行。 */
@@ -34,6 +34,7 @@ export function DiffRowView({
   path,
   pins,
   row,
+  tokens,
 }: DiffRowViewProps) {
   if (row.kind === "heading") {
     return (
@@ -69,7 +70,7 @@ export function DiffRowView({
         </span>
       )}
       <span className="diff-row-mark">{marks[kind]}</span>
-      <LineText text={text} />
+      <LineText text={text} tokens={tokens} />
       {pins !== undefined && <span className="diff-row-pins">{pins}</span>}
     </div>
   );
@@ -84,7 +85,24 @@ function LineNumbers({ row: { after, before } }: { readonly row: DiffLine }) {
   );
 }
 
-function LineText({ text }: { readonly text: string }) {
+function LineText({ text, tokens }: Pick<DiffRowViewProps, "tokens"> & { readonly text: string }) {
+  if (tokens !== undefined) {
+    return (
+      <span className="diff-row-text">
+        {tokens.map(({ className, value }, index) =>
+          className === undefined ? (
+            value
+          ) : (
+            // 同じ文字が何度も出てくるので、順番で見分ける。行の中身が変われば、全部を描き直す。
+            // oxlint-disable-next-line react/no-array-index-key
+            <span key={index} className={`diff-token-${className}`}>
+              {value}
+            </span>
+          ),
+        )}
+      </span>
+    );
+  }
   const restLength = text.length - maxLineLength;
   return (
     <span className="diff-row-text">

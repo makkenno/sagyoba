@@ -28,6 +28,9 @@ import type { FileRepository, Files } from "../modules/files/public.ts";
 import { createImageRepository } from "../modules/images/infrastructure/image-repository.ts";
 import { createImages } from "../modules/images/public.ts";
 import type { SavedImages } from "../modules/images/public.ts";
+import { createReviewDraftRepository } from "../modules/review-drafts/infrastructure/review-draft-repository.ts";
+import { createReviewDrafts } from "../modules/review-drafts/public.ts";
+import type { ReviewDrafts } from "../modules/review-drafts/public.ts";
 import { createScheduleRepository } from "../modules/schedules/infrastructure/schedule-repository.ts";
 import { createSchedules } from "../modules/schedules/public.ts";
 import type { Schedules } from "../modules/schedules/public.ts";
@@ -49,6 +52,7 @@ interface Workspace {
   readonly instructions: InstructionsStore;
   /** 内部のフォルダと、AI が読む説明を用意する。 */
   readonly prepare: (aiGuide: DocumentText) => Promise<void>;
+  readonly reviewDrafts: ReviewDrafts;
   readonly schedules: Schedules;
   readonly steps: StepsStore;
   readonly trash: Trash;
@@ -88,6 +92,29 @@ const createAiParts = (directory: string, onError: (error: unknown) => void) => 
   runner: createAiRunner(),
 });
 
+/** まだ AI に渡していない、後で送るコメントと、レビューの下書き。 */
+const createUnsentParts = (
+  directory: string,
+  shared: Pick<Workspace, "comments" | "files"> & { readonly onError: (error: unknown) => void },
+) => {
+  const delayed = createDelayedCommentRepository(directory);
+  const drafts = createReviewDraftRepository(directory);
+  return {
+    delayedComments: createDelayedComments({
+      ...shared,
+      clock: systemClock,
+      repository: delayed,
+      // コメントを書く順番の列とは分ける。同じ列だと、中で書くのを待ち続ける。
+      runInOrder: createRunInOrder(),
+    }),
+    readUnsentTexts: async () => {
+      const unsent = await Promise.all([delayed.list(), drafts.list()]);
+      return unsent.flat().map(({ text }) => text);
+    },
+    reviewDrafts: createReviewDrafts({ ...shared, clock: systemClock, repository: drafts }),
+  };
+};
+
 /** 図のフォルダを読み書きする処理を組み立てる。 */
 export const createWorkspace = (
   directory: string,
@@ -97,7 +124,6 @@ export const createWorkspace = (
   const fileRepository = createFileRepository(directory);
   const answerRepository = createAnswerRepository(directory);
   const commentRepository = createCommentRepository(directory);
-  const delayedCommentRepository = createDelayedCommentRepository(directory);
   const instructions = createInstructionsStore(directory);
   const steps = createStepsStore(directory);
   const comments = createComments({
@@ -115,6 +141,11 @@ export const createWorkspace = (
     runInOrder,
   });
   const ai = createAiParts(directory, onError);
+  const { delayedComments, readUnsentTexts, reviewDrafts } = createUnsentParts(directory, {
+    comments,
+    files,
+    onError,
+  });
   return {
     answers: createAnswers({ repository: answerRepository, runInOrder }),
     calls: createAiCalls({
@@ -125,15 +156,7 @@ export const createWorkspace = (
       steps,
     }),
     comments,
-    delayedComments: createDelayedComments({
-      clock: systemClock,
-      comments,
-      files,
-      onError,
-      repository: delayedCommentRepository,
-      // コメントを書く順番の列とは分ける。同じ列だと、中で書くのを待ち続ける。
-      runInOrder: createRunInOrder(),
-    }),
+    delayedComments,
     files,
     images: createImages({ onError, repository: createImageRepository(directory) }),
     instructions,
@@ -142,6 +165,7 @@ export const createWorkspace = (
       await commentRepository.prepare();
       await answerRepository.prepare();
     },
+    reviewDrafts,
     schedules: createSchedules({
       ...ai,
       files,
@@ -155,11 +179,8 @@ export const createWorkspace = (
       repository: createTrashRepository({
         directory,
         onError,
-        readDelayedTexts: async () => {
-          const waiting = await delayedCommentRepository.list();
-          return waiting.map(({ text }) => text);
-        },
         readLayout: fileRepository.readLayout,
+        readUnsentTexts,
       }),
       runInOrder,
     }),

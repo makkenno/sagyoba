@@ -10,6 +10,8 @@ export type CommentView =
   /** 選んだ要素の編集。 */
   | { readonly kind: "edit" }
   | { readonly kind: "list" }
+  /** ためた下書きを見直して、まとめて頼む。 */
+  | { readonly kind: "review" }
   | {
       readonly id: CommentId;
       /** 続けてノートに書くときと、指で使う画面で読むときは、返信の欄にフォーカスを移さない。 */

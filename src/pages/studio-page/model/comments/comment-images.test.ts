@@ -12,6 +12,13 @@ describe("images in the text of a comment", () => {
     expect(toTextWithImages("見て", [])).toBe("見て");
   });
 
+  it("adds another kind of file as a link, and shows its name in a short text", () => {
+    const file = { label: "売上.csv", name: ImageNameSchema.parse("b-1.csv") };
+    const text = toTextWithImages("見て", [file]);
+    expect(text).toBe("見て\n\n[売上.csv](.sagyoba/images/b-1.csv)");
+    expect(toShortText(text)).toBe("見て\n\n（ファイル：売上.csv）");
+  });
+
   it("shows only that there is an image in a short text", () => {
     expect(toShortText(toTextWithImages("見て", [image]))).toBe("見て\n\n（画像）");
     expect(toShortText("![図](https://example.com/a.png)")).toBe(

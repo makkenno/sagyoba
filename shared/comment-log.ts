@@ -86,6 +86,8 @@ export type CommentThread = {
   readonly isResolved: boolean;
   readonly messages: readonly CommentMessage[];
   readonly on: CommentTarget;
+  /** この会話で、まとめて頼んだ会話。レビューを頼んだ会話にだけある。 */
+  readonly review?: readonly CommentId[];
 };
 
 export type CommentLog = {
@@ -220,6 +222,7 @@ function applyWritten(reading: Reading, line: object, lineNumber: LineNumber): b
     isResolved: false,
     messages: [message],
     on: data.on,
+    review: data.review,
     unread: [message],
   };
   reading.threads.set(id, thread);
@@ -256,7 +259,7 @@ function applyReply(reading: Reading, line: object, lineNumber: LineNumber): boo
 /** ID がないか、もう使われていたら、行の番号で呼ぶ。 */
 function toMessage(
   { messages }: Reading,
-  line: Omit<z.infer<typeof ThreadLineSchema>, "on">,
+  line: Omit<z.infer<typeof ThreadLineSchema>, "on" | "review">,
   lineNumber: LineNumber,
 ): ReadingMessage {
   const { at, suggest: suggestion, text } = line;

@@ -1,37 +1,31 @@
-import { ActionIcon, Tooltip } from "@mantine/core";
-import { ArrowLeftRight, X } from "lucide-react";
 import type { ReactNode, SyntheticEvent } from "react";
-import { t } from "../../../shared/lib/i18n";
 import { ActivePaneContext } from "../model/active-pane-context";
-import { EditableTitle } from "./common/editable-title";
+import { PaneToolsContext } from "./common/pane-tools-context";
+import { usePaneToolsPlace } from "./common/use-pane-tools-place";
+import { PaneHeader, type PaneHeaderProps } from "./pane-header";
 
 type CanvasPaneProps = {
   readonly children: ReactNode;
+  /** 上の帯に出すもの。何も開いていなければ undefined。 */
+  readonly header: Omit<PaneHeaderProps, "name"> | undefined;
   /** 左右に並べているうちの、最後に触ったほうか。 */
   readonly isActive: boolean;
+  readonly isSplit: boolean;
   readonly name: "main" | "side";
   readonly onActivate: () => void;
-  /** 並べるのをやめる。左のものは閉じられないので undefined。 */
-  readonly onClose?: () => void;
-  /** 名前を変える。ここで変えられないものなら undefined。 */
-  readonly onRename: ((title: string) => void) | undefined;
-  /** 左右を入れ替える。2つの間に1つだけ出すので、右のものでは undefined。 */
-  readonly onSwap?: () => void;
-  /** 並べているときだけ出す、見分けるための名前。 */
-  readonly title: string | undefined;
 };
 
 /** 左右に並べる画面の1つ分。 */
 export function CanvasPane({
   children,
+  header,
   isActive,
+  isSplit,
   name,
   onActivate,
-  onClose,
-  onRename,
-  onSwap,
-  title,
 }: CanvasPaneProps) {
+  const { place, toolsRef } = usePaneToolsPlace();
+
   return (
     <div
       className="canvas-pane"
@@ -42,43 +36,15 @@ export function CanvasPane({
       onKeyDownCapture={onActivate}
       onPointerDownCapture={(event) => {
         // 並べているときは、もう片方で書きかけの文字を、そちらの図に決めてから移る。
-        if (title !== undefined) leaveOtherPane(event);
+        if (isSplit) leaveOtherPane(event);
         onActivate();
       }}
     >
-      {title !== undefined && (
-        <div className="canvas-pane-header">
-          <strong>
-            {onRename === undefined ? title : <EditableTitle title={title} onRename={onRename} />}
-          </strong>
-          {onSwap !== undefined && (
-            <Tooltip label={t("左右を入れ替える")}>
-              <ActionIcon
-                aria-label={t("左右を入れ替える")}
-                color="gray"
-                size="sm"
-                variant="subtle"
-                onClick={onSwap}
-              >
-                <ArrowLeftRight size={16} />
-              </ActionIcon>
-            </Tooltip>
-          )}
-          {onClose !== undefined && (
-            <ActionIcon
-              aria-label={t("右の「{0}」を閉じる", title)}
-              color="gray"
-              size="sm"
-              variant="subtle"
-              onClick={onClose}
-            >
-              <X size={16} />
-            </ActionIcon>
-          )}
-        </div>
-      )}
+      {header !== undefined && <PaneHeader {...header} name={name} toolsRef={toolsRef} />}
       <ActivePaneContext value={isActive}>
-        <div className="canvas-pane-body">{children}</div>
+        <PaneToolsContext value={place}>
+          <div className="canvas-pane-body">{children}</div>
+        </PaneToolsContext>
       </ActivePaneContext>
     </div>
   );

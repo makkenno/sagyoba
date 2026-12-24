@@ -1,0 +1,48 @@
+/* ファイルの種類ごとの色。メニューは .app-shell の外に出るので、--app- の色は使わない。 */
+.file-kind-icon {
+  color: #0f766e;
+}
+
+.file-kind-icon[data-kind="note"] {
+  color: #2563eb;
+}
+
+.file-kind-icon[data-kind="chat"] {
+  color: #9333ea;
+}
+
+.file-kind-icon[data-kind="kanban"] {
+  color: #db2777;
+}
+
+.file-kind-icon[data-kind="html"] {
+  color: #ea580c;
+}
+
+.file-kind-icon[data-kind="diff"] {
+  color: #a16207;
+}
+
+[data-mantine-color-scheme="dark"] .file-kind-icon {
+  color: #2dd4bf;
+}
+
+[data-mantine-color-scheme="dark"] .file-kind-icon[data-kind="note"] {
+  color: #60a5fa;
+}
+
+[data-mantine-color-scheme="dark"] .file-kind-icon[data-kind="chat"] {
+  color: #c084fc;
+}
+
+[data-mantine-color-scheme="dark"] .file-kind-icon[data-kind="kanban"] {
+  color: #f472b6;
+}
+
+[data-mantine-color-scheme="dark"] .file-kind-icon[data-kind="html"] {
+  color: #fb923c;
+}
+
+[data-mantine-color-scheme="dark"] .file-kind-icon[data-kind="diff"] {
+  color: #facc15;
+}

@@ -6,12 +6,11 @@ import {
   addKanbanColumn,
   moveKanbanColumn,
   readKanban,
-  renameMarkdownDocument,
   type KanbanEdit,
   type MarkdownDocument,
 } from "../../../../entities/flowchart";
-import { EditableTitle } from "../common/editable-title";
 import { HistoryButtons } from "../common/history-buttons";
+import { PaneTools } from "../common/pane-tools";
 import { TitleInput } from "../common/title-input";
 import { CardMotion } from "./card-motion";
 import { KanbanColumnView } from "./kanban-column";
@@ -45,17 +44,9 @@ export function KanbanBoard({ document, onEdit, onOpenFile }: KanbanBoardProps) 
   return (
     <section ref={boardRef} aria-label={document.title} className="app-panel kanban">
       <CardMotion boardRef={boardRef} columns={columns} ownEditRef={ownEditRef} text={shownText} />
-      <div className="markdown-editor-bar">
-        <h2 className="kanban-title">
-          <EditableTitle
-            title={document.title}
-            onRename={(title) => {
-              edit((text) => renameMarkdownDocument({ ...document, text }, title).text);
-            }}
-          />
-        </h2>
+      <PaneTools>
         <HistoryButtons size="md" />
-      </div>
+      </PaneTools>
       <div className="kanban-columns" {...columnDrag.boardProps}>
         {columns.map((column, index) => (
           <KanbanColumnView

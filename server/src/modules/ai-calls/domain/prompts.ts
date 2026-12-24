@@ -35,11 +35,16 @@ ${instructions}
 export const toInstructionsLine = (instructions: AiInstructions): WaitingLine | undefined =>
   instructions === "" ? undefined : WaitingLineSchema.parse(JSON.stringify({ instructions }));
 
+/** まとめて頼まれたコメントがあるときに、足す文。 */
+const reviewPart = `\`review\` has the comments that the person collected and sends you as one request. Follow "Comments sent together" in the guide: read all of them first, do them as one piece of work, reply in the thread of each one, and reply in the thread itself last.
+
+`;
+
 /** 呼ばれた AI に渡す文。threadLine は、会話を表す1行の JSON。前に応えた会話の続きなら、新しい言葉だけが入る。 */
 export const toPrompt = (
   { directory, guide, instructions, name }: PromptOptions,
   threadLine: WaitingLine,
-  isContinued: boolean,
+  { hasReview, isContinued }: { readonly hasReview: boolean; readonly isContinued: boolean },
 ): AiPrompt => {
   const news = isContinued
     ? "The person wrote again in the thread you answered before. `messages` has only what is new since then."
@@ -51,7 +56,7 @@ ${news} It is one JSON object. It is already taken for you, so do not add a \`re
 
 ${threadLine}
 
-${toInstructionsPart(instructions)}Do what the person asks. Then append your reply to the file in \`replyIn\` (inside the folder above), with \`"name":${JSON.stringify(name)}\`. Write in the person's language and keep it short.
+${hasReview ? reviewPart : ""}${toInstructionsPart(instructions)}Do what the person asks. Then append your reply to the file in \`replyIn\` (inside the folder above), with \`"name":${JSON.stringify(name)}\`. Write in the person's language and keep it short.
 When it is likely what the person writes next, add it to the same line as \`"suggest":"..."\`: their own words to you, on one line of at most 60 characters. The page offers it in the reply box. Leave it out when you cannot tell.
 Do not run the wait command. Finish once you have replied: you are called again when the person writes the next comment.
 `);

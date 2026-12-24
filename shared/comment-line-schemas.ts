@@ -85,4 +85,9 @@ const messageFields = {
   text: CommentTextSchema,
 };
 export const ReplyLineSchema = z.object({ ...messageFields, reply: CommentIdSchema });
-export const ThreadLineSchema = z.object({ ...messageFields, on: CommentTargetSchema });
+export const ThreadLineSchema = z.object({
+  ...messageFields,
+  on: CommentTargetSchema,
+  /** まとめて頼んだ会話の ID。 */
+  review: orMissing(z.array(CommentIdSchema).readonly()),
+});

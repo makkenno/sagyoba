@@ -1,7 +1,7 @@
-import { useStudioStateReport } from "../model/file-sync/use-studio-state-report";
 import { useStudioFiles } from "../model/flowchart-editor/use-studio-files";
-import { useHistoryShortcuts } from "../model/flowchart-editor/use-history-shortcuts";
+import { useActivePane } from "../model/studio-tools/use-active-pane";
 import { usePanelLayout } from "../model/studio-tools/use-panel-layout";
+import { useFileTrail } from "../model/use-file-trail";
 import { toSideFilesState, useStudioPane } from "../model/studio-tools/use-studio-pane";
 import { FilesPanel } from "./files-panel";
 import { DiagramCanvas } from "./diagram-canvas";
@@ -16,7 +16,6 @@ export function StudioPage() {
   const { fileSync, selectedStudioFile, side } = filesState;
   const mainPane = useStudioPane(filesState);
   const sidePane = useStudioPane(toSideFilesState(filesState));
-  const activePane = side.isActive ? sidePane : mainPane;
   const selectFile = (id: string) => {
     mainPane.history.clearSelection();
     void filesState.selectFile(id);
@@ -25,17 +24,18 @@ export function StudioPage() {
     selectFile(id);
     panels.closeOverlay();
   };
+  const trail = useFileTrail({
+    files: filesState.studioFiles,
+    onOpen: openFile,
+    openedId: selectedStudioFile?.id,
+  });
   const notifications = useNotifications({ main: mainPane, side: sidePane }, selectFile);
   const { schedules } = notifications;
   const openThread = (place: Parameters<typeof notifications.open>[0]) => {
     notifications.open(place);
     panels.closeOverlay();
   };
-  useActivePaneReport(fileSync, activePane);
-  useHistoryShortcuts({
-    onRedo: activePane.history.redoAndClearSelection,
-    onUndo: activePane.history.undoAndClearSelection,
-  });
+  useActivePane(fileSync, side.isActive ? sidePane : mainPane);
 
   return (
     <StudioShell
@@ -76,7 +76,7 @@ export function StudioPage() {
           onSelectFile={openFile}
         />
       }
-      canvas={<DiagramCanvas main={mainPane} side={sidePane} />}
+      canvas={<DiagramCanvas main={mainPane} side={sidePane} trail={trail} />}
       notice={
         <StudioNotices
           main={mainPane}
@@ -87,19 +87,4 @@ export function StudioPage() {
       }
     />
   );
-}
-
-/** 左右のうち、最後に触ったほうの様子を AI に知らせる。 */
-function useActivePaneReport(
-  { commentLogs, isConnected }: ReturnType<typeof useStudioFiles>["fileSync"],
-  { filesState: { fileSync, selectedStudioFile }, selected }: ReturnType<typeof useStudioPane>,
-): void {
-  useStudioStateReport({
-    commentLogs,
-    diagram: selectedStudioFile,
-    file: fileSync.fileName,
-    path: fileSync.filePath,
-    isConnected,
-    selected,
-  });
 }

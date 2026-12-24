@@ -193,6 +193,13 @@ export function sendTrashChange(change: TrashChange): void {
   sendMessage({ data: change, type: "trash" });
 }
 
+/** レビューの下書きを足す、消す、まとめて頼む。 */
+export function sendReviewDraftChange(
+  change: Extract<FileSyncClientMessage, { readonly type: "review-draft" }>["data"],
+): void {
+  sendMessage({ data: change, type: "review-draft" });
+}
+
 /** 後で送るコメントを足す、取り消す、すぐに送る。 */
 export function sendDelayedCommentChange(change: DelayedCommentChange): void {
   sendMessage({ data: change, type: "delayed-comment" });

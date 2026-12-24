@@ -2,11 +2,10 @@ import { useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { MarkdownDocument } from "../../../../entities/flowchart";
 import { CopyCodeButton } from "../common/copy-code-button";
-import { HistoryButtons } from "../common/history-buttons";
 import { openLink } from "../common/file-link";
 import { MarkdownPreview } from "./markdown-preview";
 import { NoteTable } from "./note-table";
-import { NoteToolbar } from "./note-toolbar";
+import { NoteTools } from "./note-tools";
 import { useNoteView } from "./use-note-view";
 import { useKeyboardRoom } from "./use-keyboard-room";
 import "./markdown-editor.css";
@@ -33,10 +32,7 @@ export function MarkdownEditor({ document, onChangeText, onOpenFile }: MarkdownE
 
   return (
     <section ref={editorRef} aria-label={document.title} className="app-panel markdown-editor">
-      <div className="markdown-editor-bar">
-        <HistoryButtons size="md" />
-        {isWriting && <NoteToolbar readView={readView} />}
-      </div>
+      <NoteTools isWriting={isWriting} readView={readView} />
       <div ref={hostRef} className="note" />
       {rendered.map(({ cell, dom, key, kind, text }) =>
         createPortal(
