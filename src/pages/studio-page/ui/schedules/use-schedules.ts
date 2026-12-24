@@ -3,10 +3,11 @@ import type { ScheduleBoard } from "#shared/schedules.ts";
 import { t } from "../../../../shared/lib/i18n";
 import { alertReply } from "../../model/comments/reply-alerts";
 import { toEndedRuns, toResultText, useSeenRuns } from "../../model/schedules/ended-runs";
+import type { RunArrivals } from "../../model/schedules/run-arrivals";
 import { useNewlyEndedRuns } from "../../model/schedules/use-newly-ended-runs";
 
 /** 予定の画面を開くことと、終わった予定の知らせ。board は、つながるまで undefined。 */
-export function useSchedules(board: ScheduleBoard | undefined) {
+export function useSchedules(board: ScheduleBoard | undefined, runArrivals: RunArrivals) {
   const [isOpen, setIsOpen] = useState(false);
   const seen = useSeenRuns();
   const runs = board?.runs ?? [];
@@ -14,7 +15,7 @@ export function useSchedules(board: ScheduleBoard | undefined) {
     setIsOpen(true);
   };
 
-  useNewlyEndedRuns(board?.runs, ([run]) => {
+  useNewlyEndedRuns(runArrivals, ([run]) => {
     // 結果が目の前に出ているときは、知らせない。
     if (run === undefined || (isOpen && document.visibilityState === "visible")) return;
     const { id, outcome, title } = run;

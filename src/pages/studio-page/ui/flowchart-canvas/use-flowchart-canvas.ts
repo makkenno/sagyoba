@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from "react";
 import type { FlowchartDiagram } from "../../../../entities/flowchart";
 import type { FlowchartCanvasProps } from "./flowchart-canvas";
 import { toPlacedCanvasEdges } from "./flow-edge-label-placement";
@@ -51,11 +52,10 @@ export function useFlowchartCanvas({
     onSelectElement,
     selectedElement,
   });
-  const { canvasRef, fitView } = actions;
+  const { fitView } = actions;
   const groups = useCanvasGroups({
     ...groupActions,
     canvasNodes,
-    canvasRef,
     diagram,
     onClearSelection,
     selectedElement,
@@ -63,7 +63,7 @@ export function useFlowchartCanvas({
     setCanvasNodes,
   });
   const autoLayout = useCanvasAutoLayout(onAutoLayout, fitView);
-  const clipboardInput = { canvasNodes, canvasRef, diagram, onPasteNodes, selectNodes };
+  const clipboardInput = { canvasNodes, diagram, onPasteNodes, selectNodes };
   const clipboard = useCanvasClipboard(clipboardInput);
   const edgeInput = { diagram, onChangeEdgeLabel, onRemoveEdge, selectedElement };
   const canvasEdges = toPlacedCanvasEdges(edgeInput, canvasNodes);
@@ -83,6 +83,10 @@ export function useFlowchartCanvas({
     groups,
     handleEdgeClick: withClearedGroup(groups.clearGroupSelection, actions.handleEdgeClick),
     handleNodeClick: withClearedGroup(groups.clearGroupSelection, actions.handleNodeClick),
+    handleKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+      clipboard.pressKey(event);
+      groups.pressKey(event);
+    },
     handlePaneClick: withClearedGroup(groups.clearGroupSelection, actions.handlePaneClick),
   };
 }

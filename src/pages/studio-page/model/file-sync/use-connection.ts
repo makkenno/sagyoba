@@ -19,7 +19,7 @@ const notConnected: Connection = { hasFailed: false, isConnected: false, server:
 
 /** 保存済みの図を読み終えたら、同期のサーバーにつなぐ。 */
 export function useConnection(
-  { answerStore, commentLogStore, session }: SessionController,
+  { answerStore, commentLogStore, runArrivals, session }: SessionController,
   input: UseFileSyncInput,
   setReceivedFiles: Dispatch<SetStateAction<ReceivedFiles>>,
   setFolderFailure: (message: string) => void,
@@ -30,13 +30,7 @@ export function useConnection(
   const leaveOtherDirectory = useEffectEvent((files: SyncedFiles) => openListedFile(input, files));
 
   useEffect(() => {
-    // 届いた順に1つずつ処理する。
-    let queue: Promise<void> = Promise.resolve();
-    const enqueue = (task: () => Promise<void> | void) => {
-      queue = queue.then(task).catch((error: unknown) => {
-        console.error(error);
-      });
-    };
+    const enqueue = createTaskQueue();
     const disconnect = isLoaded
       ? connectFileSync({
           onAnswers: answerStore.receive,
@@ -60,8 +54,8 @@ export function useConnection(
             enqueue(async () => {
               session.files.receiveLayout(files.layout);
               await session.receiveFiles(files, getKnownIds());
-              const { answers: _answers, comments: _comments, files: _files, ...server } = files;
-              setConnection({ hasFailed: false, isConnected: true, server });
+              setConnection({ hasFailed: false, isConnected: true, server: toServer(files) });
+              runArrivals.receive(files.schedules.runs);
               await leaveOtherDirectory(files);
             });
           },
@@ -78,6 +72,7 @@ export function useConnection(
             // 一覧より先に届いても上書きされないよう、同じ順番の列に並べる。
             enqueue(() => {
               setConnection((current) => withServer(current, connections));
+              runArrivals.receive(connections.schedules.runs);
             });
           },
           onRemoved: ({ name }) => {
@@ -95,9 +90,37 @@ export function useConnection(
     return () => {
       disconnect?.();
     };
-  }, [answerStore, commentLogStore, isLoaded, session, setReceivedFiles, setFolderFailure]);
+  }, [
+    answerStore,
+    commentLogStore,
+    isLoaded,
+    runArrivals,
+    session,
+    setReceivedFiles,
+    setFolderFailure,
+  ]);
 
   return connection;
+}
+
+/** 一覧と一緒に届いたもののうち、つながりの状態として覚えておくもの。 */
+function toServer({
+  answers: _answers,
+  comments: _comments,
+  files: _files,
+  ...server
+}: SyncedFiles): NonNullable<Connection["server"]> {
+  return server;
+}
+
+/** 渡した順に1つずつ処理する。 */
+function createTaskQueue(): (task: () => Promise<void> | void) => void {
+  let queue: Promise<void> = Promise.resolve();
+  return (task) => {
+    queue = queue.then(task).catch((error: unknown) => {
+      console.error(error);
+    });
+  };
 }
 
 /** 届いたところだけを替える。まだ一覧が届いていなければ、何もしない。 */
