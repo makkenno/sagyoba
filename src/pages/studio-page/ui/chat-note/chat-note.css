@@ -38,7 +38,9 @@
   display: none;
 }
 
+/* 見出しを隠しても行がずれて入力欄が押し出されないよう、置く行を決めておく。 */
 .chat-note-messages {
+  grid-row: 2;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -57,6 +59,7 @@
 }
 
 .chat-note-column.chat-note-form {
+  grid-row: 3;
   padding: 8px 24px 16px;
 }
 
