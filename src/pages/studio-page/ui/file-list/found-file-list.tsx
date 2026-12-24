@@ -1,8 +1,9 @@
-import { Stack, Text } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { t } from "../../../../shared/lib/i18n";
 import { searchFiles } from "../../model/file-search/search-files";
 import type { ReceivedFiles } from "../../model/file-sync/listed-files";
 import { toPinnedFirst } from "../../model/pinned-files";
+import { EmptyMessage } from "../common/app-character";
 import { FileRow } from "./file-row";
 import { FoundPassages, type FoundPassageActions } from "./found-passages";
 import { useFileList, type FileListProps } from "./use-file-list";
@@ -25,7 +26,11 @@ export function FoundFileList({
   const files = toPinnedFirst(studioFiles, actions.pinnedIds);
   const found = searchFiles({ commentLogs, files, receivedFiles, words });
   if (found.length === 0)
-    return <Text className="diagram-list-empty">{t("一致するものはありません。")}</Text>;
+    return (
+      <EmptyMessage mood="searching" size={56}>
+        {t("一致するものはありません。")}
+      </EmptyMessage>
+    );
   return (
     <Stack gap="xs" aria-label={t("見つかったファイル")}>
       {found.map((item) => (

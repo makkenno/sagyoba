@@ -2,6 +2,7 @@ import { toDiffRows } from "#shared/diff-lines.ts";
 import { readDiffDocument } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import { CommentAuthorIcon } from "../comments/comment-message";
+import { readDiffTokens } from "./diff-code-tokens";
 import { DiffRowView } from "./diff-row-view";
 import "./diff-document.css";
 
@@ -15,12 +16,16 @@ export function DiffSample({ text }: { readonly text: string }) {
     type: "diff",
     updatedAt: "",
   });
+  const allRows = toDiffRows(file);
+  const tokens = readDiffTokens(file.path, allRows);
   // 見本では、塊の始まりの行（@@）を出さない。
-  const rows = toDiffRows(file).filter(({ kind }) => kind !== "heading");
+  const rows = allRows
+    .map((row, index) => ({ row, tokens: tokens[index] }))
+    .filter(({ row }) => row.kind !== "heading");
   return (
     <div aria-hidden="true" className="diff-sample">
       <div className="diff-chunk">
-        {rows.map((row, index) => (
+        {rows.map(({ row, tokens: rowTokens }, index) => (
           <DiffRowView
             key={`${row.kind}:${row.text}`}
             canComment={false}
@@ -31,6 +36,7 @@ export function DiffSample({ text }: { readonly text: string }) {
             path={file.path}
             pins={undefined}
             row={row}
+            tokens={rowTokens}
           />
         ))}
       </div>

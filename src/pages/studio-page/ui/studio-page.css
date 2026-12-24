@@ -32,6 +32,14 @@
   overflow: hidden;
 }
 
+/*
+ * 押せないボタンの上でマウスを離すと、ブラウザは mouseup を送らず、ドラッグが終わらない。
+ * マウスを押している間は、押せないボタンを通り抜けて、後ろの要素に届くようにする。
+ */
+body:active button:disabled {
+  pointer-events: none;
+}
+
 [data-mantine-color-scheme="dark"] .app-shell {
   --app-accent: #2dd4bf;
   --app-bg: #111827;
@@ -66,7 +74,6 @@
   height: 100%;
   /* 横に動かせる幅を作らない。 */
   overflow-x: clip;
-  padding: 10px;
   width: 100%;
 }
 
@@ -483,7 +490,7 @@
   padding: 14px;
 }
 
-/* 図一覧と、その右のすき間が占める幅。数として動かせるように登録する。 */
+/* 図一覧が占める幅。数として動かせるように登録する。 */
 @property --diagrams-space {
   inherits: true;
   initial-value: 0px;
@@ -506,7 +513,7 @@
 }
 
 .app-layout[data-diagrams="true"] {
-  --diagrams-space: calc(min(var(--menu-width, 252px), 50vw) + 10px);
+  --diagrams-space: min(var(--menu-width, 252px), 50vw);
 }
 
 /* 引いているあいだは、指やマウスに遅れずに付いていく。 */
@@ -514,13 +521,12 @@
   transition: none;
 }
 
-/* メニューとキャンバスのすき間。左右に引くと、メニューの幅が変わる。 */
-.menu-resize {
+/* 左右に引くと幅が変わる境目。 */
+.edge-resize {
   background: none;
   border: 0;
   bottom: 0;
   cursor: ew-resize;
-  left: calc(var(--diagrams-space) - 11px);
   margin: 0;
   padding: 0;
   position: absolute;
@@ -528,10 +534,14 @@
   touch-action: none;
   user-select: none;
   width: 12px;
+}
+
+.menu-resize {
+  left: calc(var(--diagrams-space) - 6px);
   z-index: 26;
 }
 
-.menu-resize::after {
+.edge-resize::after {
   background: var(--app-accent);
   border-radius: 2px;
   bottom: 8px;
@@ -544,11 +554,11 @@
   width: 4px;
 }
 
-.menu-resize:is(:hover, :active, :focus-visible)::after {
+.edge-resize:is(:hover, :active, :focus-visible)::after {
   opacity: 1;
 }
 
-.menu-resize:focus-visible {
+.edge-resize:focus-visible {
   outline: none;
 }
 
@@ -559,9 +569,24 @@
   grid-row: 1;
   grid-template-rows: minmax(0, 1fr);
   justify-self: end;
-  margin-right: 10px;
   min-height: 0;
   width: var(--diagrams-width);
+}
+
+/* 画面の端まで使う。外側は囲まず、隣との境目にだけ線を引く。 */
+.diagrams-slot > .app-panel,
+.canvas-pane-body :is(.app-panel, .canvas-panel, .canvas-empty) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.diagrams-slot > .app-panel {
+  border-right: 1px solid var(--app-border);
+}
+
+.canvas-pane-body .comment-layer {
+  border-radius: 0;
 }
 
 .app-canvas-area {
@@ -575,46 +600,23 @@
 }
 
 .canvas-panes {
+  position: relative;
   display: grid;
-  gap: 10px;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   min-width: 0;
 }
 
-.canvas-panes[data-split="true"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .canvas-pane {
   display: flex;
   flex-direction: column;
-  gap: 4px;
   min-height: 0;
   min-width: 0;
 }
 
-.canvas-pane-header {
-  align-items: center;
-  color: var(--app-text-muted);
-  display: flex;
-  font-size: 13px;
-  gap: 8px;
-  justify-content: space-between;
-  min-height: 24px;
-  padding: 0 14px;
-}
-
-.canvas-pane-header > strong {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.canvas-panes[data-split="true"] > .canvas-pane[data-active="true"] > .canvas-pane-header > strong {
-  color: var(--app-accent);
+.canvas-pane + .canvas-pane {
+  border-left: 1px solid var(--app-border);
 }
 
 .canvas-pane-body {
@@ -636,7 +638,7 @@
   display: flex;
   height: 56px;
   justify-content: center;
-  left: calc(max(var(--diagrams-space) - 16px, 0px) - 1px);
+  left: max(var(--diagrams-space) - 12px, -1px);
   position: absolute;
   top: calc(50% - 28px);
   width: 24px;
@@ -683,6 +685,7 @@
 }
 
 .diagrams-panel-create-button {
+  flex: 1;
   justify-content: center;
 }
 
@@ -697,11 +700,6 @@
   overflow-x: hidden;
   overflow-y: auto;
   padding-right: 2px;
-}
-
-.app-panel-title.mantine-Title-root {
-  font-size: 16px;
-  margin: 0;
 }
 
 .app-panel-meta {
@@ -1783,15 +1781,9 @@ div.diagram-list-item-selected {
 .sequence-canvas {
   display: grid;
   gap: 0;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   overflow: auto;
   padding: 0;
-}
-
-.sequence-canvas-header {
-  display: grid;
-  gap: 2px;
-  padding: 14px 18px;
 }
 
 .sequence-canvas > .sequence-canvas-empty {
@@ -2615,10 +2607,6 @@ div.diagram-list-item-selected {
 
 /* もっと狭いときは、パネルをキャンバスの上に重ねる（use-panel-layout.ts の幅とそろえる）。 */
 @media (max-width: 760px) {
-  .app-main {
-    padding: 6px;
-  }
-
   .app-layout,
   .app-layout[data-diagrams="true"] {
     --diagrams-space: 0px;
@@ -2645,7 +2633,6 @@ div.diagram-list-item-selected {
 
   .diagrams-slot {
     left: 0;
-    margin-right: 0;
     transition: translate 220ms var(--app-ease-out);
   }
 
@@ -2658,7 +2645,7 @@ div.diagram-list-item-selected {
   }
 
   .panel-handle.mantine-UnstyledButton-root[aria-expanded="true"] {
-    left: calc(var(--diagrams-width) - 7px);
+    left: calc(var(--diagrams-width) - 12px);
   }
 
   @starting-style {
@@ -2680,7 +2667,6 @@ div.diagram-list-item-selected {
   .app-layout-backdrop {
     background: rgb(15 23 42 / 32%);
     border: 0;
-    border-radius: 8px;
     inset: 0;
     padding: 0;
     position: absolute;

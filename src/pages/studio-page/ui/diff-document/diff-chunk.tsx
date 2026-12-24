@@ -3,6 +3,7 @@ import type { DiffRow } from "#shared/diff-lines.ts";
 import type { DiffPath } from "#shared/diff-values.ts";
 import { toDiffLineId, type DiffMark } from "../../model/comments/diff-line-places";
 import { CardPinsContext } from "../comments/start-comment-context";
+import type { CodeToken } from "./diff-code-tokens";
 import { DiffRowView } from "./diff-row-view";
 
 /** 1行の高さ。diff-document.css の line-height と合わせる。折り返した行は、これより高くなる。 */
@@ -19,6 +20,8 @@ type DiffChunkProps = {
   readonly selectedTo: number | undefined;
   /** はじめの行が、ファイルの何行目か。 */
   readonly start: number;
+  /** 行ごとの、色を付けた文字。並びは rows と同じ。 */
+  readonly tokens: readonly (readonly CodeToken[] | undefined)[];
 };
 
 /** 行のまとまり。見える所に近づくか、開いたコメントがあると描く。 */
@@ -31,6 +34,7 @@ export function DiffChunk({
   selectedFrom = -1,
   selectedTo = -1,
   start,
+  tokens,
 }: DiffChunkProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isNear, setIsNear] = useState(false);
@@ -78,6 +82,7 @@ export function DiffChunk({
               path={path}
               pins={renderPins?.(id)}
               row={row}
+              tokens={tokens[offset]}
             />
           );
         })}

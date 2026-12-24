@@ -50,7 +50,10 @@ function toMovedLabelPoints(
   nodeBoxes: readonly Box[],
 ): ReadonlyMap<string, FlowPoint> {
   const moved = new Map<string, FlowPoint>();
-  const movable = lines.filter((line) => hasLabel(line) && toCurves(line.path).length === 1);
+  // ノードをよけた線の名前は、よけた側に置いたままにする。
+  const movable = lines.filter(
+    (line) => hasLabel(line) && line.labelSide === undefined && toCurves(line.path).length === 1,
+  );
   const movableIds = new Set(movable.map(({ id }) => id));
   const allLines = lines.map(({ id, path }) => ({
     id,

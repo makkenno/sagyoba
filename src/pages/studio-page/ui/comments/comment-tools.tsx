@@ -32,6 +32,8 @@ export function CommentTools({ controls, threads }: CommentToolsProps) {
     <div className="comment-tools">
       <Button
         aria-keyshortcuts="C"
+        aria-label={t("コメント")}
+        className="comment-start-button"
         leftSection={<MessageSquarePlus size={14} />}
         size="compact-sm"
         title={t("コメントを付ける（C）")}

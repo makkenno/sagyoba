@@ -18,19 +18,34 @@ import {
 import type { PullRequest } from "./pull-request-url";
 
 /** 図を、ひな型か Mermaid のテキストか、今あるファイルから作る。 */
-export function createFileCreation(input: FileDuplicationInput) {
+export function createFileCreation(
+  input: FileDuplicationInput & {
+    readonly inSide: {
+      /** 左で開いているもの。右に作るものは、これと同じフォルダに入れる。 */
+      readonly besideId: string | undefined;
+      /** 作ったものを、右に開く。 */
+      readonly open: (diagram: StudioFile) => void;
+    };
+  },
+) {
   const {
     controller: { session },
     deletedFileNames,
+    inSide: { besideId, open },
     onCreated,
     repository,
   } = input;
   /** 図を作る。同期しているなら、はじめからファイルの図にする。 */
-  const createDiagram = async (template: StudioFile, title: string, place: NewFilePlace = {}) => {
+  const createDiagram = async (
+    template: StudioFile,
+    title: string,
+    place: NewFilePlace = {},
+    show = onCreated,
+  ) => {
     const file = session.files.create(title, deletedFileNames, toFileExtension(template));
     const diagram = await repository.createFromTemplate({ id: file?.id, template, title });
     if (file !== undefined) session.startFile(diagram, file.name, place);
-    onCreated(diagram);
+    show(diagram);
     return file?.name;
   };
   /** 差分は AI が作る。頼んだことと返事が残るよう、新しい会話で頼む。 */
@@ -58,6 +73,12 @@ export function createFileCreation(input: FileDuplicationInput) {
       folder,
     });
   };
+  /** 名前は聞かずに、右に作って開く。名前は後から変えられる。 */
+  const createFileInSide = (templateId: string) => {
+    const { defaultTitle, template } = resolveFlowchartCreationOption(templateId);
+    const folder = besideId === undefined ? undefined : session.files.get(besideId)?.folder;
+    return createDiagram(template, defaultTitle, { folder }, open);
+  };
   const importMermaidDiagram = async (text: string, title: string) => {
     const template = await importDiagramMermaid(text);
     const newTitle = title.trim() || template.title;
@@ -69,6 +90,7 @@ export function createFileCreation(input: FileDuplicationInput) {
   };
 
   return {
+    createFileInSide,
     createFlowchartDiagram,
     duplicateFile: createFileDuplication(input),
     importMermaidDiagram,

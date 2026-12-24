@@ -1,0 +1,116 @@
+/* 左右それぞれの画面の上に、1本だけ出す帯。名前、中身ごとのボタン、画面の並べ方のボタンを置く。 */
+.canvas-pane-header {
+  align-items: center;
+  background: var(--app-panel-bg);
+  border-bottom: 1px solid var(--app-border);
+  box-sizing: border-box;
+  container: pane-header / inline-size;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px;
+}
+
+.canvas-pane-title {
+  color: var(--app-text);
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 並べているときは、キーが効くほうの名前を目立たせる。 */
+.canvas-panes[data-split="true"] .canvas-pane-title {
+  color: var(--app-text-muted);
+}
+
+.canvas-panes[data-split="true"] > .canvas-pane[data-active="true"] .canvas-pane-title {
+  color: var(--app-accent);
+}
+
+/* 長い名前を省くための切り取りで、入力欄の枠が欠けないようにする。 */
+.canvas-pane-title:has(.editable-title-input) {
+  overflow: visible;
+}
+
+.canvas-pane-trail,
+.canvas-pane-tools,
+.canvas-pane-layout {
+  align-items: center;
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+/* 押せないボタンは、灰色の四角にせず、薄い印だけにする。 */
+.canvas-pane-header .mantine-ActionIcon-root:disabled {
+  background: none;
+  opacity: 0.4;
+}
+
+.canvas-pane-header .comment-tools {
+  position: static;
+}
+
+/* 中身のボタンと、画面の並べ方のボタンを分ける。 */
+.canvas-pane-tools:not(:empty) + .canvas-pane-layout:not(:empty) {
+  border-left: 1px solid var(--app-border);
+  padding-left: 6px;
+}
+
+/* 幅が足りないときは、名前が読めるよう、文字と、今は押せないボタンを省く。 */
+@container pane-header (max-width: 520px) {
+  .canvas-pane-header .mantine-ActionIcon-root:disabled,
+  .comment-start-button .mantine-Button-label {
+    display: none;
+  }
+
+  .comment-start-button .mantine-Button-section {
+    margin: 0;
+  }
+
+  .canvas-pane-trail:not(:has(button:enabled)) {
+    display: none;
+  }
+}
+
+/* 低い画面でも、最後の種類まで選べるようにする。 */
+.create-in-side-menu {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+@media (max-width: 760px) {
+  .canvas-pane-header {
+    height: 48px;
+    padding: 0 8px;
+  }
+
+  .canvas-pane-header :is(.mantine-ActionIcon-root, .comment-tools .mantine-Button-root) {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+@media (pointer: coarse) {
+  .canvas-pane-header {
+    height: 53px;
+  }
+
+  /* 書いているあいだは、同じ帯を書式のボタンに譲る。帯の高さは変えず、文を動かさない。 */
+  .canvas-pane-header:has(.note-toolbar) > :not(.canvas-pane-tools),
+  .canvas-pane-tools:has(.note-toolbar) > :not(.note-toolbar) {
+    display: none;
+  }
+
+  .canvas-pane-tools:has(.note-toolbar) {
+    flex: 1;
+    min-width: 0;
+  }
+}

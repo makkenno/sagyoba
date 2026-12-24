@@ -38,13 +38,13 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 
 - Draw flowcharts (including C4), sequence, class, state, and ER diagrams without knowing the Mermaid syntax.
 - Write notes in Markdown, with tables you edit cell by cell, and view HTML pages that your AI made.
-- Chat with your AI in a note of its own: choose "Chat with AI" under "New".
+- Chat with your AI in a note of its own: choose "Chat with AI" under "New". If you do not name it, the AI gives it a title that sums up your first message.
 - Move cards on a kanban board that is a plain Markdown file: choose "Kanban" under "New".
 - Read a pull request and ask about its lines: choose "Pull request diff" under "New" and paste the URL. AI makes the diff.
 - Press "Comment", then a box, a line, or some text, to ask for a change.
 - Ask AI to do something at a set time, such as a board every morning, and see when it ran and what it made. It runs only while Sagyoba is running.
 - When the AI suggests what you might write next, press Tab in the empty reply box to put it in.
-- Attach images to a comment or a chat: choose them with the button, paste them, or drop them.
+- Attach images, PDFs, and text files such as txt, json, and csv to a comment or a chat: choose them with the button, paste them, or drop them.
 - Write a comment now and have it sent hours later, or at a time you choose. It also needs Sagyoba to be running, and is sent the next time you start it if the time has passed.
 - Search the names, the text, and the comments of all your files at once.
 - Duplicate a file. A chat is copied with what you said so far, so you can branch off from there.
@@ -69,7 +69,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 - When an AI reads your diagrams, their content goes to that AI service.
 - On macOS and Linux, you can also start Claude Code, Codex, or Gemini (through the [Antigravity CLI](https://antigravity.google/docs/cli/headless), `agy`) from the page. An AI started this way changes files and runs commands without asking you each time. Sagyoba asks for your permission once for each folder.
 - A folder from someone else can contain comments that look like yours. When a comment has no record of being written in Sagyoba on this computer, your AI gets it only after you check it on the page.
-- Comments, attached images, and deleted files are kept in another `.sagyoba/` inside the folder you open. Deleted files and unused images are removed for good after 30 days; you can change this in the settings. Git ignores it too.
+- Comments, attached files, and deleted files are kept in another `.sagyoba/` inside the folder you open. Deleted files and unused images are removed for good after 30 days; you can change this in the settings. Git ignores it too.
 
 ## License
 
@@ -112,10 +112,11 @@ npx sagyoba
 - 「新規作成」の「AI との会話」で、AI と話すだけのノートを作れます。
 - 「新規作成」の「PR の差分」に PR の URL を貼ると、AI が差分のファイルを作ります。行を選んで質問できます。
 - 「新規作成」の「カンバン」で、カードを列に並べて動かせます。中身は普通の Markdown です。
+- 画面の右端の＋を押すと、読んでいるものの右に、新しい図やノートを並べて作れます。
 - 「コメント」を押してから箱や線、文を選ぶと、直してほしいことを書けます。
 - 毎朝のカンバン作りなどを、決めた時刻に AI へ頼めます。いつ動いて何ができたかも見られます。Sagyoba を開いているあいだだけ動きます。
 - AI が次の一言の候補を出したら、空の返信欄で Tab を押すと入ります。
-- コメントや会話に、画像を添付できます。ボタンで選ぶほか、貼り付けやドロップでも添付できます。
+- コメントや会話に、画像、PDF、txt・json・csv などのテキストファイルを添付できます。ボタンで選ぶほか、貼り付けやドロップでも添付できます。
 - コメントを、何時間か後や、決めた日時に送れます。Sagyoba を閉じているあいだに時刻が過ぎたら、次に開いたときに送ります。
 - すべてのファイルの名前、本文、コメントを、まとめて検索できます。
 - ファイルを複製できます。AI との会話は、話した内容ごと複製して、そこから枝分かれさせられます。
@@ -140,4 +141,4 @@ npx sagyoba
 - AI が図を読むと、その内容は使っている AI のサービスに送られます。
 - Mac と Linux では、画面から Claude Code、Codex、Gemini（[Antigravity CLI](https://antigravity.google/docs/cli/headless) の `agy` を使います）を呼ぶこともできます。呼んだ AI は、毎回の確認なしでファイルを変更し、コマンドを実行します。そのため、フォルダごとに、はじめに1回だけ許可を聞きます。
 - もらったフォルダには、あなたが書いたように見えるコメントが入っていることがあります。この PC の Sagyoba で書いた記録がないコメントは、画面で確かめるまで AI に渡しません。
-- コメント、添付した画像、消したファイルは、開いたフォルダの中にできる、もう1つの `.sagyoba/` に残ります。これも Git には入りません。
+- コメント、添付した画像やファイル、消したファイルは、開いたフォルダの中にできる、もう1つの `.sagyoba/` に残ります。これも Git には入りません。

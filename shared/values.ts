@@ -47,10 +47,10 @@ export type AnswerKey = z.infer<typeof AnswerKeySchema>;
 /** 入力欄に書いた文か、選んだ項目の値。 */
 export const AnswerTextSchema = z.string().brand<"AnswerText">();
 
-/** コメントに添えた画像の名前。フォルダの外を指す名前や、プログラムを書ける SVG は受け付けない。 */
+/** コメントに添えた画像やファイルの名前。フォルダの外を指す名前や、プログラムを書ける SVG と HTML は受け付けない。 */
 export const ImageNameSchema = z
   .string()
-  .regex(/^[\w-]{1,64}\.(?:gif|jpg|png|webp)$/u)
+  .regex(/^[\w-]{1,64}\.(?:csv|gif|jpg|json|jsonl|log|md|pdf|png|toml|tsv|txt|webp|xml|yaml|yml)$/u)
   .brand<"ImageName">();
 export type ImageName = z.infer<typeof ImageNameSchema>;
 
@@ -65,10 +65,10 @@ export type StepsId = z.infer<typeof StepsIdSchema>;
 export const StepCountSchema = z.int().min(1).brand<"StepCount">();
 export type StepCount = z.infer<typeof StepCountSchema>;
 
-/** 添えられる画像1枚の大きさの上限（MB）。base64 にすると約1.3倍になり、画面から届く知らせの上限（16 MB）に収まる。 */
+/** 添えられる画像やファイル1つの大きさの上限（MB）。base64 にすると約1.3倍になり、画面から届く知らせの上限（16 MB）に収まる。 */
 export const maxImageMegabytes = 10;
 
-/** 画像の中身。base64 で表す。 */
+/** 添えた画像やファイルの中身。base64 で表す。 */
 export const ImageContentSchema = z
   .string()
   .min(1)

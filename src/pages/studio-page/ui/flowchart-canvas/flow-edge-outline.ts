@@ -93,7 +93,13 @@ export function toOutlinePoint(
     };
   }
 
-  const distance = toOutlineDistance(box.outline, deltaX, deltaY, halfWidth, halfHeight);
+  const distance =
+    box.outline === "rectangle"
+      ? Math.min(
+          toSideDistance(start.x - center.x, deltaX, halfWidth),
+          toSideDistance(start.y - center.y, deltaY, halfHeight),
+        )
+      : toOutlineDistance(box.outline, deltaX, deltaY, halfWidth, halfHeight);
   const point = { x: start.x + deltaX * distance, y: start.y + deltaY * distance };
 
   const scaled = { x: deltaX / halfWidth, y: deltaY / halfHeight };
@@ -120,6 +126,11 @@ function toLeavingDirection(delta: FlowPoint, scaled: FlowPoint, position: Posit
   const blendedLength = Math.hypot(x, y);
 
   return { x: x / blendedLength, y: y / blendedLength };
+}
+
+/** 中心から `from` だけずれた点を、`delta` の何倍動かすと四角の辺に届くか。 */
+function toSideDistance(from: number, delta: number, half: number): number {
+  return delta === 0 ? Infinity : (half - Math.sign(delta) * from) / Math.abs(delta);
 }
 
 /** 中心から相手の中心へ向かう線を何倍まで伸ばすと外形に届くか。 */

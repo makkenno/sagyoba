@@ -1,4 +1,3 @@
-import { isChatDocument, isKanbanDocument } from "../../../../entities/flowchart";
 import { toSelectedElementActions } from "../flowchart-editor/selected-element-actions";
 import type { useStudioFiles } from "../flowchart-editor/use-studio-files";
 import { closedCommentView } from "../comments/comment-view";
@@ -33,7 +32,6 @@ export function useStudioPane(filesState: StudioFilesState) {
         void undo();
       },
     },
-    renameNote: toNoteRename(filesState),
     selected,
     selection: toSelectedElementActions({
       addNode,
@@ -45,17 +43,6 @@ export function useStudioPane(filesState: StudioFilesState) {
       selectedElement: selected.selectedElement,
     }),
   };
-}
-
-/** 会話かカンバンの名前を変える処理。左右に並べると中の見出しは隠れるので、上の名前から変える。ほかのものなら undefined。 */
-function toNoteRename({
-  renameDiagram,
-  selectedStudioFile,
-}: StudioFilesState): ((title: string) => void) | undefined {
-  if (selectedStudioFile === undefined) return undefined;
-  if (!isChatDocument(selectedStudioFile) && !isKanbanDocument(selectedStudioFile))
-    return undefined;
-  return (title) => void renameDiagram(selectedStudioFile.id, title);
 }
 
 /** 右に並べて開いているものを、左と同じ形にする。左と同じ部品で編集できるようになる。 */

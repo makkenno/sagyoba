@@ -65,7 +65,7 @@ describe("toPlacedCanvasEdges", () => {
   });
 
   it("slides both labels off the place where two lines cross", () => {
-    const nodes = [node("a", 0, 0), node("b", 400, 400), node("c", 400, 0), node("d", 0, 400)];
+    const nodes = [node("a", 0, 200), node("b", 400, 200), node("c", 200, 0), node("d", 200, 400)];
     const points = placeLabels(
       [
         ["a", "b"],
@@ -73,10 +73,11 @@ describe("toPlacedCanvasEdges", () => {
       ],
       nodes,
     );
-    // 交わる所（高さ 220）を、どちらの名前も隠さない。
+    const crossing = { x: 250, y: 220 };
+    // 2本の線の真ん中で交わる所を、どちらの名前も隠さない。
     const distances = points
       .filter((point) => point !== undefined)
-      .map(({ y }) => Math.abs(y - 220));
+      .map(({ x, y }) => Math.hypot(x - crossing.x, y - crossing.y));
     expect(distances).toHaveLength(2);
     expect(Math.min(...distances)).toBeGreaterThan(10);
   });

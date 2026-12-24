@@ -118,5 +118,8 @@ export function CommentSurface({
 }
 
 function isCommentUi(target: EventTarget): boolean {
-  return target instanceof Element && target.closest(".comment-layer, .comment-pin") !== null;
+  return (
+    target instanceof Element &&
+    target.closest(".comment-layer, .comment-pin, .canvas-pane-header") !== null
+  );
 }
