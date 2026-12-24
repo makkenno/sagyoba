@@ -3,12 +3,12 @@ import { CanvasPane } from "./canvas-pane";
 import { CommentedDiagram } from "./commented-diagram";
 import { HistoryControlsContext } from "./common/history-controls-context";
 import { MermaidCodeContext } from "./common/mermaid-code-context";
-import { SplitContext } from "./common/split-context";
 import { CreateInSide } from "./create-in-side";
 import { DiagramCanvasByType } from "./diagram-canvas-by-type";
 import { ElementEditorFields } from "./element-editor-fields";
 import { FileChangeStyle } from "./file-change-style";
 import { openThread } from "./open-thread";
+import { SplitPanes } from "./split-panes";
 
 type DiagramCanvasProps = {
   readonly main: StudioPane;
@@ -21,41 +21,39 @@ export function DiagramCanvas({ main, side }: DiagramCanvasProps) {
   const isSplit = document !== undefined;
 
   return (
-    <SplitContext value={isSplit}>
-      <div className="canvas-panes" data-split={isSplit}>
+    <SplitPanes isSplit={isSplit}>
+      <CanvasPane
+        isActive={!isActive}
+        name="main"
+        title={isSplit ? (main.filesState.selectedStudioFile?.title ?? "") : undefined}
+        onActivate={() => {
+          setIsActive(false);
+        }}
+        onClose={main.filesState.closeMain}
+        onRename={main.renameNote}
+        onSwap={() => {
+          // 右のものを左で開くと、左右が入れ替わる。
+          void main.filesState.selectFile(document?.id);
+        }}
+      >
+        <PaneCanvas name="main" other={side} pane={main} />
+      </CanvasPane>
+      {isSplit && (
         <CanvasPane
-          isActive={!isActive}
-          name="main"
-          title={isSplit ? (main.filesState.selectedStudioFile?.title ?? "") : undefined}
+          isActive={isActive}
+          name="side"
+          title={document.title}
           onActivate={() => {
-            setIsActive(false);
+            setIsActive(true);
           }}
-          onClose={main.filesState.closeMain}
-          onRename={main.renameNote}
-          onSwap={() => {
-            // 右のものを左で開くと、左右が入れ替わる。
-            void main.filesState.selectFile(document?.id);
-          }}
+          onClose={close}
+          onRename={side.renameNote}
         >
-          <PaneCanvas name="main" other={side} pane={main} />
+          <PaneCanvas name="side" other={main} pane={side} />
         </CanvasPane>
-        {isSplit && (
-          <CanvasPane
-            isActive={isActive}
-            name="side"
-            title={document.title}
-            onActivate={() => {
-              setIsActive(true);
-            }}
-            onClose={close}
-            onRename={side.renameNote}
-          >
-            <PaneCanvas name="side" other={main} pane={side} />
-          </CanvasPane>
-        )}
-        {!isSplit && <CreateInSide filesState={main.filesState} />}
-      </div>
-    </SplitContext>
+      )}
+      {!isSplit && <CreateInSide filesState={main.filesState} />}
+    </SplitPanes>
   );
 }
 

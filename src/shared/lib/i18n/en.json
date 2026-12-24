@@ -544,6 +544,7 @@
   "未解決に戻す": "Reopen",
   "解決済み": "Resolved",
   "メニューの幅を変える": "Resize the menu",
+  "左右の幅を変える": "Resize the left and right sides",
   "コメントの幅を変える": "Resize the comment",
   "左右に引くと幅が変わります。ダブルクリックで元の幅に戻ります。": "Drag sideways to resize. Double-click to reset.",
   "解決済みにする": "Resolve",

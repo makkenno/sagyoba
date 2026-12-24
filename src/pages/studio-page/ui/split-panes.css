@@ -1,0 +1,13 @@
+/* 残す幅は pane-share.ts とそろえる。 */
+.canvas-panes[data-split="true"] {
+  --pane-min: min(280px, 40%);
+  --main-pane-width: clamp(var(--pane-min), var(--pane-share, 50%), 100% - var(--pane-min));
+
+  grid-template-columns: var(--main-pane-width) minmax(0, 1fr);
+}
+
+/* 左のスクロールバーをつかめるよう、右に寄せる。コメントの吹き出し（z-index: 12）よりは下に置く。 */
+.pane-resize {
+  left: calc(var(--main-pane-width) - 4px);
+  z-index: 11;
+}

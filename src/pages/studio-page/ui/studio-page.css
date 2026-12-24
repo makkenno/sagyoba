@@ -521,13 +521,12 @@ body:active button:disabled {
   transition: none;
 }
 
-/* メニューとキャンバスの境目。左右に引くと、メニューの幅が変わる。 */
-.menu-resize {
+/* 左右に引くと幅が変わる境目。 */
+.edge-resize {
   background: none;
   border: 0;
   bottom: 0;
   cursor: ew-resize;
-  left: calc(var(--diagrams-space) - 6px);
   margin: 0;
   padding: 0;
   position: absolute;
@@ -535,10 +534,14 @@ body:active button:disabled {
   touch-action: none;
   user-select: none;
   width: 12px;
+}
+
+.menu-resize {
+  left: calc(var(--diagrams-space) - 6px);
   z-index: 26;
 }
 
-.menu-resize::after {
+.edge-resize::after {
   background: var(--app-accent);
   border-radius: 2px;
   bottom: 8px;
@@ -551,11 +554,11 @@ body:active button:disabled {
   width: 4px;
 }
 
-.menu-resize:is(:hover, :active, :focus-visible)::after {
+.edge-resize:is(:hover, :active, :focus-visible)::after {
   opacity: 1;
 }
 
-.menu-resize:focus-visible {
+.edge-resize:focus-visible {
   outline: none;
 }
 
@@ -602,10 +605,6 @@ body:active button:disabled {
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   min-width: 0;
-}
-
-.canvas-panes[data-split="true"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .canvas-pane {
