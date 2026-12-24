@@ -1,5 +1,6 @@
 import { Position } from "@xyflow/react";
 import { resolveEdgeEndpoint, type FlowchartDiagram } from "../../../../entities/flowchart";
+import { toArcBow, type ArcBase } from "./flow-edge-bow";
 import { toPointOnCurve, type Curve } from "./flow-edge-curve";
 import {
   curveHitsBox,
@@ -12,7 +13,6 @@ import {
   toFacingPosition,
   toOutlinePoint,
   type FlowEdgeBox,
-  type FlowEdgeOutlineEnd,
   type FlowEdgeRoute,
 } from "./flow-edge-outline";
 import { toCanvasNodeIdFromFlowchartEndpoint } from "./flow-group-anchor-id";
@@ -27,8 +27,6 @@ type EdgeEnds = {
 /** 同じ2つの要素の間にある線どうしの間隔。ラベルが重ならないように広めにとる。 */
 const parallelEdgeSpacing = 36;
 const selfLoopSize = 36;
-/** 弧のふくらみ。両端の距離に対する割合で、相手が斜め45度にあるときに最も大きい。 */
-const arcBow = 0.35;
 /** 両端から、弧を引っ張る点までのどこに制御点を置くか。円の弧に近い丸みになる割合。 */
 const arcRoundness = 0.62;
 /** ほかのノードに当たる弧を、まっすぐに近づけていくときの割合。 */
@@ -68,14 +66,6 @@ export function toFloatingEdgeRoute(
     : (toDetourArcRoute(source, target, base, waypoint, obstacles) ??
         toDetourRoute(source, target, waypoint, normal, offset));
 }
-
-type ArcBase = {
-  readonly normal: FlowPoint;
-  readonly offset: number;
-  /** まっすぐ結んだときの端。 */
-  readonly sourceEnd: FlowEdgeOutlineEnd;
-  readonly targetEnd: FlowEdgeOutlineEnd;
-};
 
 /**
  * 同じ向きにだけ曲がる1本の弧。途中で曲がる向きが変わらないので、S字にうねらない。
@@ -129,24 +119,6 @@ function toRoute(arc: ReturnType<typeof toArc>): FlowEdgeRoute {
     source: arc.source,
     target: arc.target,
   };
-}
-
-/**
- * 弧を `normal` の向きへふくらませる量。相手が真横や真上・真下にあるときは 0 で、まっすぐになる。
- * 斜めの相手には、横へ出て縦に入る向きにふくらませる。並べて引く線は、互いに離れる向きにふくらませる。
- */
-function toArcBow(source: FlowEdgeBox, target: FlowEdgeBox, base: ArcBase): number {
-  const { normal, offset, sourceEnd, targetEnd } = base;
-  const sourceCenter = toBoxCenter(source);
-  const targetCenter = toBoxCenter(target);
-  const deltaX = targetCenter.x - sourceCenter.x;
-  const deltaY = targetCenter.y - sourceCenter.y;
-  // 端どうしが中心の向きと逆に並ぶのは、2つの箱が重なっているとき。
-  const gap = (targetEnd.x - sourceEnd.x) * normal.y - (targetEnd.y - sourceEnd.y) * normal.x;
-  const slant = (2 * deltaX * deltaY) / Math.max(deltaX ** 2 + deltaY ** 2, 1);
-  const bow = -slant * Math.max(0, gap) * arcBow;
-
-  return offset === 0 ? bow : Math.abs(bow) * Math.sign(offset);
 }
 
 /** 両端から同じ1点へ引っ張った弧。端は、その点の方向にある外形の点に置く。 */

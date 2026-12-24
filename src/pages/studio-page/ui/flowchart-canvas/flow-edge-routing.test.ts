@@ -116,6 +116,21 @@ describe("toFloatingEdgeRoute", () => {
   });
 });
 
+describe("outward arcs", () => {
+  it("bulges outward for nodes beside each other as well as for stacked nodes", () => {
+    // 右に並ぶ相手へは、縦へ出て横に入る。上の線は上へ、下の線は下へふくらむ。
+    const up = toFloatingEdgeRoute(box(0, 46, 132, 36), box(274, 0, 132, 36));
+    const down = toFloatingEdgeRoute(box(0, 46, 132, 36), box(274, 92, 132, 36));
+    expect(up.target.position).toBe(Position.Left);
+    expect(up.labelPoint.y).toBeLessThan((up.source.y + up.target.y) / 2 - 5);
+    expect(down.labelPoint.y).toBeGreaterThan((down.source.y + down.target.y) / 2 + 5);
+
+    // 下に並ぶ相手へは、横へ出て縦に入る。
+    const below = toFloatingEdgeRoute(box(0, 0), box(150, 160));
+    expect(below.labelPoint.x).toBeGreaterThan((below.source.x + below.target.x) / 2 + 5);
+  });
+});
+
 describe("smooth changes while a node moves", () => {
   it("turns the arrow little by little when the target goes around the source", () => {
     const angles = Array.from({ length: 361 }, (_, degree) => {
