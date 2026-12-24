@@ -61,7 +61,6 @@ export function StudioPage() {
           studioFiles={filesState.studioFiles}
           selectedStudioFileId={selectedStudioFile?.id}
           side={side}
-          trail={trail}
           onCreateFile={(input, folder) => {
             void filesState.createFlowchartDiagram(input, folder);
             panels.closeOverlay();
@@ -77,7 +76,7 @@ export function StudioPage() {
           onSelectFile={openFile}
         />
       }
-      canvas={<DiagramCanvas main={mainPane} side={sidePane} />}
+      canvas={<DiagramCanvas main={mainPane} side={sidePane} trail={trail} />}
       notice={
         <StudioNotices
           main={mainPane}

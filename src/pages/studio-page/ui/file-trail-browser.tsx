@@ -48,14 +48,14 @@ async function createBoard(title: string) {
   await expectOpened(title);
 }
 
-const readOpened = () => document.querySelector("[data-pane=main] .canvas-pane-body")?.textContent;
+const readOpened = () => document.querySelector("[data-pane=main] .canvas-pane-title")?.textContent;
 const expectOpened = (title: string) => expect.poll(readOpened).toContain(title);
 const backButton = () => page.getByRole("button", { name: "前のファイルに戻る" });
 const forwardButton = () => page.getByRole("button", { name: "次のファイルに進む" });
 
 it("goes back to the files opened before, and forward again", async () => {
-  await expect.element(backButton()).toBeDisabled();
   await createBoard("一つ目");
+  await expect.element(backButton()).toBeDisabled();
   await createBoard("二つ目");
   await createBoard("三つ目");
   await expect.element(forwardButton()).toBeDisabled();

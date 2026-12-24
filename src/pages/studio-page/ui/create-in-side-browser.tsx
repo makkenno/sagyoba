@@ -42,7 +42,7 @@ async function createNote(title: string) {
 }
 
 const readPaneTitles = () =>
-  [...document.querySelectorAll(".canvas-pane-header > strong")].map((title) => title.textContent);
+  [...document.querySelectorAll(".canvas-pane-title")].map((title) => title.textContent);
 const createButton = () => page.getByRole("button", { name: "右に新規作成" });
 
 async function createInSide(kind: string) {

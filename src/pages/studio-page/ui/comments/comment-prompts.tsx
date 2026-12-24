@@ -2,6 +2,7 @@ import type { CommentId } from "#shared/values.ts";
 import type { RefObject } from "react";
 import type { Comments } from "../../model/comments/comments";
 import { useShownSelection } from "../quotes/use-shown-selection";
+import { PaneTools } from "../common/pane-tools";
 import { CommentTools } from "./comment-tools";
 import { SelectionCommentButton } from "./selection-comment-button";
 import { UnreadNotice } from "./unread-notice";
@@ -31,7 +32,9 @@ export function CommentPrompts({
 
   return (
     <>
-      <CommentTools controls={controls} threads={comments.threads} />
+      <PaneTools>
+        <CommentTools controls={controls} threads={comments.threads} />
+      </PaneTools>
       {view.kind === "closed" && (
         <UnreadNotice
           threads={comments.unreadThreads}

@@ -153,7 +153,7 @@ function isDragStopped(target: Element): boolean {
 
 it("fits above the keyboard while writing, so that the bar stays without moving the page", async () => {
   const { container, placeCaret } = await render(`一行目\n${"- 行\n".repeat(60)}`);
-  const bar = find(container, ".markdown-editor-bar");
+  const bar = find(container, ".canvas-pane-header");
   const line = find(container, ".cm-line");
   const editor = find(container, ".markdown-editor");
   const before = editor.getBoundingClientRect();

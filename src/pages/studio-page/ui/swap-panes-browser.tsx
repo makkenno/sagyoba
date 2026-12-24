@@ -42,7 +42,7 @@ async function createDiagram(type: string, title: string) {
 }
 
 const readPaneTitles = () =>
-  [...document.querySelectorAll(".canvas-pane-header > strong")].map((title) => title.textContent);
+  [...document.querySelectorAll(".canvas-pane-title")].map((title) => title.textContent);
 const swapButton = () => page.getByRole("button", { name: "左右を入れ替える" });
 
 it("swaps the left and right files with one button, and back again", async () => {
@@ -68,7 +68,7 @@ it("closes the left file and keeps only the right one open", async () => {
   await expect.poll(readPaneTitles).toEqual(["左の看板", "右の図"]);
 
   await page.getByRole("button", { name: "左の「左の看板」を閉じる" }).click();
-  await expect.poll(readPaneTitles).toEqual([]);
+  await expect.poll(readPaneTitles).toEqual(["右の図"]);
   await expect.element(swapButton()).not.toBeInTheDocument();
   expect(document.querySelector("[data-pane=main] .react-flow")).not.toBeNull();
   // 閉じただけで、一覧には残る。

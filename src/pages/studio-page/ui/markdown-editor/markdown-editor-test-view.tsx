@@ -8,6 +8,7 @@ import {
   markdownTemplate,
   type MarkdownDocument,
 } from "../../../../entities/flowchart";
+import { TestPane } from "../common/test-pane";
 import { MarkdownEditor } from "./markdown-editor";
 import "@mantine/core/styles.css";
 import "../studio-page.css";
@@ -33,14 +34,16 @@ export async function render(text: string, width = 1000) {
     root.render(
       <MantineProvider>
         <div className="app-shell">
-          <MarkdownEditor
-            document={current}
-            onChangeText={async (shown, typed) => {
-              await Promise.resolve();
-              draw(editMarkdownText(current, shown, typed));
-            }}
-            onOpenFile={opened}
-          />
+          <TestPane>
+            <MarkdownEditor
+              document={current}
+              onChangeText={async (shown, typed) => {
+                await Promise.resolve();
+                draw(editMarkdownText(current, shown, typed));
+              }}
+              onOpenFile={opened}
+            />
+          </TestPane>
         </div>
       </MantineProvider>,
     );

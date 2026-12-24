@@ -1,11 +1,10 @@
-import { Menu, Tooltip, UnstyledButton } from "@mantine/core";
-import { MessagesSquare, NotebookText, Plus, SquareKanban, Workflow } from "lucide-react";
+import { ActionIcon, Menu, Tooltip } from "@mantine/core";
+import { Columns2, MessagesSquare, NotebookText, SquareKanban, Workflow } from "lucide-react";
 import { Fragment, useState } from "react";
 import { t } from "../../../shared/lib/i18n";
 import { flowchartCreationOptions } from "../model/flowchart-editor/flowchart-creation-options";
 import type { useStudioFiles } from "../model/flowchart-editor/use-studio-files";
 import { useIsOverlay } from "../model/studio-tools/use-panel-layout";
-import "./create-in-side.css";
 
 type CreateInSideProps = {
   readonly filesState: Pick<
@@ -15,7 +14,7 @@ type CreateInSideProps = {
 };
 
 /**
- * 種類を選ぶと、すぐ右に作って開く、画面の右端の取っ手。
+ * 種類を選ぶと、すぐ右に作って開く、上の帯のボタン。
  * 並べているときは、3つ目が開くように見えるので出さない。
  */
 export function CreateInSide({ filesState }: CreateInSideProps) {
@@ -26,12 +25,18 @@ export function CreateInSide({ filesState }: CreateInSideProps) {
   if (isOverlay || selectedStudioFile === undefined) return false;
 
   return (
-    <Menu opened={isOpen} position="left" returnFocus={false} shadow="md" onChange={setIsOpen}>
+    <Menu
+      opened={isOpen}
+      position="bottom-end"
+      returnFocus={false}
+      shadow="md"
+      onChange={setIsOpen}
+    >
       <Menu.Target>
-        <Tooltip disabled={isOpen} label={t("右に新規作成")} position="left">
-          <UnstyledButton aria-label={t("右に新規作成")} className="create-in-side-handle">
-            <Plus aria-hidden="true" size={16} />
-          </UnstyledButton>
+        <Tooltip disabled={isOpen} label={t("右に新規作成")}>
+          <ActionIcon aria-label={t("右に新規作成")} color="gray" size="md" variant="subtle">
+            <Columns2 size={16} />
+          </ActionIcon>
         </Tooltip>
       </Menu.Target>
       <KindDropdown onCreate={(templateId) => void createFileInSide(templateId)} />

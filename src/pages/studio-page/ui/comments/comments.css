@@ -34,6 +34,7 @@
   visibility: hidden;
 }
 
+/* 画面の上の帯に出す（pane-header.css）。帯のない所では、左上に重ねる。 */
 .comment-tools {
   align-items: center;
   display: flex;
@@ -41,24 +42,6 @@
   left: 12px;
   position: absolute;
   top: 12px;
-}
-
-/* シーケンス図とノートは、左上に題名や切り替えがある。 */
-.comment-surface[data-kind="sequence"] .comment-tools {
-  left: auto;
-  right: 12px;
-}
-
-.comment-surface:is([data-kind="diff"], [data-kind="html"]) .comment-tools {
-  left: auto;
-  right: 12px;
-  top: 10px;
-}
-
-.comment-surface[data-kind="markdown"] .comment-tools {
-  left: auto;
-  right: 92px;
-  top: 10px;
 }
 
 .comment-picking {
@@ -154,20 +137,10 @@
   top: 0;
 }
 
+/* 上の帯の右にあるコメントのボタンの、すぐ下に出す。 */
 .comment-card:not([data-anchor]) {
-  left: 12px;
-  top: 48px;
-}
-
-.comment-surface:is(
-    [data-kind="diff"],
-    [data-kind="html"],
-    [data-kind="sequence"],
-    [data-kind="markdown"]
-  )
-  :is(.comment-card:not([data-anchor]), .comment-unread) {
-  left: auto;
   right: 12px;
+  top: 12px;
 }
 
 .comment-unread {
@@ -178,10 +151,10 @@
   box-shadow: 0 8px 24px var(--app-shadow-strong);
   display: flex;
   gap: 4px;
-  left: 12px;
   padding: 10px 8px 10px 12px;
   position: absolute;
-  top: 48px;
+  right: 12px;
+  top: 12px;
   touch-action: none;
   transition:
     opacity 200ms var(--app-ease-out),
@@ -872,13 +845,9 @@
     min-height: 36px;
   }
 
-  .comment-surface[data-kind="markdown"] .comment-tools {
-    top: 5px;
-  }
-
   /*
    * 指している所のそばには収まらないので、画面の下から全幅で出す。キーボードが出たら、その上に上げる。
-   * 図の種類ごとの位置の指定より優先させるため、同じ数の条件を重ねる。
+   * 広い画面での位置の指定より優先させるため、同じ数の条件を重ねる。
    */
   .comment-surface[data-kind] .comment-card.comment-card {
     border-radius: 14px 14px 0 0;

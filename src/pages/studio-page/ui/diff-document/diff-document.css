@@ -52,8 +52,8 @@
   flex-wrap: wrap;
   font-size: 13px;
   gap: 4px 12px;
-  min-height: 45px;
-  padding: 6px 200px 6px 16px;
+  min-height: 36px;
+  padding: 6px 16px;
 }
 
 .diff-document-bar a {

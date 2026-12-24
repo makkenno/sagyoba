@@ -1,41 +1,36 @@
-import { Button } from "@mantine/core";
+import { ActionIcon, Button, Tooltip } from "@mantine/core";
 import { Plus, Upload } from "lucide-react";
 import { t } from "../../../shared/lib/i18n";
-import type { FileTrailSteps } from "../model/use-file-trail";
-import { FileTrailButtons } from "./file-trail-buttons";
 
 type FilesPanelActionsProps = {
   readonly onCreate: () => void;
   readonly onImport: () => void;
-  readonly trail: FileTrailSteps;
 };
 
-/** 一覧の上に出す、前のファイルに戻るボタンと、ファイルを作るボタン。 */
-export function FilesPanelActions({ onCreate, onImport, trail }: FilesPanelActionsProps) {
+/** 一覧の上に出す、ファイルを作るボタン。 */
+export function FilesPanelActions({ onCreate, onImport }: FilesPanelActionsProps) {
   return (
-    <>
-      <div className="diagrams-panel-tools">
-        <FileTrailButtons {...trail} />
-        <Button
-          className="diagrams-panel-create-button"
-          leftSection={<Plus size={16} />}
-          size="sm"
-          onClick={() => {
-            onCreate();
-          }}
-        >
-          {t("新規作成")}
-        </Button>
-      </div>
+    <div className="diagrams-panel-tools">
       <Button
-        fullWidth
-        variant="default"
-        leftSection={<Upload size={16} />}
+        className="diagrams-panel-create-button"
+        leftSection={<Plus size={16} />}
         size="sm"
-        onClick={onImport}
+        onClick={() => {
+          onCreate();
+        }}
       >
-        {t("Mermaid からインポート")}
+        {t("新規作成")}
       </Button>
-    </>
+      <Tooltip label={t("Mermaid からインポート")}>
+        <ActionIcon
+          aria-label={t("Mermaid からインポート")}
+          size={36}
+          variant="default"
+          onClick={onImport}
+        >
+          <Upload size={16} />
+        </ActionIcon>
+      </Tooltip>
+    </div>
   );
 }

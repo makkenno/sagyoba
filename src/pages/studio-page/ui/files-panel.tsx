@@ -31,7 +31,6 @@ type FilesPanelProps = Pick<ComponentProps<typeof FileDialogs>, "onCreateFile" |
     readonly document: { readonly id: string } | undefined;
     readonly toggle: (id: string) => void;
   };
-  readonly trail: ComponentProps<typeof FilesPanelActions>["trail"];
 };
 
 /** 左のメニュー。AI の様子と設定、ファイルの一覧。 */
@@ -42,7 +41,6 @@ export function FilesPanel({
   onCreateFile,
   onImportFile,
   side,
-  trail,
   ...list
 }: FilesPanelProps) {
   const [query, setQuery] = useState("");
@@ -57,7 +55,6 @@ export function FilesPanel({
       <div className="app-panel-header diagrams-panel-header">
         {header}
         <FilesPanelActions
-          trail={trail}
           onCreate={panelFolders.startCreating}
           onImport={() => {
             setDialog("import");

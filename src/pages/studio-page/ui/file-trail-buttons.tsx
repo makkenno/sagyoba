@@ -14,8 +14,9 @@ export function FileTrailButtons({ back, forward }: FileTrailSteps) {
         <ActionIcon
           aria-label={t("前のファイルに戻る")}
           disabled={back === undefined}
-          size={36}
-          variant="default"
+          color="gray"
+          size="md"
+          variant="subtle"
           onClick={back?.open}
         >
           <ArrowLeft size={16} />
@@ -28,8 +29,9 @@ export function FileTrailButtons({ back, forward }: FileTrailSteps) {
         <ActionIcon
           aria-label={t("次のファイルに進む")}
           disabled={forward === undefined}
-          size={36}
-          variant="default"
+          color="gray"
+          size="md"
+          variant="subtle"
           onClick={forward?.open}
         >
           <ArrowRight size={16} />

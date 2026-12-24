@@ -600,6 +600,7 @@ body:active button:disabled {
 }
 
 .canvas-panes {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -616,30 +617,6 @@ body:active button:disabled {
 
 .canvas-pane + .canvas-pane {
   border-left: 1px solid var(--app-border);
-}
-
-.canvas-pane-header {
-  align-items: center;
-  border-bottom: 1px solid var(--app-border);
-  color: var(--app-text-muted);
-  display: flex;
-  font-size: 13px;
-  gap: 8px;
-  justify-content: space-between;
-  min-height: 33px;
-  padding: 0 14px;
-}
-
-.canvas-pane-header > strong {
-  margin-right: auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.canvas-panes[data-split="true"] > .canvas-pane[data-active="true"] > .canvas-pane-header > strong {
-  color: var(--app-accent);
 }
 
 .canvas-pane-body {
@@ -723,11 +700,6 @@ body:active button:disabled {
   overflow-x: hidden;
   overflow-y: auto;
   padding-right: 2px;
-}
-
-.app-panel-title.mantine-Title-root {
-  font-size: 16px;
-  margin: 0;
 }
 
 .app-panel-meta {
@@ -1809,15 +1781,9 @@ div.diagram-list-item-selected {
 .sequence-canvas {
   display: grid;
   gap: 0;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   overflow: auto;
   padding: 0;
-}
-
-.sequence-canvas-header {
-  display: grid;
-  gap: 2px;
-  padding: 14px 18px;
 }
 
 .sequence-canvas > .sequence-canvas-empty {

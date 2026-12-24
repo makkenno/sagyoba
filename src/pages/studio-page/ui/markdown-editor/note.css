@@ -315,24 +315,6 @@
     overflow-x: auto;
   }
 
-  /* 書いているあいだは、同じ帯を書式のボタンに譲る。帯の高さは変えず、文を動かさない。 */
-  .markdown-editor-bar {
-    background: var(--app-panel-bg);
-    border-radius: 8px 8px 0 0;
-    box-sizing: border-box;
-    height: 53px;
-    padding: 4px;
-  }
-
-  .markdown-editor-bar:has(.note-toolbar) > .mantine-ActionIcon-root,
-  .comment-surface:has(.note-toolbar) .comment-tools {
-    display: none;
-  }
-
-  .comment-surface[data-kind="markdown"] .comment-unread {
-    top: 60px;
-  }
-
   /* 狭い画面では、はみ出さずに並ぶまで幅を詰める。 */
   .note-toolbar > .mantine-ActionIcon-root {
     flex: 0 1 44px;
@@ -406,12 +388,5 @@
   .note .cm-content {
     padding-left: 32px;
     padding-right: 20px;
-  }
-}
-
-@media (max-width: 760px) and (pointer: coarse) {
-  /* 同じ帯に出る、元に戻すボタンと高さの中央をそろえる。 */
-  .comment-surface[data-kind="markdown"] .comment-tools {
-    top: 9px;
   }
 }
