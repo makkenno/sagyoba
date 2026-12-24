@@ -5,12 +5,13 @@ import { useRef, useState, type ReactNode } from "react";
 import { CardResizeHandle } from "./card-resize-handle";
 import { readCardWidth } from "./card-width";
 import { useCardDrag } from "./use-card-drag";
-import type { PlaceInSurface } from "./use-follow-elements";
+import type { CardLayout } from "./use-card-props";
 import { useKeyboardHeight } from "./use-keyboard-height";
 import { usePressOutside } from "./use-press-outside";
 
 declare module "react" {
   interface CSSProperties {
+    readonly "--comment-card-chosen-height"?: string | undefined;
     readonly "--comment-card-width"?: string;
   }
 }
@@ -19,25 +20,34 @@ type CommentCardProps = {
   /** 付いて動く要素の ID。なければ、道具のそばに出す。 */
   readonly anchorId: string | undefined;
   readonly children: ReactNode;
+  readonly layout: CardLayout | undefined;
+  readonly onArrange: (layout: CardLayout) => void;
   readonly onClose: () => void;
-  readonly onMove: (place: PlaceInSurface) => void;
-  readonly place: PlaceInSurface | undefined;
   readonly title: string;
 };
 
-/** コメントの吹き出し。広い画面では幅を変えられる。スマホでは、外を押しても閉じる。 */
 export function CommentCard({
   anchorId,
   children,
+  layout,
+  onArrange,
   onClose,
-  onMove,
-  place,
   title,
 }: CommentCardProps) {
   const cardRef = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(readCardWidth);
-  const style = { "--comment-card-width": `${width}px` };
-  const dragHandlers = useCardDrag({ cardRef, isMoved: place !== undefined, onMove });
+  const chosenHeight = layout?.chosenHeight;
+  const style = {
+    "--comment-card-chosen-height": chosenHeight === undefined ? undefined : `${chosenHeight}px`,
+    "--comment-card-width": `${width}px`,
+  };
+  const dragHandlers = useCardDrag({
+    cardRef,
+    isMoved: layout !== undefined,
+    onMove: (place) => {
+      onArrange({ chosenHeight, place });
+    },
+  });
   usePressOutside(cardRef, onClose);
   useKeyboardHeight(cardRef);
   return (
@@ -47,8 +57,8 @@ export function CommentCard({
       className="comment-card"
       data-anchor={anchorId}
       data-follow="card"
-      data-place-x={place?.x}
-      data-place-y={place?.y}
+      data-place-x={layout?.place.x}
+      data-place-y={layout?.place.y}
       style={style}
     >
       <header className="comment-card-header" {...dragHandlers}>
@@ -68,9 +78,14 @@ export function CommentCard({
         >
           <X size={16} />
         </ActionIcon>
-        <CardResizeHandle cardRef={cardRef} onResize={setWidth} />
       </header>
-      {children}
+      <CardResizeHandle
+        cardRef={cardRef}
+        layout={layout}
+        onArrange={onArrange}
+        onResizeWidth={setWidth}
+      />
+      <div className="comment-card-body">{children}</div>
     </section>
   );
 }

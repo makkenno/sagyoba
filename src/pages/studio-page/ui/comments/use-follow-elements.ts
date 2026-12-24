@@ -74,12 +74,13 @@ function toPlace(
 function toMovedCardPlace(frameBox: DOMRect, card: HTMLElement) {
   const wanted = { x: Number(card.dataset.placeX), y: Number(card.dataset.placeY) };
   const { x, y } = limitCardPlace(wanted, card, frameBox);
-  putResizeHandleOnRight(card);
   return { opacity: "1", translate: `${x}px ${y}px` };
 }
 
-function putResizeHandleOnRight(card: HTMLElement): void {
-  if (card.dataset.side !== "right") card.dataset.side = "right";
+export function readCardPlace(card: HTMLElement, surface: Element): PlaceInSurface {
+  const cardBox = card.getBoundingClientRect();
+  const box = surface.getBoundingClientRect();
+  return { x: cardBox.x - box.x, y: cardBox.y - box.y };
 }
 
 export function limitCardPlace(
@@ -182,7 +183,6 @@ function toPinPlace(frameBox: DOMRect, { x, y }: { readonly x: number; readonly 
 /**
  * 吹き出しは印の右に出し、入らなければ左に出す。いつも全体が見える所に収める。
  * 左は、箱を隠さないよう箱の左の外を選び、そこにも入らなければ印のすぐ左にする。
- * 幅を変えている途中で左右が入れ替わらないよう、どちらに出すかは初めの幅で決める。
  */
 function toCardPlace(
   frameBox: DOMRect,
@@ -191,16 +191,16 @@ function toCardPlace(
 ) {
   const right = x + 32;
   const leftEdge = left - defaultCardWidth - 16 < handleGap ? x : left;
-  const isRight =
-    right + defaultCardWidth + edgeGap <= frameBox.width || x - defaultCardWidth - 16 < 0;
+  const isRight = isRightAtDefaultWidth(frameBox, right, x);
   const wanted = isRight ? right : leftEdge - card.offsetWidth - 16;
-  const side = isRight ? "right" : "left";
-  // 変わったときだけ書き、毎フレーム配置を計算し直さないようにする。
-  if (card.dataset.side !== side) card.dataset.side = side;
   return {
     opacity: "1",
     translate: `${limit(wanted, card.offsetWidth, frameBox.width, handleGap)}px ${limit(y - 24, card.offsetHeight, frameBox.height, edgeGap)}px`,
   };
+}
+
+function isRightAtDefaultWidth({ width }: DOMRect, right: number, x: number): boolean {
+  return right + defaultCardWidth + edgeGap <= width || x - defaultCardWidth - 16 < 0;
 }
 
 /** 差分の行では、読んでいるコードを隠さないよう、行のすぐ下に出す。入らなければ上。 */
@@ -210,7 +210,6 @@ function toUnderRowPlace(frameBox: DOMRect, card: HTMLElement, row: Element) {
   const above = box.top - frameBox.y - card.offsetHeight - edgeGap;
   const isBelow = below + card.offsetHeight + edgeGap <= frameBox.height || above < edgeGap;
   const left = (row.querySelector(".diff-row-text") ?? row).getBoundingClientRect().left;
-  if (card.dataset.side !== "right") card.dataset.side = "right";
   return {
     opacity: "1",
     translate: `${limit(left - frameBox.x, card.offsetWidth, frameBox.width, handleGap)}px ${limit(isBelow ? below : above, card.offsetHeight, frameBox.height, edgeGap)}px`,

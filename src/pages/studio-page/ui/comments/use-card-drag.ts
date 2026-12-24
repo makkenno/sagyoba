@@ -1,7 +1,7 @@
 import { useRef, type MouseEvent, type PointerEvent, type RefObject } from "react";
-import { limitCardPlace, type PlaceInSurface } from "./use-follow-elements";
+import { limitCardPlace, readCardPlace, type PlaceInSurface } from "./use-follow-elements";
 
-const dragThresholdPx = 3;
+export const dragThresholdPx = 3;
 
 type Drag = {
   readonly card: HTMLElement;
@@ -35,11 +35,9 @@ export function useCardDrag({ cardRef, isMoved, onMove }: UseCardDragInput) {
       if (card === null || surface === undefined || !event.isPrimary) return;
       if (!canDrag(event, card)) return;
       event.currentTarget.setPointerCapture(event.pointerId);
-      const cardBox = card.getBoundingClientRect();
-      const box = surface.getBoundingClientRect();
       dragRef.current = {
         card,
-        place: { x: cardBox.x - box.x, y: cardBox.y - box.y },
+        place: readCardPlace(card, surface),
         pointerId: event.pointerId,
         surface,
         x: event.clientX,

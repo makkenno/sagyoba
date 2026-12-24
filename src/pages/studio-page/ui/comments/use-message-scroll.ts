@@ -2,8 +2,7 @@ import { useEffect, type RefObject } from "react";
 
 /** これより下に残りがなければ、一番下まで読んでいるとみなす。 */
 const endGap = 24;
-/** 題名と、読み始める発言のあいだ。 */
-const titleGap = 8;
+const gapAboveMessage = 8;
 
 /**
  * 会話を、読み始める発言（firstIndex 番目）の頭から見せる。長い発言でも、上に戻らずに読める。
@@ -16,7 +15,7 @@ export function useMessageScroll(
 ): void {
   useEffect(() => {
     const messages = messagesRef.current;
-    const card = messages?.closest(".comment-card, .chat-note-messages");
+    const card = messages?.closest(".comment-card-body, .chat-note-messages");
     if (!messages || !card) return () => {};
     let known = new Set<Element>();
     let isAtEnd = false;
@@ -56,9 +55,7 @@ function findNext(added: readonly Element[], isAtEnd: boolean): Element | undefi
   return written ?? (isAtEnd ? added[0] : undefined);
 }
 
-/** 発言の頭を、固定した題名のすぐ下に出す。 */
 function scrollToStart(card: Element, message: Element): void {
-  const titleHeight = card.querySelector(".comment-card-header")?.clientHeight ?? 0;
   const { top } = card.getBoundingClientRect();
-  card.scrollTop += message.getBoundingClientRect().top - top - titleHeight - titleGap;
+  card.scrollTop += message.getBoundingClientRect().top - top - gapAboveMessage;
 }

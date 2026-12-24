@@ -1,50 +1,61 @@
-/* 狭い画面では、吹き出しが画面の幅いっぱいに出るので、幅を変えない。 */
 .comment-card-resize {
   display: none;
 }
 
 @media (min-width: 761px) {
   .comment-surface .comment-card {
+    --corner-inset: 4px;
+    --corner-mark: 8px;
+    --corner-outreach: 8px;
+    --corner-scrollbar-gap: 6px;
+
+    height: var(--comment-card-chosen-height, auto);
     /* 図の左右の端にある取っ手の分を空ける。図がとても狭いときは、初めの幅を優先する。 */
     width: min(var(--comment-card-width, 320px), max(320px, calc(100% - 60px)), calc(100% - 16px));
+  }
+
+  .comment-card > .comment-card-body {
+    margin-bottom: calc(var(--corner-inset) + var(--corner-mark) + var(--corner-scrollbar-gap));
+    padding-bottom: 2px;
+  }
+
+  .comment-card > .comment-card-body > .comment-form {
+    bottom: -2px;
+    margin-bottom: 0;
+    padding-bottom: 0;
   }
 
   .comment-card-resize {
     background: none;
     border: 0;
-    cursor: ew-resize;
+    bottom: calc(-1 * var(--corner-outreach));
+    cursor: nwse-resize;
     display: block;
-    height: var(--comment-card-height, 100%);
+    height: 22px;
     margin: 0;
     padding: 0;
     position: absolute;
-    right: 0;
-    top: 0;
+    right: calc(-1 * var(--corner-outreach));
     touch-action: none;
     user-select: none;
-    width: 10px;
-  }
-
-  /* 印の左に出した吹き出しと、右の端にそろえた一覧は、左の端が動く。 */
-  .comment-card[data-side="left"] .comment-card-resize,
-  .comment-card:not([data-anchor], [data-place-x]) .comment-card-resize {
-    left: 0;
-    right: auto;
+    width: 22px;
+    z-index: 1;
   }
 
   .comment-card-resize::after {
-    background: var(--app-border);
-    border-radius: 2px;
+    border: solid var(--app-text-muted);
+    border-radius: 0 0 3px;
+    border-width: 0 2px 2px 0;
+    bottom: calc(var(--corner-outreach) + var(--corner-inset));
     content: "";
-    height: 32px;
-    left: 3px;
+    height: var(--corner-mark);
     position: absolute;
-    top: calc(50% - 16px);
-    width: 4px;
+    right: calc(var(--corner-outreach) + var(--corner-inset));
+    width: var(--corner-mark);
   }
 
   .comment-card-resize:is(:hover, :active, :focus-visible)::after {
-    background: var(--app-accent);
+    border-color: var(--app-accent);
   }
 
   .comment-card-resize:focus-visible {
