@@ -23,6 +23,10 @@ function writeLines(next: FlowchartDiagram, previousText: string): readonly stri
   return writeFlowchartFileText(next, previousText, edges).split("\n");
 }
 
+function toStyles(text: string): readonly string[] {
+  return text.split("\n").filter((line) => line.includes("style "));
+}
+
 describe("writing a diagram over a file", () => {
   it("makes linkStyle follow its edge when edges are removed, reordered, or added", () => {
     const text = [
@@ -82,6 +86,22 @@ describe("writing a diagram over a file", () => {
     expect(lines).toContain("  linkStyle 2 stroke:red");
     expect(lines).toContain("  click a callback");
     expect(lines).not.toContain("  classDef c4Person fill:#000");
+  });
+
+  it("writes chosen colors after the kept styles, and removes them when the color is cleared", () => {
+    const [a, ...rest] = diagram.nodes;
+    const colored: FlowchartDiagram = { ...diagram, nodes: [{ ...a, color: "red" }, ...rest] };
+    const palette = "  style a fill:#fecaca,stroke:#dc2626,color:#1f2937";
+    const custom = ["  style a fill:#123456", "  style b stroke-width:4px"];
+
+    const once = writeFlowchartFileText(colored, custom.join("\n"), edges);
+    expect(toStyles(once)).toEqual([...custom, palette]);
+    expect(writeFlowchartFileText(colored, once, edges)).toBe(once);
+    expect(toStyles(writeFlowchartFileText(diagram, once, edges))).toEqual(custom);
+    expect(writeLines(diagram, `${palette},stroke-width:4px`)).toContain(
+      "  style a stroke-width:4px",
+    );
+    expect(writeLines({ ...colored, mode: "c4-container" }, "")).not.toContain(palette);
   });
 
   it("does not add the same lines again when written repeatedly", () => {

@@ -12,6 +12,7 @@ import type {
   FlowchartEdgeEndpoint,
   FlowchartEdgeEndpointSide,
   FlowchartGroup,
+  FlowchartNodeColor,
   FlowchartNodeKind,
   NodeShape,
   SelectedElement,
@@ -20,6 +21,7 @@ import { CommitTextInput } from "../common/commit-text-input";
 import { ElementHeading } from "../common/element-heading";
 import { C4NodeFields, type NodeDetailsChange } from "./c4-node-fields";
 import { EdgeInspector } from "./edge-inspector";
+import { NodeColorField } from "./node-color-field";
 import { NodeTypeField } from "./node-type-field";
 import { toGroupFieldLabels } from "./group-field-labels";
 
@@ -34,6 +36,7 @@ type InspectorPanelProps = {
   readonly onChangeEdgeLabel: (edgeId: string, label: string) => void;
   readonly onChangeEdgeTechnology: (edgeId: string, technology: string) => void;
   readonly onChangeEdgeType: (edgeId: string, type: EdgeType) => void;
+  readonly onChangeNodeColor: (nodeId: string, color: FlowchartNodeColor | undefined) => void;
   readonly onChangeNodeDetails: (nodeId: string, details: NodeDetailsChange) => void;
   readonly onChangeNodeGroup: (nodeId: string, groupId: string | undefined) => void;
   readonly onChangeNodeLabel: (nodeId: string, label: string) => void;
@@ -60,6 +63,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
         diagram={props.diagram}
         groups={props.diagram.groups ?? []}
         node={selectedNode}
+        onChangeNodeColor={props.onChangeNodeColor}
         onChangeNodeDetails={props.onChangeNodeDetails}
         onChangeNodeGroup={props.onChangeNodeGroup}
         onChangeNodeLabel={props.onChangeNodeLabel}
@@ -89,6 +93,7 @@ function NodeInspector({
   diagram,
   groups,
   node,
+  onChangeNodeColor,
   onChangeNodeDetails,
   onChangeNodeGroup,
   onChangeNodeLabel,
@@ -99,6 +104,7 @@ function NodeInspector({
   readonly diagram: FlowchartDiagram;
   readonly groups: readonly FlowchartGroup[];
   readonly node: FlowchartDiagram["nodes"][number];
+  readonly onChangeNodeColor: (nodeId: string, color: FlowchartNodeColor | undefined) => void;
   readonly onChangeNodeDetails: (nodeId: string, details: NodeDetailsChange) => void;
   readonly onChangeNodeGroup: (nodeId: string, groupId: string | undefined) => void;
   readonly onChangeNodeLabel: (nodeId: string, label: string) => void;
@@ -131,6 +137,7 @@ function NodeInspector({
         onChangeNodeKind={onChangeNodeKind}
         onChangeNodeShape={onChangeNodeShape}
       />
+      {!isC4 && <NodeColorField node={node} onChangeNodeColor={onChangeNodeColor} />}
       {nodeKind !== undefined && (
         <C4NodeFields kind={nodeKind} node={node} onChangeNodeDetails={onChangeNodeDetails} />
       )}

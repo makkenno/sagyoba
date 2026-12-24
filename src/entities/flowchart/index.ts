@@ -19,6 +19,7 @@ export {
 export {
   addEdge,
   addNode,
+  changeNodeColor,
   changeNodeKind,
   changeNodeShape,
   moveNodePosition,
@@ -182,6 +183,7 @@ export {
 export { toErEntityPosition, toErEntitySize } from "./model/er-diagram-geometry";
 export { layoutErDiagram } from "./model/er-diagram-layout";
 export { createIndexedDbFileRepository } from "./model/indexed-db-file-repository";
+export { flowchartNodeColors, resolveFlowchartNodeColor } from "./model/flowchart-node-colors";
 export {
   flowchartNodeShapes,
   isNodeShape,
@@ -248,6 +250,7 @@ export type {
   FlowchartGroup,
   FlowchartGroupKind,
   FlowchartMode,
+  FlowchartNodeColor,
   FlowchartNodeKind,
   FlowchartNode,
   FlowchartPosition,

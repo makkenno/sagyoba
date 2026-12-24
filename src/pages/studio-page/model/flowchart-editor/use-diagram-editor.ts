@@ -5,6 +5,7 @@ import type {
   FlowchartGroupKind,
   FlowchartEdgeEndpoint,
   FlowchartEdgeEndpointSide,
+  FlowchartNodeColor,
   FlowchartNodeKind,
   FlowchartPosition,
   FlowchartFragment,
@@ -22,6 +23,7 @@ import {
   changeGroupInstances,
   changeGroupKind,
   changeGroupTechnology,
+  changeNodeColor,
   changeNodeShape,
   deleteGroup,
   groupNodes,
@@ -110,6 +112,8 @@ export function useDiagramEditor(
       updateSelectedDiagram((diagram) => changeNodeKind(diagram, { kind, nodeId })),
     updateNodeDetails: (nodeId: string, details: NodeDetailsInput) =>
       updateSelectedDiagram((diagram) => updateNodeDetails(diagram, { ...details, nodeId })),
+    updateNodeColor: (nodeId: string, color: FlowchartNodeColor | undefined) =>
+      updateSelectedDiagram((diagram) => changeNodeColor(diagram, { color, nodeId })),
     updateNodeShape: (nodeId: string, shape: NodeShape) =>
       updateSelectedDiagram((diagram) => changeNodeShape(diagram, { nodeId, shape })),
     undo: () => {

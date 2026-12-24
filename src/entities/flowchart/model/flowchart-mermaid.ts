@@ -9,11 +9,29 @@ import {
   resolveFlowchartNodeKind,
   type FlowchartNodeKindDefinition,
 } from "./flowchart-node-kinds";
+import { resolveFlowchartNodeColor, toNodeColorStyle } from "./flowchart-node-colors";
 import { resolveNodeShape } from "./flowchart-shapes";
 import { resolveEdgeEndpoint } from "./flowchart-edge-endpoint";
 import type { FlowchartDiagram, FlowchartGroup, FlowchartMode, FlowchartNode } from "./types";
 
 export function generateFlowchartMermaid(diagram: FlowchartDiagram): string {
+  return [generateFlowchartBody(diagram), ...toNodeColorLines(diagram)].join("\n");
+}
+
+/** 箱の色の行。同じ箱への style は後ろの行が勝つので、ファイルでは引き継いだ行より後ろに書く。 */
+export function toNodeColorLines(diagram: FlowchartDiagram): readonly string[] {
+  if (isC4Mode(diagram.mode)) return [];
+
+  return sortById(diagram.nodes).flatMap((node) => {
+    const color = resolveFlowchartNodeColor(node.color);
+    return color === undefined
+      ? []
+      : [`  style ${toMermaidId(node.id)} ${toNodeColorStyle(color)}`];
+  });
+}
+
+/** 箱の色の行を除いた、図のテキスト。 */
+export function generateFlowchartBody(diagram: FlowchartDiagram): string {
   const nodes = diagram.nodes.toSorted((left, right) => left.order - right.order);
   const edges = diagram.edges.toSorted((left, right) => left.order - right.order);
 

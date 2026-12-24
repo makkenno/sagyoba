@@ -16,7 +16,7 @@ import {
   resolveFlowchartNodeKindByMermaidClass,
   type FlowchartNodeKindDefinition,
 } from "./flowchart-node-kinds";
-import { flowchartNodeShapes } from "./flowchart-shapes";
+import { toImportedNodeColor, toImportedNodeShape } from "./flowchart-import-appearance";
 import type {
   EdgeType,
   FlowchartDiagram,
@@ -61,7 +61,6 @@ export function importFlowchartDatabase(
   }
   const kinds = vertices.map((node) => resolveFlowchartNodeKindByMermaidClass(node.classes));
   const mode = readFlowchartModeComment(code) ?? inferC4Mode(kinds) ?? "standard";
-  const isC4 = isC4Mode(mode);
   const now = new Date().toISOString();
   const diagram: FlowchartDiagram = {
     id: crypto.randomUUID(),
@@ -86,13 +85,18 @@ export function importFlowchartDatabase(
       };
     }),
     nodes: vertices.map((node, order) => {
-      const content = toNodeContent(toPlainLabel(node.text ?? node.id), toShape(node.type), {
-        kind: kinds[order],
-        mode,
-      });
+      const content = toNodeContent(
+        toPlainLabel(node.text ?? node.id),
+        toImportedNodeShape(node.type),
+        {
+          kind: kinds[order],
+          mode,
+        },
+      );
 
       return {
         id: node.id,
+        color: toImportedNodeColor(node.styles, mode),
         description: content.description,
         kind: content.kind,
         label: content.label,
@@ -103,24 +107,32 @@ export function importFlowchartDatabase(
         position: { x: 0, y: 0 },
       };
     }),
-    edges: db.getEdges().map((edge, order) => {
-      const content = toEdgeContent(toPlainLabel(edge.text), isC4);
-
-      return {
-        id: `import_edge_${order}`,
-        fromNodeId: edge.start,
-        toNodeId: edge.end,
-        from: { id: edge.start, type: groupIds.has(edge.start) ? "group" : "node" },
-        to: { id: edge.end, type: groupIds.has(edge.end) ? "group" : "node" },
-        label: content.label,
-        technology: content.technology,
-        type: toEdgeType(edge),
-        order,
-      };
-    }),
+    edges: toEdges(db.getEdges(), groupIds, isC4Mode(mode)),
   };
 
   return layoutImportedFlowchart(removeDisallowedGroups(diagram), code);
+}
+
+function toEdges(
+  edges: readonly FlowEdge[],
+  groupIds: ReadonlySet<string>,
+  isC4: boolean,
+): FlowchartDiagram["edges"] {
+  return edges.map((edge, order) => {
+    const content = toEdgeContent(toPlainLabel(edge.text), isC4);
+
+    return {
+      id: `import_edge_${order}`,
+      fromNodeId: edge.start,
+      toNodeId: edge.end,
+      from: { id: edge.start, type: groupIds.has(edge.start) ? "group" : "node" },
+      to: { id: edge.end, type: groupIds.has(edge.end) ? "group" : "node" },
+      label: content.label,
+      technology: content.technology,
+      type: toEdgeType(edge),
+      order,
+    };
+  });
 }
 
 function toNodeContent(
@@ -164,29 +176,6 @@ function toPlainLabel(label: string): string {
     "text/html",
   );
   return document.body.textContent ?? "";
-}
-
-const legacyShapes: Readonly<Record<string, NodeShape>> = {
-  square: "process",
-  round: "event",
-  diamond: "decision",
-  hexagon: "hexagon",
-  subroutine: "subprocess",
-  cylinder: "database",
-  lean_right: "data",
-  lean_left: "data-left",
-  trapezoid: "manual-operation",
-  inv_trapezoid: "manual-input",
-};
-
-function toShape(type: string | undefined): NodeShape {
-  if (type === undefined) return "process";
-  const shape =
-    flowchartNodeShapes.find(
-      (candidate) => candidate.mermaidShape === type || candidate.id === type,
-    )?.id ?? legacyShapes[type];
-  if (shape === undefined) throw new Error(t("未対応のノード形状です: {0}", type));
-  return shape;
 }
 
 function toEdgeType(edge: FlowEdge): EdgeType {

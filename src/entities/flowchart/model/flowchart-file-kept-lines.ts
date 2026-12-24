@@ -1,10 +1,13 @@
 import { toMermaidId } from "./flowchart-mermaid";
 import { isC4Mode } from "./flowchart-node-kinds";
+import { removeNodeColorStyle } from "./flowchart-node-colors";
 import type { FlowchartDiagram, FlowchartEdge } from "./types";
 
 export const commentPattern = /^\s*%%(?!\{)(?!\s*layout\s)(?!\s*sagyoba-mode:)/u;
 export const classDefPattern = /^\s*classDef\s/u;
-const styledIdsPattern = /^(\s*(?:class|style)\s+)(\S+)(\s+.*)$/u;
+const classIdsPattern = /^(\s*class\s+)(\S+)(\s+.*)$/u;
+const styleTargetsPattern = /^(\s*style\s+)(\S+)(\s+.*)$/u;
+const stylePattern = /^(\s*style\s+\S+\s+)(.*)$/u;
 const clickPattern = /^(\s*click\s+)(\S+)(\s+.*)$/u;
 const defaultLinkStylePattern = /^\s*linkStyle\s+default\s/u;
 const linkStylePattern = /^(\s*linkStyle\s+)(\d+(?:\s*,\s*\d+)*)(\s+.*)$/u;
@@ -59,7 +62,9 @@ const commonKeepers: readonly LineKeeper[] = [
 
 const classKeepers: readonly LineKeeper[] = [
   (line) => (classDefPattern.test(line) ? [line] : []),
-  (line, { ids }) => keepTargets(styledIdsPattern.exec(line), (id) => toKnownId(id, ids)),
+  (line, { ids }) => keepTargets(classIdsPattern.exec(line), (id) => toKnownId(id, ids)),
+  (line, { ids }) =>
+    keepTargets(styleTargetsPattern.exec(removeNodeColor(line)), (id) => toKnownId(id, ids)),
   // 箱の行は書き直すので、箱に付いた class は別の行にして残す。
   (line, { ids }) =>
     [...line.replaceAll(quotedTextPattern, "").matchAll(inlineClassPattern)].flatMap(
@@ -69,6 +74,15 @@ const classKeepers: readonly LineKeeper[] = [
       },
     ),
 ];
+
+/** 選べる色の指定は図が持つので、書き出しが毎回作る。残すのは、ほかの指定だけ。 */
+function removeNodeColor(line: string): string {
+  const [, target, style] = stylePattern.exec(line) ?? [];
+  if (style === undefined) return line;
+  const rest = removeNodeColorStyle(style);
+
+  return rest === "" ? "" : `${target}${rest}`;
+}
 
 /** 「前、対象（,区切り）、後」に分けた行の対象を付け替える。対象が残らない行は書かない。 */
 export function keepTargets(
