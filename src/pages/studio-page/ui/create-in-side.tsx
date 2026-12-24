@@ -1,5 +1,5 @@
 import { ActionIcon, Menu, Tooltip } from "@mantine/core";
-import { Columns2, MessagesSquare, NotebookText, SquareKanban, Workflow } from "lucide-react";
+import { Columns2 } from "lucide-react";
 import { Fragment, useState } from "react";
 import { t } from "../../../shared/lib/i18n";
 import {
@@ -8,6 +8,7 @@ import {
 } from "../model/flowchart-editor/flowchart-creation-options";
 import type { useStudioFiles } from "../model/flowchart-editor/use-studio-files";
 import { useIsOverlay } from "../model/studio-tools/use-panel-layout";
+import { FileKindIcon } from "./diagram-kind-icon";
 
 type CreateInSideProps = {
   readonly filesState: Pick<
@@ -55,7 +56,7 @@ function KindDropdown({ onCreate }: { readonly onCreate: (templateId: string) =>
         <Fragment key={id}>
           {id === firstC4Id && <Menu.Divider />}
           <Menu.Item
-            leftSection={<KindIcon id={id} />}
+            leftSection={<FileKindIcon kind={toFileKind(id)} />}
             onClick={() => {
               onCreate(id);
             }}
@@ -73,10 +74,7 @@ const sideOptions = flowchartCreationOptions.filter(({ id }) => id !== pullReque
 
 const firstC4Id = flowchartCreationOptions.find(({ id }) => id.startsWith("c4-"))?.id;
 
-/** 一覧の印（diagram-kind-icon.tsx）とそろえる。 */
-function KindIcon({ id }: { readonly id: string }) {
-  if (id === "chat") return <MessagesSquare aria-hidden="true" size={14} />;
-  if (id === "markdown") return <NotebookText aria-hidden="true" size={14} />;
-  if (id === "kanban") return <SquareKanban aria-hidden="true" size={14} />;
-  return <Workflow aria-hidden="true" size={14} />;
+function toFileKind(id: string) {
+  if (id === "chat" || id === "kanban") return id;
+  return id === "markdown" ? "note" : "diagram";
 }

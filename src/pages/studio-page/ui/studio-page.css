@@ -988,7 +988,6 @@ div.diagram-list-item-selected {
 
 /* 名前が折り返しても、1行目の文字の高さにそろえる。 */
 .diagram-list-kind {
-  color: var(--app-text-muted);
   margin-right: 6px;
   vertical-align: -2px;
 }
