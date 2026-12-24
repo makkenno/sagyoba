@@ -25,7 +25,7 @@ export function OpenCommentCard({
   onOpenThread,
 }: OpenCommentCardProps) {
   const { close, view } = controls;
-  const toCardProps = useCardProps(elements);
+  const toCardProps = useCardProps(elements, view.kind);
 
   if (view.kind === "list") {
     return (

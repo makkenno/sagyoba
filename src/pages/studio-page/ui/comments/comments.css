@@ -153,10 +153,11 @@
   opacity: 0;
 }
 
-/* 上の帯の右にあるコメントのボタンの、すぐ下に出す。 */
+/* 上の帯の右にあるコメントのボタンの、すぐ下に出す。前に要素や動かした先に付いていた位置は残さない。 */
 .comment-card:not([data-anchor], [data-place-x]) {
   right: 12px;
   top: 12px;
+  translate: none !important;
 }
 
 .comment-unread {
