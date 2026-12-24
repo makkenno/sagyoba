@@ -180,3 +180,36 @@ it("keeps the reply being written when the sent thread is opened again", async (
   await expect.element(reply).toHaveFocus();
   await expect.element(reply).toHaveValue("書きかけ");
 });
+
+const corner = page.getByRole("button", { name: "コメントの大きさを変える" });
+
+function readHeight(card: Locator) {
+  return Math.round(card.element().getBoundingClientRect().height);
+}
+
+async function makeTaller(card: Locator) {
+  const height = readHeight(card) + 60;
+  await userEvent.dragAndDrop(corner, corner, {
+    force: true,
+    sourcePosition: { x: 9, y: 9 },
+    targetPosition: { x: 9, y: 69 },
+  });
+  await expect.poll(() => readHeight(card)).toBe(height);
+  return height;
+}
+
+it("keeps the height of the review in its sent thread, but not that of another thread", async () => {
+  render(sentLog, createReview(["下書き"]));
+  await openReview();
+  const automatic = readHeight(reviewCard);
+  await page.getByRole("button", { name: /^コメントの一覧/u }).click();
+  await page.getByRole("button", { name: /1つ目/u }).click();
+  await makeTaller(lineCard);
+  await openReview();
+  await expect.poll(() => readHeight(reviewCard)).toBe(automatic);
+
+  const taller = await makeTaller(reviewCard);
+  await sendReview();
+  await expect.element(sentCard).toBeVisible();
+  await expect.poll(() => readHeight(sentCard)).toBe(taller);
+});

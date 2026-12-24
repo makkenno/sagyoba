@@ -125,6 +125,18 @@ it("remembers the width but fits the height to the content after closing", async
   expect(readBox(card).height).toBe(before.height);
 });
 
+it("fits the list to its content after the height of a thread was changed", async () => {
+  ({ cleanup } = await renderSurface(log));
+  await listButton.click();
+  const automatic = readBox(list);
+  await page.getByRole("button", { name: /質問/u }).click();
+  const { height } = readBox(card);
+  await drag(corner, 0, 150);
+  await expect.poll(() => readBox(card).height).toBe(height + 150);
+  await listButton.click();
+  await expect.poll(() => readBox(list)).toEqual(automatic);
+});
+
 it("keeps the focus and the text being written while resizing", async () => {
   await renderThread();
   const input = page.getByRole("textbox", { name: "返信する" });
