@@ -27,7 +27,7 @@
 
   /* 印の左に出した吹き出しと、右の端にそろえた一覧は、左の端が動く。 */
   .comment-card[data-side="left"] .comment-card-resize,
-  .comment-card:not([data-anchor]) .comment-card-resize {
+  .comment-card:not([data-anchor], [data-place-x]) .comment-card-resize {
     left: 0;
     right: auto;
   }

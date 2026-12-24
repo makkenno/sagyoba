@@ -3,9 +3,12 @@ import { defaultCardWidth } from "./card-width";
 import { toAnchorPoint } from "./comment-anchor";
 import { createElementFinder, type ElementFinder } from "./element-finder";
 
+export type PlaceInSurface = { readonly x: number; readonly y: number };
+
 const edgeGap = 8;
 /** 左右の端には、パネルの取っ手がある。 */
 const handleGap = 30;
+const movedCardGap = edgeGap;
 const stackGap = 26;
 /** 箱の辺にある、線をつなぐ点を隠さない。 */
 const belowGap = 14;
@@ -31,11 +34,15 @@ function followElements(surface: HTMLElement): () => void {
   let frame = 0;
   const follow = () => {
     const frameBox = surface.getBoundingClientRect();
-    const anchored = surface.querySelectorAll<HTMLElement>("[data-anchor]");
+    const anchored = surface.querySelectorAll<HTMLElement>("[data-anchor], [data-place-x]");
     // 位置をすべて読んでから書き、読み書きのたびに配置を計算し直さないようにする。
-    const places = [...anchored].map(
-      (item) => [item, toPlace(surface, finder, frameBox, item)] as const,
-    );
+    const places = [...anchored].map((item) => {
+      const isMoved = item.dataset.placeX !== undefined;
+      const style = isMoved
+        ? toMovedCardPlace(frameBox, item)
+        : toPlace(surface, finder, frameBox, item);
+      return [item, style] as const;
+    });
     for (const [item, style] of places) Object.assign(item.style, style);
     frame = requestAnimationFrame(follow);
   };
@@ -62,6 +69,28 @@ function toPlace(
   const { x, y } = toAnchorPoint(element);
   const stack = Number(item.dataset.stack ?? 0) * stackGap;
   return toPinPlace(frameBox, { x: x - frameBox.x + stack, y: y - frameBox.y });
+}
+
+function toMovedCardPlace(frameBox: DOMRect, card: HTMLElement) {
+  const wanted = { x: Number(card.dataset.placeX), y: Number(card.dataset.placeY) };
+  const { x, y } = limitCardPlace(wanted, card, frameBox);
+  putResizeHandleOnRight(card);
+  return { opacity: "1", translate: `${x}px ${y}px` };
+}
+
+function putResizeHandleOnRight(card: HTMLElement): void {
+  if (card.dataset.side !== "right") card.dataset.side = "right";
+}
+
+export function limitCardPlace(
+  { x, y }: PlaceInSurface,
+  card: HTMLElement,
+  { height, width }: DOMRect,
+): PlaceInSurface {
+  return {
+    x: limit(x, card.offsetWidth, width, movedCardGap),
+    y: limit(y, card.offsetHeight, height, movedCardGap),
+  };
 }
 
 function toElementCardPlace(frameBox: DOMRect, card: HTMLElement, element: Element) {

@@ -29,6 +29,7 @@ export function CommentLayer({
   const { view } = controls;
   const hoveredId = view.kind === "picking" ? view.hoveredId : undefined;
   const openThreadId = view.kind === "thread" ? view.id : undefined;
+  const isCardOpen = ["draft", "list", "review", "thread"].includes(view.kind);
   const openThread = (id: Comments["threads"][number]["id"]) => {
     // 指で使う画面では、返信の欄にもフォーカスを移さない。書くときに、欄を押してもらう。
     controls.openThread(id, isTouchScreen());
@@ -52,12 +53,14 @@ export function CommentLayer({
         surfaceRef={surfaceRef}
         onOpenThread={openThread}
       />
-      <OpenCommentCard
-        comments={comments}
-        controls={controls}
-        elements={elements}
-        onOpenThread={openThread}
-      />
+      {isCardOpen && (
+        <OpenCommentCard
+          comments={comments}
+          controls={controls}
+          elements={elements}
+          onOpenThread={openThread}
+        />
+      )}
     </>
   );
 }

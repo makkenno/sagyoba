@@ -130,17 +130,21 @@
   width: min(320px, calc(100% - 16px));
 }
 
-/* 位置が決まるまで見せない。visibility で隠すと、入力欄にフォーカスできない。 */
-.comment-card[data-anchor] {
+.comment-card:is([data-anchor], [data-place-x]) {
   left: 0;
-  opacity: 0;
   top: 0;
 }
 
-/* 上の帯の右にあるコメントのボタンの、すぐ下に出す。 */
-.comment-card:not([data-anchor]) {
+/* 位置が決まるまで見せない。visibility で隠すと、入力欄にフォーカスできない。 */
+.comment-card[data-anchor] {
+  opacity: 0;
+}
+
+/* 上の帯の右にあるコメントのボタンの、すぐ下に出す。前に要素や動かした先に付いていた位置は残さない。 */
+.comment-card:not([data-anchor], [data-place-x]) {
   right: 12px;
   top: 12px;
+  translate: none !important;
 }
 
 .comment-unread {
@@ -289,7 +293,6 @@
   background: var(--app-panel-bg);
   display: flex;
   gap: 8px;
-  justify-content: space-between;
   margin: -10px -12px 0;
   padding: 10px 12px 4px;
   position: sticky;
@@ -299,7 +302,40 @@
   z-index: 1;
 }
 
+.comment-card-grip {
+  color: var(--app-text-muted);
+  display: none;
+  flex: none;
+}
+
+@media (min-width: 761px) {
+  .comment-card-grip {
+    display: flex;
+  }
+
+  .comment-card-header {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .comment-card-header:active:not(:has(button:hover)) {
+    cursor: grabbing;
+  }
+
+  @media (hover: hover) {
+    .comment-card-header:hover:not(:has(button:hover)) {
+      background: color-mix(in srgb, var(--app-text) 6%, var(--app-panel-bg));
+    }
+
+    .comment-card-header:hover:not(:has(button:hover)) > .comment-card-grip {
+      color: var(--app-text);
+    }
+  }
+}
+
 .comment-card-title {
+  flex: 1;
   font-size: 13px;
   margin: 0;
   min-width: 0;

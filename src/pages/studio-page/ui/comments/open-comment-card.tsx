@@ -1,5 +1,4 @@
 import { t } from "../../../../shared/lib/i18n";
-import { findCommentedId, toTargetTitle } from "../../model/comments/comment-targets";
 import type { Comments } from "../../model/comments/comments";
 import type { DiagramElements } from "../../model/diagram-elements";
 import { isTouchScreen } from "../quotes/is-touch-screen";
@@ -8,6 +7,7 @@ import { CommentFormAt } from "./comment-form-at";
 import { CommentList } from "./comment-list";
 import { OpenThreadCard } from "./open-thread-card";
 import { ReviewRequest } from "./review-request";
+import { useCardProps } from "./use-card-props";
 import type { CommentControls } from "./use-comment-view";
 
 type OpenCommentCardProps = {
@@ -25,14 +25,15 @@ export function OpenCommentCard({
   onOpenThread,
 }: OpenCommentCardProps) {
   const { close, view } = controls;
+  const toCardProps = useCardProps(elements, view.kind);
 
   if (view.kind === "list") {
     return (
-      <CommentCard anchorId={undefined} title={t("一覧")} onClose={close}>
+      <CommentCard {...toCardProps()} title={t("一覧")} onClose={close}>
         <CommentList
           canSend={comments.canSend}
           threads={comments.threads}
-          toTitle={({ on }) => toTargetTitle(elements, on)}
+          toTitle={({ on }) => toCardProps(on).title}
           unreadableLines={comments.unreadableLines}
           onOpen={onOpenThread}
           onSetResolved={comments.setResolved}
@@ -43,11 +44,11 @@ export function OpenCommentCard({
   if (view.kind === "review") {
     return (
       comments.review !== undefined && (
-        <CommentCard anchorId={undefined} title={t("まとめて頼む")} onClose={close}>
+        <CommentCard {...toCardProps()} title={t("まとめて頼む")} onClose={close}>
           <ReviewRequest
             comments={comments}
             review={comments.review}
-            toTitle={({ on }) => toTargetTitle(elements, on)}
+            toTitle={({ on }) => toCardProps(on).title}
             onSent={(id) => {
               controls.openThread(id, true);
             }}
@@ -59,11 +60,7 @@ export function OpenCommentCard({
   if (view.kind === "draft") {
     const { on } = view;
     return (
-      <CommentCard
-        anchorId={findCommentedId(elements, on)}
-        title={toTargetTitle(elements, on)}
-        onClose={close}
-      >
+      <CommentCard {...toCardProps(on)} onClose={close}>
         {/* 後で送るときは、送るまで会話がないので、開いたまま、待っているコメントを見せる。 */}
         <CommentFormAt
           comments={comments}
@@ -84,7 +81,7 @@ export function OpenCommentCard({
       <OpenThreadCard
         comments={comments}
         controls={controls}
-        elements={elements}
+        toCardProps={toCardProps}
         view={view}
         onOpenThread={onOpenThread}
       />
