@@ -1,3 +1,5 @@
+import { renameDiffDocument } from "./diff-document";
+import { renameHtmlDocument } from "./html-document";
 import { t } from "../../../shared/lib/i18n";
 import { createAvailableId } from "./diagram-element-id";
 import {
@@ -83,14 +85,16 @@ export function renameDiagram<TDiagram extends StudioFile>(
   };
 }
 
-/** 一覧で名前を変える。ノートの名前は文の中の見出しなので、文も変わる。 */
+/** 名前を変える。ノートと HTML と差分の名前は文の中にあるので、文も変わる。 */
 export function retitleStudioFile(diagram: StudioFile, title: string): StudioFile {
+  if (diagram.type === "diff") return renameDiffDocument(diagram, title);
+  if (diagram.type === "html") return renameHtmlDocument(diagram, title);
   return diagram.type === "markdown"
     ? renameMarkdownDocument(diagram, title)
     : renameDiagram(diagram, title);
 }
 
-/** 複製したファイルに名前を付ける。HTML と差分は画面から書き換えないので、中の名前も変えない。 */
+/** 複製したファイルに名前を付ける。HTML と差分は、中の名前も含めてそのまま写す。 */
 export function retitleFileCopy(file: StudioFile, title: string): StudioFile {
   if (file.type === "diff" || file.type === "html") return file;
   return file.type === "markdown" ? retitleMarkdownCopy(file, title) : renameDiagram(file, title);

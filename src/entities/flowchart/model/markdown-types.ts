@@ -13,7 +13,7 @@ export type MarkdownDocument = {
 /** AI が作った HTML。ファイルの中身を、そのまま画面に出す。 */
 export type HtmlDocument = Omit<MarkdownDocument, "type"> & { readonly type: "html" };
 
-/** PR などの差分。先頭に PR の情報を書ける。画面では見るだけで、書き換えない。 */
+/** PR などの差分。先頭に PR の情報を書ける。画面では、名前のほかは書き換えない。 */
 export type DiffDocument = Omit<MarkdownDocument, "type"> & { readonly type: "diff" };
 
 /** 箱や線ではなく、文でできているもの。 */

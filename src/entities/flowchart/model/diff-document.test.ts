@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { importDiffDocument } from "./diff-document";
+import { importDiffDocument, renameDiffDocument } from "./diff-document";
 import { readDiffFiles, readDiffSource } from "#shared/diff-text.ts";
 
 const toDiff = (...lines: readonly string[]) => `${lines.join("\n")}\n`;
@@ -23,6 +23,23 @@ describe("readDiffSource", () => {
     });
     expect(importDiffDocument(text)).toMatchObject({ text, title: "検索を速くする", type: "diff" });
     expect(importDiffDocument("diff --git a/x b/x").title).toBe("インポートした差分");
+  });
+});
+
+describe("renameDiffDocument", () => {
+  const body = "diff --git a/x b/x\n# title: 中の行\n";
+  it.each([
+    [`# title: 前\n# pr: url\n${body}`, `# title: $&後\n# pr: url\n${body}`],
+    ["# title: 前\r\n--- a/x\r\n", "# title: $&後\r\n--- a/x\r\n"],
+    [`# title:\n${body}`, `# title: $&後\n${body}`],
+    [`# title: $&後\n${body}`, `# title: $&後\n${body}`],
+    [body, `# title: $&後\n${body}`],
+  ])("writes the title above the first file of %j", (text, renamed) => {
+    expect(renameDiffDocument(importDiffDocument(text), "$&後")).toMatchObject({
+      text: renamed,
+      title: "$&後",
+    });
+    expect(importDiffDocument(renamed).title).toBe("$&後");
   });
 });
 
