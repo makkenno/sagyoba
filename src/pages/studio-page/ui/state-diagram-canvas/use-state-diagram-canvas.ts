@@ -48,9 +48,8 @@ export function useStateDiagramCanvas(props: StateDiagramCanvasProps) {
     },
     selection: props.selection,
   });
-  const { clipboard, selectionActions } = useStateCanvasSelection({
+  const { clipboard, handleKeyDown, selectionActions } = useStateCanvasSelection({
     canvasNodes,
-    canvasRef,
     model,
     props,
     showNotice: notice.showNotice,
@@ -72,6 +71,7 @@ export function useStateDiagramCanvas(props: StateDiagramCanvasProps) {
       },
       selection: props.selection,
     }),
+    handleKeyDown,
     notice: notice.notice,
     selectedComposite: model.states.find(
       (state) =>

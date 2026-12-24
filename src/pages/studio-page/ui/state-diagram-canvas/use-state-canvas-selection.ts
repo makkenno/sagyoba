@@ -1,4 +1,3 @@
-import type { RefObject } from "react";
 import type { StateDiagramModel } from "../../../../entities/flowchart";
 import type { StateDiagramCanvasProps } from "./state-canvas-types";
 import type { useStateCanvasNodes } from "./use-state-canvas-nodes";
@@ -9,13 +8,11 @@ import { useStateShortcuts } from "./use-state-shortcuts";
 /** 選んだ状態に対する操作（複合状態にする・移す・削除・コピー・貼り付け）と、そのキー操作。 */
 export function useStateCanvasSelection({
   canvasNodes,
-  canvasRef,
   model,
   props,
   showNotice,
 }: {
   readonly canvasNodes: ReturnType<typeof useStateCanvasNodes>;
-  readonly canvasRef: RefObject<HTMLElement | null>;
   readonly model: StateDiagramModel;
   readonly props: StateDiagramCanvasProps;
   readonly showNotice: (message: string) => void;
@@ -43,7 +40,7 @@ export function useStateCanvasSelection({
     selectedStateIds: selectionActions.selectedStateIds,
   });
 
-  useStateShortcuts(canvasRef, {
+  const handleKeyDown = useStateShortcuts({
     canCopy: selectionActions.selectedStateIds.length > 0,
     canGroup: selectionActions.selectedStateIds.length > 0,
     canPaste: clipboard.canPaste,
@@ -53,5 +50,5 @@ export function useStateCanvasSelection({
     paste: clipboard.paste,
   });
 
-  return { clipboard, selectionActions };
+  return { clipboard, handleKeyDown, selectionActions };
 }

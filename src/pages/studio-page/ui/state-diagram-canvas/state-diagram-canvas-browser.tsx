@@ -242,6 +242,19 @@ it("copies a composite with its contents and pastes it", async () => {
   expect(copies.map((state) => state.parentStateId)).toEqual(["Work", "Work"]);
 });
 
+it("ignores canvas shortcuts pressed in a menu drawn outside the canvas", async () => {
+  const container = await renderImported();
+  await userEvent.click(nodeOf(container, "Idle"));
+  await userEvent.keyboard("{Meta>}c{/Meta}");
+  const before = readCanvasStateIds(container);
+  await page.getByRole("button", { name: "複合状態に移す", exact: true }).click();
+  await expect.poll(() => document.activeElement?.closest("[role=menu]")).toBeTruthy();
+  await userEvent.keyboard("{Meta>}v{/Meta}");
+  await userEvent.keyboard("{Meta>}g{/Meta}");
+  await waitForSettledStateDiagram(container);
+  expect(readCanvasStateIds(container)).toEqual(before);
+});
+
 it("ungroups and deletes composites from the toolbar above the frame", async () => {
   const container = await renderImported();
   await page.getByRole("button", { name: "複合状態「確認」", exact: true }).click();

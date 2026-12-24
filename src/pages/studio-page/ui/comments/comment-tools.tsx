@@ -2,7 +2,8 @@ import { t } from "../../../../shared/lib/i18n";
 import { Button } from "@mantine/core";
 import { ListChecks, MessageSquarePlus, MessagesSquare } from "lucide-react";
 import type { CommentThread } from "#shared/comment-log.ts";
-import { findWorkingAiNames, useNow } from "../../model/comments/working-ais";
+import { useNow } from "../../model/comments/clock";
+import { findWorkingAiNames } from "../../model/comments/working-ais";
 import { FileReferencesButton } from "./file-references-button";
 import type { CommentControls } from "./use-comment-view";
 

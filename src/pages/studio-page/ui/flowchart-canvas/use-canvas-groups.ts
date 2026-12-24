@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useState, type KeyboardEvent } from "react";
 import {
   canFlowchartModeHaveGroups,
   toGroupTreeItems,
@@ -6,6 +6,7 @@ import {
   type FlowchartGroupTreeItem,
   type SelectedElement,
 } from "../../../../entities/flowchart";
+import { toCanvasShortcutKey } from "../common/canvas-shortcut";
 import type { FlowCanvasElement } from "./flow-canvas-types";
 
 export type GroupCanvasActions = {
@@ -32,7 +33,6 @@ export type NodeGroupMove = {
 
 type UseCanvasGroupsInput = GroupCanvasActions & {
   readonly canvasNodes: readonly FlowCanvasElement[];
-  readonly canvasRef: RefObject<HTMLElement | null>;
   readonly diagram: FlowchartDiagram;
   readonly onClearSelection: () => void;
   readonly selectedElement: SelectedElement | undefined;
@@ -51,7 +51,6 @@ export type GroupOverlayActions = {
 
 export function useCanvasGroups({
   canvasNodes,
-  canvasRef,
   diagram,
   onClearSelection,
   selectedElement,
@@ -95,8 +94,6 @@ export function useCanvasGroups({
   // システムコンテキスト図はグループ（境界）を持たない。
   const canGroupSelection = selectedNodeIds.length > 0 && canFlowchartModeHaveGroups(diagram.mode);
 
-  useGroupShortcut(canvasRef, groupSelectedNodes, canGroupSelection);
-
   return {
     canGroupSelection,
     nodeGroupMove: canFlowchartModeHaveGroups(diagram.mode)
@@ -116,6 +113,14 @@ export function useCanvasGroups({
       selectGroup,
     }),
     groupSelectedNodes,
+    /** ⌘/Ctrl+G で、選んだノードをグループにする。 */
+    pressKey: (event: KeyboardEvent<HTMLElement>) => {
+      if (toCanvasShortcutKey(event) !== "g") return;
+      // ブラウザの「次を検索」を止める。
+      event.preventDefault();
+      event.stopPropagation();
+      if (canGroupSelection && !event.repeat) void groupSelectedNodes();
+    },
     selectedGroupId,
   };
 }
@@ -176,33 +181,4 @@ function toGroupOverlayActions({
       selectGroup(groupId, false);
     },
   };
-}
-
-function isGroupShortcut(event: KeyboardEvent): boolean {
-  if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return false;
-  if (event.key.toLowerCase() !== "g") return false;
-  const target = event.target;
-  return !(
-    target instanceof HTMLElement &&
-    (target.isContentEditable || target.closest("input, textarea, select, [role='textbox']"))
-  );
-}
-
-function useGroupShortcut(
-  canvasRef: RefObject<HTMLElement | null>,
-  groupSelectedNodes: () => Promise<void>,
-  canGroup: boolean,
-) {
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!isGroupShortcut(event)) return;
-      // ブラウザの「次を検索」を止める。
-      event.preventDefault();
-      event.stopPropagation();
-      if (canGroup && !event.repeat) void groupSelectedNodes();
-    };
-    const canvas = canvasRef.current;
-    canvas?.addEventListener("keydown", handleKeyDown);
-    return () => canvas?.removeEventListener("keydown", handleKeyDown);
-  }, [canvasRef, groupSelectedNodes, canGroup]);
 }

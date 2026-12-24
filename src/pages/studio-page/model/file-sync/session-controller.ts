@@ -12,6 +12,7 @@ import type { FileSyncProblem } from "./file-sync-entry";
 import { FileSyncSession } from "./file-sync-session";
 import { sendAnswers, sendFileWrite } from "./file-sync-transport";
 import type { SideDocument } from "../flowchart-editor/use-side-document";
+import { createRunArrivals } from "../schedules/run-arrivals";
 import { createSyncRecordStorage } from "./sync-record-storage";
 
 type DiagramUpdate = (current: StudioFile | undefined) => StudioFile | undefined;
@@ -56,6 +57,7 @@ export function createSessionController(
     answerStore: createAnswerStore(sendAnswers),
     changesNotice,
     commentLogStore: createCommentLogStore(setCommentLogs),
+    runArrivals: createRunArrivals(),
     session: new FileSyncSession({
       applyDiagram: (id, update) => applyDiagram(readInput, id, update),
       importText: importDiagramFile,

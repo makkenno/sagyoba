@@ -1,5 +1,5 @@
 import type { CommentId } from "#shared/values.ts";
-import { useEffect, type RefObject } from "react";
+import { useEffect, useEffectEvent, type RefObject } from "react";
 import type { CommentTarget, CommentThread } from "#shared/comment-log.ts";
 import { htmlPressEvent, quoteChangeEvent } from "../quotes/quote-events";
 import { findPressedComment, markQuotes } from "../quotes/quotes";
@@ -15,24 +15,43 @@ type QuoteMarksInput = {
 export function useQuoteMarks({ draft, onOpen, surfaceRef, threads }: QuoteMarksInput): void {
   const draftQuote = typeof draft === "object" && "quote" in draft ? draft : undefined;
 
+  const mark = () => {
+    markQuotes(surfaceRef.current, threads, draftQuote);
+  };
+  const markLatest = useEffectEvent(mark);
+  const press = useEffectEvent((event: Event) => {
+    const surface = surfaceRef.current;
+    if (surface === null || !(event instanceof MouseEvent)) return;
+    const id = findPressedComment(surface, { x: event.clientX, y: event.clientY });
+    if (id !== undefined) onOpen(id);
+  });
+
   // 別のノートを開くと書く欄も作り直されるので、描くたびに合わせる。変わっていなければ何もしない。
   useEffect(() => {
-    const surface = surfaceRef.current;
-    const mark = () => {
-      markQuotes(surface, threads, draftQuote);
-    };
-    const press = (event: Event) => {
-      if (surface === null || !(event instanceof MouseEvent)) return;
-      const id = findPressedComment(surface, { x: event.clientX, y: event.clientY });
-      if (id !== undefined) onOpen(id);
-    };
     mark();
-    // HTML は、読み込み終わってから目印を付ける。
-    surface?.addEventListener(quoteChangeEvent, mark);
-    surface?.addEventListener(htmlPressEvent, press);
-    return () => {
-      surface?.removeEventListener(quoteChangeEvent, mark);
-      surface?.removeEventListener(htmlPressEvent, press);
-    };
   });
+
+  useEffect(() => {
+    const surface = surfaceRef.current;
+    const stop = new AbortController();
+    const { signal } = stop;
+    // HTML は、読み込み終わってから目印を付ける。
+    surface?.addEventListener(
+      quoteChangeEvent,
+      () => {
+        markLatest();
+      },
+      { signal },
+    );
+    surface?.addEventListener(
+      htmlPressEvent,
+      (event) => {
+        press(event);
+      },
+      { signal },
+    );
+    return () => {
+      stop.abort();
+    };
+  }, [surfaceRef]);
 }

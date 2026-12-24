@@ -93,6 +93,7 @@ export function useFileSync(
     changesNotice: controller.changesNotice,
     commentLogs,
     commentLogStore: controller.commentLogStore,
+    runArrivals: controller.runArrivals,
     /** 参照している所や、検索の言葉を探すための、届いた全部のファイル。 */
     receivedFiles,
     /** 図のフォルダの中のフォルダ。一度もつながっていなければ、layout がない。 */

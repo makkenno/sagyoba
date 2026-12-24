@@ -1,5 +1,4 @@
 import { NativeSelect, Text } from "@mantine/core";
-import { useEffect, useEffectEvent } from "react";
 import {
   TrashKeepSchema,
   type ByteCount,
@@ -12,16 +11,9 @@ import { ConfirmButton } from "./confirm-button";
 
 export type TrashSettingProps = { readonly onChangeTrash: (change: TrashChange) => void };
 
-/** ごみ箱の大きさと、自動で消すまでの日数。 */
+/** ごみ箱の大きさと、自動で消すまでの日数。大きさは、設定を開いたときに読む。 */
 export function TrashSetting({ onChangeTrash }: TrashSettingProps) {
   const status = useTrashStatus();
-  const read = useEffectEvent(() => {
-    onChangeTrash({ action: "read" });
-  });
-  // AI がファイルを変えることもあるので、開くたびに読む。
-  useEffect(() => {
-    read();
-  }, []);
   return status !== undefined && <TrashFields status={status} onChangeTrash={onChangeTrash} />;
 }
 

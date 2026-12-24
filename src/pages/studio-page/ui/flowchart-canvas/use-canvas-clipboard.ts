@@ -1,11 +1,12 @@
 import { t } from "../../../../shared/lib/i18n";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import {
   copyFlowchartNodes,
   type FlowchartDiagram,
   type FlowchartFragment,
   type FlowchartPosition,
 } from "../../../../entities/flowchart";
+import { toCanvasShortcutKey } from "../common/canvas-shortcut";
 import type { FlowCanvasElement } from "./flow-canvas-types";
 
 export type PasteCanvasNodes = (
@@ -14,16 +15,21 @@ export type PasteCanvasNodes = (
 ) => Promise<FlowchartDiagram | undefined>;
 
 type CanvasClipboardInput = {
-  readonly canvasRef: RefObject<HTMLElement | null>;
   readonly diagram: FlowchartDiagram;
   readonly canvasNodes: readonly FlowCanvasElement[];
   readonly onPasteNodes: PasteCanvasNodes | undefined;
   readonly selectNodes: (diagram: FlowchartDiagram, nodeIds: readonly string[]) => void;
 };
 
+type ClipboardKeyActions = {
+  readonly canPaste: boolean;
+  readonly copy: () => void;
+  readonly paste: () => Promise<void>;
+  readonly selectedCount: number;
+};
+
 export function useCanvasClipboard({
   diagram,
-  canvasRef,
   canvasNodes,
   onPasteNodes,
   selectNodes,
@@ -76,10 +82,17 @@ export function useCanvasClipboard({
     pending.current = false;
     setIsPasting(false);
   };
-  useClipboardShortcuts(canvasRef, copy, paste, selectedIds.length, clipboard !== undefined);
   return {
     copy,
     paste,
+    pressKey: (event: KeyboardEvent<HTMLElement>) => {
+      pressClipboardKey(event, {
+        canPaste: clipboard !== undefined,
+        copy,
+        paste,
+        selectedCount: selectedIds.length,
+      });
+    },
     isPasting,
     selectedCount: selectedIds.length,
     status,
@@ -87,39 +100,20 @@ export function useCanvasClipboard({
   };
 }
 
-function isClipboardShortcut(event: KeyboardEvent): boolean {
-  if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return false;
-  const target = event.target;
-  return !(
-    target instanceof HTMLElement &&
-    (target.isContentEditable || target.closest("input, textarea, select, [role='textbox']"))
-  );
-}
-
-function useClipboardShortcuts(
-  canvasRef: RefObject<HTMLElement | null>,
-  copy: () => void,
-  paste: () => Promise<void>,
-  selectedCount: number,
-  canPaste: boolean,
-) {
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!isClipboardShortcut(event)) return;
-      const key = event.key.toLowerCase();
-      if (key === "c" && selectedCount > 0) {
-        event.preventDefault();
-        event.stopPropagation();
-        copy();
-      }
-      if (key === "v" && canPaste) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!event.repeat) void paste();
-      }
-    };
-    const canvas = canvasRef.current;
-    canvas?.addEventListener("keydown", handleKeyDown);
-    return () => canvas?.removeEventListener("keydown", handleKeyDown);
-  }, [canvasRef, copy, paste, selectedCount, canPaste]);
+/** ⌘/Ctrl+C・V で、コピーと貼り付け。 */
+function pressClipboardKey(
+  event: KeyboardEvent<HTMLElement>,
+  { canPaste, copy, paste, selectedCount }: ClipboardKeyActions,
+): void {
+  const key = toCanvasShortcutKey(event);
+  if (key === "c" && selectedCount > 0) {
+    event.preventDefault();
+    event.stopPropagation();
+    copy();
+  }
+  if (key === "v" && canPaste) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) void paste();
+  }
 }

@@ -15,8 +15,9 @@ export function useNotifications(
   { main, side }: { readonly main: StudioPane; readonly side: StudioPane },
   onSelectFile: (id: string) => void,
 ) {
-  const { ai, commentLogs, commentLogStore, listedFiles, unconfirmed } = main.filesState.fileSync;
-  const schedules = useSchedules(ai?.schedules);
+  const { ai, commentLogs, commentLogStore, listedFiles, runArrivals, unconfirmed } =
+    main.filesState.fileSync;
+  const schedules = useSchedules(ai?.schedules, runArrivals);
   const seenMessages = useSeenMessages();
   const unread = toUnreadMessages(commentLogs, seenMessages);
   const findDiagram = (fileName: UnreadMessage["fileName"]) =>

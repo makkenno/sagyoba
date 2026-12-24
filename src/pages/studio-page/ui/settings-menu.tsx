@@ -28,6 +28,10 @@ export function SettingsMenu({ ai }: { readonly ai: AiSettingProps | undefined }
       onClose={() => {
         if (draft?.trim() === ai?.instructions) setDraft(undefined);
       }}
+      onOpen={() => {
+        // AI がファイルを変えることもあるので、開くたびにごみ箱の大きさを読む。
+        ai?.onChangeTrash({ action: "read" });
+      }}
     >
       <Popover.Target>
         <ActionIcon

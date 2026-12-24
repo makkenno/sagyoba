@@ -40,6 +40,7 @@ export function StateDiagramCanvas(props: StateDiagramCanvasProps) {
     connection,
     drop,
     edges,
+    handleKeyDown,
     handlePaneClick,
     notice,
     selectedComposite,
@@ -48,11 +49,13 @@ export function StateDiagramCanvas(props: StateDiagramCanvasProps) {
   } = useStateDiagramCanvas(props);
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- 図の中のノードなどで押したキーを、まとめて受け取る。
     <section
       ref={canvasRef}
       aria-label={t("状態遷移図キャンバス")}
       className="canvas-panel state-canvas-panel"
       data-connecting={connection.isConnecting ? "" : undefined}
+      onKeyDown={handleKeyDown}
     >
       <ReactFlow<StateCanvasElement, StateTransitionEdge>
         connectionLineContainerStyle={connectionLineContainerStyle}
