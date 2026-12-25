@@ -109,7 +109,6 @@ function SchedulesTabContent({
         disabled={isFull}
         leftSection={<Plus size={16} />}
         size="sm"
-        variant={hasSchedules ? "light" : "filled"}
         onClick={onAdd}
       >
         {t("予定を作成")}
