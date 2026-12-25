@@ -509,7 +509,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.comment-reactions {
+.comment-message-actions {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
@@ -939,7 +939,7 @@
   }
 
   /* 大きくしたボタンの余白の分だけ、発言の間を詰める。 */
-  .comment-reactions {
+  .comment-message-actions {
     margin: -4px 0 -10px -12px;
   }
 

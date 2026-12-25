@@ -710,6 +710,7 @@
   "これまでの話を知っている AI と続けたいときに使います。ターミナルなどで開いている AI に、次の文を貼り付けてください。": "To keep going with an AI that already knows the context. Paste this into the AI open in your terminal or elsewhere.",
   "コピー": "Copy",
   "コードをコピー": "Copy code",
+  "メッセージをコピー": "Copy message",
   "表を Markdown で編集": "Edit the table as Markdown",
   "セルの中身": "Cell content",
   "ピン留めを外す": "Unpin",
