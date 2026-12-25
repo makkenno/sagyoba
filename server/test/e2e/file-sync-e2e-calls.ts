@@ -6,7 +6,7 @@ import path from "node:path";
 import type { Page } from "playwright";
 import { checkDelayedComments } from "./file-sync-e2e-delayed-comments.ts";
 import { checkSchedules } from "./file-sync-e2e-schedules.ts";
-import { until } from "./file-sync-e2e-until.ts";
+import { chooseFileAction, until } from "./file-sync-e2e-until.ts";
 
 const fakeClaude = `#!/usr/bin/env node
 const prompt = require("node:fs").readFileSync(0, "utf8");
@@ -149,8 +149,8 @@ async function checkChatRename(page: Page, directory: string): Promise<void> {
 async function checkChatCopy(page: Page, directory: string): Promise<void> {
   const log = path.join(directory, ".sagyoba/comments/相談.md.jsonl");
   const before = await readFile(log, "utf8");
-  await page.locator(".diagram-list-row", { has: page.locator('[data-file="相談.md"]') }).hover();
-  await page.getByRole("button", { exact: true, name: "設計の相談を複製" }).click();
+  const row = page.locator(".diagram-list-row", { has: page.locator('[data-file="相談.md"]') });
+  await chooseFileAction(row, "複製");
   const chat = page.getByRole("region", { exact: true, name: "設計の相談のコピー" });
   const replies = chat.getByText("指示を受け取りました。");
   await until("話したことも写る", async () => (await replies.count()) === 2);

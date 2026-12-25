@@ -6,7 +6,7 @@ import path from "node:path";
 import type { Page } from "playwright";
 import { shoot } from "./e2e-servers.ts";
 import { openNewFile, readOpenFile } from "./file-sync-e2e-open.ts";
-import { until } from "./file-sync-e2e-until.ts";
+import { chooseFileAction, until } from "./file-sync-e2e-until.ts";
 
 const text = `# title: 検索を速くする
 # pr: https://github.com/owner/repo/pull/12
@@ -29,9 +29,7 @@ export async function checkDiff(page: Page, directory: string) {
 
   await writeFile(path.join(directory, "review.md"), "# レビューのメモ\n");
   const row = page.locator(".diagram-list-row", { has: page.locator('[data-file="review.md"]') });
-  await row.hover();
-  const toggle = row.getByRole("button", { name: /を右に並べて開く$/u });
-  await toggle.click();
+  await chooseFileAction(row, "右に並べて開く");
   const note = page.getByRole("textbox", { name: "Markdown" });
   await note.press("ControlOrMeta+End");
   await note.pressSequentially("ここを聞く");
@@ -141,8 +139,7 @@ async function checkRename(page: Page, file: string) {
   const html = path.join(path.dirname(file), "page.html");
   const htmlBefore = await readFile(html, "utf8");
   const row = page.locator(".diagram-list-row", { has: page.locator('[data-file="page.html"]') });
-  await row.hover();
-  await row.getByRole("button", { name: /を右に並べて開く$/u }).click();
+  await chooseFileAction(row, "右に並べて開く");
   await rename("注文の説明", "注文 & 発送");
   await until("右の HTML の名前が、ファイルに書かれる", async () => {
     return (await readFile(html, "utf8")) === htmlBefore.replace("注文の説明", "注文 &amp; 発送");

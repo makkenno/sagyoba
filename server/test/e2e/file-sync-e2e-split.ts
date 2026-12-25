@@ -9,7 +9,7 @@ import { checkFolders } from "./file-sync-e2e-folders.ts";
 import { checkReferences } from "./file-sync-e2e-references.ts";
 import { checkSearch } from "./file-sync-e2e-search.ts";
 import { openNewFile, readOpenFile } from "./file-sync-e2e-open.ts";
-import { until } from "./file-sync-e2e-until.ts";
+import { chooseFileAction, until } from "./file-sync-e2e-until.ts";
 
 /** 左右のどちらも書けて、それぞれのファイルに保存される。コメントも、触った側に付く。 */
 export async function checkSplit(
@@ -25,9 +25,7 @@ export async function checkSplit(
   await openNewFile(page, "left.md");
   await writeFile(files.right, "# 右のノート\n\n右の文\n");
   const row = page.locator(".diagram-list-row", { has: page.locator('[data-file="right.md"]') });
-  await row.hover();
-  const toggle = row.getByRole("button", { name: /を右に並べて開く$/u });
-  await toggle.click();
+  await chooseFileAction(row, "右に並べて開く");
 
   const panes = page.locator(".canvas-pane");
   const inputOf = (index: number) => panes.nth(index).getByRole("textbox", { name: "Markdown" });
@@ -107,8 +105,7 @@ async function checkSplitDiagrams(
   const row = page.locator(".diagram-list-row", {
     has: page.locator('[data-file="pair-right.mmd"]'),
   });
-  await row.hover();
-  await row.getByRole("button", { name: /を右に並べて開く$/u }).click();
+  await chooseFileAction(row, "右に並べて開く");
   const nodeIn = (pane: "main" | "side", id: string) =>
     page.locator(`[data-pane="${pane}"] .react-flow__node[data-id="${id}"]`);
   await until("2つの図が並ぶ", async () => {

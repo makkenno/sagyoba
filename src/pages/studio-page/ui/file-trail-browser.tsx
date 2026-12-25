@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
 import { createIndexedDbFileRepository } from "../../../entities/flowchart";
+import { chooseFileAction } from "./file-list/file-menu-ui-driver";
 import { StudioPage } from "./studio-page";
 import "@mantine/core/styles.css";
 import "./studio-page.css";
@@ -95,7 +96,7 @@ it("skips a deleted file", async () => {
   await createBoard("一つ目");
   await createBoard("二つ目");
   await createBoard("三つ目");
-  await page.getByRole("button", { name: "二つ目を削除" }).click();
+  await chooseFileAction("二つ目", "削除");
   await backButton().click();
   await expect.poll(readOpened).toContain("一つ目");
 });

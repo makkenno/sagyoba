@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser/context";
 import { createIndexedDbFileRepository } from "../../../entities/flowchart";
+import { chooseFileAction } from "./file-list/file-menu-ui-driver";
 import { StudioPage } from "./studio-page";
 import "@mantine/core/styles.css";
 import "./studio-page.css";
@@ -49,7 +50,7 @@ it("swaps the left and right files with one button, and back again", async () =>
   await createDiagram("フローチャート", "右の図");
   await createDiagram("カンバン", "左の看板");
   await expect.element(swapButton()).not.toBeInTheDocument();
-  await page.getByRole("button", { name: "右の図を右に並べて開く" }).click();
+  await chooseFileAction("右の図", "右に並べて開く");
   await expect.poll(readPaneTitles).toEqual(["左の看板", "右の図"]);
 
   await swapButton().click();
@@ -64,7 +65,7 @@ it("swaps the left and right files with one button, and back again", async () =>
 it("closes the left file and keeps only the right one open", async () => {
   await createDiagram("フローチャート", "右の図");
   await createDiagram("カンバン", "左の看板");
-  await page.getByRole("button", { name: "右の図を右に並べて開く" }).click();
+  await chooseFileAction("右の図", "右に並べて開く");
   await expect.poll(readPaneTitles).toEqual(["左の看板", "右の図"]);
 
   await page.getByRole("button", { name: "左の「左の看板」を閉じる" }).click();
@@ -75,6 +76,6 @@ it("closes the left file and keeps only the right one open", async () => {
   expect(await repository.list()).toHaveLength(2);
 
   // 残ったものは左にあり、閉じたものをまた右に並べられる。
-  await page.getByRole("button", { name: "左の看板を右に並べて開く" }).click();
+  await chooseFileAction("左の看板", "右に並べて開く");
   await expect.poll(readPaneTitles).toEqual(["右の図", "左の看板"]);
 });

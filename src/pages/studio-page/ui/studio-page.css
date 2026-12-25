@@ -13,6 +13,7 @@
   --app-empty-bg: #f8fafc;
   --app-panel-bg: #ffffff;
   --app-selected-bg: #edfdf9;
+  --app-selected-row-bg: #dcf7ef;
   --app-shadow: rgb(15 23 42 / 14%);
   --app-shadow-strong: rgb(15 23 42 / 20%);
   --app-text: #18212f;
@@ -54,6 +55,7 @@ body:active button:disabled {
   --app-empty-bg: #1e293b;
   --app-panel-bg: #182235;
   --app-selected-bg: rgb(45 212 191 / 12%);
+  --app-selected-row-bg: rgb(45 212 191 / 18%);
   --app-shadow: rgb(0 0 0 / 28%);
   --app-shadow-strong: rgb(0 0 0 / 40%);
   --app-text: #e5edf7;
@@ -714,116 +716,62 @@ body:active button:disabled {
   position: relative;
 }
 
-.diagram-list-item {
-  background: var(--app-empty-bg);
-  border: 1px solid var(--app-border);
+.diagram-list-item.mantine-UnstyledButton-root,
+div.diagram-list-item {
   border-radius: 6px;
   color: var(--app-text);
   cursor: pointer;
   display: grid;
-  font: inherit;
-  gap: 4px;
-  padding: 12px;
-  text-align: left;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    box-shadow 120ms ease;
-}
-
-.diagram-list-item.mantine-UnstyledButton-root,
-div.diagram-list-item {
-  border: 1px solid var(--app-border);
   flex: 1 1 auto;
+  font: inherit;
+  gap: 2px;
   min-width: 0;
-  padding: 12px 12px 12px 14px;
+  padding: 6px 8px;
+  text-align: left;
+  transition: background-color 120ms ease;
 }
 
-/* 図の名前に重ならないよう、日時の行の右端に置く。 */
-.diagram-list-delete.mantine-ActionIcon-root,
-.diagram-list-duplicate.mantine-ActionIcon-root,
-.diagram-list-move.mantine-ActionIcon-root,
-.diagram-list-pin.mantine-ActionIcon-root,
-.diagram-list-side.mantine-ActionIcon-root {
-  bottom: 6px;
+/* 図の名前に重ならないよう、下の行の右端に置く。 */
+.diagram-list-actions {
+  bottom: 4px;
+  display: flex;
+  gap: 2px;
   position: absolute;
-  right: 6px;
-}
-
-.diagram-list-pin.mantine-ActionIcon-root {
-  right: 36px;
-}
-
-.diagram-list-side.mantine-ActionIcon-root {
-  right: 66px;
-}
-
-/* 下に4つ以上並べると行の真ん中に重なり、開こうとして押してしまう。 */
-.diagram-list-duplicate.mantine-ActionIcon-root,
-.diagram-list-move.mantine-ActionIcon-root {
-  bottom: auto;
-  top: 6px;
-}
-
-.diagram-list-row:has(.diagram-list-move) > .diagram-list-duplicate.mantine-ActionIcon-root {
-  right: 36px;
-}
-
-.diagram-list-row:has(.diagram-list-duplicate, .diagram-list-move)
-  > .diagram-list-item
-  > p:first-of-type {
-  padding-right: 24px;
-}
-
-.diagram-list-row:has(.diagram-list-duplicate):has(.diagram-list-move)
-  > .diagram-list-item
-  > p:first-of-type {
-  padding-right: 54px;
+  right: 4px;
 }
 
 /* 狭い画面では、左右に並べられない。 */
 @media (max-width: 760px) {
-  .diagram-list-side.mantine-ActionIcon-root {
+  .diagram-list-side {
     display: none;
   }
 }
 
 /* 名前の入力欄に重ねない。 */
-.diagram-list-row:has(input)
-  > :is(
-    .diagram-list-delete,
-    .diagram-list-duplicate,
-    .diagram-list-move,
-    .diagram-list-pin,
-    .diagram-list-side
-  ) {
+.diagram-list-row:has(input) > .diagram-list-actions {
   display: none;
 }
 
-/* カーソルを合わせられる機器では、合わせたときか、キーボードで選んだときだけ出す。留めた印は、いつも出す。 */
+/* カーソルを合わせられる機器では、合わせたときか、キーボードで選んだときだけ出す。留めた印と、右に開いている印は、いつも出す。 */
 @media (hover: hover) {
-  .diagram-list-row:not(:hover, :has(:focus-visible))
-    > :is(
-      .diagram-list-delete,
-      .diagram-list-duplicate,
-      .diagram-list-move:not([aria-expanded="true"]),
-      .diagram-list-pin[aria-pressed="false"],
-      .diagram-list-side[aria-pressed="false"]
-    ) {
+  .diagram-list-row:not(:hover, :has(:focus-visible, [aria-expanded="true"]))
+    > .diagram-list-actions
+    > :not([aria-pressed="true"]) {
     opacity: 0;
   }
 }
 
-.diagram-list-item:hover {
-  background: var(--app-panel-bg);
-  border-color: var(--app-text-muted);
+.diagram-list-row:is(:hover, :has([aria-expanded="true"])) > .diagram-list-item {
+  background: color-mix(in srgb, var(--app-text) 5%, transparent);
 }
 
-.diagram-list-item-selected.mantine-UnstyledButton-root,
-div.diagram-list-item-selected {
-  background: var(--app-selected-bg);
-  border-color: var(--app-accent);
-  border-left-width: 4px;
+.diagram-list-row > .diagram-list-item-selected.diagram-list-item {
+  background: var(--app-selected-row-bg);
+}
+
+/* 選んだ行の濃い地の色でも、日時と拡張子を読めるようにする。 */
+.diagram-list-item-selected :is(time, .diagram-list-extension, .diagram-list-file) {
+  color: var(--app-text);
 }
 
 .found-passages {
@@ -952,14 +900,7 @@ div.diagram-list-item-selected {
 }
 
 .folder-content {
-  border-left: 1px solid var(--app-border);
-  margin-left: 10px;
-  padding: 4px 0 4px 6px;
-}
-
-/* 狭くなった行で、日時や印と重なっても読めるようにする。 */
-.folder-content .diagram-list-side.mantine-ActionIcon-root {
-  background: var(--app-panel-bg);
+  padding: 2px 0 4px 20px;
 }
 
 .folder-empty {
@@ -3705,20 +3646,18 @@ div.diagram-list-item-selected {
   }
 
   /* 題名に重ならないよう、大きくしたボタンの分だけ間をあける。 */
-  .diagram-list-item {
+  .diagram-list-item.mantine-UnstyledButton-root {
     gap: 12px;
   }
 
-  .diagram-list-delete.mantine-ActionIcon-root,
-  .diagram-list-pin.mantine-ActionIcon-root {
-    bottom: 2px;
-    min-height: 40px;
-    min-width: 40px;
-    right: 2px;
+  .diagram-list-actions {
+    bottom: 0;
+    right: 0;
   }
 
-  .diagram-list-pin.mantine-ActionIcon-root {
-    right: 46px;
+  .diagram-list-actions > .mantine-ActionIcon-root {
+    min-height: 40px;
+    min-width: 40px;
   }
 }
 

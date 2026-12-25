@@ -5,7 +5,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page } from "playwright";
 import { openNewFile, readOpenFile } from "./file-sync-e2e-open.ts";
-import { until } from "./file-sync-e2e-until.ts";
+import { chooseFileAction, until } from "./file-sync-e2e-until.ts";
 
 export async function checkFolders(
   page: Page,
@@ -64,10 +64,7 @@ export async function checkFolders(
   await row("計画.md").hover();
   await shoot(page, "duplicate");
 
-  await row("計画.md").hover();
-  await row("計画.md")
-    .getByRole("button", { name: /を削除$/u })
-    .click();
+  await chooseFileAction(row("計画.md"), "削除");
   await until("フォルダの中のファイルを消せる", () => !existsSync(at("仕事/計画.md")));
   await page
     .locator(".file-sync-notice", { hasText: "を削除しました" })
@@ -75,11 +72,7 @@ export async function checkFolders(
     .click();
   await until("元に戻すと、元のフォルダに戻る", () => existsSync(at("仕事/計画.md")));
 
-  await row("計画.md").hover();
-  await row("計画.md")
-    .getByRole("button", { name: /をフォルダへ移動$/u })
-    .click();
-  await page.getByRole("menuitem", { name: "フォルダの外へ出す" }).click();
+  await chooseFileAction(row("計画.md"), "フォルダの外へ出す");
   await until("メニューでも外へ出せる", () => existsSync(at("計画.md")));
   for (const name of ["仕事", "保管"]) {
     // 1つずつ消えるのを待つ。
@@ -96,10 +89,7 @@ export async function checkFolders(
 async function checkCopyInFolder(page: Page, folder: string, row: (name: string) => Locator) {
   const source = "flowchart LR\n  %% 覚え書き\n  a[受付] --> b[発送]\n  style a fill:#fde68a\n";
   await writeFile(path.join(folder, "色の図.mmd"), source);
-  await row("色の図.mmd").hover();
-  await row("色の図.mmd")
-    .getByRole("button", { name: /を複製$/u })
-    .click();
+  await chooseFileAction(row("色の図.mmd"), "複製");
   const copy = path.join(folder, "色の図のコピー.mmd");
   await until("同じフォルダに複製ができる", () => existsSync(copy));
   const text = await readFile(copy, "utf8");
@@ -109,11 +99,7 @@ async function checkCopyInFolder(page: Page, folder: string, row: (name: string)
   for (const name of ["色の図のコピー.mmd", "色の図.mmd"]) {
     // 1つずつ消えるのを待つ。
     // oxlint-disable-next-line no-await-in-loop
-    await row(name).hover();
-    // oxlint-disable-next-line no-await-in-loop
-    await row(name)
-      .getByRole("button", { name: /を削除$/u })
-      .click();
+    await chooseFileAction(row(name), "削除");
     // oxlint-disable-next-line no-await-in-loop
     await until("複製も消せる", () => !existsSync(path.join(folder, name)));
   }
