@@ -13,6 +13,7 @@ import type { Subfolder } from "#shared/folders.ts";
 import { FileTextSchema, type FileText, type SyncedFileName } from "#shared/values.ts";
 import type { SentSource } from "./source-write";
 import type { SyncRecordStorage } from "./sync-record-storage";
+import type { TableTitleStore } from "./table-title";
 
 /** 同期が止まっている理由。どちらの版を使うかは、ユーザーが選ぶ。 */
 export type FileSyncProblem =
@@ -36,6 +37,7 @@ export type FileSyncHost = {
   readonly onProblem: (id: string, problem?: FileSyncProblem) => void;
   readonly records: SyncRecordStorage;
   readonly sendWrite: (request: FileWriteRequest) => void;
+  readonly tableTitles: TableTitleStore;
 };
 
 /** 新しいファイルを作る所と、もとにするテキスト。 */

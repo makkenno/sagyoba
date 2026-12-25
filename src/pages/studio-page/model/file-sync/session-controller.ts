@@ -52,9 +52,10 @@ export function createSessionController(
     return latestInput;
   };
   const changesNotice = createAppliedChangesNotice(setApplied);
+  const answerStore = createAnswerStore(sendAnswers);
 
   return {
-    answerStore: createAnswerStore(sendAnswers),
+    answerStore,
     changesNotice,
     commentLogStore: createCommentLogStore(setCommentLogs),
     runArrivals: createRunArrivals(),
@@ -77,6 +78,7 @@ export function createSessionController(
       },
       records: createSyncRecordStorage(window.localStorage),
       sendWrite: sendFileWrite,
+      tableTitles: answerStore,
     }),
     setInput: (input: UseFileSyncInput) => {
       latestInput = input;
