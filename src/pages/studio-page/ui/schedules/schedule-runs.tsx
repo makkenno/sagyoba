@@ -62,6 +62,7 @@ function RunResult({
               leftSection={<FileText size={12} />}
               disabled={!files.some((file) => file.name === name)}
               size="compact-xs"
+              variant="light"
               onClick={() => {
                 onOpenFile(name);
               }}

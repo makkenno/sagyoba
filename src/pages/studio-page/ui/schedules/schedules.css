@@ -1,3 +1,20 @@
+/*
+ * 濃く塗るのは「予定を作成」だけにして、ほかの緑は薄い地で出す。
+ * Mantine の薄い緑は、ライトでは明るすぎ、ダークでは暗すぎて見分けにくいので、メインの色に寄せる。
+ */
+.schedule-tabs,
+.schedule-form {
+  --mantine-color-teal-light: rgb(8 127 91 / 14%);
+  --mantine-color-teal-light-hover: rgb(8 127 91 / 22%);
+  --mantine-color-teal-light-color: #076548;
+}
+
+[data-mantine-color-scheme="dark"] :is(.schedule-tabs, .schedule-form) {
+  --mantine-color-teal-light: rgb(18 184 134 / 20%);
+  --mantine-color-teal-light-hover: rgb(18 184 134 / 30%);
+  --mantine-color-teal-light-color: var(--mantine-color-teal-3);
+}
+
 /* 未読の数を、見出しの文字のすぐ横に出す。 */
 .schedule-tabs .mantine-Tabs-tab {
   justify-content: center;
@@ -148,8 +165,8 @@
 }
 
 .schedule-week > [data-on="true"] {
-  background: var(--mantine-primary-color-filled);
-  color: var(--mantine-primary-color-contrast);
+  background: var(--mantine-color-teal-light);
+  color: var(--mantine-color-teal-light-color);
   font-weight: 700;
 }
 
@@ -209,7 +226,7 @@
   font-size: 13px;
 }
 
-/* 完了だけをメインの色で塗る。ほかは、薄い地に読める濃さの文字で出す。 */
+/* 薄い地に、読める濃さの文字で出す。 */
 .schedule-outcome {
   --outcome-bg: var(--mantine-color-gray-2);
   --outcome-text: var(--mantine-color-gray-8);
@@ -252,6 +269,6 @@
 }
 
 .schedule-outcome[data-outcome="finished"] {
-  background: var(--mantine-primary-color-filled);
-  color: var(--mantine-primary-color-contrast);
+  background: var(--mantine-color-teal-light);
+  color: var(--mantine-color-teal-light-color);
 }
