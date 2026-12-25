@@ -96,7 +96,7 @@ export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
     id: "table",
     sample: tableSample,
     template: tableTemplate,
-    title: t("テーブル（TSV）"),
+    title: t("テーブル"),
   },
   {
     defaultTitle: t("PR の差分"),
