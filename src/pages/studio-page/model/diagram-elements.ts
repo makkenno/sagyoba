@@ -37,11 +37,11 @@ export function toDiagramElements(diagram: StudioFile): DiagramElements {
     return {
       boxes: diagram.nodes.map(({ id, label }) => ({ id, label, name: id })),
       groups: (diagram.groups ?? []).map(({ id, label }) => ({ id, label, name: id })),
-      links: diagram.edges.map(({ fromNodeId, id, label, toNodeId }) => ({
-        from: fromNodeId,
+      links: diagram.edges.map(({ from, id, label, to }) => ({
+        from: from.id,
         id,
         label,
-        to: toNodeId,
+        to: to.id,
       })),
     };
   }

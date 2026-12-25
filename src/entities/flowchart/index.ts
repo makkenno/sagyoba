@@ -147,7 +147,6 @@ export {
   isKnownEdgeEndpoint,
   isNodeEdgeEndpoint,
   isSameEdgeEndpoint,
-  resolveEdgeEndpoint,
   type FlowchartEdgeEndpointSide,
 } from "./model/flowchart-edge-endpoint";
 export {

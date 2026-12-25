@@ -154,12 +154,7 @@ function isEdgeBend(value: unknown): boolean {
 }
 
 function hasEdgeEndpoints(value: Record<string, unknown>): boolean {
-  return (
-    (value.from === undefined || isFlowchartEdgeEndpoint(value.from)) &&
-    typeof value.fromNodeId === "string" &&
-    (value.to === undefined || isFlowchartEdgeEndpoint(value.to)) &&
-    typeof value.toNodeId === "string"
-  );
+  return isFlowchartEdgeEndpoint(value.from) && isFlowchartEdgeEndpoint(value.to);
 }
 
 function isFlowchartEdgeEndpoint(
@@ -179,14 +174,17 @@ function hasValidDiagramReferences(input: {
 }): boolean {
   const nodeIds = input.nodes.map((node) => node.id);
   const groupIds = input.groups.map((group) => group.id);
-  const knownElementIds = new Set([...nodeIds, ...groupIds]);
 
   return (
     hasUniqueValues([...nodeIds, ...groupIds]) &&
     hasUniqueValues(input.edges.map((edge) => edge.id)) &&
     hasValidGroupParents(input.groups) &&
     input.nodes.every((node) => node.groupId === undefined || groupIds.includes(node.groupId)) &&
-    input.edges.every((edge) => hasKnownEdgeEndpoints(edge, knownElementIds, nodeIds, groupIds))
+    input.edges.every((edge) =>
+      [edge.from, edge.to].every(({ id, type }) =>
+        (type === "node" ? nodeIds : groupIds).includes(id),
+      ),
+    )
   );
 }
 
@@ -221,37 +219,6 @@ function hasGroupParentCycle(
   );
 }
 
-function hasKnownEdgeEndpoints(
-  edge: FlowchartDiagram["edges"][number],
-  knownElementIds: ReadonlySet<string>,
-  nodeIds: readonly string[],
-  groupIds: readonly string[],
-): boolean {
-  return (
-    hasKnownEndpoint(edge.from, knownElementIds, nodeIds, groupIds) &&
-    knownElementIds.has(edge.fromNodeId) &&
-    hasKnownEndpoint(edge.to, knownElementIds, nodeIds, groupIds) &&
-    knownElementIds.has(edge.toNodeId)
-  );
-}
-
-function hasKnownEndpoint(
-  endpoint: FlowchartDiagram["edges"][number]["from"],
-  knownElementIds: ReadonlySet<string>,
-  nodeIds: readonly string[],
-  groupIds: readonly string[],
-): boolean {
-  if (endpoint === undefined) {
-    return true;
-  }
-
-  if (!knownElementIds.has(endpoint.id)) {
-    return false;
-  }
-
-  return endpoint.type === "node" ? nodeIds.includes(endpoint.id) : groupIds.includes(endpoint.id);
-}
-
 function hasUniqueValues(values: readonly string[]): boolean {
   return new Set(values).size === values.length;
 }
@@ -264,7 +231,7 @@ function isFlowchartPosition(value: unknown): boolean {
   return typeof value.x === "number" && typeof value.y === "number";
 }
 
-function isObjectRecord(value: unknown): value is Record<string, unknown> {
+export function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 

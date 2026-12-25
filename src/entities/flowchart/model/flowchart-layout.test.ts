@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { layoutFlowchart } from "./flowchart-layout";
 import { toFlowEdgeLabelSize, toFlowNodeSize } from "./flowchart-node-geometry";
-import type { FlowchartDiagram, FlowchartDirection } from "./types";
+import type { FlowchartDiagram, FlowchartEdge, FlowchartDirection } from "./types";
 
 describe("flowchart auto layout", () => {
   it.each([
@@ -33,8 +33,8 @@ describe("flowchart auto layout", () => {
       })),
       edges: [
         ...input.edges,
-        { ...input.edges[0], id: "back", fromNodeId: "C", toNodeId: "A" },
-        { ...input.edges[0], id: "self", fromNodeId: "B", toNodeId: "B" },
+        toNodeEdge(input.edges[0], "back", ["C", "A"]),
+        toNodeEdge(input.edges[0], "self", ["B", "B"]),
       ],
     };
     expect.hasAssertions();
@@ -73,7 +73,7 @@ describe("flowchart auto layout", () => {
         ...node,
         groupId: singleGroupAssignments[node.id],
       })),
-      edges: [{ ...input.edges[0], from: { id: "group", type: "group" }, fromNodeId: "group" }],
+      edges: [{ ...input.edges[0], from: { id: "group", type: "group" } }],
     };
     const result = layoutFlowchart(diagram);
     expect(getNode(result, "B").position.x).toBeGreaterThan(getNode(result, "A").position.x + 140);
@@ -141,10 +141,10 @@ function makeGraph(
       shape: "process",
       position: { x: 0, y: 0 },
     })),
-    edges: links.map(([fromNodeId, toNodeId], order) => ({
+    edges: links.map(([from, to], order) => ({
       id: `link_${String(order)}`,
-      fromNodeId,
-      toNodeId,
+      from: { id: from, type: "node" },
+      to: { id: to, type: "node" },
       order,
       type: "normal-arrow",
       label: "",
@@ -185,10 +185,10 @@ function makeDiagram(direction: FlowchartDirection): FlowchartDiagram {
     edges: [
       ["A", "B"],
       ["B", "C"],
-    ].map(([fromNodeId, toNodeId], order) => ({
+    ].map(([from, to], order) => ({
       id: `edge_${order}`,
-      fromNodeId,
-      toNodeId,
+      from: { id: from, type: "node" },
+      to: { id: to, type: "node" },
       order,
       type: "normal-arrow",
       label: "",
@@ -256,3 +256,11 @@ describe("toFlowEdgeLabelSize", () => {
     expect(toFlowEdgeLabelSize([])).toEqual({ height: 0, width: 0 });
   });
 });
+
+function toNodeEdge(
+  edge: FlowchartEdge,
+  id: string,
+  [from, to]: readonly [string, string],
+): FlowchartEdge {
+  return { ...edge, from: { id: from, type: "node" }, id, to: { id: to, type: "node" } };
+}

@@ -36,8 +36,6 @@ export function EdgeInspector({
   onRemoveEdge,
 }: EdgeInspectorProps) {
   const endpointOptions = toEndpointOptions(diagram);
-  const fromEndpoint = resolveInspectorEndpoint(edge, "from");
-  const targetEndpoint = resolveInspectorEndpoint(edge, "to");
 
   return (
     <Stack className="inspector-section" gap="sm">
@@ -57,7 +55,7 @@ export function EdgeInspector({
         allowDeselect={false}
         data={endpointOptions}
         label={t("接続元")}
-        value={toEndpointOptionValue(fromEndpoint)}
+        value={toEndpointOptionValue(edge.from)}
         onChange={(value) => {
           const endpoint = toEndpointFromOptionValue(value);
 
@@ -70,7 +68,7 @@ export function EdgeInspector({
         allowDeselect={false}
         data={endpointOptions}
         label={t("接続先")}
-        value={toEndpointOptionValue(targetEndpoint)}
+        value={toEndpointOptionValue(edge.to)}
         onChange={(value) => {
           const endpoint = toEndpointFromOptionValue(value);
 
@@ -180,17 +178,6 @@ function toEndpointOptions(diagram: FlowchartDiagram) {
         value: toEndpointOptionValue({ id: group.id, type: "group" }),
       })),
   ];
-}
-
-function resolveInspectorEndpoint(
-  edge: FlowchartDiagram["edges"][number],
-  side: FlowchartEdgeEndpointSide,
-): FlowchartEdgeEndpoint {
-  if (side === "from") {
-    return edge.from ?? { id: edge.fromNodeId, type: "node" };
-  }
-
-  return edge.to ?? { id: edge.toNodeId, type: "node" };
 }
 
 function toEndpointOptionValue(endpoint: FlowchartEdgeEndpoint): string {

@@ -253,12 +253,10 @@ function toBrowserTestDiagramWithGroupEdge(): FlowchartDiagram {
     edges: [
       {
         from: { id: "group_alpha", type: "group" },
-        fromNodeId: "group_alpha",
         id: "edge_group_alpha_to_beta",
         label: "Group edge",
         order: 1,
         to: { id: "group_beta", type: "group" },
-        toNodeId: "group_beta",
         type: "normal-arrow",
       },
     ],

@@ -51,16 +51,16 @@ describe("flowchart diagram updates", () => {
   it("updates an edge by id", () => {
     const diagram = updateEdge(sampleFlowchart, {
       edgeId: "edge_3",
-      fromNodeId: "node_1",
+      from: { id: "node_1", type: "node" },
       label: "Maybe",
-      toNodeId: "node_3",
+      to: { id: "node_3", type: "node" },
       type: "normal-arrow",
     });
 
     expect(diagram.edges[2]).toMatchObject({
-      fromNodeId: "node_1",
+      from: { id: "node_1", type: "node" },
       label: "Maybe",
-      toNodeId: "node_3",
+      to: { id: "node_3", type: "node" },
       type: "normal-arrow",
     });
   });
@@ -151,9 +151,7 @@ describe("flowchart diagram group edge creation", () => {
 
     expect(diagram.edges.at(-1)).toMatchObject({
       from: { id: "screening", type: "group" },
-      fromNodeId: "screening",
       to: { id: "node_4", type: "node" },
-      toNodeId: "node_4",
     });
   });
 
@@ -174,9 +172,7 @@ describe("flowchart diagram group edge creation", () => {
 
     expect(diagram.edges.at(-1)).toMatchObject({
       from: { id: "screening", type: "group" },
-      fromNodeId: "screening",
       to: { id: "interview", type: "group" },
-      toNodeId: "interview",
     });
   });
 });
