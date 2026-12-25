@@ -2,7 +2,11 @@ import { MantineProvider } from "@mantine/core";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
-import { createIndexedDbFileRepository, type TextDiagram } from "../../../../entities/flowchart";
+import {
+  createIndexedDbFileRepository,
+  type ClassDiagramNote,
+  type TextDiagram,
+} from "../../../../entities/flowchart";
 import { StudioPage } from "../studio-page";
 import "@mantine/core/styles.css";
 import "../studio-page.css";
@@ -108,6 +112,29 @@ async function dragBy(container: HTMLElement, classId: string, dx: number, dy: n
   window.dispatchEvent(new MouseEvent("mouseup", init(8, 0)));
 }
 
+/** 右の点から、相手の箱の真ん中までドラッグする。 */
+async function connect(container: HTMLElement, fromId: string, toId: string) {
+  const handle = nodeOf(container, fromId).querySelector<HTMLElement>(".react-flow__handle-right")!;
+  const from = handle.getBoundingClientRect();
+  const to = nodeOf(container, toId).getBoundingClientRect();
+  const init = (step: number): MouseEventInit => ({
+    bubbles: true,
+    button: 0,
+    buttons: 1,
+    cancelable: true,
+    clientX: from.x + 4 + ((to.x + to.width / 2 - from.x - 4) * step) / 8,
+    clientY: from.y + 4 + ((to.y + to.height / 2 - from.y - 4) * step) / 8,
+    view: window,
+  });
+  handle.dispatchEvent(new MouseEvent("mousedown", init(0)));
+  for (let step = 1; step <= 8; step += 1) {
+    document.dispatchEvent(new MouseEvent("mousemove", init(step)));
+    // oxlint-disable-next-line no-await-in-loop
+    await nextFrame();
+  }
+  document.dispatchEvent(new MouseEvent("mouseup", init(8)));
+}
+
 function positionOf(diagram: TextDiagram, classId: string) {
   return diagram.classModel?.classes.find((item) => item.id === classId)?.position;
 }
@@ -151,25 +178,7 @@ it("deletes selected classes and their relations with the delete key", async () 
 
 it("connects two classes by dragging from a handle onto the other class", async () => {
   const container = await renderImported();
-  const handle = nodeOf(container, "Dog").querySelector<HTMLElement>(".react-flow__handle-right")!;
-  const from = handle.getBoundingClientRect();
-  const to = nodeOf(container, "Owner").getBoundingClientRect();
-  const init = (step: number): MouseEventInit => ({
-    bubbles: true,
-    button: 0,
-    buttons: 1,
-    cancelable: true,
-    clientX: from.x + 4 + ((to.x + to.width / 2 - from.x - 4) * step) / 8,
-    clientY: from.y + 4 + ((to.y + to.height / 2 - from.y - 4) * step) / 8,
-    view: window,
-  });
-  handle.dispatchEvent(new MouseEvent("mousedown", init(0)));
-  for (let step = 1; step <= 8; step += 1) {
-    document.dispatchEvent(new MouseEvent("mousemove", init(step)));
-    // oxlint-disable-next-line no-await-in-loop
-    await nextFrame();
-  }
-  document.dispatchEvent(new MouseEvent("mouseup", init(8)));
+  await connect(container, "Dog", "Owner");
   await expect
     .poll(async () => (await readSaved()).classModel?.relations.at(-1))
     .toMatchObject({ fromClassId: "Dog", toClassId: "Owner", type: "association" });
@@ -185,4 +194,66 @@ it("edits the selected class name and members on the canvas", async () => {
   await expect
     .poll(async () => (await readSaved()).classModel?.classes.find((item) => item.id === "Dog"))
     .toMatchObject({ attributes: [expect.objectContaining({ name: "field1" })], name: "Puppy" });
+});
+
+function readNotes(): Promise<readonly ClassDiagramNote[]> {
+  return readSaved().then((diagram) => diagram.classModel?.notes ?? []);
+}
+
+it("adds a note to the selected class, edits its text and undoes it", async () => {
+  const container = await renderImported();
+  await userEvent.click(nodeOf(container, "Dog").querySelector(".class-diagram-name")!);
+  await page.getByRole("button", { name: "付箋を追加", exact: true }).click();
+  const input = page.getByRole("textbox", { name: "付箋の文" });
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("鳴く{Enter}走る{Control>}{Enter}{/Control}");
+  await expect.poll(readNotes).toMatchObject([{ classId: "Dog", text: "鳴く\n走る" }]);
+  await expect
+    .poll(() => container.querySelector('.react-flow__edge[data-id="note_1:line"] path'))
+    .not.toBeNull();
+  await page.getByRole("button", { name: "元に戻す", exact: true }).click();
+  await expect.poll(readNotes).toMatchObject([{ text: "付箋" }]);
+  await page.getByRole("button", { name: "元に戻す", exact: true }).click();
+  await expect.poll(readNotes).toEqual([]);
+});
+
+it("keeps the note when its class is deleted, moves it, and deletes it with the delete key", async () => {
+  const container = await renderImported();
+  await userEvent.click(nodeOf(container, "Dog").querySelector(".class-diagram-name")!);
+  await page.getByRole("button", { name: "付箋を追加", exact: true }).click();
+  await expect.element(page.getByRole("textbox", { name: "付箋の文" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(nodeOf(container, "Dog").querySelector(".class-diagram-name")!);
+  await userEvent.keyboard("{Delete}");
+  await expect.poll(() => readClassIds(container)).toEqual(["Animal", "Owner"]);
+  const [note] = await readNotes();
+  expect(note.classId).toBeUndefined();
+  await dragBy(container, note.id, 60, 80);
+  await expect.poll(async () => (await readNotes())[0].position).not.toEqual(note.position);
+  await userEvent.click(nodeOf(container, note.id));
+  await userEvent.keyboard("{Delete}");
+  await expect.poll(readNotes).toEqual([]);
+});
+
+it("attaches a note by choosing the class", async () => {
+  const container = await renderImported();
+  await page.getByRole("button", { name: "付箋を追加", exact: true }).click();
+  await expect.element(page.getByRole("textbox", { name: "付箋の文" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => container.querySelector(".class-note-text")?.textContent).toBe("付箋");
+  await page.getByRole("button", { name: "選んだものを編集する" }).click();
+  await page.getByRole("combobox", { name: "付け先のクラス" }).click();
+  await page.getByRole("option", { name: "Owner" }).click();
+  await expect.poll(readNotes).toMatchObject([{ classId: "Owner" }]);
+});
+
+it("attaches a note by dragging from the note onto a class", async () => {
+  const container = await renderImported();
+  await userEvent.click(nodeOf(container, "Dog").querySelector(".class-diagram-name")!);
+  await page.getByRole("button", { name: "付箋を追加", exact: true }).click();
+  await expect.element(page.getByRole("textbox", { name: "付箋の文" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await connect(container, "note_1", "Owner");
+  await expect.poll(readNotes).toMatchObject([{ classId: "Owner" }]);
+  expect((await readSaved()).classModel?.relations).toHaveLength(2);
 });

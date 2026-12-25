@@ -1,3 +1,4 @@
+import { sortNotes, toClassNoteLine } from "./class-diagram-notes";
 import { escapeHtmlTags, escapeMermaidText, escapeQuotedText } from "./mermaid-text";
 import type {
   ClassDiagramClass,
@@ -40,6 +41,7 @@ export function generateClassDiagramMermaid(diagram: TextDiagram): string {
     "classDiagram",
     ...model.classes.toSorted(byOrder).flatMap((classItem) => toClassLines(classItem, textIds)),
     ...model.relations.toSorted(byOrder).map((relation) => toClassRelationLine(relation, textIds)),
+    ...sortNotes(model.notes ?? []).map((note) => toClassNoteLine(note, textIds)),
   ].join("\n");
 }
 

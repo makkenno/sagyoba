@@ -2,7 +2,7 @@ import { t } from "../../../../shared/lib/i18n";
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { HistoryButtons } from "../common/history-buttons";
 import { SelectedCount } from "../common/selected-count";
-import { GitBranch, LayoutGrid, Plus } from "lucide-react";
+import { GitBranch, LayoutGrid, Plus, StickyNote } from "lucide-react";
 import { DiagramImageButtons, type LayerImageTarget } from "../common/diagram-image-buttons";
 import { toReactFlowImageSource } from "../common/diagram-image-export";
 
@@ -11,6 +11,7 @@ type ClassCanvasToolbarProps = {
   /** layerRef はキャンバスの section。中の React Flow の層を写す。 */
   readonly image: LayerImageTarget;
   readonly onAddClass: () => void;
+  readonly onAddNote: () => void;
   readonly onAddRelation: () => void;
   readonly selectedCount: number;
 };
@@ -36,6 +37,16 @@ export function ClassCanvasToolbar(props: ClassCanvasToolbarProps) {
         title={props.image.title}
         onBeforeCapture={props.image.onBeforeCapture}
       />
+      <Tooltip label={t("付箋を追加（クラスを選んでいれば、そのクラスに付けます）")}>
+        <ActionIcon
+          aria-label={t("付箋を追加")}
+          size="xl"
+          variant="default"
+          onClick={props.onAddNote}
+        >
+          <StickyNote size={20} />
+        </ActionIcon>
+      </Tooltip>
       <Tooltip
         label={t("関係を追加（選んだクラスから。クラスの辺の点からドラッグしてもつなげます）")}
       >

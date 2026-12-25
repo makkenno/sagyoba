@@ -1,4 +1,7 @@
 import { arrangeCompact } from "./compact-layout";
+import { sortNotes, toClassNoteLinkId, toClassNoteSize } from "./class-diagram-notes";
+import { toTextWidth } from "./class-diagram-text-width";
+import { applyPosition } from "./diagram-file-format";
 import { readLayoutComments, writeLayoutComments } from "./layout-comments";
 import type {
   ClassDiagramClass,
@@ -66,15 +69,9 @@ export function toClassNodeSize(classItem: ClassDiagramClass): {
  */
 export function layoutClassDiagram(diagram: TextDiagram): TextDiagram {
   const model = diagram.classModel;
-  if (model === undefined || model.classes.length === 0) return diagram;
-  const positions = arrangeClasses(model);
-  return {
-    ...diagram,
-    classModel: {
-      ...model,
-      classes: model.classes.map((classItem) => withPosition(classItem, positions)),
-    },
-  };
+  if (model === undefined || model.classes.length + (model.notes ?? []).length === 0)
+    return diagram;
+  return { ...diagram, classModel: withPositions(model, arrangeClasses(model)) };
 }
 
 /**
@@ -92,24 +89,23 @@ export function applyClassPositions(
 ): TextDiagram {
   const model = diagram.classModel;
   if (model === undefined || positions.size === 0) return diagram;
-  return {
-    ...diagram,
-    classModel: {
-      ...model,
-      classes: model.classes.map((classItem) => withPosition(classItem, positions)),
-    },
-  };
+  return { ...diagram, classModel: withPositions(model, positions) };
+}
+
+function toBox(id: string, { height, width }: ReturnType<typeof toClassNodeSize>) {
+  return { height, id, width };
 }
 
 function arrangeClasses(model: ClassDiagramModel): ReadonlyMap<string, TextDiagramPosition> {
   const classes = model.classes.toSorted((left, right) => left.order - right.order);
-  const boxes = classes.map((classItem) => {
-    const size = toClassNodeSize(classItem);
-    return { height: size.height, id: classItem.id, width: size.width };
-  });
+  const notes = sortNotes(model.notes ?? []);
+  const boxes = [
+    ...classes.map((classItem) => toBox(classItem.id, toClassNodeSize(classItem))),
+    ...notes.map((note) => toBox(note.id, toClassNoteSize(note))),
+  ];
   const known = new Set(boxes.map((box) => box.id));
   // 演算子の左（from）が、継承・実装・集約・合成では親や全体になる。上に置くため、from から to へ向ける。
-  const edges = model.relations
+  const relationEdges = model.relations
     .toSorted((left, right) => left.order - right.order)
     .filter((relation) => known.has(relation.fromClassId) && known.has(relation.toClassId))
     .map((relation) => ({
@@ -127,12 +123,26 @@ function arrangeClasses(model: ClassDiagramModel): ReadonlyMap<string, TextDiagr
       source: relation.fromClassId,
       target: relation.toClassId,
     }));
+  // 付箋は、付け先のクラスの隣に並ぶように、線でつながっているものとして並べる。
+  const noteEdges = notes.flatMap((note) =>
+    note.classId === undefined || !known.has(note.classId)
+      ? []
+      : [
+          {
+            id: toClassNoteLinkId(note.id),
+            labelHeight: 0,
+            labelWidth: 0,
+            source: note.classId,
+            target: note.id,
+          },
+        ],
+  );
   // 継承と実装があれば、親を上に置く決まりを守るため、上から下の向きのまま並べる。
   const reshapable = !model.relations.some(
     (relation) => relation.type === "extension" || relation.type === "implementation",
   );
   const sizes = new Map(boxes.map((box) => [box.id, box] as const));
-  const centers = arrangeCompact(boxes, edges, {
+  const centers = arrangeCompact(boxes, [...relationEdges, ...noteEdges], {
     direction: "TB",
     edgesep: 24,
     nodesep: 64,
@@ -154,31 +164,26 @@ function arrangeClasses(model: ClassDiagramModel): ReadonlyMap<string, TextDiagr
   );
 }
 
-/** 文字の幅をおおまかに見積もる。全角は半角の倍とする。 */
-function toTextWidth(text: string): number {
-  let width = 0;
-  for (const character of text) width += (character.codePointAt(0) ?? 0) > 0xff ? 14 : 7.5;
-  return width;
-}
-
 /** Mermaid のコードの位置の行を、クラスの今の位置で書き直す。ほかの行はそのまま残す。 */
 export function writeClassLayoutComments(code: string, diagram: TextDiagram): string {
   return writeLayoutComments(
     code,
-    (diagram.classModel?.classes ?? [])
-      .toSorted((left, right) => left.order - right.order)
-      .flatMap((classItem) =>
-        classItem.position === undefined
-          ? []
-          : [{ id: classItem.id, position: classItem.position }],
-      ),
+    [
+      ...(diagram.classModel?.classes ?? []).toSorted((left, right) => left.order - right.order),
+      ...sortNotes(diagram.classModel?.notes ?? []),
+    ].flatMap(({ id, position }) => (position === undefined ? [] : [{ id, position }])),
   );
 }
 
-function withPosition(
-  classItem: ClassDiagramClass,
+function withPositions(
+  model: ClassDiagramModel,
   positions: ReadonlyMap<string, TextDiagramPosition>,
-): ClassDiagramClass {
-  const position = positions.get(classItem.id);
-  return position === undefined ? classItem : { ...classItem, position };
+): ClassDiagramModel {
+  return {
+    ...model,
+    classes: model.classes.map((classItem) => applyPosition(classItem, positions)),
+    ...(model.notes === undefined
+      ? {}
+      : { notes: model.notes.map((note) => applyPosition(note, positions)) }),
+  };
 }

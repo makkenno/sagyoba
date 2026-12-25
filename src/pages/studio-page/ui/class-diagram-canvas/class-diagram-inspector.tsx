@@ -1,10 +1,15 @@
 import { t } from "../../../../shared/lib/i18n";
 import { Select, Stack } from "@mantine/core";
-import type { ClassDiagramClass, TextDiagram } from "../../../../entities/flowchart";
+import type {
+  ClassDiagramClass,
+  ClassDiagramModel,
+  TextDiagram,
+} from "../../../../entities/flowchart";
 import type { ClassDiagramSelection } from "../../model/studio-tools/element-selection";
 import type { ClassCanvasEditor } from "./class-canvas-types";
 import { toClassDiagramActions, type ClassDiagramCanvasActions } from "./class-diagram-actions";
 import { ClassMemberInspector } from "./class-member-inspector";
+import { ClassNoteInspector } from "./class-note-inspector";
 import { ClassRelationEditor } from "./class-relation-editor";
 import { CommitTextInput } from "../common/commit-text-input";
 import { ElementHeading } from "../common/element-heading";
@@ -16,42 +21,36 @@ export type ClassDiagramInspectorProps = {
   readonly selection: ClassDiagramSelection | undefined;
 };
 
-/** 選んだクラスか関係の欄。 */
+const noInspector = undefined;
+const emptyModel: ClassDiagramModel = { classes: [], relations: [] };
+
+/** 選んだクラスか関係か付箋の欄。 */
 export function ClassDiagramInspector({
   diagram,
   selection,
   onClearSelection,
   onEdit,
 }: ClassDiagramInspectorProps) {
-  const actions = toClassDiagramActions(onEdit);
-  const model = diagram.classModel ?? { classes: [], relations: [] };
-  const selectedClass =
-    selection?.type === "class"
-      ? model.classes.find((classItem) => classItem.id === selection.id)
-      : undefined;
-  const selectedRelation =
-    selection?.type === "relation"
-      ? model.relations.find((relation) => relation.id === selection.id)
-      : undefined;
+  if (selection === undefined) return noInspector;
+  const model = diagram.classModel ?? emptyModel;
+  const common = { actions: toClassDiagramActions(onEdit), onClearSelection };
+  const { id } = selection;
 
-  if (selectedClass !== undefined) {
-    return (
-      <SelectedClassInspector
-        actions={actions}
-        classItem={selectedClass}
-        onClearSelection={onClearSelection}
-      />
-    );
+  if (selection.type === "note") {
+    return <ClassNoteInspector {...common} model={model} noteId={id} />;
   }
-
+  if (selection.type === "class") {
+    const classItem = model.classes.find((item) => item.id === id);
+    return classItem && <SelectedClassInspector {...common} classItem={classItem} />;
+  }
+  const relation = model.relations.find((item) => item.id === id);
   return (
-    selectedRelation !== undefined && (
+    relation && (
       <SelectedRelationInspector
-        actions={actions}
+        {...common}
         classes={model.classes}
         diagramId={diagram.id}
-        relation={selectedRelation}
-        onClearSelection={onClearSelection}
+        relation={relation}
       />
     )
   );

@@ -4,7 +4,7 @@ import {
   addClassDiagramClass,
   addClassDiagramRelation,
   layoutClassDiagram,
-  moveClassDiagramClasses,
+  moveClassDiagramElements,
   toClassNodeSize,
   type TextDiagram,
   type TextDiagramPosition,
@@ -18,26 +18,29 @@ import {
   waitForFrame,
 } from "../common/canvas-pointer";
 import type {
+  ClassCanvasEdge,
   ClassCanvasNode,
   ClassDiagramCanvasProps,
-  ClassRelationEdge,
 } from "./class-canvas-types";
+import { addNoteNearClass, attachNote, hasNote } from "./class-note-placement";
 import { fitCanvas } from "../common/canvas-fit";
 
-type Instance = ReactFlowInstance<ClassCanvasNode, ClassRelationEdge>;
+type Instance = ReactFlowInstance<ClassCanvasNode, ClassCanvasEdge>;
 
-/** クラス・関係の追加、関係をつなぐ操作、ドラッグした位置の保存、自動整列。 */
+/** クラス・関係・付箋の追加、関係をつなぐ操作、ドラッグした位置の保存、自動整列。 */
 export function useClassCanvasCommands(
   props: ClassDiagramCanvasProps,
   canvasRef: RefObject<HTMLElement | null>,
+  onEditNote: (noteId: string) => void,
 ) {
   const { onEdit } = props;
   const [instance, setInstance] = useState<Instance | undefined>();
-  const [isArranging, setIsArranging] = useState(false);
+  const autoLayout = useAutoLayout(onEdit, instance);
   const toFlowPosition = (point: TextDiagramPosition) => instance?.screenToFlowPosition(point);
-  const selectCreated = (next: TextDiagram | undefined, kind: "class" | "relation") => {
+  const selectCreated = (next: TextDiagram | undefined, kind: CreatedKind) => {
     const created = findCreatedId(props.diagram, next, kind);
     if (created !== undefined) props.onSelect({ id: created, type: kind });
+    return created;
   };
   const addClassAt = (point: TextDiagramPosition | undefined) => {
     void onEdit((current) => addClassAtPoint(current, point)).then((next) => {
@@ -46,6 +49,10 @@ export function useClassCanvasCommands(
   };
   const connectClasses = (fromClassId: string, toClassId: string) => {
     if (fromClassId === toClassId) return;
+    if (hasNote(props.diagram, [fromClassId, toClassId])) {
+      void onEdit((current) => attachNote(current, fromClassId, toClassId));
+      return;
+    }
     void onEdit((current) =>
       addClassDiagramRelation(current, { fromClassId, toClassId, type: "association" }),
     ).then((next) => {
@@ -57,6 +64,15 @@ export function useClassCanvasCommands(
     addClassAtCenter: () => {
       addClassAt(toFlowPosition(toElementCenter(canvasRef.current)));
     },
+    /** クラスを選んでいればその隣に、選んでいなければ画面の真ん中に付箋を足し、すぐ文を書けるようにする。 */
+    addNote: () => {
+      const classId = props.selection?.type === "class" ? props.selection.id : undefined;
+      const center = toFlowPosition(toElementCenter(canvasRef.current)) ?? { x: 0, y: 0 };
+      void onEdit((current) => addNoteNearClass(current, classId, center)).then((next) => {
+        const created = selectCreated(next, "note");
+        if (created !== undefined) onEditNote(created);
+      });
+    },
     addRelation: () => {
       const fromClassId = props.selection?.type === "class" ? props.selection.id : undefined;
       void onEdit((current) =>
@@ -65,20 +81,7 @@ export function useClassCanvasCommands(
         selectCreated(next, "relation");
       });
     },
-    autoLayout: {
-      arrange: () => {
-        setIsArranging(true);
-        void onEdit(layoutClassDiagram)
-          .then(waitForFrame)
-          .then(() => {
-            fitCanvas(instance);
-          })
-          .finally(() => {
-            setIsArranging(false);
-          });
-      },
-      busy: isArranging,
-    },
+    autoLayout,
     handleConnect: (connection: Connection) => {
       connectClasses(connection.source, connection.target);
     },
@@ -90,10 +93,10 @@ export function useClassCanvasCommands(
       const target = flowPoint === undefined ? undefined : findNodeAt(instance, flowPoint);
       if (target !== undefined) connectClasses(state.fromNode.id, target);
     },
-    /** ドラッグを離したら、動かしたクラスの位置を1回の編集として保存する。 */
+    /** ドラッグを離したら、動かしたクラスと付箋の位置を1回の編集として保存する。 */
     handleNodeDragStop: (_: unknown, _node: unknown, nodes: readonly ClassCanvasNode[]) => {
       const positions = new Map(nodes.map((node) => [node.id, roundPosition(node.position)]));
-      void onEdit((current) => moveClassDiagramClasses(current, positions));
+      void onEdit((current) => moveClassDiagramElements(current, positions));
     },
     handlePaneClick: usePaneDoubleClick((point) => {
       if (props.editable !== false) addClassAt(toFlowPosition(point));
@@ -102,15 +105,36 @@ export function useClassCanvasCommands(
   };
 }
 
+function useAutoLayout(onEdit: ClassDiagramCanvasProps["onEdit"], instance: Instance | undefined) {
+  const [isArranging, setIsArranging] = useState(false);
+  return {
+    arrange: () => {
+      setIsArranging(true);
+      void onEdit(layoutClassDiagram)
+        .then(waitForFrame)
+        .then(() => {
+          fitCanvas(instance);
+        })
+        .finally(() => {
+          setIsArranging(false);
+        });
+    },
+    busy: isArranging,
+  };
+}
+
+type CreatedKind = "class" | "note" | "relation";
+
 function findCreatedId(
   before: TextDiagram,
   after: TextDiagram | undefined,
-  kind: "class" | "relation",
+  kind: CreatedKind,
 ): string | undefined {
-  const toIds = (diagram: TextDiagram | undefined) =>
-    kind === "class"
-      ? (diagram?.classModel?.classes ?? []).map((item) => item.id)
-      : (diagram?.classModel?.relations ?? []).map((item) => item.id);
+  const toIds = (diagram: TextDiagram | undefined) => {
+    const model = diagram?.classModel;
+    const items = { class: model?.classes, note: model?.notes, relation: model?.relations }[kind];
+    return (items ?? []).map((item) => item.id);
+  };
   const previous = new Set(toIds(before));
   return toIds(after).find((id) => !previous.has(id));
 }

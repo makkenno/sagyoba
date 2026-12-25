@@ -15,6 +15,17 @@ export type TextDiagram = {
 export type ClassDiagramModel = {
   readonly classes: readonly ClassDiagramClass[];
   readonly relations: readonly ClassDiagramRelation[];
+  /** 付箋。付箋に対応する前に保存した図にはない。 */
+  readonly notes?: readonly ClassDiagramNote[];
+};
+
+export type ClassDiagramNote = {
+  /** 付け先のクラス。どこにも付けないなら undefined。 */
+  readonly classId?: string;
+  readonly id: string;
+  readonly order: number;
+  readonly position?: TextDiagramPosition;
+  readonly text: string;
 };
 
 export type ClassDiagramClass = {

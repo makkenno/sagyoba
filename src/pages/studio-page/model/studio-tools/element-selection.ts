@@ -1,4 +1,7 @@
-export type ClassDiagramSelection = { readonly id: string; readonly type: "class" | "relation" };
+export type ClassDiagramSelection = {
+  readonly id: string;
+  readonly type: "class" | "note" | "relation";
+};
 export type ErDiagramSelection = { readonly id: string; readonly type: "entity" | "relationship" };
 export type StateDiagramSelection = { readonly id: string; readonly type: "state" | "transition" };
 
@@ -8,7 +11,7 @@ export type ElementSelection = ClassDiagramSelection | ErDiagramSelection | Stat
 export function toClassSelection(
   selection: ElementSelection | undefined,
 ): ClassDiagramSelection | undefined {
-  return selection?.type === "class" || selection?.type === "relation"
+  return selection?.type === "class" || selection?.type === "note" || selection?.type === "relation"
     ? { id: selection.id, type: selection.type }
     : undefined;
 }

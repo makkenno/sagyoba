@@ -177,10 +177,7 @@ describe("Mermaid class diagram import of other notations", () => {
     );
   });
 
-  it("rejects notes, namespaces and relations it cannot edit", async () => {
-    await expect(importClass('classDiagram\n  class A\n  note for A "メモ"')).rejects.toThrow(
-      "ノート",
-    );
+  it("rejects namespaces and relations it cannot edit", async () => {
     await expect(
       importClass("classDiagram\n  namespace Shapes {\n    class Square\n  }"),
     ).rejects.toThrow("名前空間");
@@ -189,5 +186,34 @@ describe("Mermaid class diagram import of other notations", () => {
     await expect(importClass("classDiagram\n  class A\n  <<service>> A")).rejects.toThrow(
       "ステレオタイプ",
     );
+  });
+});
+
+describe("Mermaid class diagram notes", () => {
+  it("imports notes with their classes and line breaks, and writes them again", async () => {
+    const diagram = await importClass(
+      [
+        "classDiagram",
+        "  class A",
+        '  note "全体の #quot;説明#quot;"',
+        '  note for A "1行目\\n2行目<br/>3行目"',
+        '  note for A "2枚目"',
+        '  note for Missing "ないクラス"',
+        "  %% layout note:A 300 40",
+      ].join("\n"),
+    );
+    expect(diagram.classModel?.notes).toMatchObject([
+      { id: "note:1", text: '全体の "説明"' },
+      { classId: "A", id: "note:A", position: { x: 300, y: 40 }, text: "1行目\n2行目\n3行目" },
+      { classId: "A", id: "note:A:2", text: "2枚目" },
+      { id: "note:2", text: "ないクラス" },
+    ]);
+    expect(diagram.classModel?.notes?.[3].classId).toBeUndefined();
+    expect(generateDiagramMermaid(diagram).split("\n").slice(-4)).toEqual([
+      '  note "全体の #quot;説明#quot;"',
+      '  note for A "1行目<br/>2行目<br/>3行目"',
+      '  note for A "2枚目"',
+      '  note "ないクラス"',
+    ]);
   });
 });

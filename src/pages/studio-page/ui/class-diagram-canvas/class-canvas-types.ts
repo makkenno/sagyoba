@@ -1,6 +1,7 @@
 import type { Edge, Node } from "@xyflow/react";
 import type {
   ClassDiagramClass,
+  ClassDiagramNote,
   ClassDiagramRelation,
   TextDiagram,
 } from "../../../../entities/flowchart";
@@ -18,7 +19,26 @@ type ClassNodeData = Record<string, unknown> & {
   readonly isEditing: boolean;
 };
 
-export type ClassCanvasNode = Node<ClassNodeData, "class-node">;
+export type ClassBoxNode = Node<ClassNodeData, "class-node">;
+
+/** 付箋の文を書き換える操作。書き換えている付箋は、図に1つだけ。 */
+export type ClassNoteEditing = {
+  readonly noteId: string | undefined;
+  readonly onChange: (noteId?: string) => void;
+};
+
+type ClassNoteData = Record<string, unknown> & {
+  readonly actions: ClassDiagramCanvasActions;
+  readonly editable: boolean;
+  /** その場で文を書き換えている。 */
+  readonly isEditing: boolean;
+  readonly note: ClassDiagramNote;
+  readonly onChangeEditing: ClassNoteEditing["onChange"];
+};
+
+export type ClassNoteNode = Node<ClassNoteData, "class-note">;
+
+export type ClassCanvasNode = ClassBoxNode | ClassNoteNode;
 
 type ClassRelationData = Record<string, unknown> & {
   readonly relation: ClassDiagramRelation;
@@ -28,6 +48,13 @@ type ClassRelationData = Record<string, unknown> & {
 };
 
 export type ClassRelationEdge = Edge<ClassRelationData, "class-relation">;
+
+type ClassNoteLinkData = Record<string, unknown> & { readonly noteId: string };
+
+/** 付箋と付け先のクラスをつなぐ点線。 */
+export type ClassNoteLinkEdge = Edge<ClassNoteLinkData, "class-note-link">;
+
+export type ClassCanvasEdge = ClassNoteLinkEdge | ClassRelationEdge;
 
 /** キャンバスで主に選んでいるもの（インスペクターに出すもの）。 */
 export type ClassCanvasSelection = ClassDiagramSelection | undefined;

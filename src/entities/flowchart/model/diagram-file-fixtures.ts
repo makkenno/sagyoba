@@ -36,6 +36,12 @@ export const trickyDiagrams: readonly StudioFile[] = [
         toClass("class_4", "Box~T~", 4),
         toClass("class_5", "class", 5),
       ],
+      notes: [
+        { classId: "class_1", id: "note_1", order: 1, text: `${trickyText}\n2行目 \\n C:\\new` },
+        { classId: "class_1", id: "note_2", order: 2, position: { x: -40, y: 7 }, text: "2枚目" },
+        { classId: "class_5", id: "note_3", order: 3, text: "" },
+        { id: "note_4", order: 4, text: "<br/> note for A {" },
+      ],
       relations: [
         {
           fromClassId: "class_4",

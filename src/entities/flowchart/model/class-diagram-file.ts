@@ -6,9 +6,17 @@ import {
 } from "./diagram-file-format";
 import { toClassNodeSize, toClassPosition } from "./class-diagram-layout";
 import { toClassLines, toClassRelationLine, toClassTextIds } from "./class-diagram-mermaid";
-import type { TextDiagram } from "./types";
+import {
+  sortNotes,
+  toClassNoteLine,
+  toClassNoteLinkId,
+  toClassNotePosition,
+  toClassNoteSize,
+  toClassNoteTextIds,
+} from "./class-diagram-notes";
+import type { ClassDiagramModel, TextDiagram } from "./types";
 
-const emptyModel = { classes: [], relations: [] };
+const emptyModel: ClassDiagramModel = { classes: [], relations: [] };
 
 export const classDiagramFileFormat: DiagramFileFormat<TextDiagram> = {
   rebuild: ({ boxes, current, imported, links }) => {
@@ -18,6 +26,12 @@ export const classDiagramFileFormat: DiagramFileFormat<TextDiagram> = {
       classModel: {
         classes: model.classes.map((classItem) =>
           reuseElement(classItem, current?.classModel?.classes, boxes, { order: classItem.order }),
+        ),
+        notes: model.notes?.map((note) =>
+          reuseElement(note, current?.classModel?.notes, boxes, {
+            classId: note.classId === undefined ? undefined : toMatchedId(note.classId, boxes),
+            order: note.order,
+          }),
         ),
         relations: model.relations.map((relation) =>
           reuseElement(relation, current?.classModel?.relations, links, {
@@ -30,9 +44,10 @@ export const classDiagramFileFormat: DiagramFileFormat<TextDiagram> = {
     };
   },
   toBoxes: (diagram) => {
-    const { classes } = diagram.classModel ?? emptyModel;
+    const { classes, notes = [] } = diagram.classModel ?? emptyModel;
     const textIds = toClassTextIds(classes);
-    return classes.map((classItem) => ({
+    const noteTextIds = toClassNoteTextIds(notes, textIds);
+    const classBoxes = classes.map((classItem) => ({
       group: textIds.get(classItem.id) ?? classItem.id,
       id: classItem.id,
       label: classItem.name,
@@ -40,11 +55,20 @@ export const classDiagramFileFormat: DiagramFileFormat<TextDiagram> = {
       size: toClassNodeSize(classItem),
       text: toClassLines(classItem, textIds).join("\n"),
     }));
+    const noteBoxes = sortNotes(notes).map((note) => ({
+      group: noteTextIds.get(note.id) ?? note.id,
+      id: note.id,
+      label: note.text,
+      position: toClassNotePosition(note),
+      size: toClassNoteSize(note),
+      text: toClassNoteLine(note, textIds),
+    }));
+    return [...classBoxes, ...noteBoxes];
   },
   toLinks: (diagram) => {
-    const { classes, relations } = diagram.classModel ?? emptyModel;
+    const { classes, notes = [], relations } = diagram.classModel ?? emptyModel;
     const textIds = toClassTextIds(classes);
-    return relations.map((relation) => ({
+    const relationLinks = relations.map((relation) => ({
       group: `${textIds.get(relation.fromClassId)} ${textIds.get(relation.toClassId)}`,
       id: relation.id,
       label: relation.label ?? "",
@@ -52,6 +76,22 @@ export const classDiagramFileFormat: DiagramFileFormat<TextDiagram> = {
       targetId: relation.toClassId,
       text: toClassRelationLine(relation, textIds),
     }));
+    // 付箋と付け先のクラスをつなぐ線。新しい付箋を、付け先の近くに置くためにも使う。
+    const noteLinks = notes.flatMap(({ classId, id }) =>
+      classId === undefined
+        ? []
+        : [
+            {
+              group: `${id} ${classId}`,
+              id: toClassNoteLinkId(id),
+              label: "",
+              sourceId: classId,
+              targetId: id,
+              text: "note",
+            },
+          ],
+    );
+    return [...relationLinks, ...noteLinks];
   },
   withPositions: (diagram, positions) => {
     const model = diagram.classModel ?? emptyModel;
@@ -60,6 +100,7 @@ export const classDiagramFileFormat: DiagramFileFormat<TextDiagram> = {
       classModel: {
         ...model,
         classes: model.classes.map((classItem) => applyPosition(classItem, positions)),
+        notes: model.notes?.map((note) => applyPosition(note, positions)),
       },
     };
   },

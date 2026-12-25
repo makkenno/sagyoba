@@ -1,7 +1,7 @@
 import type { FlowChangeHighlight } from "./flowchart-canvas/flow-change-highlight-context";
 
 const noStyle = undefined;
-const boxAttributes = ["data-class-id", "data-state-id", "data-er-entity-id"];
+const boxAttributes = ["data-class-id", "data-class-note-id", "data-state-id", "data-er-entity-id"];
 const shapeAttributes = [
   "data-er-relationship-id",
   "data-fragment-id",

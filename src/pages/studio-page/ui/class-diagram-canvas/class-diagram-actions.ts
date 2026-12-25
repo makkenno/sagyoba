@@ -4,9 +4,11 @@ import {
   removeClassDiagramMember,
   updateClassDiagramClass,
   updateClassDiagramMember,
+  updateClassDiagramNote,
   updateClassDiagramRelation,
   type ClassDiagramClass,
   type ClassDiagramMember,
+  type ClassDiagramNote,
   type ClassDiagramRelation,
 } from "../../../../entities/flowchart";
 import type { ClassCanvasEditor } from "./class-canvas-types";
@@ -25,6 +27,10 @@ export type ClassDiagramCanvasActions = {
       Pick<ClassDiagramMember, "isAbstract" | "isStatic" | "name" | "type" | "visibility">
     >,
   ) => void;
+  readonly onChangeNote: (
+    noteId: string,
+    input: Partial<Pick<ClassDiagramNote, "classId" | "text">>,
+  ) => void;
   readonly onChangeRelation: (
     relationId: string,
     input: Partial<
@@ -36,6 +42,7 @@ export type ClassDiagramCanvasActions = {
   ) => void;
   readonly onRemoveClass: (classId: string) => void;
   readonly onRemoveMember: (classId: string, memberId: string) => void;
+  readonly onRemoveNote: (noteId: string) => void;
   readonly onRemoveRelation: (relationId: string) => void;
 };
 
@@ -54,6 +61,9 @@ export function toClassDiagramActions(onEdit: ClassCanvasEditor): ClassDiagramCa
     onChangeMember: (classId, memberId, input) => {
       edit((current) => updateClassDiagramMember(current, { classId, memberId, ...input }));
     },
+    onChangeNote: (noteId, input) => {
+      edit((current) => updateClassDiagramNote(current, { noteId, ...input }));
+    },
     onChangeRelation: (relationId, input) => {
       edit((current) => updateClassDiagramRelation(current, { relationId, ...input }));
     },
@@ -64,6 +74,11 @@ export function toClassDiagramActions(onEdit: ClassCanvasEditor): ClassDiagramCa
     },
     onRemoveMember: (classId, memberId) => {
       edit((current) => removeClassDiagramMember(current, { classId, memberId }));
+    },
+    onRemoveNote: (noteId) => {
+      edit((current) =>
+        removeClassDiagramElements(current, { classIds: [], noteIds: [noteId], relationIds: [] }),
+      );
     },
     onRemoveRelation: (relationId) => {
       edit((current) =>
