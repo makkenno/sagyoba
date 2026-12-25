@@ -44,6 +44,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 - Press "Comment", then a box, a line, or some text, to ask for a change.
 - Ask AI to do something at a set time, such as a board every morning, and see when it ran and what it made. It runs only while Sagyoba is running.
 - When the AI suggests what you might write next, press Tab in the empty reply box to put it in.
+- Paste or drop images into a note.
 - Attach images, PDFs, and text files such as txt, json, and csv to a comment or a chat: choose them with the button, paste them, or drop them.
 - Write a comment now and have it sent hours later, or at a time you choose. It also needs Sagyoba to be running, and is sent the next time you start it if the time has passed.
 - Search the names, the text, and the comments of all your files at once.
@@ -116,6 +117,7 @@ npx sagyoba
 - 「コメント」を押してから箱や線、文を選ぶと、直してほしいことを書けます。
 - 毎朝のカンバン作りなどを、決めた時刻に AI へ頼めます。いつ動いて何ができたかも見られます。Sagyoba を開いているあいだだけ動きます。
 - AI が次の一言の候補を出したら、空の返信欄で Tab を押すと入ります。
+- ノートに、画像を貼り付けやドロップで入れられます。
 - コメントや会話に、画像、PDF、txt・json・csv などのテキストファイルを添付できます。ボタンで選ぶほか、貼り付けやドロップでも添付できます。
 - コメントを、何時間か後や、決めた日時に送れます。Sagyoba を閉じているあいだに時刻が過ぎたら、次に開いたときに送ります。
 - すべてのファイルの名前、本文、コメントを、まとめて検索できます。

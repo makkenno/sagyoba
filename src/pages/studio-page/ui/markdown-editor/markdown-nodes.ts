@@ -190,8 +190,9 @@ function paintImage(painter: MarkdownPainter, { from, node, to }: SyntaxNodeRef)
   const url = node.getChild("URL");
   const altEnd = node.getChildren("LinkMark").at(1)?.from;
   if (url === null || altEnd === undefined || painter.isEditing(from, to)) return false;
-  const { state } = painter;
-  const widget = createImage(state.sliceDoc(url.from, url.to), state.sliceDoc(from + 2, altEnd));
+  const { blocks, state } = painter;
+  const source = state.sliceDoc(url.from, url.to);
+  const widget = createImage(blocks, source, state.sliceDoc(from + 2, altEnd));
   painter.add(Decoration.replace({ widget }), from, to);
   return false;
 }

@@ -1,6 +1,6 @@
 /** Markdown のノートの、ファイル同期の確認。 */
 import assert from "node:assert/strict";
-import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { appendFile, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page } from "playwright";
 import { openNewFile } from "./file-sync-e2e-open.ts";
@@ -37,12 +37,37 @@ export async function checkMarkdown(page: Page, directory: string) {
   await checkQuoteComment(page);
   await checkTouch(page, directory);
   await checkRename(page, read);
+  await checkPastedImage(page, directory, read);
 
   await page.getByRole("link", { name: "注文の図" }).click();
   await until("リンクから図を開ける", async () => {
     const name = page.locator(".diagram-list-item-selected");
     return (await name.evaluate((item: HTMLElement) => item.dataset.file)) === "order.mmd";
   });
+}
+
+/** 貼り付けた画像は、フォルダに残り、読み直しても出る。 */
+async function checkPastedImage(page: Page, directory: string, read: () => Promise<string>) {
+  const picture = await page.screenshot();
+  const input = page.getByRole("textbox", { name: "Markdown" });
+  await input.focus();
+  await input.press("ControlOrMeta+End");
+  await input.evaluate((element, content) => {
+    const bytes = Uint8Array.from(atob(content), (character) => character.codePointAt(0) ?? 0);
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File([bytes], "貼った画面.png", { type: "image/png" }));
+    element.dispatchEvent(
+      new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+    );
+  }, picture.toString("base64"));
+  const link = /!\[貼った画面\.png\]\(\.sagyoba\/images\/(?<name>[\w.-]+)\)/u;
+  await until("貼った画像の場所が、ノートに書かれる", async () => link.test(await read()));
+  const name = link.exec(await read())?.groups?.name ?? "";
+  const folder = path.join(directory, ".sagyoba/images");
+  assert.ok((await readdir(folder)).includes(name), "画像がフォルダに残る");
+  assert.ok(picture.equals(await readFile(path.join(folder, name))), "貼った画像のまま残る");
+  await page.reload();
+  await page.locator(".note").getByRole("img", { name: "貼った画面.png" }).waitFor();
 }
 
 /** 変換中の文字は保存せず、確定の Enter では改行しない。 */

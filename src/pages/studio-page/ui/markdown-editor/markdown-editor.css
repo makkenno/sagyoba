@@ -6,6 +6,7 @@
   /* 書いているあいだは、キーボードに隠れる分だけ縮める。 */
   height: calc(100% - var(--keyboard-room, 0px));
   padding: 0;
+  position: relative;
 }
 
 .markdown-body {

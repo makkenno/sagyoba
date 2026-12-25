@@ -200,6 +200,29 @@
   max-width: 100%;
 }
 
+.note-image {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.note-problem {
+  align-items: center;
+  background: var(--app-danger-bg);
+  color: var(--app-danger-text);
+  border-radius: 8px;
+  bottom: 24px;
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+  left: 50%;
+  max-width: calc(100% - 32px);
+  padding: 8px 12px;
+  position: absolute;
+  transform: translateX(-50%);
+  width: max-content;
+  z-index: 2;
+}
+
 .note-rendered {
   cursor: text;
   padding: 0.4em 0;
