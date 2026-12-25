@@ -10,6 +10,7 @@ import {
   toEdgeDisplayLabel,
 } from "../../../../entities/flowchart";
 import type { FlowCanvasEdge } from "./flow-canvas-types";
+import type { FlowEdgeData } from "./flow-edge";
 import { toDiagramParallelEdgeOffsets } from "./flow-edge-routing";
 import { toCanvasNodeIdFromFlowchartEndpoint } from "./flow-group-anchor-id";
 
@@ -21,11 +22,13 @@ const handleIds = {
 
 export function toCanvasEdges({
   diagram,
+  onChangeEdgeBend,
   onChangeEdgeLabel,
   onRemoveEdge,
   selectedElement,
 }: {
   readonly diagram: FlowchartDiagram;
+  readonly onChangeEdgeBend?: FlowEdgeData["onChangeBend"];
   readonly onChangeEdgeLabel: (edgeId: string, label: string) => void;
   readonly onRemoveEdge: (edgeId: string) => void;
   readonly selectedElement: SelectedElement | undefined;
@@ -43,6 +46,7 @@ export function toCanvasEdges({
       toCanvasEdge({
         edge,
         from,
+        onChangeEdgeBend,
         onChangeEdgeLabel,
         onRemoveEdge,
         parallelOffset: parallelOffsets.get(edge.id) ?? 0,
@@ -58,6 +62,7 @@ export function toCanvasEdges({
 function toCanvasEdge({
   edge,
   from,
+  onChangeEdgeBend,
   onChangeEdgeLabel,
   onRemoveEdge,
   parallelOffset,
@@ -66,6 +71,7 @@ function toCanvasEdge({
 }: {
   readonly edge: FlowchartEdge;
   readonly from: FlowchartEdgeEndpoint;
+  readonly onChangeEdgeBend?: FlowEdgeData["onChangeBend"];
   readonly onChangeEdgeLabel: (edgeId: string, label: string) => void;
   readonly onRemoveEdge: (edgeId: string) => void;
   readonly parallelOffset: number;
@@ -75,9 +81,11 @@ function toCanvasEdge({
   return {
     className: selected ? "flow-edge-selected" : undefined,
     data: {
+      bend: edge.bend,
       displayLabel: toEdgeDisplayLabel(edge),
       edgeType: edge.type,
       label: edge.label,
+      onChangeBend: onChangeEdgeBend,
       onChangeLabel: onChangeEdgeLabel,
       onRemove: onRemoveEdge,
       parallelOffset,

@@ -14,16 +14,20 @@ import type { FlowPoint } from "./flow-node-geometry";
 const labelGap = 6;
 const noBoxes: readonly FlowEdgeBox[] = [];
 
-const labelAnchors = {
-  [Position.Bottom]: `translate(-50%, ${labelGap}px)`,
-  [Position.Left]: `translate(calc(-100% - ${labelGap}px), -50%)`,
-  [Position.Right]: `translate(${labelGap}px, -50%)`,
-  [Position.Top]: `translate(-50%, calc(-100% - ${labelGap}px))`,
-} as const satisfies Record<Position, string>;
+function toSideAnchor(side: Position, gap: number): string {
+  const anchors = {
+    [Position.Bottom]: `translate(-50%, ${gap}px)`,
+    [Position.Left]: `translate(calc(-100% - ${gap}px), -50%)`,
+    [Position.Right]: `translate(${gap}px, -50%)`,
+    [Position.Top]: `translate(-50%, calc(-100% - ${gap}px))`,
+  } as const satisfies Record<Position, string>;
+
+  return anchors[side];
+}
 
 /** ラベルの箱を、ラベルの点から見てどちらに置くか。指定がなければ中心を点に合わせる。 */
-export function toLabelAnchor(side: Position | undefined): string {
-  return side === undefined ? "translate(-50%, -50%)" : labelAnchors[side];
+export function toLabelAnchor(side: Position | undefined, gap = labelGap): string {
+  return side === undefined ? "translate(-50%, -50%)" : toSideAnchor(side, gap);
 }
 
 /**
@@ -36,20 +40,30 @@ export function useFloatingEdgeRoute(
   parallelOffset: number,
   obstacleType = "flow-node",
 ): FlowEdgeRoute | undefined {
-  const sourceNode = useInternalNode(source);
-  const targetNode = useInternalNode(target);
+  const boxes = useEdgeEndBoxes(source, target);
   const obstacles = useStore(
     (state: ReactFlowState) => toObstacleBoxes(state, source, target, obstacleType),
     areSameBoxes,
   );
+
+  return boxes === undefined
+    ? undefined
+    : toFloatingEdgeRoute(boxes.source, boxes.target, parallelOffset, obstacles);
+}
+
+/** 線の両端の箱。大きさがまだ分からないときは undefined。 */
+export function useEdgeEndBoxes(
+  source: string,
+  target: string,
+): { readonly source: FlowEdgeBox; readonly target: FlowEdgeBox } | undefined {
+  const sourceNode = useInternalNode(source);
+  const targetNode = useInternalNode(target);
   const sourceBox = sourceNode === undefined ? undefined : toInternalNodeBox(sourceNode);
   const targetBox = targetNode === undefined ? undefined : toInternalNodeBox(targetNode);
 
-  if (sourceBox === undefined || targetBox === undefined) {
-    return undefined;
-  }
-
-  return toFloatingEdgeRoute(sourceBox, targetBox, parallelOffset, obstacles);
+  return sourceBox === undefined || targetBox === undefined
+    ? undefined
+    : { source: sourceBox, target: targetBox };
 }
 
 /**

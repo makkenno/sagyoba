@@ -21,6 +21,7 @@ export function useFlowchartCanvas({
   diagram,
   groupActions,
   onBeginNodeMove,
+  onChangeEdgeBend,
   onChangeEdgeLabel,
   onChangeNodeLabel,
   onClearSelection,
@@ -65,7 +66,13 @@ export function useFlowchartCanvas({
   const autoLayout = useCanvasAutoLayout(onAutoLayout, fitView);
   const clipboardInput = { canvasNodes, diagram, onPasteNodes, selectNodes };
   const clipboard = useCanvasClipboard(clipboardInput);
-  const edgeInput = { diagram, onChangeEdgeLabel, onRemoveEdge, selectedElement };
+  const edgeInput = {
+    diagram,
+    onChangeEdgeBend,
+    onChangeEdgeLabel,
+    onRemoveEdge,
+    selectedElement,
+  };
   const canvasEdges = toPlacedCanvasEdges(edgeInput, canvasNodes);
   const deleteInput = { canvasNodes, enabled: canDelete, onRemoveElements, selectedElement };
   const deletion = useCanvasDeleteShortcut(deleteInput);

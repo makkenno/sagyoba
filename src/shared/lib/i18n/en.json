@@ -619,6 +619,8 @@
   "クラス図キャンバス": "Class diagram canvas",
   "Mermaid ソース編集": "Edit Mermaid source",
   "接続を削除": "Delete connection",
+  "矢印を曲げる": "Bend the arrow",
+  "ドラッグで曲げる。ダブルクリックで自動の形に戻す": "Drag to bend. Double-click to go back to the automatic shape",
   "関連": "Association",
   "依存": "Dependency",
   "継承": "Inheritance",

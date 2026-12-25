@@ -1,3 +1,4 @@
+import { toBendLines, writeBendComments } from "./bend-comments";
 import { toKeptLines } from "./flowchart-file-kept-lines";
 import { isC4Mode } from "./flowchart-node-kinds";
 import {
@@ -12,12 +13,12 @@ import type { FlowchartDiagram, FlowchartEdge } from "./types";
 export const directivePattern = /^\s*%%\{.*\}%%\s*$/u;
 export const frontmatterPattern = /^---\s*\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/u;
 
-/** 位置を除いた図の中身。同じなら、違いは箱の位置だけ。 */
+/** 位置と曲げ方を除いた図の中身。同じなら、違いは箱の位置と線の曲げ方だけ。 */
 export function toFlowchartContentKey(diagram: FlowchartDiagram): string {
   return generateFlowchartMermaid(diagram);
 }
 
-/** 図の中身と箱の位置。ファイルに書く内容が変わったかどうかを比べるのに使う。 */
+/** 図の中身と、箱の位置と、線の曲げ方。ファイルに書く内容が変わったかどうかを比べるのに使う。 */
 export function toFlowchartFileKey(diagram: FlowchartDiagram): string {
   const positions = diagram.nodes
     .map(
@@ -26,15 +27,15 @@ export function toFlowchartFileKey(diagram: FlowchartDiagram): string {
     )
     .toSorted((left, right) => left.localeCompare(right));
 
-  return [toFlowchartContentKey(diagram), ...positions].join("\n");
+  return [toFlowchartContentKey(diagram), ...toBendLines(diagram.edges), ...positions].join("\n");
 }
 
-/** 中身が同じテキストの位置の行だけを書き直す。ほかの行は、書き方も含めてそのまま残す。 */
+/** 中身が同じテキストの、位置と曲げ方の行だけを書き直す。ほかの行は、書き方も含めてそのまま残す。 */
 export function moveFlowchartFileText(text: string, diagram: FlowchartDiagram): string {
   const rawIds = findRawIds(text, diagram);
 
   return writeLayoutComments(
-    text,
+    writeBendComments(text, diagram.edges),
     diagram.nodes
       .toSorted((left, right) => left.order - right.order)
       .map((node) => ({ id: rawIds.get(node.id) ?? node.id, position: node.position })),
@@ -65,7 +66,7 @@ export function writeFlowchartFileText(
   ].join("\n");
 
   return writeLayoutComments(
-    code,
+    writeBendComments(code, diagram.edges),
     diagram.nodes
       .toSorted((left, right) => left.order - right.order)
       .map((node) => ({ id: toMermaidId(node.id), position: node.position })),

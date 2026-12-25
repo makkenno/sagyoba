@@ -3,6 +3,7 @@ import { toFlowEdgeLabelSize } from "../../../../entities/flowchart";
 import type { FlowCanvasEdge, FlowCanvasElement } from "./flow-canvas-types";
 import { toPointOnCurve, toCurves } from "./flow-edge-curve";
 import { toCanvasEdges } from "./flow-edge-converters";
+import { toBentRoute } from "./flow-edge-bend";
 import { toFlowEdgeOutline, type FlowEdgeBox, type FlowEdgeRoute } from "./flow-edge-outline";
 import { toFloatingEdgeRoute } from "./flow-edge-routing";
 import type { FlowPoint } from "./flow-node-geometry";
@@ -129,12 +130,9 @@ function toLine(
   const others = [...boxes].flatMap(([nodeId, box]) =>
     nodeId === source || nodeId === target ? [] : [box],
   );
-  const { labelPoint, labelSide, path } = toFloatingEdgeRoute(
-    from,
-    to,
-    data.parallelOffset,
-    others,
-  );
+  const bentRoute = data.bend === undefined ? undefined : toBentRoute(from, to, data.bend);
+  const { labelPoint, labelSide, path } =
+    bentRoute ?? toFloatingEdgeRoute(from, to, data.parallelOffset, others);
   return { id, label: data.displayLabel, labelPoint, labelSide, path };
 }
 

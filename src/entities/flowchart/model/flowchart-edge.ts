@@ -1,7 +1,7 @@
 import { createAvailableId } from "./diagram-element-id";
 import { getNextOrder } from "./ordered-items";
 import { isKnownEdgeEndpoint } from "./flowchart-edge-endpoint";
-import type { EdgeType, FlowchartDiagram, FlowchartEdgeEndpoint } from "./types";
+import type { EdgeType, FlowchartDiagram, FlowchartEdgeBend, FlowchartEdgeEndpoint } from "./types";
 
 type UpdateEdgeInput = {
   readonly edgeId: string;
@@ -24,6 +24,22 @@ export function updateEdge(diagram: FlowchartDiagram, input: UpdateEdgeInput): F
 
       return updateEdgeEndpointFields(diagram, edge, input);
     }),
+  };
+}
+
+/** 線を曲げる。undefined なら、自動の形に戻す。 */
+export function bendEdge(
+  diagram: FlowchartDiagram,
+  input: { readonly bend: FlowchartEdgeBend | undefined; readonly edgeId: string },
+): FlowchartDiagram {
+  const target = diagram.edges.find((edge) => edge.id === input.edgeId);
+  if (target === undefined || target.bend === input.bend) return diagram;
+
+  return {
+    ...diagram,
+    edges: diagram.edges.map((edge) =>
+      edge.id === input.edgeId ? { ...edge, bend: input.bend } : edge,
+    ),
   };
 }
 
@@ -73,6 +89,8 @@ function updateEdgeEndpointFields(
 
   return {
     ...edge,
+    // 曲げ方は両端の箱に合わせたものなので、つなぐ相手を変えたら自動の形に戻す。
+    bend: nextFrom === undefined && nextTo === undefined ? edge.bend : undefined,
     from: toNextEndpoint(nextFrom, edge.from),
     fromNodeId: toNextEndpointId(nextFrom, edge.fromNodeId),
     label: input.label ?? edge.label,

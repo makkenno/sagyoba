@@ -43,6 +43,7 @@ export function FlowchartDiagramCanvas({
         selectedElement={selection.selectedElement}
         selectedGroupId={selected.selectedGroupId}
         onBeginNodeMove={filesState.beginNodeMove}
+        onChangeEdgeBend={(edgeId, bend) => void filesState.updateEdgeBend(edgeId, bend)}
         onChangeEdgeLabel={(edgeId, label) => void filesState.updateEdgeLabel(edgeId, label)}
         onChangeNodeLabel={(nodeId, label) => void filesState.updateNodeLabel(nodeId, label)}
         onClearSelection={selection.clearSelection}

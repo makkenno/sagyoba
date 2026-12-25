@@ -28,6 +28,7 @@ export {
   retitleFileCopy,
   retitleStudioFile,
   toStudioFileSummary,
+  bendEdge,
   updateEdge,
   updateNodeDetails,
 } from "./model/flowchart-diagram";
@@ -246,6 +247,7 @@ export type {
   FlowchartDirection,
   StudioFileSummary,
   FlowchartEdge,
+  FlowchartEdgeBend,
   FlowchartEdgeEndpoint,
   FlowchartGroup,
   FlowchartGroupKind,

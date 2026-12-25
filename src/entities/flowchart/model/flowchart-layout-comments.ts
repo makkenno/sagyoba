@@ -1,3 +1,4 @@
+import { applyBendComments } from "./bend-comments";
 import { layoutFlowchart } from "./flowchart-layout";
 import { readLayoutComments, writeLayoutComments } from "./layout-comments";
 import type { FlowchartDiagram, FlowchartPosition } from "./types";
@@ -10,9 +11,12 @@ export function readFlowchartLayoutComments(code: string): ReadonlyMap<string, F
 /**
  * 読み込んだ図を並べる。位置の行（`%% layout <ID> <x> <y>`）がある箱はその位置に置き、
  * ない箱は自動配置（全体を並べた位置）に置く。位置の行がなければ、今までどおり全体を自動で並べる。
+ * 曲げ方の行（`%% bend …`）がある線は、その形にする。
  */
 export function layoutImportedFlowchart(diagram: FlowchartDiagram, code: string): FlowchartDiagram {
-  return applyFlowchartNodePositions(layoutFlowchart(diagram), readLayoutComments(code));
+  const placed = applyFlowchartNodePositions(layoutFlowchart(diagram), readLayoutComments(code));
+
+  return { ...placed, edges: applyBendComments(placed.edges, code) };
 }
 
 /** 位置が分かっているノードだけ、その位置に置く。ほかのノードは今の位置のまま。 */
