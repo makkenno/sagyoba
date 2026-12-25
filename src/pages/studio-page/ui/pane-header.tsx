@@ -18,6 +18,8 @@ export type PaneHeaderProps = {
   readonly onRename: (title: string) => void;
   /** 左右を入れ替える。2つの間に1つだけ出すので、右のものでは undefined。 */
   readonly onSwap?: (() => void) | undefined;
+  /** 元のファイルの中身を見るボタン。 */
+  readonly sourceButton?: ReactNode;
   readonly title: string;
   /** 前に開いていたファイルとの行き来。左のものだけにある。 */
   readonly trail?: FileTrailSteps;
@@ -31,6 +33,7 @@ export function PaneHeader({
   onClose,
   onRename,
   onSwap,
+  sourceButton,
   title,
   toolsRef,
   trail,
@@ -48,6 +51,7 @@ export function PaneHeader({
       </h2>
       <div ref={toolsRef} className="canvas-pane-tools" />
       <div className="canvas-pane-layout">
+        {sourceButton}
         {createInSide}
         {onSwap !== undefined && (
           <Tooltip label={t("左右を入れ替える")}>

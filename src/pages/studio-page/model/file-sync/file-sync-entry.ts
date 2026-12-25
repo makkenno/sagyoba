@@ -11,6 +11,7 @@ import {
 import type { FileVersion, FileWriteRequest } from "#shared/synced-file.ts";
 import type { Subfolder } from "#shared/folders.ts";
 import { FileTextSchema, type FileText, type SyncedFileName } from "#shared/values.ts";
+import type { SentSource } from "./source-write";
 import type { SyncRecordStorage } from "./sync-record-storage";
 
 /** 同期が止まっている理由。どちらの版を使うかは、ユーザーが選ぶ。 */
@@ -43,6 +44,9 @@ export type NewFilePlace = {
   readonly source?: DiagramFileSource;
 };
 
+/** 図から作って送った中身。 */
+export type SentDiagram = { readonly diagram: StudioFile; readonly text: FileText };
+
 /** 同期しているファイル1つの状態。 */
 export type Entry = {
   /** 中身ごとの、最後に見たテキスト。元に戻したときに、書き方も含めて元のテキストに戻す。 */
@@ -53,10 +57,10 @@ export type Entry = {
   /** 最後に知った、入っているフォルダ。なくなったファイルを作り直すときに、同じ所へ戻す。 */
   folder?: Subfolder;
   desired?: StudioFile;
-  inFlight?: { readonly diagram: StudioFile; readonly text: FileText };
+  inFlight?: SentDiagram | SentSource;
   problem?: FileSyncProblem;
   /** 送った後に接続が切れ、書けたか分からない中身。 */
-  unconfirmed?: Entry["inFlight"];
+  unconfirmed?: SentDiagram;
   /** ディスクにある、最後に知ったファイル。 */
   remote?: FileVersion;
   /** ファイルと図が最後に一致したときの図。 */
@@ -117,9 +121,12 @@ export function forgetOutdatedTexts(
 
 /** 送りかけの中身を、書けたか分からないものとして残す。 */
 export function holdUnconfirmedWrite(entry: Entry): void {
-  if (entry.inFlight === undefined) return;
-  entry.unconfirmed = entry.inFlight;
+  const { inFlight } = entry;
+  if (inFlight === undefined) return;
   entry.inFlight = undefined;
+  // 元のテキストは、書けていれば、つながり直したときにファイルの変更として届く。
+  if ("finish" in inFlight) inFlight.finish({ kind: "busy" });
+  else entry.unconfirmed = inFlight;
 }
 
 /** まだ書いていない編集があれば、書く内容を決めて送りかけにする。返事を待つあいだは次を送らない。 */

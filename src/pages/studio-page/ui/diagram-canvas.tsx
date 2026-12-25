@@ -3,6 +3,7 @@ import type { FileTrailSteps } from "../model/use-file-trail";
 import { CanvasPane } from "./canvas-pane";
 import { CreateInSide } from "./create-in-side";
 import { PaneCanvas } from "./pane-canvas";
+import { SourceButton } from "./source-view/source-button";
 import { SplitPanes } from "./split-panes";
 
 type DiagramCanvasProps = {
@@ -32,6 +33,7 @@ export function DiagramCanvas({ main, side, trail }: DiagramCanvasProps) {
                   void main.filesState.selectFile(document.id);
                 }
               : undefined,
+            sourceButton: <SourceButton pane={main} />,
             title: opened.title,
             trail,
           }
@@ -47,7 +49,12 @@ export function DiagramCanvas({ main, side, trail }: DiagramCanvasProps) {
       </CanvasPane>
       {isSplit && (
         <CanvasPane
-          header={{ onClose: close, onRename: toRename(side, document.id), title: document.title }}
+          header={{
+            onClose: close,
+            onRename: toRename(side, document.id),
+            sourceButton: <SourceButton pane={side} />,
+            title: document.title,
+          }}
           isActive={isActive}
           isSplit
           name="side"
