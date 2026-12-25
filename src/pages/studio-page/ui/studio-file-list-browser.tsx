@@ -24,6 +24,8 @@ const toSummary = (id: string, title = id) => ({
 
 const show = () => {
   const container = document.createElement("div");
+  // 色の変数を使えるよう、画面と同じ入れ物にする。
+  container.className = "app-shell";
   container.style.width = "240px";
   document.body.append(container);
   const root = createRoot(container);
@@ -70,6 +72,9 @@ afterEach(() => {
 
 const readTitles = () =>
   [...document.querySelectorAll(".diagram-list-item p")].map((title) => title.textContent);
+
+const toEdges = (selector: string, edge: "left" | "right") =>
+  [...document.querySelectorAll(selector)].map((found) => found.getBoundingClientRect()[edge]);
 
 it("keeps pinned diagrams at the top, and puts them back when unpinned", async () => {
   show();
@@ -159,4 +164,21 @@ it("marks only the file that AI is working on", async () => {
   await expect.element(mark).toBeVisible();
   expect(mark.element().closest('[data-file="order.mmd"]')).not.toBeNull();
   expect(document.querySelectorAll(".diagram-list-working")).toHaveLength(1);
+});
+
+it("draws a line between files, but not above the first one", async () => {
+  show();
+  await expect.poll(readTitles).toStrictEqual(["一", "二", "三"]);
+  const widths = [...document.querySelectorAll(".diagram-list-row")].map(
+    (row) => getComputedStyle(row).borderTopWidth,
+  );
+  expect(widths).toStrictEqual(["0px", "1px", "1px"]);
+});
+
+it("keeps the icon in a column of its own, left of the name and the date", async () => {
+  show();
+  await expect.poll(readTitles).toStrictEqual(["一", "二", "三"]);
+  const iconEnd = Math.max(...toEdges(".diagram-list-kind", "right"));
+  const dateStart = Math.min(...toEdges(".diagram-list-item time", "left"));
+  expect(dateStart).toBeGreaterThan(iconEnd);
 });

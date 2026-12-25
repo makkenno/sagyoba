@@ -731,6 +731,23 @@ div.diagram-list-item {
   transition: background-color 120ms ease;
 }
 
+/* 枠がなくてもファイルの境目が分かるよう、間に細い線を引く。 */
+.diagram-list-row + .diagram-list-row,
+.folder-section + .diagram-list-row,
+.found-files > * + * {
+  border-top: 1px solid var(--app-border);
+  padding-top: 2px;
+}
+
+/* 名前と日時を印の右にそろえ、印の列だけでファイルの始まりを追えるようにする。 */
+.diagram-list-item.mantine-UnstyledButton-root {
+  padding-left: 28px;
+}
+
+.diagram-list-item .diagram-list-kind {
+  margin-left: -20px;
+}
+
 /* 図の名前に重ならないよう、下の行の右端に置く。 */
 .diagram-list-actions {
   bottom: 4px;
