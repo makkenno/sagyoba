@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { ImageContentSchema, ImageNameSchema } from "#shared/values.ts";
-import { toPreviewText } from "./file-preview";
+import { toPdf, toPreviewText } from "./file-preview";
 
 const csv = ImageNameSchema.parse("a.csv");
 const toContent = (bytes: readonly number[]) =>
@@ -16,5 +16,11 @@ describe("the text of an attached file", () => {
     const long = ImageContentSchema.parse(btoa("a".repeat(100_001)));
     expect(toPreviewText(csv, long)).toStrictEqual({ isCut: true, text: "a".repeat(100_000) });
     expect(toPreviewText(ImageNameSchema.parse("a.pdf"), long)).toBeUndefined();
+  });
+
+  it("is always a PDF for the browser, also when it holds HTML", async () => {
+    const pdf = toPdf(ImageContentSchema.parse(btoa("<script></script>")));
+    expect(pdf.type).toBe("application/pdf");
+    await expect(pdf.text()).resolves.toBe("<script></script>");
   });
 });

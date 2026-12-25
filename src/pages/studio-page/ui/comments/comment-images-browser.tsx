@@ -20,6 +20,7 @@ afterEach(() => {
   cleanup();
   send.mockReset();
   save.mockReset();
+  vi.restoreAllMocks();
 });
 
 function render(text = "", content = pixel) {
@@ -176,4 +177,24 @@ it("shows what is in an attached file when pressed, and offers to download it", 
   await expect
     .element(dialog.getByRole("link", { name: "ダウンロード" }))
     .toHaveAttribute("download", "data.json");
+});
+
+it("shows an attached PDF in the viewer of the browser, and offers to download it", async () => {
+  vi.spyOn(navigator, "pdfViewerEnabled", "get").mockReturnValue(true);
+  render("[資料.pdf](.sagyoba/images/a.pdf)", btoa("%PDF-1.4"));
+  await page.getByRole("button", { name: "資料.pdf" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect
+    .element(dialog.getByTitle("資料.pdf"))
+    .toHaveAttribute("src", expect.stringMatching(/^blob:/u));
+  await expect.element(dialog.getByRole("link", { name: "ダウンロード" })).toBeVisible();
+});
+
+it("asks to download a PDF when the browser has no viewer for it", async () => {
+  vi.spyOn(navigator, "pdfViewerEnabled", "get").mockReturnValue(false);
+  render("[資料.pdf](.sagyoba/images/a.pdf)", btoa("%PDF-1.4"));
+  await page.getByRole("button", { name: "資料.pdf" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect.element(dialog.getByText(/ここでは表示できません/u)).toBeVisible();
+  await expect.element(dialog.getByTitle("資料.pdf")).not.toBeInTheDocument();
 });
