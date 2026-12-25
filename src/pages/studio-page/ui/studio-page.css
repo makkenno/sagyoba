@@ -971,6 +971,12 @@ div.diagram-list-item {
   width: 8px;
 }
 
+/* フォルダの行は、gap で間を空けている。 */
+.folder-toggle > .diagram-list-working {
+  flex: none;
+  margin-left: 0;
+}
+
 .diagram-list-working > svg {
   display: block;
   fill: currentcolor;
