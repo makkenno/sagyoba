@@ -21,10 +21,12 @@ type AiSettingsFieldsProps = {
   /** モデルの候補。 */
   readonly models: readonly AiModelChoice[];
   readonly onDraft: (draft: AiSettingsDraft) => void;
+  /** 並べるボタンや欄と同じ高さにする。 */
+  readonly size: "sm" | "xs";
 };
 
 /** モデルと考える深さを選ぶ欄。 */
-export function AiSettingsFields({ draft, kind, models, onDraft }: AiSettingsFieldsProps) {
+export function AiSettingsFields({ draft, kind, models, onDraft, size }: AiSettingsFieldsProps) {
   const { effort, isTyping, model, storedModel } = draft;
   const label = aiLabels[kind];
   const names = new Set<string>(models.map(({ name }) => name));
@@ -40,7 +42,7 @@ export function AiSettingsFields({ draft, kind, models, onDraft }: AiSettingsFie
           { label: t("名前を入力する"), value: typedOption },
         ]}
         label={t("モデル")}
-        size="xs"
+        size={size}
         value={isTyping ? typedOption : model}
         onChange={({ currentTarget: { value } }) => {
           const isTyped = value === typedOption;
@@ -51,7 +53,7 @@ export function AiSettingsFields({ draft, kind, models, onDraft }: AiSettingsFie
         aria-label={t("{0} の thinking レベル", label)}
         data={[{ label: t("PC の設定を使う"), value: "" }, ...efforts]}
         label={t("thinking レベル")}
-        size="xs"
+        size={size}
         value={efforts.find((choice) => choice === effort) ?? ""}
         onChange={({ currentTarget: { value } }) => {
           onDraft({ effort: value, isTyping, model, storedModel });
@@ -63,7 +65,7 @@ export function AiSettingsFields({ draft, kind, models, onDraft }: AiSettingsFie
           className="ai-call-model"
           error={toAiSettings(draft, models) === undefined && t("この名前は使えません。")}
           placeholder={modelExamples[kind]}
-          size="xs"
+          size={size}
           value={model}
           onChange={({ currentTarget: { value } }) => {
             onDraft({ effort, isTyping, model: value, storedModel });

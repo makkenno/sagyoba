@@ -60,7 +60,7 @@ export function SendLaterButton({ disabled, onChoose }: SendLaterButtonProps) {
           {choices.map(({ label, toTime }) => (
             <Button
               key={label}
-              size="compact-sm"
+              size="xs"
               variant="default"
               onClick={() => {
                 choose(toTime());
@@ -80,7 +80,7 @@ export function SendLaterButton({ disabled, onChoose }: SendLaterButtonProps) {
           />
           <Button
             disabled={typed === ""}
-            size="compact-sm"
+            size="xs"
             onClick={() => {
               choose(new Date(typed));
             }}

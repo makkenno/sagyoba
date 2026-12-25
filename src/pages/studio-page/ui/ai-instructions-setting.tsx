@@ -45,12 +45,7 @@ export function AiInstructionsSetting({
           onDraft(event.currentTarget.value);
         }}
       />
-      <Button
-        disabled={text.trim() === instructions}
-        size="compact-sm"
-        type="submit"
-        variant="default"
-      >
+      <Button disabled={text.trim() === instructions} size="xs" type="submit" variant="default">
         {t("保存する")}
       </Button>
     </form>

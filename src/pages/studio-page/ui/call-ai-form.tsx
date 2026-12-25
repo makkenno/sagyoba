@@ -33,12 +33,12 @@ export function CallAiForm({ isCalling, isFull, kind, models, onCall }: CallAiFo
         onCall(settings);
       }}
     >
-      <AiSettingsFields draft={draft} kind={kind} models={models} onDraft={setDraft} />
+      <AiSettingsFields draft={draft} kind={kind} models={models} size="xs" onDraft={setDraft} />
       <Button
         disabled={isFull || settings === undefined}
         leftSection={<Bot size={14} />}
         loading={isCalling}
-        size="compact-sm"
+        size="xs"
         type="submit"
       >
         {t("{0} を呼ぶ", aiLabels[kind])}
