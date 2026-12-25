@@ -6,7 +6,7 @@ import type { AiCalls, AiFolderChange } from "#shared/sync-protocol.ts";
 import { t } from "../../../../shared/lib/i18n";
 import { markRunsSeen, toEndedRuns } from "../../model/schedules/ended-runs";
 import { DelayedSection, type DelayedSectionProps } from "./delayed-section";
-import { RunFolder } from "./run-folder";
+import { FolderPermission, ScheduleNotes } from "./run-folder";
 import { ScheduleList } from "./schedule-list";
 import { ScheduleRuns } from "./schedule-runs";
 
@@ -46,14 +46,10 @@ export function ScheduleOverview({
     markRunsSeen(toEndedRuns(runs));
   }, [runs]);
 
+  const hasSchedules = schedules.length > 0;
   return (
     <div className="schedules">
-      <Text size="sm">
-        {t(
-          "決めた時刻に、AI に作業を頼めます。予定が実行されるのは、Sagyoba を開いているあいだだけです。閉じているあいだに時刻を過ぎた予定は、次に開いたときに1回だけ実行します。",
-        )}
-      </Text>
-      <RunFolder calls={calls} onChangeFolder={onChangeFolder} />
+      <FolderPermission calls={calls} onChangeFolder={onChangeFolder} />
       <ScheduleList
         isFull={isFull}
         runs={runs}
@@ -64,9 +60,11 @@ export function ScheduleOverview({
       />
       <Button
         className="schedule-add"
+        data-first={!hasSchedules}
         disabled={isFull}
         leftSection={<Plus size={16} />}
         size="sm"
+        variant={hasSchedules ? "light" : "filled"}
         onClick={onAdd}
       >
         {t("予定を作成")}
@@ -76,10 +74,15 @@ export function ScheduleOverview({
         files={files}
         onChangeDelayedComment={onChangeDelayedComment}
       />
-      <Text component="h3" fw={600} size="sm">
-        {t("実行結果")}
-      </Text>
-      <ScheduleRuns files={files} runs={runs} onOpenFile={onOpenFile} />
+      {(hasSchedules || runs.length > 0) && (
+        <>
+          <Text component="h3" fw={600} size="sm">
+            {t("実行結果")}
+          </Text>
+          <ScheduleRuns files={files} runs={runs} onOpenFile={onOpenFile} />
+        </>
+      )}
+      <ScheduleNotes folder={calls.folder} />
     </div>
   );
 }

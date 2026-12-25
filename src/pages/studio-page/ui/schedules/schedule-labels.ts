@@ -1,5 +1,5 @@
 import { aiLabels } from "#shared/ai-settings.ts";
-import { toNextDue } from "#shared/schedule-times.ts";
+import { toLocalDay, toNextDue } from "#shared/schedule-times.ts";
 import {
   WeekdaySchema,
   type RunOutcome,
@@ -8,7 +8,7 @@ import {
   type Weekday,
 } from "#shared/schedules.ts";
 import { t } from "../../../../shared/lib/i18n";
-import { toUpcomingLabel, toUpdatedAtLabel } from "../../model/updated-at-label";
+import { toUpdatedAtLabel } from "../../model/updated-at-label";
 
 /** 月曜から並べる。 */
 export const weekdayChoices: readonly { readonly day: Weekday; readonly label: string }[] = [
@@ -32,16 +32,13 @@ export function toRepeat(days: readonly Weekday[]): Repeat {
   return isWorkdays ? "workdays" : "chosen";
 }
 
-/** 「平日 9:00・Claude・opus」のような、予定の中身。 */
+/** 「Claude opus・2027-01-31 まで」のような、日時のほかの中身。 */
 export function toScheduleLabel({
-  days,
   kind,
   lastDay,
   settings,
-  time,
-}: Pick<Schedule, "days" | "kind" | "lastDay" | "settings" | "time">): string {
+}: Pick<Schedule, "kind" | "lastDay" | "settings">): string {
   return [
-    `${toDaysLabel(days)} ${time}`,
     lastDay === undefined ? undefined : t("{0} まで", lastDay),
     [aiLabels[kind], settings.model, settings.effort].filter(Boolean).join(" "),
   ]
@@ -49,7 +46,7 @@ export function toScheduleLabel({
     .join("・");
 }
 
-function toDaysLabel(days: readonly Weekday[]): string {
+export function toDaysLabel(days: readonly Weekday[]): string {
   const repeat = toRepeat(days);
   if (repeat === "daily") return t("毎日");
   if (repeat === "workdays") return t("平日");
@@ -63,9 +60,17 @@ function toDaysLabel(days: readonly Weekday[]): string {
 export function toNextLabel(schedule: Schedule, now = new Date()): string {
   if (schedule.state === "off") return t("オフ");
   const next = toNextDue(schedule, now);
-  return next === undefined
-    ? t("実行期間が終了しました")
-    : t("次回 {0}", toUpcomingLabel(next.toISOString(), now));
+  return next === undefined ? t("実行期間が終了しました") : t("次回 {0}", toDayLabel(next, now));
+}
+
+/** 近い日は、日付より早く分かる言い方にする。時刻は、別に大きく出している。 */
+function toDayLabel(date: Date, now: Date): string {
+  const day = toLocalDay(date);
+  if (day === toLocalDay(now)) return t("今日");
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (day === toLocalDay(tomorrow)) return t("明日");
+  const weekday = weekdayChoices.find((choice) => Number(choice.day) === date.getDay())?.label;
+  return `${date.getMonth() + 1}/${date.getDate()} (${weekday ?? ""})`;
 }
 
 const outcomeLabels: Readonly<Record<RunOutcome["kind"], string>> = {

@@ -15,7 +15,7 @@ export async function checkSchedules(
   await page.getByRole("textbox", { name: "依頼内容" }).fill("予定の頼み");
   await shoot(page, "schedule-form");
   await button("保存する").click();
-  await page.getByText(/^毎日 09:00・Claude/u).waitFor();
+  await page.getByText("09:00", { exact: true }).waitFor();
   await page.getByText(/^次回 /u).waitFor();
 
   await button("「朝のカンバン」を今すぐ実行").click();
@@ -39,10 +39,11 @@ export async function checkSchedules(
 
   await page.reload();
   await button("AI のスケジュール実行").click();
-  await button("「朝のカンバン」を削除").click();
+  await button("「朝のカンバン」の操作").click();
+  await page.getByRole("menuitem", { name: "削除" }).click();
   await button("「朝のカンバン」を削除").click();
   await until("消しても、結果は残る", async () => {
-    const isGone = (await page.getByText(/^毎日 09:00/u).count()) === 0;
+    const isGone = (await page.getByText("09:00", { exact: true }).count()) === 0;
     return isGone && (await page.getByText("AI の報告を読む").isVisible());
   });
   await button("閉じる").click();

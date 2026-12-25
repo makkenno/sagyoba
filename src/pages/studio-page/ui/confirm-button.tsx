@@ -30,29 +30,42 @@ export function ConfirmButton({ accessibleLabel, label, onConfirm, question }: C
     );
   }
   return (
+    <ConfirmQuestion
+      accessibleLabel={accessibleLabel}
+      label={label}
+      question={asked}
+      onCancel={() => {
+        setAsked(undefined);
+      }}
+      onConfirm={() => {
+        setAsked(undefined);
+        onConfirm();
+      }}
+    />
+  );
+}
+
+/** もう一度確かめる文と、行うボタンとやめるボタン。 */
+export function ConfirmQuestion({
+  accessibleLabel,
+  label,
+  onCancel,
+  onConfirm,
+  question,
+}: Omit<ConfirmButtonProps, "question"> & {
+  readonly onCancel: () => void;
+  readonly question: string;
+}) {
+  return (
     <div className="confirm">
       <Text role="alert" size="sm">
-        {asked}
+        {question}
       </Text>
       <div className="ai-status-kinds">
-        <Button
-          aria-label={accessibleLabel}
-          color="red"
-          size="compact-sm"
-          onClick={() => {
-            setAsked(undefined);
-            onConfirm();
-          }}
-        >
+        <Button aria-label={accessibleLabel} color="red" size="compact-sm" onClick={onConfirm}>
           {label}
         </Button>
-        <Button
-          size="compact-sm"
-          variant="default"
-          onClick={() => {
-            setAsked(undefined);
-          }}
-        >
+        <Button size="compact-sm" variant="default" onClick={onCancel}>
           {t("やめる")}
         </Button>
       </div>
