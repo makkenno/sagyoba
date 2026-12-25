@@ -9,6 +9,7 @@ import {
   renameMarkdownDocument,
   retitleMarkdownCopy,
 } from "./markdown-document";
+import { createTableFromTemplate } from "./table-document";
 import { toMermaidElementIds } from "./flowchart-mermaid";
 import { getNextOrder, swapAdjacentOrder } from "./ordered-items";
 import type {
@@ -30,6 +31,7 @@ export function createStudioFileFromTemplate(
   input: { readonly id: string; readonly title: string; readonly now: string },
 ): StudioFile {
   if (template.type === "markdown") return createMarkdownFromTemplate(template, input);
+  if (template.type === "table") return createTableFromTemplate(template, input);
 
   if (template.type === "diff" || template.type === "html") {
     return { ...template, createdAt: input.now, id: input.id, updatedAt: input.now };
@@ -87,9 +89,10 @@ export function renameDiagram<TDiagram extends StudioFile>(
   };
 }
 
-/** 名前を変える。ノートと HTML と差分の名前は文の中にあるので、文も変わる。 */
+/** 名前を変える。ノートと HTML と差分の名前は文の中にあるので、文も変わる。表はファイルの名前を使うので、変えない。 */
 export function retitleStudioFile(diagram: StudioFile, title: string): StudioFile {
   if (diagram.type === "diff") return renameDiffDocument(diagram, title);
+  if (diagram.type === "table") return diagram;
   if (diagram.type === "html") return renameHtmlDocument(diagram, title);
   return diagram.type === "markdown"
     ? renameMarkdownDocument(diagram, title)

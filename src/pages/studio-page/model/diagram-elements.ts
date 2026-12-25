@@ -3,8 +3,11 @@ import {
   isWrittenDocument,
   readDiffDocument,
   readKanban,
+  readTable,
   toDiagramFileElements,
+  toTableText,
   type StudioFile,
+  type TableDocument,
   type WrittenDocument,
 } from "../../../entities/flowchart";
 import type { DiffFile } from "#shared/diff-text.ts";
@@ -32,6 +35,7 @@ export function toDiagramElements(diagram: StudioFile): DiagramElements {
   if (diagram.type === "diff") {
     return { boxes: [], diffFiles: readDiffDocument(diagram), groups: [], links: [] };
   }
+  if (diagram.type === "table") return { boxes: toRows(diagram), groups: [], links: [] };
   if (isWrittenDocument(diagram)) return { boxes: toCards(diagram), groups: [], links: [] };
   if (diagram.type === "flowchart") {
     return {
@@ -65,4 +69,11 @@ function toCards(document: WrittenDocument): readonly NamedElement[] {
   return readKanban(document.text.replaceAll("\r\n", "\n"))
     .flatMap(({ cards }) => cards)
     .map(({ id, title }) => ({ id, label: title, name: title }));
+}
+
+/** 表の行。ファイルに ID はないので、1列目の値で指す。値のない行は指せない。 */
+function toRows(document: TableDocument): readonly NamedElement[] {
+  return readTable(toTableText(document)).rows.flatMap(({ cells, id, writtenName }) =>
+    writtenName === "" ? [] : [{ id, label: cells[0], name: writtenName }],
+  );
 }

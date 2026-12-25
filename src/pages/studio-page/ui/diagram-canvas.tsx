@@ -1,3 +1,4 @@
+import type { StudioFile } from "../../../entities/flowchart";
 import type { StudioPane } from "../model/studio-tools/use-studio-pane";
 import type { FileTrailSteps } from "../model/use-file-trail";
 import { CanvasPane } from "./canvas-pane";
@@ -25,7 +26,7 @@ export function DiagramCanvas({ main, side, trail }: DiagramCanvasProps) {
           opened && {
             createInSide: !isSplit && <CreateInSide filesState={main.filesState} />,
             onClose: isSplit ? main.filesState.closeMain : undefined,
-            onRename: toRename(main, opened.id),
+            onRename: toRename(main, opened),
             onSwap: isSplit
               ? () => {
                   // 右のものを左で開くと、左右が入れ替わる。
@@ -47,7 +48,7 @@ export function DiagramCanvas({ main, side, trail }: DiagramCanvasProps) {
       </CanvasPane>
       {isSplit && (
         <CanvasPane
-          header={{ onClose: close, onRename: toRename(side, document.id), title: document.title }}
+          header={{ onClose: close, onRename: toRename(side, document), title: document.title }}
           isActive={isActive}
           isSplit
           name="side"
@@ -62,6 +63,7 @@ export function DiagramCanvas({ main, side, trail }: DiagramCanvasProps) {
   );
 }
 
-function toRename({ filesState }: StudioPane, id: string) {
-  return (title: string) => void filesState.renameDiagram(id, title);
+/** 表の名前はファイルの名前そのものなので、画面からは変えられない。 */
+function toRename({ filesState }: StudioPane, { id, type }: Pick<StudioFile, "id" | "type">) {
+  return type === "table" ? undefined : (title: string) => void filesState.renameDiagram(id, title);
 }

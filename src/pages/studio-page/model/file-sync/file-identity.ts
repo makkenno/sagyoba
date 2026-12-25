@@ -59,14 +59,15 @@ export function withIdentity(
 }
 
 function toUntitledName(current: StudioFile | undefined, name: string): string {
-  const stem = name.replace(/\.(?:diff|html|md|mmd)$/u, "");
+  const stem = name.replace(/\.(?:diff|html|md|mmd|tsv)$/u, "");
   return current === undefined || isWrittenDocument(current) ? stem : current.title;
 }
 
-export type SyncedFileExtension = "diff" | "html" | "md" | "mmd";
+export type SyncedFileExtension = "diff" | "html" | "md" | "mmd" | "tsv";
 
 export function toFileExtension({ type }: Pick<StudioFile, "type">): SyncedFileExtension {
   if (type === "diff" || type === "html") return type;
+  if (type === "table") return "tsv";
   return type === "markdown" ? "md" : "mmd";
 }
 

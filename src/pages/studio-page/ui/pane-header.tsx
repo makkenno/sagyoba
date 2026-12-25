@@ -15,7 +15,8 @@ export type PaneHeaderProps = {
   readonly name: "main" | "side";
   /** これを閉じて並べるのをやめ、もう片方だけを開いたままにする。並べていなければ undefined。 */
   readonly onClose: (() => void) | undefined;
-  readonly onRename: (title: string) => void;
+  /** 名前を変えられないファイルでは undefined。 */
+  readonly onRename: ((title: string) => void) | undefined;
   /** 左右を入れ替える。2つの間に1つだけ出すので、右のものでは undefined。 */
   readonly onSwap?: (() => void) | undefined;
   readonly title: string;

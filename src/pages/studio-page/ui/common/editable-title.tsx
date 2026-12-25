@@ -5,7 +5,8 @@ import { TitleInput } from "./title-input";
 import "./editable-title.css";
 
 type EditableTitleProps = {
-  readonly onRename: (title: string) => void;
+  /** 名前を変えられないファイルでは undefined。 */
+  readonly onRename: ((title: string) => void) | undefined;
   readonly title: string;
 };
 
@@ -16,6 +17,13 @@ export function EditableTitle({ onRename, title }: EditableTitleProps) {
     setIsRenaming(true);
   };
 
+  if (onRename === undefined) {
+    return (
+      <span className="editable-title" title={t("この名前は、ファイルの名前です")}>
+        {title}
+      </span>
+    );
+  }
   if (isRenaming) {
     return (
       <div className="editable-title-input">
