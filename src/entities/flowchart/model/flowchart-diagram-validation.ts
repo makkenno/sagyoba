@@ -4,7 +4,7 @@ import { resolveFlowchartNodeColor } from "./flowchart-node-colors";
 import { isNodeShape } from "./flowchart-shapes";
 import { isSequenceDiagram } from "./sequence-diagram-validation";
 import { isTextDiagram } from "./text-diagram-validation";
-import type { WrittenDocument } from "./markdown-types";
+import { isWrittenDocument, type WrittenDocument } from "./markdown-types";
 import type { StudioFile, FlowchartDiagram } from "./types";
 
 export function isDiagram(value: unknown): value is StudioFile {
@@ -19,7 +19,8 @@ export function isDiagram(value: unknown): value is StudioFile {
 function isWritten(value: unknown): value is WrittenDocument {
   return (
     isObjectRecord(value) &&
-    (value.type === "diff" || value.type === "html" || value.type === "markdown") &&
+    typeof value.type === "string" &&
+    isWrittenDocument({ type: value.type }) &&
     ["createdAt", "id", "text", "title", "updatedAt"].every((key) => typeof value[key] === "string")
   );
 }

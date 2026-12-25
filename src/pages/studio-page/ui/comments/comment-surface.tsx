@@ -41,10 +41,10 @@ export function CommentSurface({
   const surfaceRef = useRef<HTMLDivElement>(null);
   const elements = toDiagramElements(diagram);
   const isKanban = isKanbanDocument(diagram);
-  // 差分の印も、行と一緒にスクロールさせる。
-  const hasPinsInCards = isKanban || diagram.type === "diff";
-  // カンバンでは、文ではなくカードにコメントを付ける。
-  const hasQuotes = isWrittenDocument(diagram) && !isKanban;
+  // カンバンと表では、文ではなくカードか行にコメントを付ける。
+  const hasCards = isKanban || diagram.type === "table";
+  const hasPinsInCards = hasCards || diagram.type === "diff";
+  const hasQuotes = isWrittenDocument(diagram) && !hasCards;
   const controls = useCommentView({
     elements,
     isEnabled: comments !== undefined,
@@ -84,8 +84,8 @@ export function CommentSurface({
         if (!event.currentTarget.contains(event.target)) return;
         if (isPicking) controls.pick({ x: event.clientX, y: event.clientY });
         // 線の名前などは、押したことを外に伝えないので、先に受け取る。
-        // カンバンのカードは、中にコメントのボタンがある。
-        else if (!isKanban) controls.press(event.target);
+        // カンバンのカードと表の行は、中にコメントのボタンがある。
+        else if (!hasCards) controls.press(event.target);
       }}
       onClick={({ target }) => {
         if (!(target instanceof Element) || isCommentUi(target)) return;

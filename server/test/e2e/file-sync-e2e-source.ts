@@ -19,6 +19,7 @@ const samples = {
     "<!doctype html>\n<html><head><title>元のページ</title></head><body><p>元の文</p></body></html>\n",
   "source-sequence.mmd": "sequenceDiagram\n  %% 元のコメント\n  A->>B: 送る\n",
   "source-state.mmd": "stateDiagram-v2\n  %% 元のコメント\n  [*] --> Idle\n",
+  "source-table.tsv": "作業\t状態\n在庫を確かめる\t作業中\n",
 } as const;
 
 const editorOf = (page: Page) => page.getByRole("textbox", { name: "元のファイルの中身" });
