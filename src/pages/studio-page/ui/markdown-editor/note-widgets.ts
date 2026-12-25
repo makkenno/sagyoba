@@ -1,6 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 import { editCell } from "./edited-cell";
 import { readListLine } from "./list-line";
+import { rememberImageSize, reserveImageSize } from "./note-image-size";
 import { NoteWidget } from "./note-widget";
 import { findPressedCell } from "./pressed-cell";
 import type { CellDraft, RenderedBlocks } from "./rendered-blocks";
@@ -69,10 +70,12 @@ export function createImage(blocks: RenderedBlocks, source: string, alt: string)
     toDom: (view) => {
       const dom = document.createElement("span");
       dom.className = "note-image";
+      rememberImageSize(dom);
       measureWhenResized(view, dom);
       return dom;
     },
     update: (dom) => {
+      reserveImageSize(dom, source);
       blocks.show(dom, source, "image", { alt });
     },
   });
