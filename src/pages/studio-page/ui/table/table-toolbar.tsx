@@ -1,11 +1,14 @@
 import { Button, TextInput } from "@mantine/core";
 import { FilterX, Plus, Search } from "lucide-react";
 import { useState } from "react";
+import type { TableColumn } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import { TitleInput } from "../common/title-input";
+import { CopyMarkdownTable } from "./copy-markdown-table";
 import type { TableState } from "./use-table-state";
 
 type TableToolbarProps = {
+  readonly columns: readonly TableColumn[];
   readonly onAddColumn: (name: string) => void;
   readonly onAddRow: () => void;
   readonly rowCount: number;
@@ -13,8 +16,14 @@ type TableToolbarProps = {
 };
 
 /** 表の上の帯。検索と、行や列を足すボタン。 */
-export function TableToolbar({ onAddColumn, onAddRow, rowCount, state }: TableToolbarProps) {
-  const { isNarrowed, matchedCount, query, setQuery, showAll } = state;
+export function TableToolbar({
+  columns,
+  onAddColumn,
+  onAddRow,
+  rowCount,
+  state,
+}: TableToolbarProps) {
+  const { isNarrowed, matched, query, setQuery, showAll } = state;
   const look = { color: "gray", size: "compact-sm", variant: "subtle" } as const;
   return (
     <div className="table-toolbar">
@@ -32,8 +41,9 @@ export function TableToolbar({ onAddColumn, onAddRow, rowCount, state }: TableTo
         {t("行を追加")}
       </Button>
       <NewColumn onAdd={onAddColumn} />
+      <CopyMarkdownTable table={{ columns, rows: matched }} />
       <span aria-live="polite" className="table-count">
-        {isNarrowed ? t("{0}件 / 全{1}件", matchedCount, rowCount) : t("全{0}件", rowCount)}
+        {isNarrowed ? t("{0}件 / 全{1}件", matched.length, rowCount) : t("全{0}件", rowCount)}
       </span>
       {isNarrowed && (
         <Button {...look} leftSection={<FilterX size={14} />} onClick={showAll}>

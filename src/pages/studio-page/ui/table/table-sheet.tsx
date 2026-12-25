@@ -27,6 +27,7 @@ export function TableSheet({ answers, label, onAddColumn, onEdit, table }: Table
   return (
     <>
       <TableToolbar
+        columns={columns}
         rowCount={rows.length}
         state={state}
         onAddColumn={onAddColumn}

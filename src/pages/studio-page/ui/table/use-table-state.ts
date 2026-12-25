@@ -21,7 +21,8 @@ export function useTableState(table: Table) {
     filters,
     hiddenCount: Math.max(0, matched.length - limit),
     isNarrowed: query.trim() !== "" || table.columns.some(({ id }) => filters.has(id)),
-    matchedCount: matched.length,
+    /** 検索と絞り込みに合う行のすべて。まだ描いていない行も含む。 */
+    matched,
     query,
     rows: matched.slice(0, limit),
     setQuery,
