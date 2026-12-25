@@ -38,7 +38,7 @@ export const LocalDaySchema = z
 export type LocalDay = z.infer<typeof LocalDaySchema>;
 
 /** くり返す間隔（分）。 */
-export const intervalMinutes = [30, 60] as const;
+export const intervalMinutes = [15, 30, 60, 120, 180, 240, 360] as const;
 
 /** 1日の中でくり返す。始まりは、予定の時刻。 */
 const ScheduleIntervalSchema = z

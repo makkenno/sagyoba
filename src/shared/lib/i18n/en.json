@@ -1016,6 +1016,7 @@
   "1日に{0}回 AI を実行し、その分の利用枠を使います。": "AI runs {0|time|times} a day, and each run counts against your plan.",
   "1時間ごと": "Every hour",
   "{0}分ごと": "Every {0} minutes",
+  "{0}時間ごと": "Every {0} hours",
   "{0}、{1} まで": "{0} until {1}",
   "{0} に1回だけ": "Once, {0}"
 }

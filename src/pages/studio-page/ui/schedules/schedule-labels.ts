@@ -61,8 +61,10 @@ export function toDaysLabel(days: readonly Weekday[]): string {
 }
 
 /** くり返す間隔。 */
-export const toIntervalLabel = (minutes: number): string =>
-  minutes === 60 ? t("1時間ごと") : t("{0}分ごと", minutes);
+export function toIntervalLabel(minutes: number): string {
+  if (minutes < 60) return t("{0}分ごと", minutes);
+  return minutes === 60 ? t("1時間ごと") : t("{0}時間ごと", minutes / 60);
+}
 
 /** 次にいつ動くか。 */
 export function toNextLabel(schedule: Schedule, now = new Date()): string {
