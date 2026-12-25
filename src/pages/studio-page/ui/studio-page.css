@@ -916,8 +916,11 @@ div.diagram-list-item {
   font-weight: 400;
 }
 
+/* どこまでがフォルダの中かを追えるよう、開け閉めの印の真下に縦線を引く。 */
 .folder-content {
-  padding: 2px 0 4px 20px;
+  border-left: 1px solid var(--app-border);
+  margin: 0 0 4px 12px;
+  padding: 2px 0 0 7px;
 }
 
 .folder-empty {
