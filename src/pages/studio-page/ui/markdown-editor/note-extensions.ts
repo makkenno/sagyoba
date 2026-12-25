@@ -6,14 +6,21 @@ import { isTouchScreen } from "../quotes/is-touch-screen";
 import { commentedText } from "../quotes/note-marks";
 import { liveMarkdown } from "./live-markdown";
 import { keepCaretAfterMark, noteKeymap } from "./note-commands";
+import { pasteImages, type SaveNoteImages } from "./note-images";
 import type { RenderedBlocks } from "./rendered-blocks";
+
+type NoteActions = {
+  readonly onOpenLink: (href: string) => void;
+  readonly onSaveImages: SaveNoteImages;
+};
 
 /** ノートの書き方。書いたその場で、読む形になる。 */
 export function toNoteExtensions(
   blocks: RenderedBlocks,
-  onOpenLink: (href: string) => void,
+  { onOpenLink, onSaveImages }: NoteActions,
 ): Extension {
   return [
+    pasteImages(onSaveImages),
     EditorView.contentAttributes.of({ "aria-label": "Markdown" }),
     EditorView.lineWrapping,
     drawSelection(),

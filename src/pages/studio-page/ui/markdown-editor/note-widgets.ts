@@ -58,18 +58,22 @@ export function toggleTodoAt(view: EditorView, position: number): boolean {
   return true;
 }
 
-export function createImage(source: string, alt: string) {
+/** 画像を出す。押すと、カーソルが移って、元の文が出る。 */
+export function createImage(blocks: RenderedBlocks, source: string, alt: string) {
   return new NoteWidget({
-    key: `${source} ${alt}`,
+    key: JSON.stringify([source, alt]),
     kind: "image",
+    onRemove: (dom) => {
+      removeRendered(blocks, dom);
+    },
     toDom: (view) => {
-      const image = document.createElement("img");
-      image.alt = alt;
-      image.src = source;
-      image.addEventListener("load", () => {
-        view.requestMeasure();
-      });
-      return image;
+      const dom = document.createElement("span");
+      dom.className = "note-image";
+      measureWhenResized(view, dom);
+      return dom;
+    },
+    update: (dom) => {
+      blocks.show(dom, source, "image", { alt });
     },
   });
 }
@@ -118,7 +122,7 @@ export function createTable(blocks: RenderedBlocks, text: string, cell: CellDraf
     },
     // 書く欄にフォーカスしたまま書けるよう、作り直さない。
     update: (dom) => {
-      blocks.show(dom, text, "table", cell);
+      blocks.show(dom, text, "table", { cell });
     },
   });
 }
@@ -126,13 +130,17 @@ export function createTable(blocks: RenderedBlocks, text: string, cell: CellDraf
 function createRenderedDom(view: EditorView): HTMLElement {
   const dom = document.createElement("div");
   dom.className = "note-rendered";
-  // 図は後から描かれ、表は書くと伸びて、高さが変わるので、行の位置を測り直す。
+  measureWhenResized(view, dom);
+  return dom;
+}
+
+/** 図と画像は後から描かれ、表は書くと伸びて、高さが変わるので、行の位置を測り直す。 */
+function measureWhenResized(view: EditorView, dom: HTMLElement) {
   const observer = new ResizeObserver(() => {
     view.requestMeasure();
   });
   observer.observe(dom);
   resizeObservers.set(dom, observer);
-  return dom;
 }
 
 function removeRendered(blocks: RenderedBlocks, dom: HTMLElement) {

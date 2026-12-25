@@ -890,6 +890,8 @@
   "{0}のコメント": "Comment by {0}",
   "{0}のコメント（解決済み）": "Comment by {0} (resolved)",
   "画像": "Image",
+  "ノートに貼れるのは、1つ {0} MB までの画像（PNG、JPEG、GIF、WebP）です。": "You can paste images (PNG, JPEG, GIF, WebP) up to {0} MB each into a note.",
+  "画像を保存できませんでした。もう一度貼り付けてください。": "Could not save the image. Paste it again.",
   "（画像）": "(image)",
   "（ファイル：{0}）": "(file: {0})",
   "ダウンロード": "Download",

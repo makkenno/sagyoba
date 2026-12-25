@@ -2,12 +2,14 @@ import { Annotation, Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toTextChange } from "../../../../entities/flowchart";
+import type { SaveNoteImages } from "./note-images";
 import { toNoteExtensions } from "./note-extensions";
 import { createRenderedBlocks } from "./rendered-blocks";
 
 type NoteViewInput = {
   readonly onChangeText: (shown: string, next: string) => Promise<void>;
   readonly onOpenLink: (href: string) => void;
+  readonly onSaveImages: SaveNoteImages;
   readonly text: string;
 };
 
@@ -31,6 +33,7 @@ export function useNoteView(input: NoteViewInput) {
 
   const changeText = useEffectEvent(input.onChangeText);
   const openLink = useEffectEvent(input.onOpenLink);
+  const saveImages = useEffectEvent(input.onSaveImages);
 
   useEffect(() => {
     const save = (view: EditorView) => {
@@ -46,8 +49,11 @@ export function useNoteView(input: NoteViewInput) {
     };
     const view = new EditorView({
       extensions: [
-        toNoteExtensions(blocks, (href) => {
-          openLink(href);
+        toNoteExtensions(blocks, {
+          onOpenLink: (href) => {
+            openLink(href);
+          },
+          onSaveImages: (files) => saveImages(files),
         }),
         EditorView.updateListener.of((update) => {
           setIsWriting(update.view.hasFocus);

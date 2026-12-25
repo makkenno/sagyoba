@@ -1,11 +1,11 @@
 import { useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { MarkdownDocument } from "../../../../entities/flowchart";
-import { CopyCodeButton } from "../common/copy-code-button";
 import { openLink } from "../common/file-link";
-import { MarkdownPreview } from "./markdown-preview";
-import { NoteTable } from "./note-table";
+import { NoteBlock } from "./note-block";
+import { NoteProblem } from "./note-problem";
 import { NoteTools } from "./note-tools";
+import { useNoteImages } from "./use-note-images";
 import { useNoteView } from "./use-note-view";
 import { useKeyboardRoom } from "./use-keyboard-room";
 import "./markdown-editor.css";
@@ -19,11 +19,13 @@ type MarkdownEditorProps = {
 
 /** Markdown のノートの画面。読む形のまま書ける。 */
 export function MarkdownEditor({ document, onChangeText, onOpenFile }: MarkdownEditorProps) {
+  const { clearProblem, problem, saveImages } = useNoteImages();
   const { blocks, hostRef, isWriting, readView } = useNoteView({
     onChangeText,
     onOpenLink: (href) => {
       openLink(href, onOpenFile);
     },
+    onSaveImages: saveImages,
     text: document.text,
   });
   const editorRef = useRef<HTMLElement>(null);
@@ -34,23 +36,12 @@ export function MarkdownEditor({ document, onChangeText, onOpenFile }: MarkdownE
     <section ref={editorRef} aria-label={document.title} className="app-panel markdown-editor">
       <NoteTools isWriting={isWriting} readView={readView} />
       <div ref={hostRef} className="note" />
-      {rendered.map(({ cell, dom, key, kind, text }) =>
+      {problem !== undefined && <NoteProblem text={problem} onClose={clearProblem} />}
+      {rendered.map((block) =>
         createPortal(
-          <>
-            {kind === "copy" && <CopyCodeButton code={text} />}
-            {kind === "preview" && <MarkdownPreview text={text} onOpenFile={onOpenFile} />}
-            {kind === "table" && (
-              <NoteTable
-                cell={cell}
-                dom={dom}
-                readView={readView}
-                text={text}
-                onOpenFile={onOpenFile}
-              />
-            )}
-          </>,
-          dom,
-          key,
+          <NoteBlock block={block} readView={readView} onOpenFile={onOpenFile} />,
+          block.dom,
+          block.key,
         ),
       )}
     </section>

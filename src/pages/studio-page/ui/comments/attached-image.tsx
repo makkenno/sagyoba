@@ -2,6 +2,7 @@ import { Modal, UnstyledButton } from "@mantine/core";
 import { Suspense, use, useState } from "react";
 import type { ImageContent, ImageName } from "#shared/values.ts";
 import { t } from "../../../../shared/lib/i18n";
+import { toPictureUrl } from "../../model/comments/comment-images";
 import { CommentImagesContext } from "./comment-images-context";
 
 type AttachedImageProps = {
@@ -36,8 +37,7 @@ function LoadedImage({
       </span>
     );
   }
-  const extension = name.slice(name.lastIndexOf(".") + 1);
-  const url = `data:image/${extension === "jpg" ? "jpeg" : extension};base64,${loaded}`;
+  const url = toPictureUrl(name, loaded);
   return (
     <>
       <UnstyledButton

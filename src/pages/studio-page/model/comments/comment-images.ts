@@ -1,6 +1,12 @@
 import type { CommentImage } from "#shared/comment-images.ts";
 import { imageFolder, isPicture, toImagePath } from "#shared/image-paths.ts";
-import { ImageContentSchema, ImageNameSchema, maxImageMegabytes } from "#shared/values.ts";
+import {
+  type ImageContent,
+  ImageContentSchema,
+  type ImageName,
+  ImageNameSchema,
+  maxImageMegabytes,
+} from "#shared/values.ts";
 import { t } from "../../../../shared/lib/i18n";
 
 /** 添えられる画像の種類と、保存するときの拡張子。 */
@@ -84,6 +90,12 @@ export function toTextWithImages(
       `${isPicture(name) ? "!" : ""}[${label.replaceAll(/[[\]\\*`<\s]+/gu, " ").trim()}](${toImagePath(name)})`,
   );
   return [text, ...links].filter((part) => part !== "").join("\n\n");
+}
+
+/** 保存した画像を、img に出せる形にする。 */
+export function toPictureUrl(name: ImageName, content: ImageContent): string {
+  const extension = name.slice(name.lastIndexOf(".") + 1);
+  return `data:image/${extension === "jpg" ? "jpeg" : extension};base64,${content}`;
 }
 
 /** 一覧などに短く出す文。添えたものの場所の代わりに、画像があることか、ファイルの名前だけを出す。 */

@@ -13,6 +13,9 @@ export async function checkImages(
 ): Promise<void> {
   const replies = page.getByText("指示を受け取りました。");
   const before = await replies.count();
+  const folder = path.join(directory, ".sagyoba/images");
+  // ノートに貼った画像が、先に入っていることがある。
+  const earlier = await readdir(folder).catch((): string[] => []);
   const picture = await page.screenshot();
   await page
     .locator('.comment-form input[type="file"]')
@@ -24,8 +27,7 @@ export async function checkImages(
 
   const image = page.getByRole("button", { name: "画像「画面.png」を大きく見る" });
   await image.waitFor();
-  const folder = path.join(directory, ".sagyoba/images");
-  const [name = ""] = await readdir(folder);
+  const name = (await readdir(folder)).find((saved) => !earlier.includes(saved)) ?? "";
   assert.ok(picture.equals(await readFile(path.join(folder, name))), "選んだ画像のまま残る");
   const log = await readFile(path.join(directory, ".sagyoba/comments/相談.md.jsonl"), "utf8");
   assert.ok(log.includes(`![画面.png](.sagyoba/images/${name})`), "AI が開ける場所が書いてある");

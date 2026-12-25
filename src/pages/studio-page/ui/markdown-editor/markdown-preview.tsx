@@ -8,6 +8,7 @@ import {
 } from "react";
 import { isExternalLink, toLinkedFileName } from "../common/file-link";
 import { MarkdownDiagram } from "./markdown-diagram";
+import { NoteImage } from "./note-image";
 import { editedCellHref } from "./rendered-blocks";
 
 /** 同じフォルダのファイルへのリンクを、画面の中で開く。開けるファイルがなければ false を返す。 */
@@ -17,7 +18,7 @@ const OpenFileContext = createContext<OpenFile>(() => false);
 /** 書いているセルに出す欄。 */
 const CellInputContext = createContext<ReactNode>(undefined);
 const frontmatterPattern = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/u;
-const components = { a: MarkdownLink, pre: MarkdownCode };
+const components = { a: MarkdownLink, img: NoteImage, pre: MarkdownCode };
 
 /** Markdown を読む形で出す。Mermaid のコードは図にする。 */
 export function MarkdownPreview({
