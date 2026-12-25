@@ -1,11 +1,11 @@
-import { Button, Chip, Group, NativeSelect, Text, Textarea, TextInput } from "@mantine/core";
+import { Button, Chip, Group, Text, Textarea, TextInput } from "@mantine/core";
 import { useState } from "react";
 import type { ScheduleDraft } from "#shared/schedules.ts";
 import type { AiCalls } from "#shared/sync-protocol.ts";
 import { t } from "../../../../shared/lib/i18n";
 import { ScheduleAiFields } from "./schedule-ai-fields";
 import { scheduleTemplates, toScheduleDraft, type ScheduleInput } from "./schedule-draft";
-import { everyDay, toRepeat, weekdayChoices, workdays, type Repeat } from "./schedule-labels";
+import { everyDay, toRepeat, weekdayChoices, workdays } from "./schedule-labels";
 import { ScheduleLimit } from "./schedule-limit";
 
 type ScheduleFormProps = {
@@ -109,27 +109,46 @@ type FieldsProps = {
 };
 
 function TimeFields({ input: { days, lastDay, time }, onChange }: FieldsProps) {
-  // 全部の曜日を選んでも、選ぶ欄を閉じない。
-  const [repeat, setRepeat] = useState<Repeat>(() => toRepeat(days));
-  // ひな形を選ぶと、曜日が外から変わる。
-  const shown = repeat === "chosen" ? repeat : toRepeat(days);
+  const repeat = toRepeat(days);
   return (
     <>
-      <div className="schedule-fields">
-        <NativeSelect
-          data={[
-            { label: t("毎日"), value: "daily" },
-            { label: t("平日（月〜金）"), value: "workdays" },
-            { label: t("曜日を選ぶ"), value: "chosen" },
-          ]}
-          label={t("繰り返し")}
-          value={shown}
-          onChange={({ currentTarget: { value } }) => {
-            setRepeat(value === "daily" || value === "workdays" ? value : "chosen");
-            if (value === "daily") onChange({ days: everyDay });
-            if (value === "workdays") onChange({ days: workdays });
+      <fieldset className="schedule-days">
+        <legend>{t("曜日")}</legend>
+        {weekdayChoices.map(({ day, label }) => (
+          <Chip
+            key={day}
+            checked={days.includes(day)}
+            size="sm"
+            onChange={(isChecked) => {
+              const others = days.filter((chosen) => chosen !== day);
+              onChange({ days: isChecked ? [...others, day] : others });
+            }}
+          >
+            {label}
+          </Chip>
+        ))}
+        <Button
+          aria-pressed={repeat === "daily"}
+          size="compact-sm"
+          variant="subtle"
+          onClick={() => {
+            onChange({ days: everyDay });
           }}
-        />
+        >
+          {t("毎日")}
+        </Button>
+        <Button
+          aria-pressed={repeat === "workdays"}
+          size="compact-sm"
+          variant="subtle"
+          onClick={() => {
+            onChange({ days: workdays });
+          }}
+        >
+          {t("平日")}
+        </Button>
+      </fieldset>
+      <div className="schedule-fields">
         <TextInput
           label={t("時刻")}
           type="time"
@@ -147,23 +166,6 @@ function TimeFields({ input: { days, lastDay, time }, onChange }: FieldsProps) {
           }}
         />
       </div>
-      {shown === "chosen" && (
-        <fieldset aria-label={t("曜日")} className="schedule-days">
-          {weekdayChoices.map(({ day, label }) => (
-            <Chip
-              key={day}
-              checked={days.includes(day)}
-              size="xs"
-              onChange={(isChecked) => {
-                const others = days.filter((chosen) => chosen !== day);
-                onChange({ days: isChecked ? [...others, day] : others });
-              }}
-            >
-              {label}
-            </Chip>
-          ))}
-        </fieldset>
-      )}
     </>
   );
 }

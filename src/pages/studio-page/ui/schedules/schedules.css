@@ -1,15 +1,47 @@
+/* 未読の数を、見出しの文字のすぐ横に出す。 */
+.schedule-tabs .mantine-Tabs-tab {
+  justify-content: center;
+}
+
+.schedule-tabs .mantine-Tabs-tabLabel {
+  flex: none;
+}
+
 .schedules,
 .schedule-form {
   display: grid;
   gap: 14px;
 }
 
-.schedules .ai-status-message {
-  margin: 0;
-}
-
 .schedule-add.mantine-Button-root {
   justify-self: start;
+}
+
+.schedule-add[data-first="true"].mantine-Button-root {
+  justify-self: center;
+}
+
+.schedule-permission {
+  background: var(--mantine-color-yellow-light);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 10px 12px;
+}
+
+.schedule-notes {
+  border-top: 1px solid var(--mantine-color-default-border);
+  color: var(--app-text-muted);
+  display: grid;
+  font-size: 12px;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  padding-top: 10px;
+}
+
+.schedule-notes > p {
+  margin: 0;
 }
 
 .schedule-fields {
@@ -20,11 +52,19 @@
 }
 
 .schedule-days {
+  align-items: center;
   border: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin: 0;
+  padding: 0;
+}
+
+.schedule-days > legend {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
   padding: 0;
 }
 
@@ -47,32 +87,104 @@
 
 .schedule {
   align-items: start;
-  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 14px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.schedule-time {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.schedule[data-state="off"] > :is(.schedule-time, .schedule-text) {
+  color: var(--app-text-muted);
 }
 
 .schedule-text {
   display: grid;
-  font-size: 13px;
-  gap: 2px;
+  font-size: 12px;
+  gap: 4px;
   overflow-wrap: anywhere;
 }
 
 .schedule-text > strong {
   font-size: 14px;
+  line-height: 32px;
 }
 
 .schedule-text > span,
 .schedule-run-heading > time {
-  color: var(--mantine-color-dimmed);
+  color: var(--app-text-muted);
   font-size: 12px;
 }
 
-.schedule-buttons {
+.schedule-facts,
+.schedule-files {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 6px 10px;
+}
+
+.schedule-files {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.schedule-week {
+  display: flex;
+  gap: 2px;
+}
+
+.schedule-week > [data-on] {
+  border-radius: 4px;
+  color: var(--app-text-muted);
+  min-width: 20px;
+  padding: 1px 3px;
+  text-align: center;
+}
+
+.schedule-week > [data-on="true"] {
+  background: var(--mantine-color-teal-light);
+  color: var(--mantine-color-teal-light-color);
+  font-weight: 700;
+}
+
+.schedule[data-state="off"] .schedule-week > [data-on="true"] {
+  background: var(--mantine-color-gray-light);
+  color: inherit;
+}
+
+.schedule-actions {
+  align-items: center;
+  display: flex;
+  gap: 2px;
+}
+
+.schedule-actions > :last-child {
+  margin-left: 6px;
+}
+
+.schedule-wide {
   grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+  .schedule {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .schedule-text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .schedule-actions {
+    justify-self: end;
+  }
 }
 
 .schedule-run-heading {
@@ -98,11 +210,14 @@
 }
 
 .schedule-outcome {
+  align-items: center;
   background: var(--mantine-color-gray-light);
   border-radius: 4px;
   color: var(--mantine-color-gray-light-color);
+  display: inline-flex;
   font-size: 12px;
   font-weight: 600;
+  gap: 3px;
   padding: 1px 6px;
 }
 

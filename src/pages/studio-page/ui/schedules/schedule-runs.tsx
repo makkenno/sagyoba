@@ -1,10 +1,12 @@
 import { Button, Text } from "@mantine/core";
+import { FileText } from "lucide-react";
 import type { ScheduleRun } from "#shared/schedules.ts";
 import { t } from "../../../../shared/lib/i18n";
 import type { LinkedFile } from "../../model/comments/linked-files";
 import { CommentFilesContext } from "../comments/comment-files-context";
 import { CommentText } from "../comments/comment-text";
-import { toOutcomeLabel, toRunTimeLabel } from "./schedule-labels";
+import { toRunTimeLabel } from "./schedule-labels";
+import { ScheduleOutcome } from "./schedule-outcome";
 
 type ScheduleRunsProps = {
   /** 今あるファイル。消したものは、名前だけを出す。 */
@@ -28,9 +30,7 @@ export function ScheduleRuns({ files, onOpenFile, runs }: ScheduleRunsProps) {
         {runs.map((run) => (
           <li key={run.id} className="schedule-run">
             <div className="schedule-run-heading">
-              <span className="schedule-outcome" data-outcome={run.outcome.kind}>
-                {toOutcomeLabel(run)}
-              </span>
+              <ScheduleOutcome run={run} />
               <strong>{run.title}</strong>
               <time dateTime={run.startedAt}>{toRunTimeLabel(run)}</time>
             </div>
@@ -55,11 +55,11 @@ function RunResult({
     <>
       {outcome.kind === "failed" && <Text size="sm">{outcome.reason}</Text>}
       {outcome.files.length > 0 && (
-        <div className="schedule-buttons">
-          <Text size="xs">{t("作成・変更されたファイル")}</Text>
+        <fieldset aria-label={t("作成・変更されたファイル")} className="schedule-files">
           {outcome.files.map((name) => (
             <Button
               key={name}
+              leftSection={<FileText size={12} />}
               disabled={!files.some((file) => file.name === name)}
               size="compact-xs"
               variant="light"
@@ -70,7 +70,7 @@ function RunResult({
               {name}
             </Button>
           ))}
-        </div>
+        </fieldset>
       )}
       {outcome.kind === "finished" && outcome.text !== undefined && (
         <details>

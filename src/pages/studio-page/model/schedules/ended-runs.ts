@@ -3,8 +3,11 @@ import { createStoredSet } from "../stored-set";
 
 const seen = createStoredSet("sagyoba.seen-schedule-runs", 500);
 
-/** 結果をもう見た記録。 */
-export const useSeenRuns = seen.use;
+/** 終わっていて、結果をまだ見ていない記録。 */
+export function useUnseenRuns(runs: readonly ScheduleRun[]): readonly ScheduleRun[] {
+  const seenIds = seen.use();
+  return toEndedRuns(runs).filter(({ id }) => !seenIds.has(id));
+}
 
 export function markRunsSeen(runs: readonly ScheduleRun[]): void {
   const added = runs.filter(({ id }) => !seen.read().has(id));

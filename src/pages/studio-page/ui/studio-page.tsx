@@ -51,7 +51,7 @@ export function StudioPage() {
                 held: notifications.held,
                 messages: notifications.messages,
                 onOpen: openThread,
-                onOpenRuns: schedules.open,
+                onOpenRuns: schedules.openResults,
                 onReadAll: notifications.readAll,
                 runs: schedules.unseen,
               }}

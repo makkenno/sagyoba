@@ -7,7 +7,7 @@ import type { Language } from "../../../shared/language.ts";
 import { MillisecondsSchema, toWrittenAt } from "../../../shared/values.ts";
 import type { FilePath } from "../../../shared/values.ts";
 import type { AiFolders, AiRun, AiRunner } from "../../ai-calls/public.ts";
-import type { Files } from "../../files/public.ts";
+import type { Files, PageWrite } from "../../files/public.ts";
 import { toChangedFiles } from "../domain/changed-files.ts";
 import { toMissingAi, toNotAllowed, toTimedOut } from "../domain/run-failures.ts";
 import type { ScheduleRepository } from "./ports.ts";
@@ -22,7 +22,7 @@ export interface RunScheduleOptions {
   readonly clock: Clock;
   /** 図のフォルダ。 */
   readonly directory: FolderPath;
-  readonly files: Pick<Files, "list">;
+  readonly files: Pick<Files, "list" | "watchWrites">;
   readonly folders: Pick<AiFolders, "readAllowed" | "readChosen">;
   /** AI が読む説明の場所。 */
   readonly guide: FilePath;
@@ -68,12 +68,16 @@ const findObstacle = async (
 const runAi = async (options: RunScheduleOptions, task: ScheduleTask): Promise<Ended> => {
   const { clock, files, language, runner } = options;
   const { folder, schedule, signal, trigger } = task;
-  const before = await files.list();
+  const pageWrites: PageWrite[] = [];
+  const stopWatching = files.watchWrites((write) => {
+    pageWrites.push(write);
+  });
   const timeout = new AbortController();
   const stopTimer = clock.repeat(timeLimit, () => {
     timeout.abort();
   });
   try {
+    const before = await files.list();
     const run = await runner.run(schedule.kind, {
       folder,
       onActivity: () => {
@@ -86,7 +90,7 @@ const runAi = async (options: RunScheduleOptions, task: ScheduleTask): Promise<E
     });
     const ended = {
       endedAt: toWrittenAt(clock.now()),
-      files: toChangedFiles(before, await files.list()),
+      files: toChangedFiles(before, await files.list(), pageWrites),
     };
     if (signal.aborted) {
       return { ...ended, kind: "stopped" };
@@ -95,6 +99,7 @@ const runAi = async (options: RunScheduleOptions, task: ScheduleTask): Promise<E
       ? { ...ended, kind: "failed", reason: toTimedOut(language) }
       : toOutcome(run, ended);
   } finally {
+    stopWatching();
     stopTimer();
   }
 };

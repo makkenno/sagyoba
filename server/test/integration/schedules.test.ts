@@ -6,13 +6,20 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { maxSchedules, ScheduleDraftSchema } from "#shared/schedules.ts";
 import type { ScheduleChange } from "#shared/schedules.ts";
-import { CommentTextSchema, FolderPathSchema } from "#shared/values.ts";
+import {
+  CommentTextSchema,
+  FileTextSchema,
+  FolderPathSchema,
+  SyncedFileNameSchema,
+} from "#shared/values.ts";
 import { AiFailureSchema } from "../../src/modules/ai-calls/domain/ai-run.ts";
 import type { AiRunner } from "../../src/modules/ai-calls/public.ts";
 import { createFileRepository } from "../../src/modules/files/infrastructure/file-repository.ts";
 import { createScheduleRepository } from "../../src/modules/schedules/infrastructure/schedule-repository.ts";
 import { createSchedules } from "../../src/modules/schedules/public.ts";
+import { createFiles } from "../../src/modules/files/public.ts";
 import type { Clock } from "../../src/shared/clock.ts";
+import { createRunInOrder } from "../../src/shared/run-in-order.ts";
 import { FilePathSchema, InstantSchema } from "../../src/shared/values.ts";
 
 let directory = "";
@@ -49,10 +56,20 @@ const open = (run: Run = finish, allowed = [directory]) => {
   };
   const ran = vi.fn<Run>(run);
   const folder = FolderPathSchema.parse(directory);
+  const files = createFiles({
+    moveAnswers: async () => {
+      await Promise.resolve();
+    },
+    moveComments: async () => {
+      await Promise.resolve();
+    },
+    repository: createFileRepository(directory),
+    runInOrder: createRunInOrder(),
+  });
   const schedules = createSchedules({
     clock,
     directory: folder,
-    files: { list: createFileRepository(directory).list },
+    files,
     folders: {
       readAllowed: async () =>
         await Promise.resolve(allowed.map((place) => FolderPathSchema.parse(place))),
@@ -72,7 +89,18 @@ const open = (run: Run = finish, allowed = [directory]) => {
       task();
     }
   };
-  return { ran, schedules, tick };
+  /** 人が画面で書く。 */
+  const writeOnPage = async (fileName: string, text: string) => {
+    const name = SyncedFileNameSchema.parse(fileName);
+    const file = await files.read(name);
+    const result = await files.write({
+      baseRevision: file?.revision,
+      name,
+      text: FileTextSchema.parse(text),
+    });
+    expect(result.kind).toBe("written");
+  };
+  return { ran, schedules, tick, writeOnPage };
 };
 
 const toSave = (changes: object = {}): ScheduleChange => ({
@@ -129,6 +157,41 @@ const readRuns = async ({ schedules }: ReturnType<typeof open>) => {
   const { runs } = await schedules.read();
   return runs;
 };
+
+/** AI などが、画面を通さずに書く。 */
+const write = async (name: string, text: string) => {
+  await writeFile(path.join(directory, name), text);
+};
+
+describe("changed files of a run", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("leaves out the files that only the person changed on the page", async () => {
+    await write("mine.md", "1");
+    await write("both.md", "1");
+    const app = open(async (...args) => {
+      await app.writeOnPage("mine.md", "2");
+      await app.writeOnPage("mine.md", "3");
+      await app.writeOnPage("my-new.md", "1");
+      await write("both.md", "AI");
+      await app.writeOnPage("both.md", "AI と人");
+      await write("today.md", "AI");
+      return await finish(...args);
+    });
+    await app.schedules.change(toSave());
+    now = at(9);
+    app.tick();
+    await eventually(async () => {
+      const [run] = await readRuns(app);
+      expect(run?.outcome).toMatchObject({ files: ["both.md", "today.md"], kind: "finished" });
+    });
+    await app.writeOnPage("mine.md", "4");
+    await write("later.md", "終わった後");
+    const [run] = await readRuns(app);
+    expect(run?.outcome).toMatchObject({ files: ["both.md", "today.md"] });
+  });
+});
 
 describe("schedules at their time", () => {
   beforeEach(setUp);

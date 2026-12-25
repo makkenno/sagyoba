@@ -1,10 +1,13 @@
-import { Button, Switch } from "@mantine/core";
 import { useState } from "react";
 import type { Schedule, ScheduleChange, ScheduleRun } from "#shared/schedules.ts";
 import { t } from "../../../../shared/lib/i18n";
-import { ConfirmButton } from "../confirm-button";
+import { EmptyMessage } from "../common/app-character";
+import { ConfirmButton, ConfirmQuestion } from "../confirm-button";
+import { ScheduleActions } from "./schedule-actions";
+import { ScheduleDays } from "./schedule-days";
 import { toNextLabel, toScheduleLabel } from "./schedule-labels";
 import { ScheduleLimit } from "./schedule-limit";
+import { ScheduleOutcome } from "./schedule-outcome";
 
 type ScheduleListProps = {
   /** 上限に達していて、複製できない。 */
@@ -16,6 +19,7 @@ type ScheduleListProps = {
   readonly schedules: readonly Schedule[];
 };
 
+/** 予定の一覧。1日の流れとして読めるよう、時刻の早い順に並べる。 */
 export function ScheduleList({
   isFull,
   onChange,
@@ -24,21 +28,26 @@ export function ScheduleList({
   runs,
   schedules,
 }: ScheduleListProps) {
+  if (schedules.length === 0) {
+    return <EmptyMessage>{t("決めた時刻に、AI が作業します")}</EmptyMessage>;
+  }
   return (
     <>
       {isFull && <ScheduleLimit />}
       <ul className="schedule-list">
-        {schedules.map((schedule) => (
-          <ScheduleItem
-            key={schedule.id}
-            isFull={isFull}
-            runs={runs.filter((run) => run.schedule === schedule.id)}
-            schedule={schedule}
-            onChange={onChange}
-            onDuplicate={onDuplicate}
-            onEdit={onEdit}
-          />
-        ))}
+        {schedules
+          .toSorted((a, b) => a.time.localeCompare(b.time))
+          .map((schedule) => (
+            <ScheduleItem
+              key={schedule.id}
+              isFull={isFull}
+              runs={runs.filter((run) => run.schedule === schedule.id)}
+              schedule={schedule}
+              onChange={onChange}
+              onDuplicate={onDuplicate}
+              onEdit={onEdit}
+            />
+          ))}
       </ul>
     </>
   );
@@ -52,94 +61,74 @@ function ScheduleItem({
   runs,
   schedule,
 }: Omit<ScheduleListProps, "schedules"> & { readonly schedule: Schedule }) {
-  const { id, state, title } = schedule;
-  const isRunning = isRunningNow(runs);
+  const { id, state, time, title } = schedule;
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isRunning = runs.some(({ outcome }) => outcome.kind === "running");
+  const [lastRun] = runs;
   return (
-    <li className="schedule">
-      <div className="schedule-text">
-        <strong>{title}</strong>
-        <span>{toScheduleLabel(schedule)}</span>
-        <span>{isRunning ? t("実行中") : toNextLabel(schedule)}</span>
-      </div>
-      <Switch
-        aria-label={t("「{0}」を有効にする", title)}
-        checked={state === "on"}
-        onChange={({ currentTarget: { checked } }) => {
-          onChange({
-            action: "save",
-            schedule: Object.assign({}, schedule, { state: checked ? "on" : "off" } as const),
-          });
+    <li className="schedule" data-state={state}>
+      <time className="schedule-time">{time}</time>
+      <ScheduleText lastRun={lastRun} schedule={schedule} />
+      <ScheduleActions
+        isFull={isFull}
+        isRunning={isRunning}
+        lastRun={lastRun?.id}
+        schedule={schedule}
+        onChange={onChange}
+        onDelete={() => {
+          setIsDeleting(true);
         }}
+        onDuplicate={onDuplicate}
+        onEdit={onEdit}
       />
-      <div className="schedule-buttons">
-        <RunButton runs={runs} schedule={schedule} onChange={onChange} />
-        <Button
-          aria-label={t("「{0}」を編集", title)}
-          size="compact-xs"
-          variant="default"
-          onClick={() => {
-            onEdit(schedule);
-          }}
-        >
-          {t("編集")}
-        </Button>
-        <Button
-          aria-label={t("「{0}」を複製", title)}
-          disabled={isFull}
-          size="compact-xs"
-          variant="default"
-          onClick={() => {
-            onDuplicate(schedule);
-          }}
-        >
-          {t("複製")}
-        </Button>
-        <ConfirmButton
-          accessibleLabel={t("「{0}」を削除", title)}
-          label={t("削除")}
-          question={t("この予定を削除しますか？ これまでの実行結果は残ります。")}
-          onConfirm={() => {
-            onChange({ action: "delete", id });
-          }}
-        />
-      </div>
+      {isRunning && (
+        <div className="schedule-wide">
+          <ConfirmButton
+            accessibleLabel={t("「{0}」の実行を止める", title)}
+            label={t("止める")}
+            question={t("実行中の作業を中止しますか？")}
+            onConfirm={() => {
+              onChange({ action: "stop", id });
+            }}
+          />
+        </div>
+      )}
+      {isDeleting && (
+        <div className="schedule-wide">
+          <ConfirmQuestion
+            accessibleLabel={t("「{0}」を削除", title)}
+            label={t("削除")}
+            question={t("この予定を削除しますか？ これまでの実行結果は残ります。")}
+            onCancel={() => {
+              setIsDeleting(false);
+            }}
+            onConfirm={() => {
+              setIsDeleting(false);
+              onChange({ action: "delete", id });
+            }}
+          />
+        </div>
+      )}
     </li>
   );
 }
 
-const isRunningNow = (runs: readonly ScheduleRun[]): boolean =>
-  runs.some(({ outcome }) => outcome.kind === "running");
-
-/** 今すぐ実行する。実行中は、止めるボタンに替える。 */
-function RunButton({
-  onChange,
-  runs,
-  schedule: { id, title },
-}: Pick<ScheduleListProps, "onChange" | "runs"> & { readonly schedule: Schedule }) {
-  // 動き始めて記録が増えるまで、続けて押せないようにする。
-  const [lastRunWhenStarted, setLastRunWhenStarted] = useState<string>();
-  const lastRun = runs[0]?.id ?? "";
-  return isRunningNow(runs) ? (
-    <ConfirmButton
-      accessibleLabel={t("「{0}」の実行を止める", title)}
-      label={t("止める")}
-      question={t("実行中の作業を中止しますか？")}
-      onConfirm={() => {
-        onChange({ action: "stop", id });
-      }}
-    />
-  ) : (
-    <Button
-      aria-label={t("「{0}」を今すぐ実行", title)}
-      loading={lastRunWhenStarted === lastRun}
-      size="compact-xs"
-      variant="default"
-      onClick={() => {
-        setLastRunWhenStarted(lastRun);
-        onChange({ action: "run", id });
-      }}
-    >
-      {t("今すぐ実行")}
-    </Button>
+function ScheduleText({
+  lastRun,
+  schedule,
+}: {
+  readonly lastRun: ScheduleRun | undefined;
+  readonly schedule: Schedule;
+}) {
+  return (
+    <div className="schedule-text">
+      <strong>{schedule.title}</strong>
+      <div className="schedule-facts">
+        <ScheduleDays days={schedule.days} />
+        <span>{toNextLabel(schedule)}</span>
+        {lastRun !== undefined && <ScheduleOutcome isLast run={lastRun} />}
+      </div>
+      <span>{toScheduleLabel(schedule)}</span>
+    </div>
   );
 }
