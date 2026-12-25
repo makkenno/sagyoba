@@ -1029,7 +1029,6 @@
   "この中身は読めないので、保存していません。{0}": "Not saved, because this cannot be read. {0}",
   "保存できませんでした。{0}": "Could not save. {0}",
   "今は保存できません。画面の知らせを確かめてから、もう一度保存してください。": "This cannot be saved right now. Check the notices on the page, then save again.",
-  "この名前は、ファイルの名前です": "This is the name of the file",
   "メモ": "Note",
   "テーブル": "Table",
   "列 {0}": "Column {0}",

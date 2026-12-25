@@ -93,6 +93,7 @@ export function setup(records = new Map<string, SyncRecord>(), stored?: Flowchar
     sendWrite: (request) => {
       state.writes.push(request);
     },
+    tableTitles: { read: () => ({}), write: () => {} },
   });
   const read = () => {
     if (state.diagram === undefined) throw new Error("図がありません");

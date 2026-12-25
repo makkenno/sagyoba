@@ -147,10 +147,8 @@ export class FileSyncSession {
 
   /** 図が保存された。ファイルの図で、ファイルと違っていれば書く。 */
   notifySaved(diagram: StudioFile): void {
-    const entry = this.files.get(diagram.id);
-    if (entry === undefined) return;
-    entry.desired = diagram;
-    this.#flush(entry);
+    const entry = this.files.keepSaved(diagram);
+    if (entry !== undefined) this.#flush(entry);
   }
 
   /** 新しいファイルとして書く図を受け取る。図は toId(name) の ID で保存しておく。 */

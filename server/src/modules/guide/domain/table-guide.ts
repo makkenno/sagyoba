@@ -12,5 +12,5 @@ A .tsv file is a table: a list such as a backlog, a reading list, or a compariso
 - Use the same words for the same value in a column, such as \`Done\`: the page filters by them and offers them when the person writes a cell.
 - When you change a row, change only its line. Keep the other lines and their order as they are. When you add a row, add it at the end unless the person asks for another place.
 - Sorting and filtering on the page do not change the file. The colors of values are kept outside the file, so do not write them.
-- The page shows the file name as the name of the table.
+- The page shows the file name as the name of the table, until the person renames it there. The name they gave is \`title\` in \`answers/<file name>.json\`: look there when they mention a table by a name that no file has. Only read it. The name of the file stays the same.
 - A comment on a row has the first cell of the row as \`on\`, as it is written in the file: \`"on":"Write the release notes"\`. If you change that cell, the comment is no longer attached to the row.`;

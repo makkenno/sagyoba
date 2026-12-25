@@ -2,6 +2,7 @@ import { toDiagramFileKey, type StudioFile } from "../../../../entities/flowchar
 import type { FileVersion } from "#shared/synced-file.ts";
 import type { FileSyncEntries } from "./file-sync-entries";
 import { readDiagram, type Entry, type FileSyncHost } from "./file-sync-entry";
+import { withTableTitle } from "./table-title";
 
 /** 届いたファイルの1つの版と、その状態。 */
 type ReceivedVersion = {
@@ -28,12 +29,12 @@ export async function isUnchanged(
 
 /** ファイルを図として読む。読めなければ知らせて、undefined を返す。 */
 export async function importVersion(
-  host: Pick<FileSyncHost, "importText">,
+  host: Pick<FileSyncHost, "importText" | "tableTitles">,
   files: FileSyncEntries,
   { entry, file, id }: ReceivedVersion,
 ): Promise<StudioFile | undefined> {
   try {
-    return await host.importText(file.text, file.name);
+    return withTableTitle(host.tableTitles, await host.importText(file.text, file.name), file.name);
   } catch (error) {
     if (entry.remote === file) {
       const message = error instanceof Error ? error.message : String(error);

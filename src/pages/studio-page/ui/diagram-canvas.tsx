@@ -70,7 +70,6 @@ export function DiagramCanvas({ main, side, trail }: DiagramCanvasProps) {
   );
 }
 
-/** 表の名前はファイルの名前そのものなので、画面からは変えられない。 */
-function toRename({ filesState }: StudioPane, { id, type }: Pick<StudioFile, "id" | "type">) {
-  return type === "table" ? undefined : (title: string) => void filesState.renameDiagram(id, title);
+function toRename({ filesState }: StudioPane, { id }: Pick<StudioFile, "id">) {
+  return (title: string) => void filesState.renameDiagram(id, title);
 }

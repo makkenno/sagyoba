@@ -20,7 +20,7 @@ export function createTableFromTemplate(
   return { ...template, createdAt: now, id, title, updatedAt: now };
 }
 
-/** 同期する .tsv ファイルを読む。名前を書く所がないので、名前はファイルの名前から決める。 */
+/** 同期する .tsv ファイルを読む。名前を書く所がないので、付けた名前がなければ、ファイルの名前を使う。 */
 export function importTableDocument(text: string): TableDocument {
   const now = new Date().toISOString();
   return {

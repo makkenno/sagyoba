@@ -36,8 +36,7 @@ export function FileListItem({
   const [isRenaming, setIsRenaming] = useState(false);
   const fileName = toFileName(diagram.id);
   const startRenaming = () => {
-    // 表の名前は、ファイルの名前そのもの。画面からは変えられない。
-    if (isSelected && diagram.type !== "table") setIsRenaming(true);
+    if (isSelected) setIsRenaming(true);
   };
   const className = isSelected
     ? "diagram-list-item diagram-list-item-selected"

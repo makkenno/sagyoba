@@ -48,7 +48,7 @@ const SyncedCommentsSchema = z
   .readonly();
 export type SyncedComments = z.infer<typeof SyncedCommentsSchema>;
 
-/** HTML の中で選んだものや書いたものと、表の色を付ける列。ボタンは押してあるか、入力欄は中身、一覧は選んだ項目になる。 */
+/** HTML の中で選んだものや書いたものと、表の名前と色を付ける列。ボタンは押してあるか、入力欄は中身、一覧は選んだ項目になる。 */
 export const AnswersSchema = z
   .record(
     AnswerKeySchema,

@@ -89,10 +89,9 @@ export function renameDiagram<TDiagram extends StudioFile>(
   };
 }
 
-/** 名前を変える。ノートと HTML と差分の名前は文の中にあるので、文も変わる。表はファイルの名前を使うので、変えない。 */
+/** 名前を変える。ノートと HTML と差分の名前は文の中にあるので、文も変わる。 */
 export function retitleStudioFile(diagram: StudioFile, title: string): StudioFile {
   if (diagram.type === "diff") return renameDiffDocument(diagram, title);
-  if (diagram.type === "table") return diagram;
   if (diagram.type === "html") return renameHtmlDocument(diagram, title);
   return diagram.type === "markdown"
     ? renameMarkdownDocument(diagram, title)
