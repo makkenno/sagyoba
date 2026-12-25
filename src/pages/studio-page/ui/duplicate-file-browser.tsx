@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser/context";
 import { createIndexedDbFileRepository } from "../../../entities/flowchart";
+import { chooseFileAction } from "./file-list/file-menu-ui-driver";
 import { StudioPage } from "./studio-page";
 import "@mantine/core/styles.css";
 import "./studio-page.css";
@@ -46,14 +47,13 @@ const readTitles = async () => (await repository.list()).map(({ title }) => titl
 it("duplicates a file with the same contents, numbers the next copy, and opens it", async () => {
   await createDiagram("C4 コンテナ", "注文");
   const [{ id }] = await repository.list();
-  const duplicate = page.getByRole("button", { name: "注文を複製", exact: true });
 
-  await duplicate.click();
+  await chooseFileAction("注文", "複製");
   await expect.poll(readTitles).toEqual(["注文", "注文のコピー"]);
   await expect
     .poll(() => document.querySelector(".diagram-list-item-selected")?.textContent)
     .toContain("注文のコピー");
-  await duplicate.click();
+  await chooseFileAction("注文", "複製");
   await expect.poll(readTitles).toEqual(["注文", "注文のコピー", "注文のコピー 2"]);
 
   const files = await Promise.all((await repository.list()).map((file) => repository.get(file.id)));

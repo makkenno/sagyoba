@@ -17,7 +17,7 @@ export function SideButton({ isOpen, onToggle, title }: SideButtonProps) {
         aria-pressed={isOpen}
         className="diagram-list-side"
         color={isOpen ? "teal" : "gray"}
-        size="md"
+        size={24}
         variant="subtle"
         onClick={onToggle}
       >

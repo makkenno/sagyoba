@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser/context";
 import { createIndexedDbFileRepository } from "../../../entities/flowchart";
+import { chooseFileAction } from "./file-list/file-menu-ui-driver";
 import { StudioPage } from "./studio-page";
 import "@mantine/core/styles.css";
 import "./studio-page.css";
@@ -42,7 +43,7 @@ async function createDiagram(type: string, title: string) {
 }
 
 async function deleteFile(title: string) {
-  await page.getByRole("button", { name: `${title}を削除` }).click();
+  await chooseFileAction(title, "削除");
   await expect.element(page.getByText(`「${title}」を削除しました`)).toBeVisible();
 }
 
@@ -98,7 +99,7 @@ it("closes the notice with its button", async () => {
 it("closes the diagram on the right when it is deleted, and restores it there", async () => {
   await createDiagram("フローチャート", "右の図");
   await createDiagram("フローチャート", "左の図");
-  await page.getByRole("button", { name: "右の図を右に並べて開く" }).click();
+  await chooseFileAction("右の図", "右に並べて開く");
   await expect.poll(countPanes).toBe(2);
 
   await deleteFile("右の図");

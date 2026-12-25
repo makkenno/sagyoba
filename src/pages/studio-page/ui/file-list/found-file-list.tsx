@@ -32,7 +32,7 @@ export function FoundFileList({
       </EmptyMessage>
     );
   return (
-    <Stack gap="xs" aria-label={t("見つかったファイル")}>
+    <Stack gap={2} aria-label={t("見つかったファイル")}>
       {found.map((item) => (
         <div key={item.file.id}>
           <FileRow actions={actions} file={item.file} isOutside />

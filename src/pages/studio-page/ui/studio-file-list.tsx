@@ -46,7 +46,7 @@ function FileTreeList({ actions }: { readonly actions: FileListActions }) {
       aria-label={t("保存済みのファイル")}
       className="diagram-list-root"
       data-drop={drag.isDropPlace(root)}
-      gap="xs"
+      gap={2}
       {...drag.toDropProps(root)}
     >
       {rows}

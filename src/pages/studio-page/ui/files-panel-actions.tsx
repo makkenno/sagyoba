@@ -14,7 +14,7 @@ export function FilesPanelActions({ onCreate, onImport }: FilesPanelActionsProps
       <Button
         className="diagrams-panel-create-button"
         leftSection={<Plus size={16} />}
-        size="sm"
+        size="xs"
         onClick={() => {
           onCreate();
         }}
@@ -24,7 +24,7 @@ export function FilesPanelActions({ onCreate, onImport }: FilesPanelActionsProps
       <Tooltip label={t("Mermaid からインポート")}>
         <ActionIcon
           aria-label={t("Mermaid からインポート")}
-          size={36}
+          size={30}
           variant="default"
           onClick={onImport}
         >

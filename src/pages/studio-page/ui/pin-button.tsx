@@ -20,7 +20,7 @@ export function PinButton({ id, isPinned, title }: PinButtonProps) {
         className="diagram-list-pin"
         data-pin={id}
         color={isPinned ? "teal" : "gray"}
-        size="md"
+        size={24}
         variant="subtle"
         onClick={({ currentTarget }) => {
           flushSync(() => {

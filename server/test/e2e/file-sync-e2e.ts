@@ -24,7 +24,7 @@ import {
 import { checkCalls, prepareFakeAi } from "./file-sync-e2e-calls.ts";
 import { checkDiagramTypes, checkNewDiagrams } from "./file-sync-e2e-diagrams.ts";
 import { checkTutorial } from "./file-sync-e2e-tutorial.ts";
-import { sleep, until } from "./file-sync-e2e-until.ts";
+import { chooseFileAction, sleep, until } from "./file-sync-e2e-until.ts";
 
 const directory = await mkdtemp(path.join(os.tmpdir(), "file-sync-e2e-"));
 const otherDirectory = await mkdtemp(path.join(os.tmpdir(), "file-sync-e2e-other-"));
@@ -180,8 +180,7 @@ async function restoreDeleted(page: Page) {
 async function checkDeleteAndRestore(page: Page) {
   const before = await read();
   const row = page.locator(".diagram-list-row", { has: page.locator('[data-file="order.mmd"]') });
-  await row.hover();
-  await row.getByRole("button", { name: /を削除$/u }).click();
+  await chooseFileAction(row, "削除");
   await until("図を消すと、ファイルもなくなる", () => !existsSync(file));
   await shoot(page, "3-deleted");
   await restoreDeleted(page);

@@ -1,13 +1,12 @@
 import type { FolderChange, Subfolder } from "#shared/folders.ts";
-import type { SyncedFileName } from "#shared/values.ts";
 import type { StudioFileSummary } from "../../../../entities/flowchart";
 import type { countThreads } from "../../model/comments/comments";
 import type { useWorkingAis } from "../../model/comments/working-ais";
 import { toFileName } from "../../model/file-sync/file-identity";
-import { FileListButtons } from "../file-list-buttons";
 import { FileListItem } from "../file-list-item";
-import { DuplicateFileButton } from "./duplicate-file-button";
-import { MoveFileMenu } from "./move-file-menu";
+import { PinButton } from "../pin-button";
+import { SideButton } from "../side-button";
+import { FileMenu } from "./file-menu";
 import type { FolderDrag } from "./use-folder-drag";
 
 export type FileRowActions = {
@@ -65,52 +64,27 @@ export function FileRow({ actions, file, isOutside }: FileRowProps) {
         }}
         workingAis={actions.workingAis.get(name ?? "")}
       />
-      <TopButtons actions={actions} file={file} folder={folder} name={name} />
-      <FileListButtons
-        canOpenInSide={id !== actions.selectedStudioFileId}
-        diagram={file}
-        isInSide={id === actions.sideDocumentId}
-        isPinned={actions.pinnedIds.has(id)}
-        onDelete={() => {
-          actions.onDeleteFile(id);
-        }}
-        onToggleSide={() => {
-          actions.onToggleSide(id);
-        }}
-      />
-    </div>
-  );
-}
-
-type TopButtonsProps = Pick<FileRowProps, "actions" | "file"> & {
-  readonly folder: Subfolder | undefined;
-  readonly name: SyncedFileName | undefined;
-};
-
-/** 行の右上に出すボタン。 */
-function TopButtons({ actions, file: { id, isChat, title }, folder, name }: TopButtonsProps) {
-  const { canChange, folders } = actions;
-  // 会話の中身はサーバーが写すので、つながっているときだけ複製できる。
-  const canDuplicate = canChange || isChat !== true;
-  return (
-    <>
-      {canDuplicate && (
-        <DuplicateFileButton
-          title={title}
-          onDuplicate={() => {
-            actions.onDuplicateFile(id);
-          }}
-        />
-      )}
-      {canChange && name !== undefined && folders.length > 0 && (
-        <MoveFileMenu
+      {/* 押す所を減らすため、ふだんはピン留めとメニューだけにする。右に開いているものは、その印も出す。 */}
+      <div className="diagram-list-actions">
+        {id === actions.sideDocumentId && (
+          <SideButton
+            isOpen
+            title={title}
+            onToggle={() => {
+              actions.onToggleSide(id);
+            }}
+          />
+        )}
+        <PinButton id={id} isPinned={actions.pinnedIds.has(id)} title={title} />
+        <FileMenu
+          actions={actions}
           folder={folder}
-          folders={folders}
+          id={id}
+          isChat={file.isChat === true}
           name={name}
           title={title}
-          onChange={actions.change}
         />
-      )}
-    </>
+      </div>
+    </div>
   );
 }

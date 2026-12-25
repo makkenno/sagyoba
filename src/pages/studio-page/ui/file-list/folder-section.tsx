@@ -78,7 +78,7 @@ function FolderContent({
   node: { files, folders, path },
 }: FolderProps & { readonly isAdding: boolean }) {
   return (
-    <Stack className="folder-content" gap="xs">
+    <Stack className="folder-content" gap={2}>
       {isAdding && <FolderNameInput actions={actions} parent={path} />}
       {folders.map((child) => (
         <FolderSection key={child.path} actions={actions} node={child} />

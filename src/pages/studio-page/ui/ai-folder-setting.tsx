@@ -89,7 +89,7 @@ function FolderForm({ folder, missingFolder, onChangeFolder }: FolderFormProps) 
       />
       <Button
         disabled={draft.trim() === "" || draft === folder}
-        size="compact-sm"
+        size="xs"
         type="submit"
         variant="default"
       >

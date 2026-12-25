@@ -5,7 +5,7 @@ import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page } from "playwright";
 import { openNewFile } from "./file-sync-e2e-open.ts";
-import { until } from "./file-sync-e2e-until.ts";
+import { chooseFileAction, until } from "./file-sync-e2e-until.ts";
 
 const text = "flowchart LR\n  ask[質問] --> answer[答え]\n";
 
@@ -100,8 +100,7 @@ async function checkDeletedComments(
 ) {
   const before = await readLog();
   const row = page.locator(".diagram-list-row", { has: page.locator('[data-file="talk.mmd"]') });
-  await row.hover();
-  await row.getByRole("button", { name: /を削除$/u }).click();
+  await chooseFileAction(row, "削除");
   await until("図を消すと、コメントもなくなる", () => !existsSync(file) && !existsSync(log));
   await page
     .locator(".file-sync-notice", { hasText: "を削除しました" })

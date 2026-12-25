@@ -26,7 +26,7 @@ export function ScheduleAiFields({
       <NativeSelect
         data={choices.map((choice) => ({ label: aiLabels[choice], value: choice }))}
         label={t("使う AI")}
-        size="xs"
+        size="sm"
         value={kind}
         onChange={({ currentTarget: { value } }) => {
           const chosen = choices.find((choice) => choice === value) ?? kind;
@@ -37,6 +37,7 @@ export function ScheduleAiFields({
         draft={ai}
         kind={kind}
         models={models[kind]}
+        size="sm"
         onDraft={(draft) => {
           onChange({ ai: draft });
         }}

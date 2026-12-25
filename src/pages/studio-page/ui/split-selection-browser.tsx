@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
 import { createIndexedDbFileRepository } from "../../../entities/flowchart";
+import { chooseFileAction } from "./file-list/file-menu-ui-driver";
 import { StudioPage } from "./studio-page";
 import "@mantine/core/styles.css";
 import "./studio-page.css";
@@ -56,7 +57,7 @@ async function openNoteBesideFlowchart() {
   await page.getByRole("button", { name: "ノードを追加", exact: true }).click();
   await expect.poll(() => document.querySelectorAll(".react-flow__node-flow-node").length).toBe(1);
   await createDiagram("ノート（Markdown）", "左のノート");
-  await page.getByRole("button", { name: "右の図を右に並べて開く" }).click();
+  await chooseFileAction("右の図", "右に並べて開く");
   await note().click();
   await userEvent.keyboard("first line{Enter}second line{Enter}third line");
 }
