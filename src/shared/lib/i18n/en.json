@@ -1002,5 +1002,20 @@
   "返信待ち": "Waiting for a reply",
   "まとめて頼む": "Send together",
   "レビューに追加": "Add to review",
-  "すぐ聞く": "Ask now"
+  "すぐ聞く": "Ask now",
+  "実行する回数": "How often it runs",
+  "1回だけ": "Once",
+  "1日に1回": "Once a day",
+  "くり返す": "Repeat",
+  "日付": "Date",
+  "今より後の日時にしてください": "Choose a time in the future",
+  "間隔": "Interval",
+  "開始時刻": "From",
+  "終了時刻": "Until",
+  "開始時刻より後にしてください": "Choose a time after the start",
+  "1日に{0}回 AI を実行し、その分の利用枠を使います。": "AI runs {0|time|times} a day, and each run counts against your plan.",
+  "1時間ごと": "Every hour",
+  "{0}分ごと": "Every {0} minutes",
+  "{0}、{1} まで": "{0} until {1}",
+  "{0} に1回だけ": "Once, {0}"
 }
