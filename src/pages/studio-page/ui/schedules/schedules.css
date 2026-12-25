@@ -148,8 +148,8 @@
 }
 
 .schedule-week > [data-on="true"] {
-  background: var(--mantine-color-teal-light);
-  color: var(--mantine-color-teal-light-color);
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
   font-weight: 700;
 }
 
@@ -209,11 +209,12 @@
   font-size: 13px;
 }
 
+/* 薄い色の札は見分けにくいので、濃い色に白い文字で出す。 */
 .schedule-outcome {
   align-items: center;
-  background: var(--mantine-color-gray-light);
+  background: var(--mantine-color-gray-7);
   border-radius: 4px;
-  color: var(--mantine-color-gray-light-color);
+  color: var(--mantine-color-white);
   display: inline-flex;
   font-size: 12px;
   font-weight: 600;
@@ -222,16 +223,14 @@
 }
 
 .schedule-outcome[data-outcome="finished"] {
-  background: var(--mantine-color-teal-light);
-  color: var(--mantine-color-teal-light-color);
+  background: var(--mantine-primary-color-filled);
 }
 
 .schedule-outcome[data-outcome="running"] {
-  background: var(--mantine-color-orange-light);
-  color: var(--mantine-color-orange-light-color);
+  /* orange-9 では、白い文字のコントラスト比が 4.5 に届かない。 */
+  background: #c2410c;
 }
 
 .schedule-outcome:is([data-outcome="failed"], [data-outcome="interrupted"]) {
-  background: var(--mantine-color-red-light);
-  color: var(--mantine-color-red-light-color);
+  background: var(--mantine-color-red-9);
 }

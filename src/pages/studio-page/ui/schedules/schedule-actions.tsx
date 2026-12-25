@@ -108,7 +108,6 @@ function RunButton({
       loading={lastRunWhenStarted === lastRun}
       size={32}
       title={t("今すぐ実行")}
-      variant="subtle"
       onClick={() => {
         setLastRunWhenStarted(lastRun);
         onChange({ action: "run", id });
