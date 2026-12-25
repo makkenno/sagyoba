@@ -8,7 +8,7 @@ export function readStoredFile(value: unknown): StudioFile | undefined {
 }
 
 /**
- * 0.1.43 までの線は、両端を fromNodeId と toNodeId にも持ち、from と to がないことがあった。
+ * 0.1.44 までの線は、両端を fromNodeId と toNodeId にも持ち、from と to がないことがあった。
  * from と to だけの形に直す。
  */
 function withEdgeEndpoints(value: unknown): unknown {
