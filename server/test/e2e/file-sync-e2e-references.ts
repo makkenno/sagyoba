@@ -3,6 +3,7 @@ import { appendFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Page } from "playwright";
 import { openNewFile, readOpenFile } from "./file-sync-e2e-open.ts";
+import { checkSource } from "./file-sync-e2e-source.ts";
 import { until } from "./file-sync-e2e-until.ts";
 
 /** ほかのファイルの文からも、コメントからも、参照している所へ移れる。 */
@@ -11,6 +12,7 @@ export async function checkReferences(
   directory: string,
   shoot: (page: Page, name: string) => Promise<unknown>,
 ) {
+  await checkSource(page, directory, shoot);
   const open = (name: string) => page.locator(`.diagram-list-item[data-file="${name}"]`).click();
   const source = path.join(directory, "参照元.md");
   await writeFile(path.join(directory, "参照先.md"), "# 参照先\n\n本文\n");
