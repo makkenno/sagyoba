@@ -9,6 +9,7 @@ import {
   renameMarkdownDocument,
   retitleMarkdownCopy,
 } from "./markdown-document";
+import { toMermaidElementIds } from "./flowchart-mermaid";
 import { getNextOrder, swapAdjacentOrder } from "./ordered-items";
 import type {
   StudioFile,
@@ -239,10 +240,7 @@ export function addNode(
   diagram: FlowchartDiagram,
   input: { readonly position?: FlowchartPosition } = {},
 ): FlowchartDiagram {
-  const id = createAvailableId(
-    "node",
-    diagram.nodes.map((node) => node.id),
-  );
+  const id = createAvailableId("node", toMermaidElementIds(diagram));
   const order = getNextOrder(diagram.nodes);
 
   return {
