@@ -6,33 +6,33 @@ import type { WatchFolder } from "../application/ports.ts";
 
 const settleMilliseconds = 60;
 
-/** 監視が効き始めるまでの時間（混んでいるときの実測で約20ミリ秒）より、十分に長く待つ。 */
-const recheckMilliseconds = 200;
+const slowestMeasuredWatchStartMilliseconds = 21;
+const recheckMilliseconds = slowestMeasuredWatchStartMilliseconds * 10;
 
-/** 中身や置き場所が変わると変わる印。なければ undefined。 */
-const readMark = (file: string): string | undefined => {
+const readFingerprint = (file: string): string | undefined => {
   const status = lstatSync(file, { throwIfNoEntry: false });
   return status && [status.ino, status.size, status.mtimeMs, status.ctimeMs].join(":");
 };
 
-/** フォルダがなくなっていたら、中身は空とみなす。 */
-const readMarks = (directory: string): Map<string, string | undefined> => {
+const readNamesOrNone = (directory: string): readonly string[] => {
   try {
-    return new Map(
-      readdirSync(directory).map((name) => [name, readMark(path.join(directory, name))]),
-    );
+    return readdirSync(directory);
   } catch (error) {
     if (hasErrorCode(error, "ENOENT")) {
-      return new Map();
+      return [];
     }
     throw error;
   }
 };
 
+const readFingerprints = (directory: string): Map<string, string | undefined> =>
+  new Map(
+    readNamesOrNone(directory).map((name) => [name, readFingerprint(path.join(directory, name))]),
+  );
+
 /**
  * macOS では、どれか1つのフォルダの監視を始めるか止めると、見張っているすべてのフォルダで、
  * その前後の変化が届かないことがある（libuv が全体の監視を作り直すため）。
- * そこで、始めるか止めるたびに、すべてのフォルダを前に見た状態と比べ直す。
  */
 const rechecks = new Set<() => void>();
 const pending: { timer?: NodeJS.Timeout } = {};
@@ -52,8 +52,7 @@ const recheckAllLater = () => {
 export const createWatchFolder =
   (directory: string): WatchFolder =>
   (onChange, onError) => {
-    // 監視を始める前に読むので、効き始めるまでの変化も、あとの比べ直しで見つかる。
-    const marks = readMarks(directory);
+    const lastSeen = new Map<string, string | undefined>();
     const timers = new Map<string, NodeJS.Timeout>();
     const reportLater = (name: string) => {
       // 書きかけの中身や、消して作り直す保存のしかたを拾わないよう、変化が落ち着いてから読む。
@@ -63,7 +62,7 @@ export const createWatchFolder =
         setTimeout(() => {
           timers.delete(name);
           runInBackground(async () => {
-            marks.set(name, readMark(path.join(directory, name)));
+            lastSeen.set(name, readFingerprint(path.join(directory, name)));
             await onChange(name);
           }, onError);
         }, settleMilliseconds),
@@ -71,9 +70,9 @@ export const createWatchFolder =
     };
     const recheck = () => {
       try {
-        const current = readMarks(directory);
-        for (const name of new Set([...marks.keys(), ...current.keys()])) {
-          if (marks.get(name) !== current.get(name)) {
+        const current = readFingerprints(directory);
+        for (const name of new Set([...lastSeen.keys(), ...current.keys()])) {
+          if (lastSeen.get(name) !== current.get(name)) {
             reportLater(name);
           }
         }
@@ -81,11 +80,17 @@ export const createWatchFolder =
         onError(error);
       }
     };
-    const watcher = watch(directory, (_event, changedName) => {
-      if (changedName !== null) {
-        reportLater(path.basename(changedName));
+    const recordLastSeenThenWatch = () => {
+      for (const [name, fingerprint] of readFingerprints(directory)) {
+        lastSeen.set(name, fingerprint);
       }
-    });
+      return watch(directory, (_event, changedName) => {
+        if (changedName !== null) {
+          reportLater(path.basename(changedName));
+        }
+      });
+    };
+    const watcher = recordLastSeenThenWatch();
     watcher.on("error", onError);
     rechecks.add(recheck);
     recheckAllLater();

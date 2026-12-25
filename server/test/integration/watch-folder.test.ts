@@ -5,10 +5,10 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createWatchFolder } from "../../src/modules/sync/infrastructure/watch-folder.ts";
 
-// macOS が変化を届けないことがある時間を、いつでも同じように作る。
 vi.mock(import("node:fs"), async (importOriginal) => {
   const actual = await importOriginal();
-  return { ...actual, watch: (target: PathLike) => actual.watch(target) };
+  const watchWithoutReporting = (target: PathLike) => actual.watch(target);
+  return { ...actual, watch: watchWithoutReporting };
 });
 
 let directory = "";
