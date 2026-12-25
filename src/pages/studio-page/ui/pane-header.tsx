@@ -10,6 +10,8 @@ import "./pane-header.css";
 export type PaneHeaderProps = {
   /** 並べていないときに右端へ出す、右に新規作成するボタン。 */
   readonly createInSide?: ReactNode;
+  /** 狭い画面で左端に出す、メニューを開くボタン。 */
+  readonly menuButton?: ReactNode;
   readonly name: "main" | "side";
   /** これを閉じて並べるのをやめ、もう片方だけを開いたままにする。並べていなければ undefined。 */
   readonly onClose: (() => void) | undefined;
@@ -24,6 +26,7 @@ export type PaneHeaderProps = {
 /** 画面の上の帯。左から、行き来のボタン、名前、中身ごとのボタン、並べ方のボタン。 */
 export function PaneHeader({
   createInSide,
+  menuButton,
   name,
   onClose,
   onRename,
@@ -34,6 +37,7 @@ export function PaneHeader({
 }: PaneHeaderProps & { readonly toolsRef: Ref<HTMLDivElement> }) {
   return (
     <header className="canvas-pane-header">
+      {menuButton}
       {trail !== undefined && (
         <div className="canvas-pane-trail">
           <FileTrailButtons {...trail} />
