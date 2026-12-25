@@ -1,96 +1,20 @@
-import { MantineProvider } from "@mantine/core";
-import { createRoot } from "react-dom/client";
-import { afterEach, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { afterEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
-import {
-  DelayedCommentSchema,
-  type DelayedComment,
-  type DelayedCommentChange,
-} from "#shared/delayed-comments.ts";
-import {
-  maxSchedules,
-  ScheduleBoardSchema,
-  type ScheduleBoard,
-  type ScheduleChange,
-} from "#shared/schedules.ts";
-import { defaultAiCallLimit } from "#shared/ai-settings.ts";
-import type { AiCalls, AiFolderChange } from "#shared/sync-protocol.ts";
-import { FolderPathSchema, SyncedFileNameSchema } from "#shared/values.ts";
-import { SchedulesModal } from "./schedules-modal";
+import { DelayedCommentSchema } from "#shared/delayed-comments.ts";
+import { maxSchedules, ScheduleBoardSchema } from "#shared/schedules.ts";
+import { empty, morning, renderSchedules, work } from "./schedules-test-render";
 import "@mantine/core/styles.css";
-
-const work = FolderPathSchema.parse("/work");
-const calls: AiCalls = {
-  allowedFolders: [work],
-  folder: work,
-  kinds: ["claude", "codex"],
-  limit: defaultAiCallLimit,
-  models: { claude: [], codex: [], gemini: [] },
-  names: [],
-  settings: [],
-};
-const morning = {
-  days: [1, 2, 3, 4, 5],
-  id: "morning",
-  kind: "claude",
-  prompt: "カンバンを作って",
-  settings: {},
-  since: "2026-12-21T00:00:00Z",
-  state: "on",
-  time: "09:00",
-  title: "朝のカンバン",
-};
-const today = SyncedFileNameSchema.parse("today.md");
-const empty = ScheduleBoardSchema.parse({ runs: [], schedules: [] });
 
 afterEach(() => {
   localStorage.clear();
 });
-
-function render(
-  board: ScheduleBoard = empty,
-  allowed: AiCalls["allowedFolders"] = [work],
-  delayedComments: readonly DelayedComment[] = [],
-) {
-  const onChangeDelayedComment = vi.fn<(change: DelayedCommentChange) => void>();
-  const onChange = vi.fn<(change: ScheduleChange) => void>();
-  const onChangeFolder = vi.fn<(change: AiFolderChange) => void>();
-  const onOpenFile = vi.fn<(name: string) => boolean>(() => true);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  onTestFinished(() => {
-    root.unmount();
-    container.remove();
-  });
-  const show = (shown: ScheduleBoard) => {
-    root.render(
-      <MantineProvider>
-        <SchedulesModal
-          isOpen
-          board={shown}
-          calls={Object.assign({}, calls, { allowedFolders: allowed })}
-          files={[{ name: today, title: "今日" }]}
-          delayedComments={delayedComments}
-          onChange={onChange}
-          onChangeDelayedComment={onChangeDelayedComment}
-          onChangeFolder={onChangeFolder}
-          onClose={() => {}}
-          onOpenFile={onOpenFile}
-        />
-      </MantineProvider>,
-    );
-  };
-  show(board);
-  return { onChange, onChangeDelayedComment, onChangeFolder, onOpenFile, show };
-}
 
 async function openMenu(title: string) {
   await page.getByRole("button", { name: `「${title}」の操作` }).click();
 }
 
 it("lists the schedules in the order of the day, with how the last run ended", async () => {
-  render(
+  renderSchedules(
     ScheduleBoardSchema.parse({
       runs: [
         {
@@ -114,7 +38,7 @@ it("lists the schedules in the order of the day, with how the last run ended", a
 });
 
 it("makes a schedule from a template, on the chosen days and until the last day", async () => {
-  const { onChange } = render();
+  const { onChange } = renderSchedules();
   await page.getByRole("button", { name: "予定を作成" }).click();
   await expect.element(page.getByRole("button", { name: "保存する" })).toBeDisabled();
   await page.getByRole("button", { name: "夕方の振り返り" }).click();
@@ -139,7 +63,9 @@ it("makes a schedule from a template, on the chosen days and until the last day"
 });
 
 it("turns a schedule off, runs it now, edits it, and deletes it after asking", async () => {
-  const { onChange } = render(ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }));
+  const { onChange } = renderSchedules(
+    ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }),
+  );
   await expect.element(page.getByText("平日", { exact: true })).toBeInTheDocument();
   await expect.element(page.getByText("09:00", { exact: true })).toBeVisible();
   await page.getByRole("switch", { name: "「朝のカンバン」を有効にする" }).click({ force: true });
@@ -166,7 +92,9 @@ it("turns a schedule off, runs it now, edits it, and deletes it after asking", a
 });
 
 it("duplicates a schedule into a new one, after the copy is checked and saved", async () => {
-  const { onChange } = render(ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }));
+  const { onChange } = renderSchedules(
+    ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }),
+  );
   await openMenu("朝のカンバン");
   await page.getByRole("menuitem", { name: "複製" }).click();
   expect(onChange).not.toHaveBeenCalled();
@@ -200,7 +128,7 @@ const withSchedules = (count: number) =>
 const limit = /^予定は20件まで作成できます。/u;
 
 it("says why no schedule can be added at the limit, and still saves an edit", async () => {
-  const { onChange, show } = render(withSchedules(maxSchedules));
+  const { onChange, show } = renderSchedules(withSchedules(maxSchedules));
   await expect.element(page.getByText(limit)).toBeVisible();
   await expect.element(page.getByRole("button", { name: "予定を作成" })).toBeDisabled();
   await openMenu("予定0");
@@ -215,7 +143,7 @@ it("says why no schedule can be added at the limit, and still saves an edit", as
 });
 
 it("keeps what was typed when the limit is reached before saving", async () => {
-  const { show } = render(withSchedules(maxSchedules - 1));
+  const { show } = renderSchedules(withSchedules(maxSchedules - 1));
   await openMenu("予定0");
   await page.getByRole("menuitem", { name: "複製" }).click();
   await page.getByLabelText("予定の名前").fill("新しい予定");
@@ -248,7 +176,13 @@ it("shows when each run started and how it ended, and opens a file it changed", 
     ],
     schedules: [morning],
   });
-  const { onChange, onOpenFile } = render(board);
+  const { onChange, onOpenFile } = renderSchedules(board);
+  // 予定のタブを見ているだけでは、結果を見たことにしない。
+  await expect.element(page.getByRole("switch")).toBeVisible();
+  await expect.element(page.getByText(/・3分・遅れて実行$/u)).not.toBeInTheDocument();
+  expect(localStorage.getItem("sagyoba.seen-schedule-runs")).toBeNull();
+  await page.getByRole("tab", { name: "実行結果（未読2件）" }).click();
+  await expect.element(page.getByRole("switch")).not.toBeInTheDocument();
   await expect.element(page.getByText(/・3分・遅れて実行$/u)).toBeVisible();
   await expect.element(page.getByText("ログインしてください")).toBeVisible();
   await page.getByText("AI の報告を読む").click();
@@ -256,6 +190,8 @@ it("shows when each run started and how it ended, and opens a file it changed", 
   await expect.element(page.getByRole("button", { name: "gone.md" })).toBeDisabled();
   await page.getByRole("button", { name: "today.md" }).click();
   expect(onOpenFile).toHaveBeenCalledWith("today.md");
+  await expect.element(page.getByRole("tab", { exact: true, name: "実行結果" })).toBeVisible();
+  await page.getByRole("tab", { exact: true, name: "予定" }).click();
   const stop = page.getByRole("button", { name: "「朝のカンバン」の実行を止める" });
   await stop.click();
   await stop.click();
@@ -265,7 +201,7 @@ it("shows when each run started and how it ended, and opens a file it changed", 
 });
 
 it("asks for permission before schedules can run in the folder", async () => {
-  const { onChangeFolder } = render(empty, []);
+  const { onChangeFolder } = renderSchedules(empty, []);
   await page.getByRole("button", { name: "このフォルダで許可する" }).click();
   await page.getByRole("button", { name: "許可する", exact: true }).click();
   expect(onChangeFolder).toHaveBeenCalledWith({ action: "allow", folder: "/work" });
@@ -285,7 +221,7 @@ it("lists the comments of every file that wait for their time, and cancels after
     sendAt: "2020-01-31T00:00:00Z",
     text: "消した会話へ",
   });
-  const { onChangeDelayedComment } = render(empty, [work], [comment, stuck]);
+  const { onChangeDelayedComment } = renderSchedules(empty, [work], [comment, stuck]);
   const first = page.getByRole("listitem").filter({ hasText: "進んだか見て" });
   await expect.element(first.getByText(/^2099\/1\/31 \d+:\d{2} に送信$/u)).toBeVisible();
   await expect.element(page.getByText(/削除されているため、送信できません/u)).toBeVisible();

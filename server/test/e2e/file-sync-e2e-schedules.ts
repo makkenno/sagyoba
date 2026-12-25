@@ -42,9 +42,8 @@ export async function checkSchedules(
   await button("「朝のカンバン」の操作").click();
   await page.getByRole("menuitem", { name: "削除" }).click();
   await button("「朝のカンバン」を削除").click();
-  await until("消しても、結果は残る", async () => {
-    const isGone = (await page.getByText("09:00", { exact: true }).count()) === 0;
-    return isGone && (await page.getByText("AI の報告を読む").isVisible());
-  });
+  await page.getByText("09:00", { exact: true }).waitFor({ state: "detached" });
+  await page.getByRole("tab", { exact: true, name: "実行結果" }).click();
+  await until("消しても、結果は残る", () => page.getByText("AI の報告を読む").isVisible());
   await button("閉じる").click();
 }

@@ -18,7 +18,7 @@ export function ScheduleCenter({
   ai,
   listedFiles,
   onSelectFile,
-  schedules: { close, isOpen },
+  schedules: { close, isOpen, onChangeTab, tab },
 }: ScheduleCenterProps) {
   return (
     ai !== undefined && (
@@ -28,9 +28,11 @@ export function ScheduleCenter({
         delayedComments={ai.delayedComments}
         files={toLinkedFiles(listedFiles)}
         isOpen={isOpen}
+        tab={tab}
         onChange={ai.onChangeSchedule}
         onChangeDelayedComment={ai.onChangeDelayedComment}
         onChangeFolder={ai.onChangeFolder}
+        onChangeTab={onChangeTab}
         onClose={close}
         onOpenFile={(name) => {
           const id = listedFiles.find((file) => toFileName(file.id) === name)?.id;

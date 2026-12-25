@@ -1,3 +1,12 @@
+/* 未読の数を、見出しの文字のすぐ横に出す。 */
+.schedule-tabs .mantine-Tabs-tab {
+  justify-content: center;
+}
+
+.schedule-tabs .mantine-Tabs-tabLabel {
+  flex: none;
+}
+
 .schedules,
 .schedule-form {
   display: grid;
