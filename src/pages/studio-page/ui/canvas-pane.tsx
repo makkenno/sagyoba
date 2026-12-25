@@ -1,4 +1,4 @@
-import type { ReactNode, SyntheticEvent } from "react";
+import type { PointerEvent, ReactNode, SyntheticEvent } from "react";
 import { ActivePaneContext } from "../model/active-pane-context";
 import { PaneToolsContext } from "./common/pane-tools-context";
 import { usePaneToolsPlace } from "./common/use-pane-tools-place";
@@ -37,6 +37,7 @@ export function CanvasPane({
       onPointerDownCapture={(event) => {
         // 並べているときは、もう片方で書きかけの文字を、そちらの図に決めてから移る。
         if (isSplit) leaveOtherPane(event);
+        if (event.shiftKey) clearOutsideSelection(event);
         onActivate();
       }}
     >
@@ -54,4 +55,17 @@ export function CanvasPane({
 function leaveOtherPane({ currentTarget }: SyntheticEvent<HTMLElement>): void {
   const focused = document.activeElement;
   if (focused instanceof HTMLElement && !currentTarget.contains(focused)) focused.blur();
+}
+
+/**
+ * ブラウザは Shift を押しながらのドラッグで、残っている文字の選択を広げ、フォーカスもそこへ戻す。
+ * 図をドラッグしたときに隣のノートが選択されないよう、この画面の外にある選択を先に外す。
+ */
+function clearOutsideSelection({ currentTarget, target }: PointerEvent<HTMLElement>): void {
+  // メニューなど、画面の外（portal）に描いた部品を押したときも React では届くので、除く。
+  if (!(target instanceof Node) || !currentTarget.contains(target)) return;
+  const selection = document.getSelection();
+  if (selection?.anchorNode && !currentTarget.contains(selection.anchorNode)) {
+    selection.removeAllRanges();
+  }
 }
