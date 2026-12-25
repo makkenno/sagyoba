@@ -173,6 +173,22 @@ it("sorts, filters, and searches without changing the file", async () => {
   expect(readSaved()).toBe(list);
 });
 
+it("copies the shown rows as a Markdown table", async () => {
+  await render(list);
+  const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  await openColumn("数");
+  await userEvent.click(page.getByRole("button", { name: "降順で並べる" }));
+  await userEvent.keyboard("{Escape}");
+  await userEvent.fill(page.getByRole("textbox", { name: "表の中を検索" }), "未着手");
+  await expect.poll(readNames).toStrictEqual(["検索", "公開"]);
+  await userEvent.click(page.getByRole("button", { name: "Markdown としてコピー" }));
+  expect(writeText).toHaveBeenCalledWith(
+    "| 名前 | 状態 | 数 |\n| --- | --- | --- |\n| 検索 | 未着手 | 10 |\n| 公開 | 未着手 |  |",
+  );
+  await expect.element(page.getByRole("button", { name: "コピーしました。" })).toBeVisible();
+  writeText.mockRestore();
+});
+
 it("adds a row and starts writing it", async () => {
   const { readSaved } = await render(list);
   await userEvent.click(page.getByRole("button", { name: "行を追加" }));
