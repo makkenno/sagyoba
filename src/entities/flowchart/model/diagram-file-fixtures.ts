@@ -27,14 +27,22 @@ export const trickyDiagrams: readonly StudioFile[] = [
     ...classDiagramTemplate,
     classModel: {
       classes: [
-        toClass("class_1", "注文", 1),
-        toClass("class_2", "注文", 2),
+        { ...toClass("class_1", "注文", 1), namespaceId: "namespace_1" },
+        { ...toClass("class_2", "注文", 2), namespaceId: "namespace_2" },
         {
           ...toClass("class_3", trickyText, 3),
+          namespaceId: "namespace_1",
+          stereotype: "interface",
           attributes: [{ id: "a", name: "x{}", order: 1, type: "A#;B", visibility: "protected" }],
         },
         toClass("class_4", "Box~T~", 4),
-        toClass("class_5", "class", 5),
+        { ...toClass("class_5", "class", 5), namespaceId: "namespace_3" },
+      ],
+      // クラスと同じ名前の枠、予約語の枠、記号を含む枠。
+      namespaces: [
+        { id: "namespace_1", name: "注文", order: 1 },
+        { id: "namespace_2", name: "note", order: 2 },
+        { id: "namespace_3", name: trickyText, order: 3 },
       ],
       notes: [
         { classId: "class_1", id: "note_1", order: 1, text: `${trickyText}\n2行目 \\n C:\\new` },
@@ -169,8 +177,12 @@ classDiagram
   }
   class Item~T~
   Order "1" --> "0..*" Item : 明細
+  namespace Stock["在庫"] {
+    class Shelf:::hot
+  }
   classDef hot fill:#f00
   style Item fill:#0f0
+  style Stock fill:#00f
   click Order href "https://example.com/"
 `,
   er: `erDiagram
@@ -224,6 +236,8 @@ export const keptLines: Readonly<Record<keyof typeof handWrittenFiles, readonly 
     "direction LR",
     "%% 型の説明",
     'cssClass "Order" hot',
+    'cssClass "Shelf" hot',
+    "style Stock fill:#00f",
     "classDef hot fill:#f00",
     "style Item fill:#0f0",
     'click Order href "https://example.com/"',

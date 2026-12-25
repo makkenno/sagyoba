@@ -1,6 +1,6 @@
 export type ClassDiagramSelection = {
   readonly id: string;
-  readonly type: "class" | "note" | "relation";
+  readonly type: "class" | "namespace" | "note" | "relation";
 };
 export type ErDiagramSelection = { readonly id: string; readonly type: "entity" | "relationship" };
 export type StateDiagramSelection = { readonly id: string; readonly type: "state" | "transition" };
@@ -8,12 +8,13 @@ export type StateDiagramSelection = { readonly id: string; readonly type: "state
 /** クラス図・ER 図・状態遷移図で、主に選んでいるもの（編集の吹き出しに出すもの）。 */
 export type ElementSelection = ClassDiagramSelection | ErDiagramSelection | StateDiagramSelection;
 
+const classSelectionTypes = ["class", "namespace", "note", "relation"] as const;
+
 export function toClassSelection(
   selection: ElementSelection | undefined,
 ): ClassDiagramSelection | undefined {
-  return selection?.type === "class" || selection?.type === "note" || selection?.type === "relation"
-    ? { id: selection.id, type: selection.type }
-    : undefined;
+  const type = classSelectionTypes.find((item) => item === selection?.type);
+  return selection === undefined || type === undefined ? undefined : { id: selection.id, type };
 }
 
 export function toErSelection(

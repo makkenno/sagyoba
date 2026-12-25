@@ -1,5 +1,8 @@
 import {
   addClassDiagramMember,
+  moveClassesToNamespace,
+  removeClassDiagramNamespace,
+  renameClassDiagramNamespace,
   removeClassDiagramElements,
   removeClassDiagramMember,
   updateClassDiagramClass,
@@ -40,10 +43,15 @@ export type ClassDiagramCanvasActions = {
       >
     >,
   ) => void;
+  /** namespaceId が undefined なら、枠から外す。 */
+  readonly onMoveToNamespace: (classId: string, namespaceId: string | undefined) => void;
   readonly onRemoveClass: (classId: string) => void;
   readonly onRemoveMember: (classId: string, memberId: string) => void;
+  /** 枠だけを消す。中のクラスは残す。 */
+  readonly onRemoveNamespace: (namespaceId: string) => void;
   readonly onRemoveNote: (noteId: string) => void;
   readonly onRemoveRelation: (relationId: string) => void;
+  readonly onRenameNamespace: (namespaceId: string, name: string) => void;
 };
 
 /** どの操作も図への1回の編集（元に戻す1回分）にする。 */
@@ -67,6 +75,9 @@ export function toClassDiagramActions(onEdit: ClassCanvasEditor): ClassDiagramCa
     onChangeRelation: (relationId, input) => {
       edit((current) => updateClassDiagramRelation(current, { relationId, ...input }));
     },
+    onMoveToNamespace: (classId, namespaceId) => {
+      edit((current) => moveClassesToNamespace(current, { classIds: [classId], namespaceId }));
+    },
     onRemoveClass: (classId) => {
       edit((current) =>
         removeClassDiagramElements(current, { classIds: [classId], relationIds: [] }),
@@ -75,10 +86,16 @@ export function toClassDiagramActions(onEdit: ClassCanvasEditor): ClassDiagramCa
     onRemoveMember: (classId, memberId) => {
       edit((current) => removeClassDiagramMember(current, { classId, memberId }));
     },
+    onRemoveNamespace: (namespaceId) => {
+      edit((current) => removeClassDiagramNamespace(current, namespaceId));
+    },
     onRemoveNote: (noteId) => {
       edit((current) =>
         removeClassDiagramElements(current, { classIds: [], noteIds: [noteId], relationIds: [] }),
       );
+    },
+    onRenameNamespace: (namespaceId, name) => {
+      edit((current) => renameClassDiagramNamespace(current, { name, namespaceId }));
     },
     onRemoveRelation: (relationId) => {
       edit((current) =>

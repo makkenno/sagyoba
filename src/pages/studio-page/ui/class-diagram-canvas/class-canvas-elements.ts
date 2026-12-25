@@ -9,8 +9,8 @@ import { toParallelEdgeOffsets } from "../flowchart-canvas/flow-edge-routing";
 import type { ClassDiagramCanvasActions } from "./class-diagram-actions";
 import type {
   ClassBoxNode,
+  ClassCanvasEditing,
   ClassCanvasSelection,
-  ClassNoteEditing,
   ClassNoteLinkEdge,
   ClassNoteNode,
   ClassRelationEdge,
@@ -59,13 +59,13 @@ export function toClassCanvasNodes(input: ClassCanvasNodesInput): ClassBoxNode[]
 export function toClassNoteNodes({
   editing,
   ...input
-}: ClassCanvasNodesInput & { readonly editing: ClassNoteEditing }): ClassNoteNode[] {
+}: ClassCanvasNodesInput & { readonly editing: ClassCanvasEditing }): ClassNoteNode[] {
   return (input.model.notes ?? []).map((note) => ({
     ariaLabel: t("付箋 {0}", note.text),
     data: {
       actions: input.actions,
       editable: input.editable,
-      isEditing: input.editable && editing.noteId === note.id,
+      isEditing: input.editable && editing.id === note.id,
       note,
       onChangeEditing: editing.onChange,
     },

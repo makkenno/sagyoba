@@ -185,6 +185,16 @@ describe("editing a file someone else wrote", () => {
     expect(next.changes).toMatchObject({ changed: 0, removed: 0 });
   });
 
+  it("puts a new class of a namespace near the other classes of the namespace", async () => {
+    const text =
+      "classDiagram\n  class B\n  namespace X {\n    class A\n  }\n  %% layout A 900 0\n  %% layout B 0 0\n";
+    const { diagram } = await readInto(text);
+    const next = await readInto(text.replace("class A\n", "class A\n    class C\n"), diagram);
+    expect(toBoxPosition(next.diagram, "C")?.x).toBeGreaterThan(700);
+    expect(toBoxPosition(next.diagram, "A")).toEqual({ x: 900, y: 0 });
+    expect(next.changes).toMatchObject({ added: 1, changed: 0, removed: 0 });
+  });
+
   it("reads a class diagram that has only a note", async () => {
     const { diagram } = await readInto('classDiagram\n  note "メモ"\n');
     expect(toBoxIds(await expectStable(diagram))).toEqual(["note:1"]);

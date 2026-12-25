@@ -11,6 +11,7 @@ import type {
 } from "./class-canvas-types";
 import { classEdgeTypes, classNodeTypes } from "./class-renderers";
 import { useClassDiagramCanvas } from "./use-class-diagram-canvas";
+import { StateDropHintView } from "../state-diagram-canvas/state-drop-hint";
 import { CanvasControls } from "../common/canvas-controls";
 import { canvasViewProps } from "../common/canvas-view-props";
 
@@ -29,7 +30,7 @@ const connectionLineContainerStyle = { zIndex: 1_100 } as const;
  */
 export function ClassDiagramCanvas(props: ClassDiagramCanvasProps) {
   const canvas = useClassDiagramCanvas(props);
-  const { canvasNodes, canvasRef, editable, keyboard } = canvas;
+  const { canvasRef, editable, keyboard } = canvas;
 
   return (
     <section
@@ -51,7 +52,7 @@ export function ClassDiagramCanvas(props: ClassDiagramCanvasProps) {
         {...canvasViewProps}
         multiSelectionKeyCode={["Shift", "Meta", "Control"]}
         nodeTypes={classNodeTypes}
-        nodes={canvasNodes.nodes}
+        nodes={canvas.nodes}
         nodesConnectable={editable}
         zoomOnDoubleClick={false}
         {...keyboard.reactFlowKeyCodes}
@@ -64,11 +65,15 @@ export function ClassDiagramCanvas(props: ClassDiagramCanvasProps) {
         onNodeClick={(event: MouseEvent, node: ClassCanvasNode) => {
           // 複数選びのキーを押しているときは、React Flow の複数選びに任せる。
           if (event.shiftKey || event.metaKey || event.ctrlKey) return;
-          props.onSelect({ id: node.id, type: node.type === "class-note" ? "note" : "class" });
+          props.onSelect({ id: node.id, type: selectionTypes[node.type] });
         }}
+        onNodeDrag={canvas.handleNodeDrag}
         onNodeDragStop={canvas.handleNodeDragStop}
-        onNodesChange={canvasNodes.handleNodesChange}
+        onNodesChange={canvas.handleNodesChange}
         onPaneClick={canvas.handlePaneClick}
+        onSelectionDrag={(event, nodes) => {
+          canvas.handleNodeDrag(event, nodes[0], nodes);
+        }}
         onSelectionDragStop={(event, nodes) => {
           canvas.handleNodeDragStop(event, nodes[0], nodes);
         }}
@@ -85,15 +90,23 @@ export function ClassDiagramCanvas(props: ClassDiagramCanvasProps) {
             onBeforeCapture: props.onClearSelection,
             title: props.diagram.title,
           }}
-          selectedCount={canvasNodes.selectedIds.length}
+          selectedCount={canvas.selectedCount}
           onAddClass={canvas.addClassAtCenter}
           onAddNote={canvas.addNote}
           onAddRelation={canvas.addRelation}
+          onWrap={canvas.wrapSelection}
         />
       )}
+      {canvas.dropHint !== undefined && <StateDropHintView state={canvas.dropHint} />}
     </section>
   );
 }
+
+const selectionTypes = {
+  "class-namespace": "namespace",
+  "class-node": "class",
+  "class-note": "note",
+} as const satisfies Record<ClassCanvasNode["type"], ClassDiagramSelection["type"]>;
 
 /** 付箋の点線を押したら、付箋を選ぶ。 */
 function toEdgeSelection(edge: ClassCanvasEdge): ClassDiagramSelection {

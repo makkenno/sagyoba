@@ -1,17 +1,13 @@
 import { t } from "../../../../shared/lib/i18n";
-import { Select, Stack } from "@mantine/core";
-import type {
-  ClassDiagramClass,
-  ClassDiagramModel,
-  TextDiagram,
-} from "../../../../entities/flowchart";
+import { Stack } from "@mantine/core";
+import type { ClassDiagramModel, TextDiagram } from "../../../../entities/flowchart";
 import type { ClassDiagramSelection } from "../../model/studio-tools/element-selection";
 import type { ClassCanvasEditor } from "./class-canvas-types";
 import { toClassDiagramActions, type ClassDiagramCanvasActions } from "./class-diagram-actions";
-import { ClassMemberInspector } from "./class-member-inspector";
+import { ClassNamespaceInspector } from "./class-namespace-inspector";
 import { ClassNoteInspector } from "./class-note-inspector";
 import { ClassRelationEditor } from "./class-relation-editor";
-import { CommitTextInput } from "../common/commit-text-input";
+import { SelectedClassInspector } from "./selected-class-inspector";
 import { ElementHeading } from "../common/element-heading";
 
 export type ClassDiagramInspectorProps = {
@@ -24,7 +20,7 @@ export type ClassDiagramInspectorProps = {
 const noInspector = undefined;
 const emptyModel: ClassDiagramModel = { classes: [], relations: [] };
 
-/** 選んだクラスか関係か付箋の欄。 */
+/** 選んだクラスか関係か付箋か枠の欄。 */
 export function ClassDiagramInspector({
   diagram,
   selection,
@@ -36,12 +32,14 @@ export function ClassDiagramInspector({
   const common = { actions: toClassDiagramActions(onEdit), onClearSelection };
   const { id } = selection;
 
+  if (selection.type === "namespace") {
+    return <ClassNamespaceInspector {...common} model={model} namespaceId={id} />;
+  }
   if (selection.type === "note") {
     return <ClassNoteInspector {...common} model={model} noteId={id} />;
   }
   if (selection.type === "class") {
-    const classItem = model.classes.find((item) => item.id === id);
-    return classItem && <SelectedClassInspector {...common} classItem={classItem} />;
+    return <SelectedClassInspector {...common} classId={id} model={model} />;
   }
   const relation = model.relations.find((item) => item.id === id);
   return (
@@ -53,65 +51,6 @@ export function ClassDiagramInspector({
         relation={relation}
       />
     )
-  );
-}
-
-function SelectedClassInspector({
-  actions,
-  classItem,
-  onClearSelection,
-}: {
-  readonly actions: ClassDiagramCanvasActions;
-  readonly classItem: NonNullable<TextDiagram["classModel"]>["classes"][number];
-  readonly onClearSelection: () => void;
-}) {
-  const stereotype = classItem.stereotype ?? "class";
-
-  return (
-    <Stack className="inspector-section" gap="sm">
-      <ElementHeading
-        title={t("クラス")}
-        onRemove={() => {
-          onClearSelection();
-          actions.onRemoveClass(classItem.id);
-        }}
-      />
-      <CommitTextInput
-        label={t("クラス名")}
-        syncKey={`${classItem.id}-name`}
-        value={classItem.name}
-        onCommit={(name) => {
-          actions.onChangeClass(classItem.id, { name });
-        }}
-      />
-      <Select
-        allowDeselect={false}
-        data={classStereotypeOptions}
-        label={t("種別")}
-        value={stereotype}
-        onChange={(nextStereotype) => {
-          if (isClassStereotype(nextStereotype)) {
-            actions.onChangeClass(classItem.id, { stereotype: nextStereotype });
-          }
-        }}
-      />
-      <ClassMemberInspector
-        actions={actions}
-        classId={classItem.id}
-        memberType="attribute"
-        members={classItem.attributes}
-        title={stereotype === "enumeration" ? t("値") : t("属性")}
-      />
-      {stereotype === "enumeration" ? undefined : (
-        <ClassMemberInspector
-          actions={actions}
-          classId={classItem.id}
-          memberType="method"
-          members={classItem.methods}
-          title={t("メソッド")}
-        />
-      )}
-    </Stack>
   );
 }
 
@@ -147,20 +86,5 @@ function SelectedRelationInspector({
         onChangeRelation={actions.onChangeRelation}
       />
     </Stack>
-  );
-}
-
-const classStereotypeOptions = [
-  { label: t("クラス"), value: "class" },
-  { label: t("抽象クラス"), value: "abstract" },
-  { label: t("インターフェース"), value: "interface" },
-  { label: t("列挙型"), value: "enumeration" },
-] as const;
-
-function isClassStereotype(
-  value: string | null,
-): value is Exclude<ClassDiagramClass["stereotype"], undefined> {
-  return (
-    value === "abstract" || value === "class" || value === "enumeration" || value === "interface"
   );
 }

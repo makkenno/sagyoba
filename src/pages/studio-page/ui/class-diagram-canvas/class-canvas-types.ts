@@ -1,6 +1,7 @@
 import type { Edge, Node } from "@xyflow/react";
 import type {
   ClassDiagramClass,
+  ClassDiagramNamespace,
   ClassDiagramNote,
   ClassDiagramRelation,
   TextDiagram,
@@ -21,10 +22,10 @@ type ClassNodeData = Record<string, unknown> & {
 
 export type ClassBoxNode = Node<ClassNodeData, "class-node">;
 
-/** 付箋の文を書き換える操作。書き換えている付箋は、図に1つだけ。 */
-export type ClassNoteEditing = {
-  readonly noteId: string | undefined;
-  readonly onChange: (noteId?: string) => void;
+/** 付箋の文か枠の名前を、その場で書き換える操作。書き換えているものは、図に1つだけ。 */
+export type ClassCanvasEditing = {
+  readonly id: string | undefined;
+  readonly onChange: (id?: string) => void;
 };
 
 type ClassNoteData = Record<string, unknown> & {
@@ -33,12 +34,29 @@ type ClassNoteData = Record<string, unknown> & {
   /** その場で文を書き換えている。 */
   readonly isEditing: boolean;
   readonly note: ClassDiagramNote;
-  readonly onChangeEditing: ClassNoteEditing["onChange"];
+  readonly onChangeEditing: ClassCanvasEditing["onChange"];
 };
 
 export type ClassNoteNode = Node<ClassNoteData, "class-note">;
 
-export type ClassCanvasNode = ClassBoxNode | ClassNoteNode;
+type ClassNamespaceData = Record<string, unknown> & {
+  readonly actions: ClassDiagramCanvasActions;
+  readonly editable: boolean;
+  /** ドラッグ中のクラスを離すと、この枠に入る。 */
+  readonly isDropTarget: boolean;
+  readonly isEditing: boolean;
+  readonly isSelected: boolean;
+  readonly namespace: ClassDiagramNamespace;
+  readonly onChangeEditing: ClassCanvasEditing["onChange"];
+};
+
+/** クラスを囲む枠。 */
+export type ClassNamespaceNode = Node<ClassNamespaceData, "class-namespace">;
+
+/** 自分の位置を持つもの。枠の位置と大きさは、中のクラスから決める。 */
+export type ClassItemNode = ClassBoxNode | ClassNoteNode;
+
+export type ClassCanvasNode = ClassItemNode | ClassNamespaceNode;
 
 type ClassRelationData = Record<string, unknown> & {
   readonly relation: ClassDiagramRelation;

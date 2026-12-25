@@ -1,3 +1,4 @@
+import { removeEmptyNamespaces } from "./class-diagram-namespaces";
 import { applyPosition } from "./diagram-file-format";
 import { createAvailableId } from "./diagram-element-id";
 import { getNextOrder } from "./ordered-items";
@@ -30,7 +31,9 @@ export function addClassDiagramClass(
           attributes: [],
           id: createAvailableId(
             "class",
-            [...model.classes, ...(model.notes ?? [])].map((item) => item.id),
+            [...model.classes, ...(model.notes ?? []), ...(model.namespaces ?? [])].map(
+              (item) => item.id,
+            ),
           ),
           methods: [],
           name: `Class${order}`,
@@ -161,21 +164,23 @@ export function removeClassDiagramElements(
   const classIds = new Set(input.classIds);
   const noteIds = new Set(input.noteIds);
   const relationIds = new Set(input.relationIds);
-  return updateClassModel(diagram, (model) => ({
-    ...model,
-    classes: model.classes.filter((classItem) => !classIds.has(classItem.id)),
-    notes: model.notes?.flatMap((note) => {
-      if (noteIds.has(note.id)) return [];
-      const isDetached = note.classId !== undefined && classIds.has(note.classId);
-      return [isDetached ? { ...note, classId: undefined } : note];
+  return updateClassModel(diagram, (model) =>
+    removeEmptyNamespaces({
+      ...model,
+      classes: model.classes.filter((classItem) => !classIds.has(classItem.id)),
+      notes: model.notes?.flatMap((note) => {
+        if (noteIds.has(note.id)) return [];
+        const isDetached = note.classId !== undefined && classIds.has(note.classId);
+        return [isDetached ? { ...note, classId: undefined } : note];
+      }),
+      relations: model.relations.filter(
+        (relation) =>
+          !relationIds.has(relation.id) &&
+          !classIds.has(relation.fromClassId) &&
+          !classIds.has(relation.toClassId),
+      ),
     }),
-    relations: model.relations.filter(
-      (relation) =>
-        !relationIds.has(relation.id) &&
-        !classIds.has(relation.fromClassId) &&
-        !classIds.has(relation.toClassId),
-    ),
-  }));
+  );
 }
 
 /** ドラッグで動かしたクラスと付箋の位置を入れる。位置が変わらなければ同じ図を返す。 */

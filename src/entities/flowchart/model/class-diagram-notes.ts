@@ -109,7 +109,7 @@ export function addClassDiagramNote(
     // クラスと付箋は同じキャンバスの箱になるので、ID を重ねない。
     id: createAvailableId(
       "note",
-      [...notes, ...model.classes].map((item) => item.id),
+      [...notes, ...model.classes, ...(model.namespaces ?? [])].map((item) => item.id),
     ),
     order: getNextOrder(notes),
     position: input.position,
