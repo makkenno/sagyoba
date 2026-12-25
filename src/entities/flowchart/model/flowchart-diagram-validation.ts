@@ -143,9 +143,14 @@ function hasEdgeScalars(value: Record<string, unknown>): boolean {
     typeof value.id === "string" &&
     typeof value.label === "string" &&
     isOptionalString(value.technology) &&
+    (value.bend === undefined || isEdgeBend(value.bend)) &&
     isEdgeType(value.type) &&
     typeof value.order === "number"
   );
+}
+
+function isEdgeBend(value: unknown): boolean {
+  return isObjectRecord(value) && Number.isFinite(value.along) && Number.isFinite(value.across);
 }
 
 function hasEdgeEndpoints(value: Record<string, unknown>): boolean {

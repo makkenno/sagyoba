@@ -3,6 +3,7 @@ import type {
   FlowchartDiagram,
   FlowchartDirection,
   FlowchartGroupKind,
+  FlowchartEdgeBend,
   FlowchartEdgeEndpoint,
   FlowchartEdgeEndpointSide,
   FlowchartNodeColor,
@@ -13,6 +14,7 @@ import type {
 } from "../../../../entities/flowchart";
 import {
   addEdge,
+  bendEdge,
   pasteFlowchartNodes,
   layoutFlowchart,
   assignGroupToGroup,
@@ -136,6 +138,8 @@ function createEdgeActions(updateSelectedDiagram: UpdateSelectedDiagram) {
       side: FlowchartEdgeEndpointSide,
       endpoint: FlowchartEdgeEndpoint,
     ) => updateSelectedDiagram((diagram) => updateEdge(diagram, { edgeId, [side]: endpoint })),
+    updateEdgeBend: (edgeId: string, bend: FlowchartEdgeBend | undefined) =>
+      updateSelectedDiagram((diagram) => bendEdge(diagram, { bend, edgeId })),
     updateEdgeLabel: (edgeId: string, label: string) =>
       updateSelectedDiagram((diagram) => updateEdge(diagram, { edgeId, label })),
     updateEdgeTechnology: (edgeId: string, technology: string) =>

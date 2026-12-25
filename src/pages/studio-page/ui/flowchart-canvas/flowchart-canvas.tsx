@@ -9,6 +9,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import type {
   FlowchartDiagram,
+  FlowchartEdgeBend,
   FlowchartEdgeEndpoint,
   FlowchartPosition,
   SelectedElement,
@@ -60,6 +61,8 @@ export type FlowchartCanvasProps = {
   readonly selectedElement: SelectedElement | undefined;
   readonly selectedGroupId: string | undefined;
   readonly onBeginNodeMove: () => void;
+  /** 線を曲げたとき。undefined は自動の形に戻す。省略すると、曲げるつまみを出さない。 */
+  readonly onChangeEdgeBend?: (edgeId: string, bend: FlowchartEdgeBend | undefined) => void;
   readonly onChangeEdgeLabel: (edgeId: string, label: string) => void;
   readonly onChangeNodeLabel: (nodeId: string, label: string) => void;
   readonly onClearSelection: () => void;

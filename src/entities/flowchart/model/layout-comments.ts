@@ -34,18 +34,30 @@ export function readLayoutComments(code: string): ReadonlyMap<string, TextDiagra
  * それ以外の行は、書き方も含めてそのまま残す。
  */
 export function writeLayoutComments(code: string, items: readonly LayoutCommentItem[]): string {
+  return replaceCommentLines(
+    code,
+    layoutCommentPattern,
+    items.map(
+      (item) =>
+        `  %% layout ${item.id} ${Math.round(item.position.x)} ${Math.round(item.position.y)}`,
+    ),
+  );
+}
+
+/** pattern に合う行を消し、代わりの行をコードの最後（コードブロックなら、その中の最後）に足す。 */
+export function replaceCommentLines(
+  code: string,
+  pattern: RegExp,
+  lines: readonly string[],
+): string {
   const fenced = fencedCodePattern.exec(code);
   const body = fenced === null ? code : fenced[2];
   const keptLines = body
     .split(/\r?\n/u)
-    .filter((line) => !layoutCommentPattern.test(line))
+    .filter((line) => !pattern.test(line))
     .join("\n")
     .trimEnd();
-  const layoutLines = items.map(
-    (item) =>
-      `  %% layout ${item.id} ${Math.round(item.position.x)} ${Math.round(item.position.y)}`,
-  );
-  const nextBody = [keptLines, ...layoutLines].join("\n");
+  const nextBody = [keptLines, ...lines].join("\n");
 
   return fenced === null ? `${nextBody}\n` : `${fenced[1]}${nextBody}${fenced[3]}`;
 }

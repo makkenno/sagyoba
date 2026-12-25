@@ -255,6 +255,14 @@ export type FlowchartEdgeEndpoint = {
   readonly type: "group" | "node";
 };
 
+/** 手で曲げた線の、真ん中の位置。両端の箱の中心を結ぶ線の長さを 1 とした割合で持つ。 */
+export type FlowchartEdgeBend = {
+  /** 接続元から接続先へ進んだ量。0.5 が中間。 */
+  readonly along: number;
+  /** 横へ離れる量。正は、進む向きの右側。 */
+  readonly across: number;
+};
+
 export type FlowchartEdge = {
   readonly id: string;
   readonly from?: FlowchartEdgeEndpoint;
@@ -264,6 +272,8 @@ export type FlowchartEdge = {
   readonly label: string;
   /** C4 の矢印の技術（例: HTTPS）。C4 のモードでだけ使う。 */
   readonly technology?: string;
+  /** 手で曲げた形。なければ、線の形は自動で決める。 */
+  readonly bend?: FlowchartEdgeBend;
   readonly type: EdgeType;
   readonly order: number;
 };

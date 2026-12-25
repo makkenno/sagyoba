@@ -48,12 +48,34 @@ export function mergeFlowchartFile({ code, current, imported }: MergeInput): {
       ...node,
       position: positions.get(toMermaidId(node.id)) ?? node.position,
     })),
-    edges: keepEdgeIds(current?.edges ?? [], imported.edges),
+    edges: keepBends(current?.edges ?? [], keepEdgeIds(current?.edges ?? [], imported.edges), code),
   };
   const diagram =
     placedIds.size === 0 ? layoutFlowchart(positioned) : placeNewNodes(positioned, placedIds);
 
   return { changes: toChanges(current, diagram), diagram };
+}
+
+/**
+ * 位置の行が1つもないファイルは、図を丸ごと書き直したものとみなし、手で曲げた形を今の図から引き継ぐ。
+ * 位置の行があれば、ファイルに曲げ方の行がない線は、自動の形に戻したものとして扱う。
+ */
+function keepBends(
+  currentEdges: readonly FlowchartEdge[],
+  edges: readonly FlowchartEdge[],
+  code: string,
+): readonly FlowchartEdge[] {
+  if (readLayoutComments(code).size > 0) return edges;
+  const currentById = new Map(currentEdges.map((edge) => [edge.id, edge]));
+
+  return edges.map((edge) => {
+    const current = currentById.get(edge.id);
+    return edge.bend !== undefined ||
+      current?.bend === undefined ||
+      toEdgeEnds(current) !== toEdgeEnds(edge)
+      ? edge
+      : { ...edge, bend: current.bend };
+  });
 }
 
 /** 今の位置を、ファイルの位置の行で書き換える。 */
@@ -127,6 +149,11 @@ function toEdgeContent(edge: FlowchartEdge): string {
   return JSON.stringify([toEdgeEnds(edge), edge.type, edge.label, edge.technology ?? ""]);
 }
 
+/** 線の中身と曲げ方。ID をそろえるときは、曲げ方の違いで別の線とみなさないよう、中身だけを比べる。 */
+function toDrawnEdgeContent(edge: FlowchartEdge): string {
+  return JSON.stringify([toEdgeContent(edge), edge.bend?.along, edge.bend?.across]);
+}
+
 function toNodeContent(node: FlowchartNode): string {
   return JSON.stringify([
     node.label,
@@ -157,7 +184,7 @@ function toChanges(
   next: FlowchartDiagram,
 ): FlowchartChanges {
   const nodes = compare(current?.nodes ?? [], next.nodes, toNodeContent);
-  const edges = compare(current?.edges ?? [], next.edges, toEdgeContent);
+  const edges = compare(current?.edges ?? [], next.edges, toDrawnEdgeContent);
   const groups = compare(current?.groups ?? [], next.groups ?? [], toGroupContent);
 
   return {

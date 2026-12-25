@@ -1760,6 +1760,38 @@ div.diagram-list-item-selected {
   padding: 4px;
 }
 
+/* 選んだ線を曲げるつまみ。見える丸より広い範囲でつかめるように、余白を持たせる。 */
+.flow-edge-bend-handle {
+  background: transparent;
+  border: 0;
+  cursor: grab;
+  height: 28px;
+  padding: 0;
+  pointer-events: all;
+  position: absolute;
+  touch-action: none;
+  width: 28px;
+  z-index: 21;
+}
+
+.flow-edge-bend-handle::before {
+  background: var(--app-panel-bg);
+  border: 2px solid var(--app-accent);
+  border-radius: 50%;
+  content: "";
+  inset: 7px;
+  position: absolute;
+}
+
+.flow-edge-bend-handle:hover::before,
+.flow-edge-bend-handle:active::before {
+  background: var(--app-accent);
+}
+
+.flow-edge-bend-handle:active {
+  cursor: grabbing;
+}
+
 .flow-edge-input {
   border: 0;
   color: var(--app-text);

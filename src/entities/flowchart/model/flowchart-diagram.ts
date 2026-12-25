@@ -23,7 +23,7 @@ import type {
 } from "./types";
 import { resolveFlowchartNodeKind } from "./flowchart-node-kinds";
 
-export { addEdge, updateEdge } from "./flowchart-edge";
+export { addEdge, bendEdge, updateEdge } from "./flowchart-edge";
 
 export function createStudioFileFromTemplate(
   template: StudioFile,

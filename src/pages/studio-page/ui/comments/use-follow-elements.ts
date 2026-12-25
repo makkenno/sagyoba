@@ -144,13 +144,27 @@ function isOverlapping(left: DOMRect, right: DOMRect): boolean {
   );
 }
 
-/** 線の名前か、その入力欄のある所。名前のない線では、途中の点。 */
+/** 線の名前か、その入力欄のある所。曲げるつまみが出ていれば、それも含める。名前のない線では、途中の点。 */
 function toLineBox(surface: HTMLElement, element: Element, id: string): DOMRect {
   const label = surface.querySelector(`[data-edge-label="${CSS.escape(id)}"]`);
   const box = label?.getBoundingClientRect();
-  if (box !== undefined && box.width > 0) return box;
+  if (box !== undefined && box.width > 0) {
+    const handle = surface.querySelector(`[data-edge-bend="${CSS.escape(id)}"]`);
+    return handle === null ? box : toUnion(box, handle.getBoundingClientRect());
+  }
   const point = toAnchorPoint(element);
   return new DOMRect(point.x, point.y);
+}
+
+function toUnion(left: DOMRect, right: DOMRect): DOMRect {
+  const x = Math.min(left.x, right.x);
+  const y = Math.min(left.y, right.y);
+  return new DOMRect(
+    x,
+    y,
+    Math.max(left.right, right.right) - x,
+    Math.max(left.bottom, right.bottom) - y,
+  );
 }
 
 /** すぐ下。入らなければ上。 */
