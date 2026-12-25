@@ -69,7 +69,7 @@ it("lists every kind at one level with a sample of each diagram", async () => {
       "AI との会話",
       "ノート（Markdown）",
       "カンバン",
-      "テーブル（TSV）",
+      "テーブル",
       "PR の差分",
       "フローチャート",
       "シーケンス図",

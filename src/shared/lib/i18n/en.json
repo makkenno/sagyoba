@@ -1034,7 +1034,6 @@
   "テーブル": "Table",
   "列 {0}": "Column {0}",
   "インポートしたテーブル": "Imported table",
-  "テーブル（TSV）": "Table (TSV)",
   "作業\t状態\t担当\n在庫を確かめる\t作業中\t田中\n送料を見直す\t未着手\t\n箱を注文する\t完了\t佐藤\n棚を片付ける\t未着手\t田中\n": "Task\tStatus\tOwner\nCheck the stock\tDoing\tAnn\nReview shipping fees\tTo do\t\nOrder boxes\tDone\tBen\nTidy the shelves\tTo do\tAnn\n",
   "{0}行目の「{1}」": "“{1}” in row {0}",
   "{0}行目の詳細": "Details of row {0}",
