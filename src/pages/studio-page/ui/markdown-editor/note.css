@@ -205,6 +205,11 @@
   max-width: 100%;
 }
 
+/* 下に文字の分のすき間が付くと、先に空けておく高さと合わなくなる。 */
+.note-image > img {
+  display: block;
+}
+
 .note-problem {
   align-items: center;
   background: var(--app-danger-bg);
