@@ -3,7 +3,7 @@ import { Download, FileText } from "lucide-react";
 import { Children, Suspense, use, useState, type ReactNode } from "react";
 import type { ImageContent, ImageName } from "#shared/values.ts";
 import { t } from "../../../../shared/lib/i18n";
-import { toPreviewText } from "../../model/comments/file-preview";
+import { toPdf, toPreviewText } from "../../model/comments/file-preview";
 import { CommentImagesContext } from "./comment-images-context";
 
 type AttachedFileProps = {
@@ -64,7 +64,7 @@ function FileContent({
   return (
     <>
       {preview === undefined ? (
-        <p>{t("このファイルの中身は、ここでは表示できません。ダウンロードして開いてください。")}</p>
+        <PdfContent content={loaded} label={label} />
       ) : (
         <pre className="comment-file-content">{preview.text}</pre>
       )}
@@ -80,4 +80,29 @@ function FileContent({
       </Button>
     </>
   );
+}
+
+/** PDF は、ブラウザに付いている PDF の画面で見せる。付いていないブラウザでは、ダウンロードを案内する。 */
+function PdfContent({
+  content,
+  label,
+}: {
+  readonly content: ImageContent;
+  readonly label: string;
+}) {
+  const show = (frame: HTMLIFrameElement) => {
+    const url = URL.createObjectURL(toPdf(content));
+    frame.src = url;
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  };
+  if (!navigator.pdfViewerEnabled) {
+    return (
+      <p>{t("このファイルの中身は、ここでは表示できません。ダウンロードして開いてください。")}</p>
+    );
+  }
+  // sandbox を付けると、Chrome は PDF を表示しない。中身は toPdf で必ず PDF として開く。
+  // oxlint-disable-next-line react/iframe-missing-sandbox
+  return <iframe className="comment-file-pdf" ref={show} title={label} />;
 }

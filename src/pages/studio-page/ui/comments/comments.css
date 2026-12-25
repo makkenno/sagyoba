@@ -639,6 +639,14 @@
   overflow: auto;
 }
 
+.comment-file-pdf {
+  border: 1px solid var(--mantine-color-default-border);
+  display: block;
+  height: 70dvh;
+  margin: 0 0 12px;
+  width: 100%;
+}
+
 .comment-draft-images .comment-file {
   height: 56px;
   max-width: 200px;

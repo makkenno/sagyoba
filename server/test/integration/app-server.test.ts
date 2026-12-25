@@ -90,6 +90,7 @@ describe("app server", () => {
     expect(page.status).toBe(200);
     expect(page.body).toBe(`<head>${fileSyncMetaTag}</head>app`);
     expect(page.headers["content-security-policy"]).toContain("default-src 'self'");
+    expect(page.headers["content-security-policy"]).toContain("frame-src 'self' blob:;");
   });
 
   it("does not serve files outside the app or requests for another host name", async () => {

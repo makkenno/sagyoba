@@ -22,6 +22,8 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   "connect-src 'self' blob: data:",
   "font-src 'self' data:",
+  // 添えた PDF を、ブラウザの PDF の画面で見せるため。
+  "frame-src 'self' blob:",
   "img-src 'self' blob: data:",
   "style-src 'self' 'unsafe-inline'",
   "base-uri 'none'",
