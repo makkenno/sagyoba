@@ -11,7 +11,6 @@ import {
 } from "./flowchart-node-kinds";
 import { resolveFlowchartNodeColor, toNodeColorStyle } from "./flowchart-node-colors";
 import { resolveNodeShape } from "./flowchart-shapes";
-import { resolveEdgeEndpoint } from "./flowchart-edge-endpoint";
 import type { FlowchartDiagram, FlowchartGroup, FlowchartMode, FlowchartNode } from "./types";
 
 export function generateFlowchartMermaid(diagram: FlowchartDiagram): string {
@@ -44,8 +43,7 @@ export function generateFlowchartBody(diagram: FlowchartDiagram): string {
       const lines = toEdgeDisplayLines(edge);
       const label =
         lines.length === 0 ? "" : `|"${lines.map((line) => escapeLabel(line)).join("<br/>")}"|`;
-      const from = resolveEdgeEndpoint(edge, "from");
-      const to = resolveEdgeEndpoint(edge, "to");
+      const { from, to } = edge;
 
       return `  ${toMermaidId(from.id)} ${resolveEdgeType(edge.type).mermaidOperator}${label} ${toMermaidId(to.id)}`;
     }),

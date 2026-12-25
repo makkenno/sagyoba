@@ -1,5 +1,5 @@
 import { Position } from "@xyflow/react";
-import { resolveEdgeEndpoint, type FlowchartDiagram } from "../../../../entities/flowchart";
+import type { FlowchartDiagram } from "../../../../entities/flowchart";
 import { toArcBow, type ArcBase } from "./flow-edge-bow";
 import { toPointOnCurve, type Curve } from "./flow-edge-curve";
 import {
@@ -180,8 +180,8 @@ export function toDiagramParallelEdgeOffsets(
       .toSorted((left, right) => left.order - right.order)
       .map((edge) => ({
         id: edge.id,
-        source: toCanvasNodeIdFromFlowchartEndpoint(resolveEdgeEndpoint(edge, "from")),
-        target: toCanvasNodeIdFromFlowchartEndpoint(resolveEdgeEndpoint(edge, "to")),
+        source: toCanvasNodeIdFromFlowchartEndpoint(edge.from),
+        target: toCanvasNodeIdFromFlowchartEndpoint(edge.to),
       })),
   );
 }

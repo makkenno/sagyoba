@@ -123,8 +123,6 @@ function toEdges(
 
     return {
       id: `import_edge_${order}`,
-      fromNodeId: edge.start,
-      toNodeId: edge.end,
       from: { id: edge.start, type: groupIds.has(edge.start) ? "group" : "node" },
       to: { id: edge.end, type: groupIds.has(edge.end) ? "group" : "node" },
       label: content.label,
