@@ -8,6 +8,8 @@ type EdgeLabelDraftState = {
   readonly edgeId: string;
   readonly isComposing: boolean;
   readonly label: string;
+  /** 書き始めたときの、保存された名前。元に戻したときなどに変わったら、下書きを捨てる。 */
+  readonly savedLabel: string;
 };
 
 /** 線の名前。選んでいるあいだは、名前を書き換える欄と、線を消すボタンにする。 */
@@ -31,9 +33,12 @@ export function EdgeLabelEditor({
     edgeId,
     isComposing: false,
     label,
+    savedLabel: label,
   });
   const currentDraftState =
-    draftState.edgeId === edgeId ? draftState : { edgeId, isComposing: false, label };
+    draftState.edgeId === edgeId && draftState.savedLabel === label
+      ? draftState
+      : { edgeId, isComposing: false, label, savedLabel: label };
   const draftLabel = currentDraftState.label;
 
   if (!selected && displayLabel.trim() === "") {

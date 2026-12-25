@@ -3301,6 +3301,13 @@ div.diagram-list-item {
   pointer-events: none;
 }
 
+/* 付箋の右上の角に重ねる、消すボタン。色と大きさは線を消すボタンと同じ。 */
+.class-note-delete {
+  position: absolute;
+  right: -12px;
+  top: -12px;
+}
+
 .class-note-text {
   margin: 0;
   min-height: 20px;
