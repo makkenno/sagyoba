@@ -1,4 +1,4 @@
-import { toMermaidId } from "./flowchart-mermaid";
+import { toMermaidElementIds, toMermaidId } from "./flowchart-mermaid";
 import { isC4Mode } from "./flowchart-node-kinds";
 import { removeNodeColorStyle } from "./flowchart-node-colors";
 import type { FlowchartDiagram, FlowchartEdge } from "./types";
@@ -34,9 +34,7 @@ export function toKeptLines(input: KeptLinesInput): readonly string[] {
   const { diagram, previousText } = input;
   const context: LineContext = {
     edgeIndexes: toEdgeIndexes(input),
-    ids: new Set(
-      [...diagram.nodes, ...(diagram.groups ?? [])].map((element) => toMermaidId(element.id)),
-    ),
+    ids: new Set(toMermaidElementIds(diagram)),
   };
   // C4 の図の class と classDef は、書き出しが毎回作る。
   const keepers = isC4Mode(diagram.mode) ? commonKeepers : [...commonKeepers, ...classKeepers];

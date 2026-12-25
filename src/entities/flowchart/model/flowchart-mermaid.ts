@@ -275,6 +275,14 @@ export function toMermaidId(id: string): string {
   return id.replaceAll("-", "_");
 }
 
+/**
+ * 図にある箱とグループの、Mermaid に書き出すときの ID。新しい ID はこれと重ねない。
+ * 書き出すと group-1 と group_1 は同じ ID になり、箱とグループも同じ ID を使えない。
+ */
+export function toMermaidElementIds(diagram: FlowchartDiagram): readonly string[] {
+  return [...diagram.nodes, ...(diagram.groups ?? [])].map((element) => toMermaidId(element.id));
+}
+
 function escapeLabel(label: string): string {
   return label.replaceAll("\\", "\\\\").replaceAll('"', '\\"');
 }

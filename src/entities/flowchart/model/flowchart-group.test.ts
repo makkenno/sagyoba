@@ -152,9 +152,9 @@ describe("grouping selected nodes", () => {
       { nodeIds: ["node_1", "node_2"] },
     );
 
-    expect(diagram.groups?.at(-1)).toEqual({ id: "group-2", label: "新しいグループ", order: 2 });
-    expect(groupIdOf(diagram, "node_1")).toBe("group-2");
-    expect(groupIdOf(diagram, "node_2")).toBe("group-2");
+    expect(diagram.groups?.at(-1)).toEqual({ id: "group_2", label: "新しいグループ", order: 2 });
+    expect(groupIdOf(diagram, "node_1")).toBe("group_2");
+    expect(groupIdOf(diagram, "node_2")).toBe("group_2");
     expect(groupIdOf(diagram, "node_3")).toBeUndefined();
   });
 
@@ -170,7 +170,7 @@ describe("grouping selected nodes", () => {
     const diagram = groupNodes(source, { nodeIds: ["node_2", "node_4"] });
 
     expect(diagram.groups?.at(-1)).toEqual({
-      id: "group-4",
+      id: "group_4",
       label: "新しいグループ",
       order: 4,
       parentGroupId: "group-2",

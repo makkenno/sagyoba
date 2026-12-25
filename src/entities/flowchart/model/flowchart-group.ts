@@ -1,5 +1,7 @@
 import { t } from "../../../shared/lib/i18n";
+import { createAvailableId } from "./diagram-element-id";
 import { resolveEdgeEndpoint } from "./flowchart-edge-endpoint";
+import { toMermaidElementIds } from "./flowchart-mermaid";
 import { canFlowchartModeHaveGroups } from "./flowchart-node-kinds";
 import type { FlowchartDiagram, FlowchartDirection, FlowchartGroup } from "./types";
 
@@ -22,7 +24,7 @@ export function groupNodes(
   }
 
   const groups = diagram.groups ?? [];
-  const groupId = createAvailableGroupId(groups);
+  const groupId = createAvailableId("group", toMermaidElementIds(diagram));
   const parentGroupId = findCommonParentGroupId(
     groups,
     targetNodes.map((node) => node.groupId),
@@ -267,19 +269,6 @@ function isEdgeConnectedToGroup(edge: FlowchartDiagram["edges"][number], groupId
   return (
     (from.type === "group" && from.id === groupId) || (to.type === "group" && to.id === groupId)
   );
-}
-
-function createAvailableGroupId(groups: readonly FlowchartGroup[]): string {
-  const existingIdSet = new Set(groups.map((group) => group.id));
-  let index = 1;
-  let id = `group-${index}`;
-
-  while (existingIdSet.has(id)) {
-    index += 1;
-    id = `group-${index}`;
-  }
-
-  return id;
 }
 
 function getNextGroupOrder(groups: readonly FlowchartGroup[]): number {
