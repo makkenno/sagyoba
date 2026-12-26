@@ -53,7 +53,9 @@ export {
   addTableColumn,
   addTableRow,
   checkTableCell,
+  duplicateTableRow,
   moveTableColumn,
+  moveTableRow,
   pasteTableCells,
   readTable,
   removeTableColumn,
@@ -62,6 +64,7 @@ export {
   setTableCell,
   type Table,
   type TableColumn,
+  type RowPlace,
   type TableEdit,
   type TableRow,
 } from "./table-text";

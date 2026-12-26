@@ -5,7 +5,9 @@ import { editTableDocument, importTableDocument } from "./table-document";
 import {
   addTableColumn,
   addTableRow,
+  duplicateTableRow,
   moveTableColumn,
+  moveTableRow,
   pasteTableCells,
   readTable,
   removeTableColumn,
@@ -116,5 +118,39 @@ describe("table", () => {
       "a\tb\r\nx\t2\r\n",
     );
     expect(editTableDocument(document, (same) => same)).toBe(document);
+  });
+});
+
+describe("order of rows", () => {
+  it("adds a row between rows", () => {
+    expect(addTableRow({ rowId: "りんご#0", side: "above" })(text)).toBe(
+      "名前\t状態\n\t\nりんご\t済み\nみかん\n",
+    );
+    expect(addTableRow({ rowId: "りんご#0", side: "below" })(text)).toBe(
+      "名前\t状態\nりんご\t済み\n\t\nみかん\n",
+    );
+    expect(addTableRow({ rowId: "ない#0", side: "above" })(text)).toBe(`${text}\t\n`);
+  });
+
+  it("duplicates a row below it with a name of its own, and keeps the rest as written", () => {
+    const written = "名前\t状態\na\tx\\ny\tz\na (2)\n\t1\n";
+    const duplicate = (rowId: string) => duplicateTableRow(rowId)(written);
+    expect(duplicate("a#0")).toBe(written.replace("a (2)", "a (3)\tx\\ny\tz\na (2)"));
+    expect(duplicate("#0")).toBe(`${written}\t1\n`);
+    expect(duplicate("ない#0")).toBe(written);
+  });
+
+  it("moves a row next to another row, and keeps every line as it is written", () => {
+    const long = "名前\t状態\na\t1\nb\nc\t3\n";
+    const move = (rowId: string, target: string, side: "above" | "below") =>
+      moveTableRow(rowId, { rowId: target, side })(long);
+    expect(move("a#0", "c#0", "below")).toBe("名前\t状態\nb\nc\t3\na\t1\n");
+    expect(move("a#0", "c#0", "above")).toBe("名前\t状態\nb\na\t1\nc\t3\n");
+    expect(move("c#0", "a#0", "above")).toBe("名前\t状態\nc\t3\na\t1\nb\n");
+    expect(move("b#0", "a#0", "below")).toBe(long);
+    expect(move("b#0", "c#0", "above")).toBe(long);
+    expect(move("b#0", "b#0", "below")).toBe(long);
+    expect(move("ない#0", "a#0", "above")).toBe(long);
+    expect(move("a#0", "ない#0", "above")).toBe(long);
   });
 });
