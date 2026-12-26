@@ -1,5 +1,6 @@
 import { useRef, type MouseEvent, type ReactNode } from "react";
 import {
+  isChatDocument,
   isKanbanDocument,
   isWrittenDocument,
   type StudioFile,
@@ -9,7 +10,7 @@ import type { Comments } from "../../model/comments/comments";
 import { toDiagramElements } from "../../model/diagram-elements";
 import { CommentStarters } from "./comment-starters";
 import type { ElementEditor } from "./element-editor-card";
-import { findPressedNoteComment, readQuote } from "../quotes/quotes";
+import { findPressedText, readQuote } from "../quotes/quotes";
 import { SurfaceLayer } from "./surface-layer";
 import { useQuoteMarks } from "./use-quote-marks";
 import { useCommentView } from "./use-comment-view";
@@ -48,6 +49,8 @@ export function CommentSurface({
   const controls = useCommentView({
     elements,
     isEnabled: comments !== undefined,
+    // 会話に付けるのは、選んだ文だけ。全体に付けると、会話そのものと見分けられない。
+    isQuoteNeeded: isChatDocument(diagram),
     onChangeView,
     readQuote: hasQuotes ? () => readQuote(surfaceRef.current) : undefined,
     surfaceRef,
@@ -87,9 +90,9 @@ export function CommentSurface({
         // カンバンのカードと表の行は、中にコメントのボタンがある。
         else if (!hasCards) controls.press(event.target);
       }}
-      onClick={({ target }) => {
+      onClick={({ clientX, clientY, currentTarget, target }) => {
         if (!(target instanceof Element) || isCommentUi(target)) return;
-        const id = findPressedNoteComment(target);
+        const id = findPressedText(currentTarget, target, { x: clientX, y: clientY });
         if (id !== undefined) controls.openThread(id, true);
       }}
       onPointerMove={(event) => {
