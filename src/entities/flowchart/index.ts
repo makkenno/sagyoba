@@ -32,6 +32,7 @@ export {
   updateEdge,
   updateNodeDetails,
 } from "./model/flowchart-diagram";
+export { byOrder } from "./model/ordered-items";
 export {
   addSequenceParticipant,
   changeSequenceNumbersVisibility,
