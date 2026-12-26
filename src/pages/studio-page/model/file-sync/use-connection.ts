@@ -4,6 +4,7 @@ import { isListed, toSyncedFileId } from "./file-identity";
 import { connectFileSync } from "./file-sync-transport";
 import { withoutFile, type ReceivedFiles } from "./listed-files";
 import type { SessionController, UseFileSyncInput } from "./session-controller";
+import { readTableTitle } from "./table-title";
 
 /** つないだサーバーから届いたこと。切れても、最後のものを覚えておく。一度もつながっていなければ undefined。 */
 export type Connection = {
@@ -123,13 +124,15 @@ function createTaskQueue(): (task: () => Promise<void> | void) => void {
   };
 }
 
-/** 届いたものを残し、表なら、付けた名前を画面にも出す。 */
-function toAnswersReceiver(
+/** 届いたものを残し、表の名前が変わっていれば、画面にも出す。同じなら、保存中の新しい名前を戻さないよう何もしない。 */
+export function toAnswersReceiver(
   { answerStore, session }: Pick<SessionController, "answerStore" | "session">,
   enqueue: ReturnType<typeof createTaskQueue>,
 ) {
   return (answers: SyncedAnswers) => {
+    const before = readTableTitle(answerStore, answers.name);
     answerStore.receive(answers);
+    if (readTableTitle(answerStore, answers.name) === before) return;
     enqueue(() => session.files.showTableTitle(answers.name));
   };
 }

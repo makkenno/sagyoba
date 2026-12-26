@@ -11,6 +11,7 @@ import { createAnswerStore } from "./answer-store";
 import { FileSyncSession } from "./file-sync-session";
 import { toFile, toFiles } from "./file-sync-test-session";
 import type { SyncRecord } from "./sync-record-storage";
+import { toAnswersReceiver } from "./use-connection";
 import { readTableTitle, toCopiedAnswers, withTableTitle } from "./table-title";
 
 const name = SyncedFileNameSchema.parse("読書.tsv");
@@ -96,6 +97,33 @@ it("follows a name given somewhere else, also while the page was closed", async 
   await second.open();
   expect(second.read().title).toBe("積読");
   expect([...first.sent, ...second.sent]).toEqual([]);
+});
+
+it("keeps a new name while a late notice of the name before it arrives", async () => {
+  const { open, read, save, sent, session, store } = setup(toEmpty());
+  await open();
+  save(retitleStudioFile(read(), "読書リスト"));
+  const tasks: (() => Promise<void> | void)[] = [];
+  const receive = toAnswersReceiver({ answerStore: store, session }, (task) => {
+    tasks.push(task);
+  });
+
+  // 新しい名前の保存が終わる前に、前の名前の知らせが届く。
+  receive(toTitle("読書リスト"));
+  expect(tasks).toEqual([]);
+  save(retitleStudioFile(read(), "今年の本"));
+  // 保存が終わった後に届いても、変わらない。
+  receive(toTitle("読書リスト"));
+  expect(tasks).toEqual([]);
+  expect(sent).toEqual([toTitle("読書リスト"), toTitle("今年の本")]);
+
+  receive(toTitle("本棚"));
+  await Promise.all(
+    tasks.map(async (task) => {
+      await task();
+    }),
+  );
+  expect(read().title).toBe("本棚");
 });
 
 it("reads the name only for a table, and leaves it out of a copy", async () => {
