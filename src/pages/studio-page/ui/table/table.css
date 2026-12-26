@@ -78,6 +78,33 @@
   z-index: 1;
 }
 
+.table-column-header {
+  position: relative;
+}
+
+.table-column-header[data-dragged="true"] > button {
+  opacity: 0.4;
+}
+
+/* 列を離したときに入る所の線。 */
+.table-column-header[data-drop-side]::before {
+  background: var(--app-accent);
+  bottom: 0;
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 3px;
+}
+
+.table-column-header[data-drop-side="before"]::before {
+  left: -2px;
+}
+
+.table-column-header[data-drop-side="after"]::before {
+  right: 0;
+}
+
 .table-column-header > button {
   align-items: center;
   background: none;
@@ -279,6 +306,11 @@
   display: grid;
   gap: 4px;
   padding: 8px;
+}
+
+.table-column-move {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
 .table-column-look {

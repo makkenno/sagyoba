@@ -113,6 +113,39 @@ it("adds, renames, and removes a column", async () => {
   await expect.poll(readSaved).toContain("名前\t状態\t担当\n検索\t未着手\n");
 });
 
+const findHeader = (name: string) => page.getByRole("columnheader", { exact: true, name });
+const moved = "名前\t数\t状態\n検索\t10\t未着手\n画面\t2\t作業中\n公開\t\t未着手\n";
+
+it("moves a column with its cells by dragging its name", async () => {
+  const { readSaved } = await renderTable(list);
+  // 右半分で離すと後ろに、左半分で離すと前に入る。
+  await userEvent.dragAndDrop(findHeader("状態"), findHeader("数"), {
+    targetPosition: { x: 90, y: 15 },
+  });
+  await expect.poll(readSaved).toBe(moved);
+  // 1列目は行の名前なので、その前で離しても、すぐ後ろに入る。
+  await userEvent.dragAndDrop(findHeader("状態"), findHeader("名前"), {
+    targetPosition: { x: 5, y: 15 },
+  });
+  await expect.poll(readSaved).toBe(list);
+  await userEvent.dragAndDrop(findHeader("名前"), findHeader("数"));
+  expect(readSaved()).toBe(list);
+  expect(document.querySelector("[data-drop-side], [data-dragged=true]")).toBeNull();
+});
+
+it("moves a column from its menu, and keeps the filter on it", async () => {
+  const { readSaved } = await renderTable(list);
+  await openColumn("状態");
+  await expect.element(page.getByRole("button", { exact: true, name: "左へ" })).toBeDisabled();
+  await userEvent.click(page.getByRole("checkbox", { name: "未着手" }));
+  await userEvent.click(page.getByRole("button", { exact: true, name: "右へ" }));
+  await expect.poll(readSaved).toBe(moved);
+  await expect.poll(readNames).toStrictEqual(["検索", "公開"]);
+  await openColumn("名前");
+  await expect.element(page.getByRole("button", { name: "名前を変える" })).toBeVisible();
+  expect(page.getByRole("button", { exact: true, name: "右へ" }).elements()).toHaveLength(0);
+});
+
 it("pastes cells from a spreadsheet, and a sentence as one cell", async () => {
   const { readSaved } = await renderTable(list);
   findCell(3, 1).focus();
