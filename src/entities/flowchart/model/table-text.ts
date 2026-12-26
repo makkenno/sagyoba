@@ -85,6 +85,17 @@ export function addTableRow(place?: RowPlace): TableEdit {
   });
 }
 
+/** 行を写して、すぐ下に足す。1列目の値は、ほかの行と重ならないように番号を付ける。 */
+export function duplicateTableRow(rowId: string): TableEdit {
+  return editLines((lines, { rows }) => {
+    const row = findIndex(rows, rowId);
+    if (row === -1) return lines;
+    const names = rows.map(({ cells }) => cells[0]);
+    const name = encodeCell(toUniqueCell(rows[row].cells[0], names));
+    return lines.toSpliced(row + 2, 0, lines[row + 1].with(0, name));
+  });
+}
+
 /** 行を place へ動かす。ほかの行の順と、行の書き方は変えない。 */
 export function moveTableRow(rowId: string, place: RowPlace): TableEdit {
   return editLines((lines, { rows }) => {

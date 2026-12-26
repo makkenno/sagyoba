@@ -1057,6 +1057,7 @@
   "{0}行目の操作": "Actions for row {0}",
   "上に行を追加": "Add row above",
   "下に行を追加": "Add row below",
+  "行を複製": "Duplicate row",
   "列の並べ替えをやめると、行の追加と移動ができます。": "Turn off column sorting to add or move rows here.",
   "表の中を検索": "Search this table",
   "行を追加": "Add row",

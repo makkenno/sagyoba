@@ -53,6 +53,7 @@ export {
   addTableColumn,
   addTableRow,
   checkTableCell,
+  duplicateTableRow,
   moveTableColumn,
   moveTableRow,
   pasteTableCells,

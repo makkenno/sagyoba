@@ -5,6 +5,7 @@ import { editTableDocument, importTableDocument } from "./table-document";
 import {
   addTableColumn,
   addTableRow,
+  duplicateTableRow,
   moveTableColumn,
   moveTableRow,
   pasteTableCells,
@@ -129,6 +130,14 @@ describe("order of rows", () => {
       "名前\t状態\nりんご\t済み\n\t\nみかん\n",
     );
     expect(addTableRow({ rowId: "ない#0", side: "above" })(text)).toBe(`${text}\t\n`);
+  });
+
+  it("duplicates a row below it with a name of its own, and keeps the rest as written", () => {
+    const written = "名前\t状態\na\tx\\ny\tz\na (2)\n\t1\n";
+    const duplicate = (rowId: string) => duplicateTableRow(rowId)(written);
+    expect(duplicate("a#0")).toBe(written.replace("a (2)", "a (3)\tx\\ny\tz\na (2)"));
+    expect(duplicate("#0")).toBe(`${written}\t1\n`);
+    expect(duplicate("ない#0")).toBe(written);
   });
 
   it("moves a row next to another row, and keeps every line as it is written", () => {

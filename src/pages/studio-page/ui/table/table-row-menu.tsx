@@ -1,11 +1,13 @@
 import { Menu } from "@mantine/core";
-import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, CopyPlus } from "lucide-react";
 import type { RowPlace } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 
 export type RowOrderActions = {
   /** 空の行を足して、書き始める。 */
   readonly onAdd: (place: RowPlace) => void;
+  /** 行を写してすぐ下に足し、名前を書き始める。 */
+  readonly onDuplicate: (rowId: string) => void;
   readonly onMove: (rowId: string, place: RowPlace) => void;
 };
 
@@ -19,7 +21,7 @@ type TableRowMenuProps = {
   readonly rowId: string;
 };
 
-/** 行の番号。押すと、行の間に足すか、上下へ動かせる。 */
+/** 行の番号。押すと、行の間に足すか、複製するか、上下へ動かせる。 */
 export function TableRowMenu({
   isEnabled,
   nextId,
@@ -65,6 +67,14 @@ export function TableRowMenu({
           }}
         >
           {t("下に行を追加")}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<CopyPlus size={14} />}
+          onClick={() => {
+            order.onDuplicate(rowId);
+          }}
+        >
+          {t("行を複製")}
         </Menu.Item>
         <Menu.Divider />
         <Menu.Item

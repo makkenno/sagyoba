@@ -19,8 +19,8 @@ type TableSheetProps = {
 export function TableSheet({ answers, label, onAddColumn, onEdit, table }: TableSheetProps) {
   const { columns, rows } = table;
   const sheet = useTableSheet({ answers, onEdit, table });
-  const { addRow, checkboxes, columnActions, editing, insertRow, isTinted } = sheet;
-  const { opened, setEditing, state } = sheet;
+  const { addRow, checkboxes, columnActions, duplicateRow, editing, insertRow } = sheet;
+  const { isTinted, opened, setEditing, state } = sheet;
 
   return (
     <>
@@ -44,6 +44,7 @@ export function TableSheet({ answers, label, onAddColumn, onEdit, table }: Table
             table={table}
             onAddRow={insertRow}
             onChangeEditing={setEditing}
+            onDuplicateRow={duplicateRow}
             onEdit={onEdit}
             onOpenRow={opened.open}
           />

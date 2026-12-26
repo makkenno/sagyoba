@@ -24,6 +24,8 @@ type TableGridProps = {
   readonly label: string;
   /** 行の間に、空の行を足す。 */
   readonly onAddRow: (place: RowPlace) => void;
+  /** 行を写して、すぐ下に足す。 */
+  readonly onDuplicateRow: (rowId: string) => void;
   readonly onChangeEditing: (place?: CellPlace) => void;
   readonly onEdit: (edit: TableEdit) => void;
   readonly onOpenRow: (rowId: string) => void;
@@ -41,6 +43,7 @@ export function TableGrid({
   label,
   onAddRow,
   onChangeEditing,
+  onDuplicateRow,
   onEdit,
   onOpenRow,
   openRowId,
@@ -106,6 +109,7 @@ export function TableGrid({
         tabCell={tabCell}
         tints={tints}
         onAddRow={onAddRow}
+        onDuplicateRow={onDuplicateRow}
         onEdit={onEdit}
       />
     </table>
@@ -114,7 +118,7 @@ export function TableGrid({
 
 type TableBodyProps = Pick<
   TableGridProps,
-  "checkboxes" | "editing" | "onAddRow" | "onEdit" | "openRowId" | "state"
+  "checkboxes" | "editing" | "onAddRow" | "onDuplicateRow" | "onEdit" | "openRowId" | "state"
 > &
   Pick<ReturnType<typeof useGridCells>, "rowActions" | "tabCell"> & {
     /** 列ごとの、入力の候補。 */
@@ -131,6 +135,7 @@ function TableBody({
   columns,
   editing,
   onAddRow,
+  onDuplicateRow,
   onEdit,
   openRowId,
   rowActions,
@@ -142,7 +147,7 @@ function TableBody({
     onEdit(moveTableRow(rowId, place));
   };
   const drag = useRowDrag({ isEnabled: sort === undefined, onMove: moveRow });
-  const order = { onAdd: onAddRow, onMove: moveRow };
+  const order = { onAdd: onAddRow, onDuplicate: onDuplicateRow, onMove: moveRow };
   return (
     <tbody className="table-rows" {...drag.bodyProps}>
       {rows.map((row, index) => (
