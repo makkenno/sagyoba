@@ -73,6 +73,8 @@ export function useGridCells(input: GridCellsInput) {
     role: "grid",
     onBlur: focus.onBlur,
     onClick: ({ target }: MouseEvent) => {
+      // リンクは、押すと開く。書くときは、セルのほかの所を押すか、キーで入る。
+      if (target instanceof Element && target.closest("a, button") !== null) return;
       const place = toPlace(target);
       // 文を選んで写せるよう、ドラッグで選んだときは入力欄にしない。
       if (place !== undefined && !hasSelection()) onChangeEditing(place);
@@ -80,7 +82,7 @@ export function useGridCells(input: GridCellsInput) {
     onCopy: (event: ClipboardEvent) => {
       if (!isCellItself(event.target) || hasSelection()) return;
       event.preventDefault();
-      event.clipboardData.setData("text/plain", event.target.textContent);
+      event.clipboardData.setData("text/plain", readWrittenText(rows, event.target));
     },
     onFocus: focus.onFocus,
     onKeyDown: (event: KeyboardEvent) => {
@@ -138,6 +140,13 @@ function toKeyAction(
 function toTabCell(last: ReturnType<typeof useCellFocus>["tabCell"], rows: readonly TableRow[]) {
   if (last !== undefined && rows.some(({ number }) => number === last.row)) return last;
   return { column: 0, row: rows.at(0)?.number };
+}
+
+/** セルに書いてある文。リンクも、書いたままの形で写す。 */
+function readWrittenText(rows: readonly TableRow[], target: HTMLElement): string {
+  const cell = readCell(target);
+  const row = rows.find(({ number }) => number === cell?.row);
+  return cell === undefined || row === undefined ? "" : row.cells[cell.column];
 }
 
 function isCellItself(target: EventTarget): target is HTMLElement {

@@ -204,6 +204,14 @@
   -webkit-line-clamp: 5;
 }
 
+.table-cell-text a {
+  color: var(--app-accent);
+}
+
+.table-cell-text[data-tint] a {
+  color: inherit;
+}
+
 .table-cell-text[data-tint] {
   --tint: 210;
 

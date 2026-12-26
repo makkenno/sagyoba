@@ -3,7 +3,9 @@ import { MessageSquarePlus, PanelRightOpen } from "lucide-react";
 import { use } from "react";
 import type { Table, TableRow } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
+import { CommentLink } from "../comments/comment-link";
 import { CardPinsContext, CommentOnElementContext } from "../comments/start-comment-context";
+import { toCellParts } from "./cell-links";
 import { CellInput, type NextCell } from "./cell-input";
 
 /** 1つのセルを指す。 */
@@ -86,7 +88,15 @@ export function TableRowView({
 function CellText({ text, tint }: { readonly text: string; readonly tint: number | undefined }) {
   return (
     <span className="table-cell-text" data-tint={tint}>
-      {text}
+      {toCellParts(text).map(({ href, start, text: shown }) =>
+        href === undefined ? (
+          shown
+        ) : (
+          <CommentLink key={start} href={href}>
+            {shown}
+          </CommentLink>
+        ),
+      )}
     </span>
   );
 }

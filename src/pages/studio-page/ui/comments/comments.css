@@ -704,6 +704,10 @@
   opacity: 0.75;
 }
 
+.file-link-list {
+  max-width: min(420px, calc(100vw - 16px));
+}
+
 .comment-message-text code {
   background: var(--mantine-color-default-hover);
   border-radius: 3px;
