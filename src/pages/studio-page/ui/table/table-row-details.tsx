@@ -1,13 +1,16 @@
-import { ActionIcon, Button, Textarea } from "@mantine/core";
+import { ActionIcon, Button, Checkbox, Textarea } from "@mantine/core";
 import { MessageSquarePlus, Trash2, X } from "lucide-react";
 import { use, useState } from "react";
-import type { TableColumn, TableRow } from "../../../../entities/flowchart";
+import { readChecked, type TableColumn, type TableRow } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import { CommentOnElementContext } from "../comments/start-comment-context";
 
 type TableRowDetailsProps = {
+  /** チェックボックスで出す列の ID。 */
+  readonly checkboxes: ReadonlySet<string>;
   readonly columns: readonly TableColumn[];
   readonly onChange: (columnId: string, text: string) => void;
+  readonly onCheck: (columnId: string, isChecked: boolean) => void;
   readonly onClose: () => void;
   readonly onRemove: () => void;
   readonly row: TableRow;
@@ -15,8 +18,10 @@ type TableRowDetailsProps = {
 
 /** 開いた行。全部の列を縦に並べて、長い文も読み書きできるようにする。 */
 export function TableRowDetails({
+  checkboxes,
   columns,
   onChange,
+  onCheck,
   onClose,
   onRemove,
   row: { cells, id, number, writtenName },
@@ -60,13 +65,17 @@ export function TableRowDetails({
           <X size={16} />
         </ActionIcon>
       </header>
-      {columns.map(({ id: columnId, name }, index) => (
+      {columns.map((column, index) => (
         <DetailField
-          key={columnId}
-          name={name}
+          key={column.id}
+          isCheckbox={checkboxes.has(column.id)}
+          name={column.name}
           text={cells[index]}
+          onCheck={(isChecked) => {
+            onCheck(column.id, isChecked);
+          }}
           onCommit={(text) => {
-            onChange(columnId, text);
+            onChange(column.id, text);
           }}
         />
       ))}
@@ -85,15 +94,31 @@ export function TableRowDetails({
 
 /** 書いているあいだは書きかけの文を、それ以外ではファイルの値を出す。 */
 function DetailField({
+  isCheckbox,
   name,
+  onCheck,
   onCommit,
   text,
 }: {
+  readonly isCheckbox: boolean;
   readonly name: string;
+  readonly onCheck: (isChecked: boolean) => void;
   readonly onCommit: (text: string) => void;
   readonly text: string;
 }) {
   const [draft, setDraft] = useState<string>();
+  const isChecked = isCheckbox ? readChecked(text) : undefined;
+  if (isChecked !== undefined && draft === undefined) {
+    return (
+      <Checkbox
+        checked={isChecked}
+        label={name}
+        onChange={(event) => {
+          onCheck(event.currentTarget.checked);
+        }}
+      />
+    );
+  }
   return (
     <Textarea
       autosize

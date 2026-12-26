@@ -1,4 +1,4 @@
-import type { Table, TableRow } from "../../../../entities/flowchart";
+import { readChecked, type Table, type TableRow } from "../../../../entities/flowchart";
 import { toComparable, toSearchWords } from "../../model/file-search/comparable-text";
 
 export type TableSort = { readonly columnId: string; readonly isDescending: boolean };
@@ -13,6 +13,8 @@ const { compare } = new Intl.Collator([], { numeric: true });
 export function toShownRows(
   { columns, rows }: Table,
   view: {
+    /** チェックボックスで出す列の ID。 */
+    readonly checkboxes: ReadonlySet<string>;
     readonly filters: TableFilters;
     readonly query: string;
     readonly sort: TableSort | undefined;
@@ -21,21 +23,28 @@ export function toShownRows(
   const words = toSearchWords(view.query);
   const filters = columns.flatMap(({ id }, index) => {
     const values = view.filters.get(id);
-    return values === undefined ? [] : [{ index, values }];
+    return values === undefined ? [] : [{ index, isCheckbox: view.checkboxes.has(id), values }];
   });
   const shown = rows.filter(({ cells }) => {
     const text = words.length === 0 ? "" : toComparable(cells.join("\n"));
     return (
       words.every((word) => text.includes(word)) &&
-      filters.every(({ index, values }) => values.has(cells[index]))
+      filters.every(({ index, isCheckbox, values }) =>
+        values.has(toShownValue(cells[index], isCheckbox)),
+      )
     );
   });
   const sorted = columns.findIndex(({ id }) => id === view.sort?.columnId);
   if (view.sort === undefined || sorted === -1) return shown;
-  const { isDescending } = view.sort;
-  return shown.toSorted((left, right) =>
-    compareCells(left.cells[sorted], right.cells[sorted], isDescending),
-  );
+  const { columnId, isDescending } = view.sort;
+  const toValue = ({ cells }: TableRow) =>
+    toShownValue(cells[sorted], view.checkboxes.has(columnId));
+  return shown.toSorted((left, right) => compareCells(toValue(left), toValue(right), isDescending));
+}
+
+/** 比べるための値。チェックボックスでは、空のセルも `FALSE` も、同じ「チェックなし」として扱う。 */
+function toShownValue(text: string, isCheckbox: boolean): string {
+  return isCheckbox ? String(readChecked(text) ?? text) : text;
 }
 
 /** 空のセルは、昇順でも降順でも最後にする。 */
@@ -45,8 +54,12 @@ function compareCells(left: string, right: string, isDescending: boolean): numbe
 }
 
 /** その列で使っている値。ファイルに出てくる順。 */
-export function readColumnValues(rows: readonly TableRow[], index: number): readonly string[] {
-  return [...new Set(rows.map(({ cells }) => cells[index]))];
+export function readColumnValues(
+  rows: readonly TableRow[],
+  index: number,
+  isCheckbox = false,
+): readonly string[] {
+  return [...new Set(rows.map(({ cells }) => toShownValue(cells[index], isCheckbox)))];
 }
 
 const maxCandidateLength = 60;

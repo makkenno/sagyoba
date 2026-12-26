@@ -179,6 +179,15 @@
   padding: 7px 10px;
 }
 
+.table-cell[data-checkbox="true"] {
+  cursor: pointer;
+}
+
+.table-cell-checkbox {
+  padding: 2px 0;
+  width: fit-content;
+}
+
 .table-row:hover > .table-cell {
   background: var(--app-empty-bg);
 }
@@ -272,7 +281,7 @@
   padding: 8px;
 }
 
-.table-column-tint {
+.table-column-look {
   padding: 6px 8px;
 }
 

@@ -1,5 +1,6 @@
 import type { ClipboardEvent, KeyboardEvent, MouseEvent, RefObject } from "react";
 import {
+  checkTableCell,
   pasteTableCells,
   setTableCell,
   type Table,
@@ -7,11 +8,14 @@ import {
   type TableRow,
 } from "../../../../entities/flowchart";
 import type { NextCell } from "./cell-input";
+import { toCellLookup } from "./cell-lookup";
 import { readCopiedTable } from "./copied-table";
 import type { CellPlace, RowActions } from "./table-row-view";
 import { readCell, useCellFocus } from "./use-cell-focus";
 
 type GridCellsInput = {
+  /** チェックボックスで出す列の ID。 */
+  readonly checkboxes: ReadonlySet<string>;
   readonly columns: Table["columns"];
   readonly editing: CellPlace | undefined;
   readonly gridRef: RefObject<HTMLElement | null>;
@@ -22,6 +26,8 @@ type GridCellsInput = {
   readonly rows: readonly TableRow[];
 };
 
+type CopiedCells = readonly (readonly string[])[];
+
 const arrows: Readonly<Record<string, NextCell | "up" | undefined>> = {
   ArrowDown: "down",
   ArrowLeft: "left",
@@ -31,65 +37,54 @@ const arrows: Readonly<Record<string, NextCell | "up" | undefined>> = {
 
 /** セルを押す、キーで移る、写す、貼り付ける操作。 */
 export function useGridCells(input: GridCellsInput) {
-  const { columns, editing, gridRef, onChangeEditing, onEdit, onOpenRow, rows } = input;
+  const { gridRef, onChangeEditing, onEdit, rows } = input;
   const focus = useCellFocus(gridRef);
-
-  const toPlace = (target: EventTarget): CellPlace | undefined => {
-    const cell = readCell(target);
-    const row = rows.find(({ number }) => number === cell?.row);
-    const column = cell === undefined ? undefined : columns.at(cell.column);
-    return column === undefined || row === undefined
-      ? undefined
-      : { columnId: column.id, rowId: row.id };
-  };
-  const paste = ({ columnId, rowId }: CellPlace, cells: readonly (readonly string[])[]) => {
-    const from = rows.findIndex(({ id }) => id === rowId);
-    onEdit(pasteTableCells({ columnId, rowIds: rows.slice(from).map(({ id }) => id) }, cells));
-  };
-  const finish = ({ columnId, rowId }: CellPlace, next: NextCell) => {
-    const row = rows.find(({ id }) => id === rowId);
-    const column = columns.findIndex(({ id }) => id === columnId);
-    if (row !== undefined) focus.move({ column, row: row.number }, next);
+  const lookup = toCellLookup(input);
+  const finish = (place: CellPlace, next: NextCell) => {
+    const cell = lookup.findCell(place);
+    if (cell !== undefined) focus.move(cell, next);
     onChangeEditing();
   };
-  const rowActions: RowActions = {
-    onCancel: () => {
-      if (editing !== undefined) finish(editing, "stay");
-    },
-    onCommit: (place, text, next) => {
-      onEdit(setTableCell(place.rowId, place.columnId, text));
-      if (next === undefined) onChangeEditing();
-      else finish(place, next);
-    },
-    onOpen: onOpenRow,
-    onPasteCells: (place, cells) => {
-      paste(place, cells);
-      finish(place, "stay");
-    },
+  const check = (place: CellPlace, isChecked: boolean) => {
+    onEdit(checkTableCell(place.rowId, place.columnId, isChecked));
+    finish(place, "stay");
   };
+  /** セルを書き始める。チェックボックスなら、印を切り替える。 */
+  const start = (place: CellPlace) => {
+    const isChecked = lookup.readBox(place);
+    if (isChecked === undefined) onChangeEditing(place);
+    else check(place, !isChecked);
+  };
+  const paste = (place: CellPlace, cells: CopiedCells) => {
+    onEdit(pasteTableCells(toPastePlace(place, rows), cells));
+  };
+  const rowActions = toRowActions(input, { check, finish, paste });
 
   const gridProps = {
     // 矢印キーで移れる表であることを、読み上げに伝える。
     role: "grid",
     onBlur: focus.onBlur,
     onClick: ({ target }: MouseEvent) => {
-      const place = toPlace(target);
+      // チェックボックスそのものを押したときは、onCheck で受け取る。
+      if (target instanceof HTMLInputElement) return;
+      const place = lookup.findPlace(target);
       // 文を選んで写せるよう、ドラッグで選んだときは入力欄にしない。
-      if (place !== undefined && !hasSelection()) onChangeEditing(place);
+      if (place !== undefined && !hasSelection()) start(place);
     },
     onCopy: (event: ClipboardEvent) => {
-      if (!isCellItself(event.target) || hasSelection()) return;
+      const place = lookup.findPlace(event.target);
+      if (place === undefined || !isCellItself(event.target) || hasSelection()) return;
       event.preventDefault();
-      event.clipboardData.setData("text/plain", event.target.textContent);
+      event.clipboardData.setData("text/plain", lookup.readText(place));
     },
     onFocus: focus.onFocus,
     onKeyDown: (event: KeyboardEvent) => {
       // 入力欄やボタンの中のキーは、そちらで受け取る。
-      if (!isCellItself(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!isCellItself(event.target) || hasModifier(event)) return;
       const cell = readCell(event.target);
-      const place = toPlace(event.target);
+      const place = lookup.findPlace(event.target);
       if (cell === undefined || place === undefined) return;
-      const action = toKeyAction(event.key, {
+      const action = toKeyAction(event.key, lookup.readBox(place) !== undefined, {
         clear: () => {
           onEdit(setTableCell(place.rowId, place.columnId, ""));
         },
@@ -97,7 +92,7 @@ export function useGridCells(input: GridCellsInput) {
           focus.move(cell, to);
         },
         write: () => {
-          onChangeEditing(place);
+          start(place);
         },
       });
       if (action === undefined) return;
@@ -105,7 +100,7 @@ export function useGridCells(input: GridCellsInput) {
       action();
     },
     onPaste: (event: ClipboardEvent) => {
-      const place = toPlace(event.target);
+      const place = lookup.findPlace(event.target);
       if (place === undefined || !isCellItself(event.target)) return;
       event.preventDefault();
       const text = event.clipboardData.getData("text/plain").replace(/\r?\n$/u, "");
@@ -116,8 +111,42 @@ export function useGridCells(input: GridCellsInput) {
   return { gridProps, rowActions, tabCell: toTabCell(focus.tabCell, rows) };
 }
 
+/** 行の中の、入力欄、チェックボックス、ボタンの操作。 */
+function toRowActions(
+  { editing, onChangeEditing, onEdit, onOpenRow }: GridCellsInput,
+  actions: {
+    readonly check: (place: CellPlace, isChecked: boolean) => void;
+    readonly finish: (place: CellPlace, next: NextCell) => void;
+    readonly paste: (place: CellPlace, cells: CopiedCells) => void;
+  },
+): RowActions {
+  return {
+    onCancel: () => {
+      if (editing !== undefined) actions.finish(editing, "stay");
+    },
+    onCheck: actions.check,
+    onCommit: (place, text, next) => {
+      onEdit(setTableCell(place.rowId, place.columnId, text));
+      if (next === undefined) onChangeEditing();
+      else actions.finish(place, next);
+    },
+    onOpen: onOpenRow,
+    onPasteCells: (place, cells) => {
+      actions.paste(place, cells);
+      actions.finish(place, "stay");
+    },
+  };
+}
+
+/** 貼り付けるのは、押したセルの行から下の、画面に出ている行。 */
+function toPastePlace({ columnId, rowId }: CellPlace, rows: readonly TableRow[]) {
+  const from = rows.findIndex(({ id }) => id === rowId);
+  return { columnId, rowIds: rows.slice(from).map(({ id }) => id) };
+}
+
 function toKeyAction(
   key: string,
+  isCheckbox: boolean,
   actions: {
     readonly clear: () => void;
     readonly move: (to: NextCell | "up") => void;
@@ -130,7 +159,7 @@ function toKeyAction(
       actions.move(to);
     };
   }
-  if (key === "Enter" || key === "F2") return actions.write;
+  if (key === "Enter" || key === "F2" || (key === " " && isCheckbox)) return actions.write;
   return key === "Backspace" || key === "Delete" ? actions.clear : undefined;
 }
 
@@ -142,6 +171,10 @@ function toTabCell(last: ReturnType<typeof useCellFocus>["tabCell"], rows: reado
 
 function isCellItself(target: EventTarget): target is HTMLElement {
   return target instanceof HTMLElement && target.matches(".table-cell");
+}
+
+function hasModifier({ altKey, ctrlKey, metaKey }: KeyboardEvent): boolean {
+  return altKey || ctrlKey || metaKey;
 }
 
 function hasSelection(): boolean {

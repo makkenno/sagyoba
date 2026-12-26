@@ -1,5 +1,6 @@
 import { t } from "../../../shared/lib/i18n";
 import { decodeCell, encodeCell, toUniqueCell } from "./table-cells";
+import { toCheckedText } from "./table-checkbox";
 
 export type TableColumn = {
   /** 同じ名前の列があっても見分けられる ID。 */
@@ -61,6 +62,15 @@ export function setTableCell(rowId: string, columnId: string, value: string): Ta
     const row = findIndex(table.rows, rowId);
     return column === -1 || row === -1 ? lines : writeCell(lines, row, column, value);
   });
+}
+
+/** チェックボックスのセルに、印を付けるか外す。 */
+export function checkTableCell(rowId: string, columnId: string, isChecked: boolean): TableEdit {
+  return (text) => {
+    const { columns, rows } = readTable(text);
+    const values = rows.map(({ cells }) => cells[findIndex(columns, columnId)] ?? "");
+    return setTableCell(rowId, columnId, toCheckedText(isChecked, values))(text);
+  };
 }
 
 /** 空の行を、最後に足す。 */
