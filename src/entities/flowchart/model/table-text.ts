@@ -107,6 +107,20 @@ export function renameTableColumn(columnId: string, name: string): TableEdit {
   });
 }
 
+/** 列を、中の値ごと toIndex 番目へ動かす。1列目は行の名前なので、動かさず、その前にも入れない。 */
+export function moveTableColumn(columnId: string, toIndex: number): TableEdit {
+  return editLines((lines, { columns }) => {
+    const from = findIndex(columns, columnId);
+    if (from < 1 || toIndex < 1 || toIndex >= columns.length || from === toIndex) return lines;
+    return lines.map((cells) => {
+      // 動かす所より短い行は、値がないので、書いてあるまま残す。
+      if (cells.length <= Math.min(from, toIndex)) return cells;
+      const full = pad(cells, Math.max(from, toIndex) + 1);
+      return full.toSpliced(from, 1).toSpliced(toIndex, 0, full[from]);
+    });
+  });
+}
+
 /** 列を、中の値ごと消す。最後の1列を消すと、行もなくなる。 */
 export function removeTableColumn(columnId: string): TableEdit {
   return editLines((lines, { columns }) => {

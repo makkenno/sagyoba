@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties } from "react";
 import type { Table, TableEdit } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
+import { useColumnDrag, type ColumnDrag } from "../common/use-column-drag";
 import { TableColumnHeader, type ColumnActions } from "./table-column-header";
 import { TableRowView, type CellPlace } from "./table-row-view";
 import { readColumnValues, toCandidates, toColumnWidth, toTints } from "./table-rows";
@@ -49,6 +50,13 @@ export function TableGrid({
     onOpenRow,
     rows: state.rows,
   });
+  const columnDrag = useColumnDrag({
+    // 1列目は行の名前で、コメントがその値で行を指すので、動かさない。
+    fixedCount: 1,
+    onMove: (from, to) => {
+      columnActions.onMove(columns[from].id, to);
+    },
+  });
   const widths = columns.map((_, index) => `${toColumnWidth(table, index)}px`);
   const values = columns.map(({ id }, index) =>
     readColumnValues(table.rows, index, checkboxes.has(id)),
@@ -67,25 +75,17 @@ export function TableGrid({
       style={toColumnStyle(widths)}
       tabIndex={-1}
       {...gridProps}
+      {...columnDrag.boardProps}
     >
-      <thead className="table-head-group">
-        <tr className="table-head">
-          <th aria-label={t("行の番号")} className="table-corner" scope="col" />
-          {columns.map((column, index) => (
-            <TableColumnHeader
-              key={column.id}
-              actions={columnActions}
-              column={column}
-              filter={state.filters.get(column.id)}
-              isCheckbox={checkboxes.has(column.id)}
-              isRowName={index === 0}
-              isTinted={isTinted(column.name)}
-              sort={state.sort?.columnId === column.id ? state.sort : undefined}
-              values={values[index]}
-            />
-          ))}
-        </tr>
-      </thead>
+      <TableHead
+        checkboxes={checkboxes}
+        columnActions={columnActions}
+        columns={columns}
+        drag={columnDrag}
+        isTinted={isTinted}
+        state={state}
+        values={values}
+      />
       <tbody className="table-rows">
         {state.rows.map((row) => (
           <TableRowView
@@ -103,6 +103,45 @@ export function TableGrid({
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** 列の名前の行。 */
+function TableHead({
+  checkboxes,
+  columnActions,
+  columns,
+  drag,
+  isTinted,
+  state,
+  values,
+}: Pick<TableGridProps, "checkboxes" | "columnActions" | "isTinted" | "state"> & {
+  readonly columns: Table["columns"];
+  readonly drag: ColumnDrag;
+  /** 列ごとの、使っている値。 */
+  readonly values: readonly (readonly string[])[];
+}) {
+  return (
+    <thead className="table-head-group">
+      <tr className="table-head">
+        <th aria-label={t("行の番号")} className="table-corner" scope="col" />
+        {columns.map((column, index) => (
+          <TableColumnHeader
+            key={column.id}
+            actions={columnActions}
+            column={column}
+            columnCount={columns.length}
+            drag={drag}
+            filter={state.filters.get(column.id)}
+            index={index}
+            isCheckbox={checkboxes.has(column.id)}
+            isTinted={isTinted(column.name)}
+            sort={state.sort?.columnId === column.id ? state.sort : undefined}
+            values={values[index]}
+          />
+        ))}
+      </tr>
+    </thead>
   );
 }
 

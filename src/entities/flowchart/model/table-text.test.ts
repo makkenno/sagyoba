@@ -5,6 +5,7 @@ import { editTableDocument, importTableDocument } from "./table-document";
 import {
   addTableColumn,
   addTableRow,
+  moveTableColumn,
   pasteTableCells,
   readTable,
   removeTableColumn,
@@ -82,6 +83,16 @@ describe("table", () => {
     expect(removeTableColumn("名前#0")(text)).toBe("状態\n済み\n\n");
     expect(removeTableColumn("a#0")("a\nx\n")).toBe("");
     expect(addTableColumn("a")("")).toBe("a\n");
+  });
+
+  it("moves a column with its cells, but not the names of the rows", () => {
+    const wide = "名前\ta\tb\tc\nx\t1\t2\t3\ny\t1\nz\n";
+    expect(moveTableColumn("a#0", 3)(wide)).toBe("名前\tb\tc\ta\nx\t2\t3\t1\ny\t\t\t1\nz\n");
+    expect(moveTableColumn("c#0", 1)(wide)).toBe("名前\tc\ta\tb\nx\t3\t1\t2\ny\t\t1\t\nz\n");
+    expect(moveTableColumn("a#0", 0)(wide)).toBe(wide);
+    expect(moveTableColumn("a#0", 4)(wide)).toBe(wide);
+    expect(moveTableColumn("名前#0", 2)(wide)).toBe(wide);
+    expect(moveTableColumn("ない#0", 2)(wide)).toBe(wide);
   });
 
   it("pastes into the rows in the shown order, and adds what is missing", () => {

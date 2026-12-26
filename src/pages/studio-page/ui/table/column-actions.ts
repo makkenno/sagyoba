@@ -1,4 +1,5 @@
 import {
+  moveTableColumn,
   removeTableColumn,
   renameTableColumn,
   type Table,
@@ -23,6 +24,9 @@ export function toColumnActions({
 }: ColumnActionsInput): ColumnActions {
   return {
     onFilter: state.setFilter,
+    onMove: (columnId, toIndex) => {
+      edit(moveTableColumn(columnId, toIndex));
+    },
     onRemove: (columnId) => {
       edit(removeTableColumn(columnId));
     },
