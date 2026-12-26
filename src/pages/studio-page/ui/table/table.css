@@ -177,16 +177,60 @@
   cursor: pointer;
   font-family: inherit;
   padding: 0 4px;
+  /* Shift を押して選んでも、番号の文を選ばない。 */
+  user-select: none;
 }
 
 .table-row-number[data-movable="true"] {
   cursor: grab;
 }
 
-.table-row-number:hover,
-.table-row-number[aria-expanded="true"] {
+.table-row-number:hover {
   background: var(--app-border-muted);
   color: inherit;
+}
+
+.table-row-number[aria-pressed="true"] {
+  background: var(--app-accent);
+  color: var(--app-panel-bg);
+}
+
+/* 左上の角。押すと、出ている行をすべて選ぶ。 */
+.table-corner > button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: block;
+  height: 100%;
+  padding: 0;
+  width: 100%;
+}
+
+.table-corner > button:hover {
+  background: var(--app-border-muted);
+}
+
+/* 最後の行も、帯に隠れない所まで送れるようにする。 */
+.table-scroll[data-selecting="true"] {
+  padding-bottom: 64px;
+}
+
+.table-selection {
+  align-items: center;
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  bottom: 16px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
+  display: flex;
+  font-size: 13px;
+  gap: 4px;
+  left: 50%;
+  padding: 6px 8px 6px 14px;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
 }
 
 .table-row[data-dragged="true"] {
@@ -261,7 +305,9 @@
 }
 
 .table-row[data-open="true"] > .table-cell,
-.table-row[data-open="true"] > .table-row-header {
+.table-row[data-open="true"] > .table-row-header,
+.table-row[aria-selected="true"] > .table-cell,
+.table-row[aria-selected="true"] > .table-row-header {
   background: var(--app-selected-bg);
 }
 

@@ -96,23 +96,38 @@ export function duplicateTableRow(rowId: string): TableEdit {
   });
 }
 
-/** 行を place へ動かす。ほかの行の順と、行の書き方は変えない。 */
-export function moveTableRow(rowId: string, place: RowPlace): TableEdit {
+/** 行を place へまとめて動かす。離れた行は、ファイルの順のまま1か所に集める。行の書き方は変えない。 */
+export function moveTableRows(rowIds: ReadonlySet<string>, place: RowPlace): TableEdit {
   return editLines((lines, { rows }) => {
-    const from = findIndex(rows, rowId);
-    const index = findPlaceIndex(rows, place);
-    // 自分のすぐ上か下なら、今と同じ所になる。
-    if (from === -1 || index === undefined || index === from || index === from + 1) return lines;
-    // 動かす行が抜ける分、下へ動かすときは1つ減らす。
-    const to = index > from ? index - 1 : index;
-    return lines.toSpliced(from + 1, 1).toSpliced(to + 1, 0, lines[from + 1]);
+    const order = toMovedRows(rows, rowIds, place);
+    // 動かす前と同じ順なら、書き直さない。
+    if (order.every((row, index) => row === rows[index])) return lines;
+    return [lines[0], ...order.map(({ number }) => lines[number])];
   });
 }
 
-export function removeTableRow(rowId: string): TableEdit {
+/** rowIds の行を place へ動かした後の、行の順。 */
+export function toMovedRows(
+  rows: readonly TableRow[],
+  rowIds: ReadonlySet<string>,
+  place: RowPlace,
+): readonly TableRow[] {
+  const index = findPlaceIndex(rows, place);
+  if (index === undefined) return rows;
+  const isMoved = ({ id }: TableRow) => rowIds.has(id);
+  return [
+    ...rows.slice(0, index).filter((row) => !isMoved(row)),
+    ...rows.filter((row) => isMoved(row)),
+    ...rows.slice(index).filter((row) => !isMoved(row)),
+  ];
+}
+
+export function removeTableRows(rowIds: ReadonlySet<string>): TableEdit {
   return editLines((lines, { rows }) => {
-    const row = findIndex(rows, rowId);
-    return row === -1 ? lines : lines.toSpliced(row + 1, 1);
+    const kept = rows.filter(({ id }) => !rowIds.has(id));
+    return kept.length === rows.length
+      ? lines
+      : [lines[0], ...kept.map(({ number }) => lines[number])];
   });
 }
 

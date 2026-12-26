@@ -5,6 +5,8 @@ export type RowDrag = ReturnType<typeof useRowDrag>;
 
 type RowDragInput = {
   readonly isEnabled: boolean;
+  /** 選んだ行。その1つをドラッグすると、まとめて動く。 */
+  readonly selectedIds: ReadonlySet<string>;
   readonly onMove: (rowId: string, place: RowPlace) => void;
 };
 
@@ -12,10 +14,11 @@ type RowDragInput = {
  * 行の見出しをドラッグして、行を並べ替える。
  * ドラッグ中に AI が行を足してもずれないよう、番号ではなく行の ID で覚える。
  */
-export function useRowDrag({ isEnabled, onMove }: RowDragInput) {
+export function useRowDrag({ isEnabled, onMove, selectedIds }: RowDragInput) {
   const [draggedId, setDraggedId] = useState<string>();
   /** 離したときに入る所。 */
   const [place, setPlace] = useState<RowPlace>();
+  const draggedIds = toDraggedIds(draggedId, selectedIds);
   const end = () => {
     setDraggedId(undefined);
     setPlace(undefined);
@@ -42,15 +45,15 @@ export function useRowDrag({ isEnabled, onMove }: RowDragInput) {
         if (draggedId === undefined) return;
         event.preventDefault();
         const next = findPlace(event);
-        if (next !== undefined) onMove(draggedId, next);
+        if (next !== undefined && !draggedIds.has(next.rowId)) onMove(draggedId, next);
         end();
       },
     },
-    draggedId,
+    draggedIds,
     isEnabled,
     /** 離したときに入る所の線を、行のどちらに出すか。 */
     toDropSide: (rowId: string): RowPlace["side"] | undefined =>
-      place?.rowId === rowId && rowId !== draggedId ? place.side : undefined,
+      place?.rowId === rowId && !draggedIds.has(rowId) ? place.side : undefined,
     toHeaderProps: (rowId: string, name: string) => ({
       draggable: isEnabled,
       onDragEnd: end,
@@ -68,6 +71,14 @@ export function useRowDrag({ isEnabled, onMove }: RowDragInput) {
       },
     }),
   };
+}
+
+function toDraggedIds(
+  draggedId: string | undefined,
+  selectedIds: ReadonlySet<string>,
+): ReadonlySet<string> {
+  if (draggedId === undefined) return new Set();
+  return selectedIds.has(draggedId) ? selectedIds : new Set([draggedId]);
 }
 
 /** 指している行の、上半分ならその上、下半分ならその下。 */

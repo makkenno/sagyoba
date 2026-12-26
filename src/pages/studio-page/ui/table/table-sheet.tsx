@@ -3,6 +3,7 @@ import type { Table, TableEdit } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import type { HtmlAnswers } from "../html-document/use-html-answers";
 import { OpenedRow } from "./opened-row";
+import { SelectedRowsBar } from "./selected-rows-bar";
 import { TableGrid } from "./table-grid";
 import { TableToolbar } from "./table-toolbar";
 import { useTableSheet } from "./use-table-sheet";
@@ -19,8 +20,8 @@ type TableSheetProps = {
 export function TableSheet({ answers, label, onAddColumn, onEdit, table }: TableSheetProps) {
   const { columns, rows } = table;
   const sheet = useTableSheet({ answers, onEdit, table });
-  const { addRow, checkboxes, columnActions, duplicateRow, editing, insertRow } = sheet;
-  const { isTinted, opened, setEditing, state } = sheet;
+  const { addRow, checkboxes, columnActions, editing, isTinted, menu } = sheet;
+  const { opened, setEditing, state } = sheet;
 
   return (
     <>
@@ -32,19 +33,18 @@ export function TableSheet({ answers, label, onAddColumn, onEdit, table }: Table
         onAddRow={addRow}
       />
       <div className="table-body">
-        <div className="table-scroll">
+        <div className="table-scroll" data-selecting={menu.selection.ids.size > 0}>
           <TableGrid
             checkboxes={checkboxes}
             columnActions={columnActions}
             editing={editing}
             isTinted={isTinted}
             label={label}
+            menu={menu}
             openRowId={opened.row?.id}
             state={state}
             table={table}
-            onAddRow={insertRow}
             onChangeEditing={setEditing}
-            onDuplicateRow={duplicateRow}
             onEdit={onEdit}
             onOpenRow={opened.open}
           />
@@ -54,6 +54,7 @@ export function TableSheet({ answers, label, onAddColumn, onEdit, table }: Table
             </Button>
           )}
         </div>
+        {menu.selection.ids.size > 0 && <SelectedRowsBar {...menu} />}
         <OpenedRow checkboxes={checkboxes} columns={columns} opened={opened} />
       </div>
     </>

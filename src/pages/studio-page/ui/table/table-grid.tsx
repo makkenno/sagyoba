@@ -1,13 +1,9 @@
 import { useRef, type CSSProperties } from "react";
-import {
-  moveTableRow,
-  type RowPlace,
-  type Table,
-  type TableEdit,
-} from "../../../../entities/flowchart";
-import { t } from "../../../../shared/lib/i18n";
-import { useColumnDrag, type ColumnDrag } from "../common/use-column-drag";
-import { TableColumnHeader, type ColumnActions } from "./table-column-header";
+import type { Table, TableEdit } from "../../../../entities/flowchart";
+import { useColumnDrag } from "../common/use-column-drag";
+import type { ColumnActions } from "./table-column-header";
+import { TableHead } from "./table-head";
+import type { RowMenuActions } from "./table-row-menu";
 import { TableRowView, type CellPlace } from "./table-row-view";
 import { readColumnValues, toCandidates, toColumnWidth, toTints } from "./table-rows";
 import { useGridCells } from "./use-grid-cells";
@@ -22,10 +18,8 @@ type TableGridProps = {
   readonly editing: CellPlace | undefined;
   readonly isTinted: (columnName: string) => boolean;
   readonly label: string;
-  /** 行の間に、空の行を足す。 */
-  readonly onAddRow: (place: RowPlace) => void;
-  /** 行を写して、すぐ下に足す。 */
-  readonly onDuplicateRow: (rowId: string) => void;
+  /** 選んだ行への操作。 */
+  readonly menu: RowMenuActions;
   readonly onChangeEditing: (place?: CellPlace) => void;
   readonly onEdit: (edit: TableEdit) => void;
   readonly onOpenRow: (rowId: string) => void;
@@ -41,9 +35,8 @@ export function TableGrid({
   editing,
   isTinted,
   label,
-  onAddRow,
+  menu,
   onChangeEditing,
-  onDuplicateRow,
   onEdit,
   onOpenRow,
   openRowId,
@@ -59,6 +52,7 @@ export function TableGrid({
     gridRef,
     onChangeEditing,
     onEdit,
+    onEnterCell: menu.selection.clear,
     onOpenRow,
     rows: state.rows,
   });
@@ -82,6 +76,7 @@ export function TableGrid({
     <table
       ref={gridRef}
       aria-label={label}
+      aria-multiselectable
       aria-rowcount={table.rows.length + 1}
       className="table-grid"
       style={toColumnStyle(widths)}
@@ -95,6 +90,7 @@ export function TableGrid({
         columns={columns}
         drag={columnDrag}
         isTinted={isTinted}
+        selection={menu.selection}
         state={state}
         values={values}
       />
@@ -103,14 +99,12 @@ export function TableGrid({
         checkboxes={checkboxes}
         columns={columns}
         editing={editing}
+        menu={menu}
         openRowId={openRowId}
         rowActions={rowActions}
         state={state}
         tabCell={tabCell}
         tints={tints}
-        onAddRow={onAddRow}
-        onDuplicateRow={onDuplicateRow}
-        onEdit={onEdit}
       />
     </table>
   );
@@ -118,7 +112,7 @@ export function TableGrid({
 
 type TableBodyProps = Pick<
   TableGridProps,
-  "checkboxes" | "editing" | "onAddRow" | "onDuplicateRow" | "onEdit" | "openRowId" | "state"
+  "checkboxes" | "editing" | "menu" | "openRowId" | "state"
 > &
   Pick<ReturnType<typeof useGridCells>, "rowActions" | "tabCell"> & {
     /** 列ごとの、入力の候補。 */
@@ -134,23 +128,18 @@ function TableBody({
   checkboxes,
   columns,
   editing,
-  onAddRow,
-  onDuplicateRow,
-  onEdit,
+  menu,
   openRowId,
   rowActions,
-  state: { rows, sort },
+  state: { rows },
   tabCell,
   tints,
 }: TableBodyProps) {
-  const moveRow = (rowId: string, place: RowPlace) => {
-    onEdit(moveTableRow(rowId, place));
-  };
-  const drag = useRowDrag({ isEnabled: sort === undefined, onMove: moveRow });
-  const order = { onAdd: onAddRow, onDuplicate: onDuplicateRow, onMove: moveRow };
+  const { ids, move } = menu.selection;
+  const drag = useRowDrag({ isEnabled: menu.isOrdered, onMove: move, selectedIds: ids });
   return (
     <tbody className="table-rows" {...drag.bodyProps}>
-      {rows.map((row, index) => (
+      {rows.map((row) => (
         <TableRowView
           key={row.id}
           actions={rowActions}
@@ -160,54 +149,13 @@ function TableBody({
           drag={drag}
           editingColumnId={editing?.rowId === row.id ? editing.columnId : undefined}
           isOpen={openRowId === row.id}
-          nextId={rows.at(index + 1)?.id}
-          order={order}
-          previousId={index === 0 ? undefined : rows[index - 1].id}
+          menu={menu}
           row={row}
           tabColumn={tabCell.row === row.number ? tabCell.column : undefined}
           tints={tints}
         />
       ))}
     </tbody>
-  );
-}
-
-/** 列の名前の行。 */
-function TableHead({
-  checkboxes,
-  columnActions,
-  columns,
-  drag,
-  isTinted,
-  state,
-  values,
-}: Pick<TableGridProps, "checkboxes" | "columnActions" | "isTinted" | "state"> & {
-  readonly columns: Table["columns"];
-  readonly drag: ColumnDrag;
-  /** 列ごとの、使っている値。 */
-  readonly values: readonly (readonly string[])[];
-}) {
-  return (
-    <thead className="table-head-group">
-      <tr className="table-head">
-        <th aria-label={t("行の番号")} className="table-corner" scope="col" />
-        {columns.map((column, index) => (
-          <TableColumnHeader
-            key={column.id}
-            actions={columnActions}
-            column={column}
-            columnCount={columns.length}
-            drag={drag}
-            filter={state.filters.get(column.id)}
-            index={index}
-            isCheckbox={checkboxes.has(column.id)}
-            isTinted={isTinted(column.name)}
-            sort={state.sort?.columnId === column.id ? state.sort : undefined}
-            values={values[index]}
-          />
-        ))}
-      </tr>
-    </thead>
   );
 }
 

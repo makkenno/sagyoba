@@ -5,7 +5,7 @@ import { CommentLink } from "../comments/comment-link";
 import { toCellParts } from "./cell-links";
 import { CellInput, type NextCell } from "./cell-input";
 import { TableRowHeader } from "./table-row-header";
-import type { RowOrderActions } from "./table-row-menu";
+import type { RowMenuActions } from "./table-row-menu";
 import type { RowDrag } from "./use-row-drag";
 
 /** 1つのセルを指す。 */
@@ -30,11 +30,7 @@ type TableRowViewProps = {
   /** この行で書いている列。 */
   readonly editingColumnId: string | undefined;
   readonly isOpen: boolean;
-  /** 画面で、すぐ下にある行。 */
-  readonly nextId: string | undefined;
-  readonly order: RowOrderActions;
-  /** 画面で、すぐ上にある行。 */
-  readonly previousId: string | undefined;
+  readonly menu: RowMenuActions;
   readonly row: TableRow;
   /** Tab キーで表に入ったときに、フォーカスを受けるセルの列。ほかの行にあれば undefined。 */
   readonly tabColumn: number | undefined;
@@ -51,9 +47,7 @@ export function TableRowView({
   drag,
   editingColumnId,
   isOpen,
-  nextId,
-  order,
-  previousId,
+  menu,
   row,
   tabColumn,
   tints,
@@ -61,20 +55,14 @@ export function TableRowView({
   const { cells, id, number } = row;
   return (
     <tr
+      aria-selected={menu.selection.ids.has(id)}
       className="table-row"
       data-card-id={id}
-      data-dragged={drag.draggedId === id}
+      data-dragged={drag.draggedIds.has(id)}
       data-drop-side={drag.toDropSide(id)}
       data-open={isOpen}
     >
-      <TableRowHeader
-        drag={drag}
-        nextId={nextId}
-        order={order}
-        previousId={previousId}
-        row={row}
-        onOpen={actions.onOpen}
-      />
+      <TableRowHeader drag={drag} menu={menu} row={row} onOpen={actions.onOpen} />
       {columns.map(({ id: columnId, name }, index) => {
         const place = { columnId, rowId: id };
         const isEditing = editingColumnId === columnId;

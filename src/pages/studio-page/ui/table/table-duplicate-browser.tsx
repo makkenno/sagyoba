@@ -5,7 +5,9 @@ import { openColumn, renderTable } from "./table-harness";
 const list = "名前\t状態\t数\n検索\t未着手\t10\n画面\t作業中\t2\n公開\t未着手\t\n";
 
 const pressDuplicate = async (row: number) => {
-  await userEvent.click(page.getByRole("button", { name: `${row}行目の操作` }));
+  await userEvent.click(page.getByRole("button", { name: `${row}行目を選択` }), {
+    button: "right",
+  });
   await userEvent.click(page.getByRole("menuitem", { name: "行を複製" }));
 };
 

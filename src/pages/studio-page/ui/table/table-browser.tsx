@@ -147,9 +147,11 @@ it("moves a column from its menu, and keeps the filter on it", async () => {
 });
 
 const openRow = async (row: number) => {
-  await userEvent.click(page.getByRole("button", { name: `${row}行目の操作` }));
+  await userEvent.click(page.getByRole("button", { name: `${row}行目を選択` }), {
+    button: "right",
+  });
 };
-const findRowHeader = (row: number) => page.getByRole("button", { name: `${row}行目の操作` });
+const findRowHeader = (row: number) => page.getByRole("button", { name: `${row}行目を選択` });
 const lines = list.split("\n");
 const toList = (...order: readonly number[]) =>
   [0, ...order].map((index) => `${lines[index]}\n`).join("");

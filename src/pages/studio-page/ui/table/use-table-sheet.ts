@@ -7,11 +7,13 @@ import {
   type Table,
   type TableEdit,
 } from "../../../../entities/flowchart";
+import { useDeleteSelectionShortcut } from "../../model/flowchart-editor/use-delete-selection-shortcut";
 import type { HtmlAnswers } from "../html-document/use-html-answers";
 import { toCheckboxColumns } from "./checkbox-columns";
 import { toColumnActions } from "./column-actions";
 import type { CellPlace } from "./table-row-view";
 import { useColumnLooks } from "./use-column-looks";
+import { useRowSelection } from "./use-row-selection";
 import { useOpenRow } from "./use-open-row";
 import { useTableState } from "./use-table-state";
 
@@ -29,11 +31,22 @@ export function useTableSheet({ answers, onEdit, table }: TableSheetInput) {
   const state = useTableState(table, checkboxes);
   const [editing, setEditing] = useState<CellPlace>();
   const opened = useOpenRow(table, onEdit);
+  const selection = useRowSelection({ onEdit, shown: state.matched });
+  const removeRows = () => {
+    // 名前が同じ行の詳細に、入れ替わらないようにする。
+    opened.close();
+    selection.remove();
+  };
+  useDeleteSelectionShortcut({
+    enabled: selection.ids.size > 0,
+    onDeleteSelection: removeRows,
+  });
 
   /** edit で place に行を足し、すぐ書けるようにする。 */
   const addRowAt = (place: RowPlace, edit: TableEdit) => {
     // 開いたままだと、番号がずれて詳細が作り直され、書く所からフォーカスを奪う。
     opened.close();
+    selection.clear();
     const target = rows.find(({ id }) => id === place.rowId);
     state.showNewRow((target?.number ?? rows.length) + 1);
     onEdit((text) => {
@@ -58,16 +71,20 @@ export function useTableSheet({ answers, onEdit, table }: TableSheetInput) {
     },
     checkboxes,
     columnActions: toColumnActions({ columns, edit: onEdit, looks, state }),
-    /** 行を写してすぐ下に足し、名前を書けるようにする。 */
-    duplicateRow: (rowId: string) => {
-      addRowAt({ rowId, side: "below" }, duplicateTableRow(rowId));
-    },
     editing,
-    /** 行の間に空の行を足し、すぐ書けるようにする。 */
-    insertRow: (place: RowPlace) => {
-      addRowAt(place, addTableRow(place));
-    },
     isTinted: (columnName: string) => looks.read("tint", columnName) === true,
+    menu: {
+      isOrdered: state.sort === undefined,
+      onAdd: (place: RowPlace) => {
+        addRowAt(place, addTableRow(place));
+      },
+      onDuplicate: (rowId: string) => {
+        addRowAt({ rowId, side: "below" }, duplicateTableRow(rowId));
+      },
+      onRemove: removeRows,
+      selection,
+      shown: state.matched,
+    },
     opened,
     setEditing,
     state,

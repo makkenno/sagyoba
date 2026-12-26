@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   readTable,
-  removeTableRow,
+  removeTableRows,
   type Table,
   type TableEdit,
 } from "../../../../entities/flowchart";
@@ -30,7 +30,7 @@ export function useOpenRow(table: Table, onEdit: (edit: TableEdit) => void) {
       });
     },
     remove: (rowId: string) => {
-      onEdit(removeTableRow(rowId));
+      onEdit(removeTableRows(new Set([rowId])));
       setIds([]);
     },
     open: (rowId: string) => {

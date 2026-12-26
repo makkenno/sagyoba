@@ -7,11 +7,11 @@ import {
   addTableRow,
   duplicateTableRow,
   moveTableColumn,
-  moveTableRow,
+  moveTableRows,
   pasteTableCells,
   readTable,
   removeTableColumn,
-  removeTableRow,
+  removeTableRows,
   renameTableColumn,
   setTableCell,
 } from "./table-text";
@@ -79,7 +79,7 @@ describe("table", () => {
 
   it("adds and removes rows and columns", () => {
     expect(addTableRow()(text)).toBe(`${text}\t\n`);
-    expect(removeTableRow("りんご#0")(text)).toBe("名前\t状態\nみかん\n");
+    expect(removeTableRows(new Set(["りんご#0"]))(text)).toBe("名前\t状態\nみかん\n");
     expect(addTableColumn("状態")(text)).toBe(text.replace("状態", "状態\t状態 (2)"));
     expect(renameTableColumn("状態#0", "進み")(text)).toBe(text.replace("状態", "進み"));
     expect(removeTableColumn("名前#0")(text)).toBe("状態\n済み\n\n");
@@ -143,7 +143,7 @@ describe("order of rows", () => {
   it("moves a row next to another row, and keeps every line as it is written", () => {
     const long = "名前\t状態\na\t1\nb\nc\t3\n";
     const move = (rowId: string, target: string, side: "above" | "below") =>
-      moveTableRow(rowId, { rowId: target, side })(long);
+      moveTableRows(new Set([rowId]), { rowId: target, side })(long);
     expect(move("a#0", "c#0", "below")).toBe("名前\t状態\nb\nc\t3\na\t1\n");
     expect(move("a#0", "c#0", "above")).toBe("名前\t状態\nb\na\t1\nc\t3\n");
     expect(move("c#0", "a#0", "above")).toBe("名前\t状態\nc\t3\na\t1\nb\n");
@@ -152,5 +152,17 @@ describe("order of rows", () => {
     expect(move("b#0", "b#0", "below")).toBe(long);
     expect(move("ない#0", "a#0", "above")).toBe(long);
     expect(move("a#0", "ない#0", "above")).toBe(long);
+  });
+
+  it("moves and removes several rows at once, and keeps every line as it is written", () => {
+    const long = "名前\t状態\na\t1\nb\nc\t3\nd\n";
+    const move = (ids: readonly string[], target: string, side: "above" | "below") =>
+      moveTableRows(new Set(ids), { rowId: target, side })(long);
+    expect(move(["a#0", "c#0"], "d#0", "below")).toBe("名前\t状態\nb\nd\na\t1\nc\t3\n");
+    expect(move(["d#0", "b#0"], "a#0", "above")).toBe("名前\t状態\nb\nd\na\t1\nc\t3\n");
+    expect(move(["a#0", "b#0"], "b#0", "above")).toBe(long);
+    expect(removeTableRows(new Set(["a#0", "c#0"]))(long)).toBe("名前\t状態\nb\nd\n");
+    expect(removeTableRows(new Set(["ない#0"]))(long)).toBe(long);
+    expect(removeTableRows(new Set(["a#0", "b#0", "c#0", "d#0"]))(long)).toBe("名前\t状態\n");
   });
 });

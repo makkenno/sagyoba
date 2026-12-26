@@ -1,4 +1,4 @@
-import type { ClipboardEvent, KeyboardEvent, MouseEvent, RefObject } from "react";
+import type { ClipboardEvent, FocusEvent, KeyboardEvent, MouseEvent, RefObject } from "react";
 import {
   checkTableCell,
   pasteTableCells,
@@ -21,6 +21,8 @@ type GridCellsInput = {
   readonly gridRef: RefObject<HTMLElement | null>;
   readonly onChangeEditing: (place?: CellPlace) => void;
   readonly onEdit: (edit: TableEdit) => void;
+  /** セルに移ったとき。 */
+  readonly onEnterCell: () => void;
   readonly onOpenRow: (rowId: string) => void;
   /** 画面に出ている行。 */
   readonly rows: readonly TableRow[];
@@ -37,7 +39,7 @@ const arrows: Readonly<Record<string, NextCell | "up" | undefined>> = {
 
 /** セルを押す、キーで移る、写す、貼り付ける操作。 */
 export function useGridCells(input: GridCellsInput) {
-  const { gridRef, onChangeEditing, onEdit, rows } = input;
+  const { gridRef, onChangeEditing, onEdit, onEnterCell, rows } = input;
   const focus = useCellFocus(gridRef);
   const lookup = toCellLookup(input);
   const finish = (place: CellPlace, next: NextCell) => {
@@ -80,7 +82,10 @@ export function useGridCells(input: GridCellsInput) {
       // リンクも、書いたままの形で写す。
       event.clipboardData.setData("text/plain", lookup.readText(place));
     },
-    onFocus: focus.onFocus,
+    onFocus: (event: FocusEvent) => {
+      focus.onFocus(event);
+      if (readCell(event.target) !== undefined) onEnterCell();
+    },
     onKeyDown: (event: KeyboardEvent) => {
       // 入力欄やボタンの中のキーは、そちらで受け取る。
       if (!isCellItself(event.target) || hasModifier(event)) return;
