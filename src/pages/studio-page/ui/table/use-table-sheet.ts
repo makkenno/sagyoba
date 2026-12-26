@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { addTableRow, type Table, type TableEdit } from "../../../../entities/flowchart";
 import type { HtmlAnswers } from "../html-document/use-html-answers";
+import { toCheckboxColumns } from "./checkbox-columns";
 import { toColumnActions } from "./column-actions";
 import type { CellPlace } from "./table-row-view";
-import { useColumnTints } from "./use-column-tints";
+import { useColumnLooks } from "./use-column-looks";
 import { useOpenRow } from "./use-open-row";
 import { useTableState } from "./use-table-state";
 
@@ -16,8 +17,9 @@ type TableSheetInput = {
 /** 表の画面の状態と操作。 */
 export function useTableSheet({ answers, onEdit, table }: TableSheetInput) {
   const { columns, rows } = table;
-  const state = useTableState(table);
-  const tints = useColumnTints(answers);
+  const looks = useColumnLooks(answers);
+  const checkboxes = toCheckboxColumns(table, looks.read);
+  const state = useTableState(table, checkboxes);
   const [editing, setEditing] = useState<CellPlace>();
 
   return {
@@ -28,9 +30,10 @@ export function useTableSheet({ answers, onEdit, table }: TableSheetInput) {
       const emptyCount = rows.filter(({ writtenName }) => writtenName === "").length;
       setEditing({ columnId: columns[0].id, rowId: `#${emptyCount}` });
     },
-    columnActions: toColumnActions({ columns, edit: onEdit, state, tints }),
+    checkboxes,
+    columnActions: toColumnActions({ columns, edit: onEdit, looks, state }),
     editing,
-    isTinted: tints.isTinted,
+    isTinted: (columnName: string) => looks.read("tint", columnName) === true,
     opened: useOpenRow(table, onEdit),
     setEditing,
     state,

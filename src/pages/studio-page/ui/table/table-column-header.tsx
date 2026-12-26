@@ -6,13 +6,14 @@ import { t } from "../../../../shared/lib/i18n";
 import { TitleInput } from "../common/title-input";
 import { ColumnFilter } from "./column-filter";
 import type { TableSort } from "./table-rows";
+import type { ColumnLook } from "./use-column-looks";
 
 export type ColumnActions = {
   readonly onFilter: (columnId: string, values: ReadonlySet<string>) => void;
+  readonly onLook: (look: ColumnLook, columnName: string, isOn: boolean) => void;
   readonly onRemove: (columnId: string) => void;
   readonly onRename: (columnId: string, name: string) => void;
   readonly onSort: (sort: TableSort | undefined) => void;
-  readonly onTint: (columnName: string, isTinted: boolean) => void;
 };
 
 type TableColumnHeaderProps = {
@@ -20,13 +21,16 @@ type TableColumnHeaderProps = {
   readonly column: TableColumn;
   /** 絞り込みに選んだ値。 */
   readonly filter: ReadonlySet<string> | undefined;
+  readonly isCheckbox: boolean;
+  /** 行の名前になる、1列目か。 */
+  readonly isRowName: boolean;
   readonly isTinted: boolean;
   /** この列で並べているときの向き。 */
   readonly sort: TableSort | undefined;
   readonly values: readonly string[];
 };
 
-/** 列の名前。押すと、並べ替え、絞り込み、色、名前の変更、削除を選べる。 */
+/** 列の名前。押すと、並べ替え、絞り込み、見せ方、名前の変更、削除を選べる。 */
 export function TableColumnHeader(props: TableColumnHeaderProps) {
   const { column, filter, sort } = props;
   const [isOpen, setIsOpen] = useState(false);
@@ -106,6 +110,8 @@ function ColumnMenu({
   actions,
   column: { id, name },
   filter,
+  isCheckbox,
+  isRowName,
   isTinted,
   onClose,
   sort,
@@ -133,17 +139,17 @@ function ColumnMenu({
           onClose();
         }}
       />
-      <Switch
-        checked={isTinted}
-        className="table-column-tint"
-        label={t("値に色を付ける")}
-        size="xs"
-        onChange={(event) => {
-          actions.onTint(name, event.currentTarget.checked);
+      <LookSwitches
+        isCheckbox={isCheckbox}
+        isRowName={isRowName}
+        isTinted={isTinted}
+        onLook={(kind, isOn) => {
+          actions.onLook(kind, name, isOn);
         }}
       />
       <ColumnFilter
         filter={filter}
+        isCheckbox={isCheckbox}
         values={values}
         onChange={(next) => {
           actions.onFilter(id, next);
@@ -172,6 +178,60 @@ function ColumnMenu({
         {t("列を削除")}
       </Button>
     </>
+  );
+}
+
+function LookSwitches({
+  isCheckbox,
+  isRowName,
+  isTinted,
+  onLook,
+}: Pick<TableColumnHeaderProps, "isCheckbox" | "isRowName" | "isTinted"> & {
+  readonly onLook: (look: ColumnLook, isOn: boolean) => void;
+}) {
+  return (
+    <>
+      {!isRowName && (
+        <LookSwitch
+          isOn={isCheckbox}
+          label={t("チェックボックスで表示")}
+          onChange={(isOn) => {
+            onLook("checkbox", isOn);
+          }}
+        />
+      )}
+      {!isCheckbox && (
+        <LookSwitch
+          isOn={isTinted}
+          label={t("値に色を付ける")}
+          onChange={(isOn) => {
+            onLook("tint", isOn);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function LookSwitch({
+  isOn,
+  label,
+  onChange,
+}: {
+  readonly isOn: boolean;
+  readonly label: string;
+  readonly onChange: (isOn: boolean) => void;
+}) {
+  return (
+    <Switch
+      checked={isOn}
+      className="table-column-look"
+      label={label}
+      size="xs"
+      onChange={(event) => {
+        onChange(event.currentTarget.checked);
+      }}
+    />
   );
 }
 

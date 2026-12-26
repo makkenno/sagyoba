@@ -6,12 +6,12 @@ import { toShownRows, type TableFilters, type TableSort } from "./table-rows";
 const pageSize = 300;
 
 /** 検索、絞り込み、並べ替え。見た目だけを変え、ファイルには残さない。 */
-export function useTableState(table: Table) {
+export function useTableState(table: Table, checkboxes: ReadonlySet<string>) {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<TableFilters>(new Map());
   const [sort, setSort] = useState<TableSort>();
   const [limit, setLimit] = useState(pageSize);
-  const matched = toShownRows(table, { filters, query, sort });
+  const matched = toShownRows(table, { checkboxes, filters, query, sort });
   const showAll = () => {
     setQuery("");
     setFilters(new Map());

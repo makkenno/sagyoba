@@ -8,6 +8,8 @@ import { useGridCells } from "./use-grid-cells";
 import type { TableState } from "./use-table-state";
 
 type TableGridProps = {
+  /** チェックボックスで出す列の ID。 */
+  readonly checkboxes: ReadonlySet<string>;
   readonly columnActions: ColumnActions;
   /** 書いているセル。 */
   readonly editing: CellPlace | undefined;
@@ -23,6 +25,7 @@ type TableGridProps = {
 
 /** 表のセル。押すと書け、矢印キーで移れる。 */
 export function TableGrid({
+  checkboxes,
   columnActions,
   editing,
   isTinted,
@@ -37,6 +40,7 @@ export function TableGrid({
   const gridRef = useRef<HTMLTableElement>(null);
   const { columns } = table;
   const { gridProps, rowActions, tabCell } = useGridCells({
+    checkboxes,
     columns,
     editing,
     gridRef,
@@ -46,7 +50,9 @@ export function TableGrid({
     rows: state.rows,
   });
   const widths = columns.map((_, index) => `${toColumnWidth(table, index)}px`);
-  const values = columns.map((_, index) => readColumnValues(table.rows, index));
+  const values = columns.map(({ id }, index) =>
+    readColumnValues(table.rows, index, checkboxes.has(id)),
+  );
   const candidates = columns.map((_, index) => toCandidates(table.rows, index));
   const tints = columns.map(({ name }, index) =>
     isTinted(name) ? toTints(values[index]) : undefined,
@@ -71,6 +77,8 @@ export function TableGrid({
               actions={columnActions}
               column={column}
               filter={state.filters.get(column.id)}
+              isCheckbox={checkboxes.has(column.id)}
+              isRowName={index === 0}
               isTinted={isTinted(column.name)}
               sort={state.sort?.columnId === column.id ? state.sort : undefined}
               values={values[index]}
@@ -84,6 +92,7 @@ export function TableGrid({
             key={row.id}
             actions={rowActions}
             candidates={candidates}
+            checkboxes={checkboxes}
             columns={columns}
             editingColumnId={editing?.rowId === row.id ? editing.columnId : undefined}
             isOpen={openRowId === row.id}

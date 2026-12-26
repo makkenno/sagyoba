@@ -18,11 +18,8 @@ type TableSheetProps = {
 /** 上の帯、表、開いた行の詳細。 */
 export function TableSheet({ answers, label, onAddColumn, onEdit, table }: TableSheetProps) {
   const { columns, rows } = table;
-  const { addRow, columnActions, editing, isTinted, opened, setEditing, state } = useTableSheet({
-    answers,
-    onEdit,
-    table,
-  });
+  const sheet = useTableSheet({ answers, onEdit, table });
+  const { addRow, checkboxes, columnActions, editing, isTinted, opened, setEditing, state } = sheet;
 
   return (
     <>
@@ -36,6 +33,7 @@ export function TableSheet({ answers, label, onAddColumn, onEdit, table }: Table
       <div className="table-body">
         <div className="table-scroll">
           <TableGrid
+            checkboxes={checkboxes}
             columnActions={columnActions}
             editing={editing}
             isTinted={isTinted}
@@ -53,7 +51,7 @@ export function TableSheet({ answers, label, onAddColumn, onEdit, table }: Table
             </Button>
           )}
         </div>
-        <OpenedRow columns={columns} opened={opened} />
+        <OpenedRow checkboxes={checkboxes} columns={columns} opened={opened} />
       </div>
     </>
   );

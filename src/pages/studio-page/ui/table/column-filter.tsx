@@ -5,6 +5,7 @@ import { toComparable } from "../../model/file-search/comparable-text";
 
 type ColumnFilterProps = {
   readonly filter: ReadonlySet<string> | undefined;
+  readonly isCheckbox: boolean;
   readonly onChange: (values: ReadonlySet<string>) => void;
   readonly values: readonly string[];
 };
@@ -14,7 +15,12 @@ const maxShown = 50;
 const searchableCount = 8;
 
 /** 選んだ値の行だけを出す。1つも選ばなければ、すべて出す。 */
-export function ColumnFilter({ filter = noValues, onChange, values }: ColumnFilterProps) {
+export function ColumnFilter({
+  filter = noValues,
+  isCheckbox,
+  onChange,
+  values,
+}: ColumnFilterProps) {
   const [query, setQuery] = useState("");
   // 選んだ後に表から消えた値も、外せるように残す。
   const all = [...new Set([...filter, ...values])];
@@ -38,7 +44,7 @@ export function ColumnFilter({ filter = noValues, onChange, values }: ColumnFilt
           <Checkbox
             key={value}
             checked={filter.has(value)}
-            label={value === "" ? t("（空）") : value}
+            label={toValueLabel(value, isCheckbox)}
             size="xs"
             onChange={(event) => {
               const next = new Set(filter);
@@ -52,4 +58,10 @@ export function ColumnFilter({ filter = noValues, onChange, values }: ColumnFilt
       </div>
     </fieldset>
   );
+}
+
+function toValueLabel(value: string, isCheckbox: boolean): string {
+  if (isCheckbox && value === "true") return t("チェックあり");
+  if (isCheckbox && value === "false") return t("チェックなし");
+  return value === "" ? t("（空）") : value;
 }

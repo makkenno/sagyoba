@@ -1,7 +1,7 @@
-import { ActionIcon, Tooltip } from "@mantine/core";
+import { ActionIcon, Checkbox, Tooltip } from "@mantine/core";
 import { MessageSquarePlus, PanelRightOpen } from "lucide-react";
 import { use } from "react";
-import type { Table, TableRow } from "../../../../entities/flowchart";
+import { readChecked, type Table, type TableRow } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import { CardPinsContext, CommentOnElementContext } from "../comments/start-comment-context";
 import { CellInput, type NextCell } from "./cell-input";
@@ -10,6 +10,7 @@ import { CellInput, type NextCell } from "./cell-input";
 export type CellPlace = { readonly columnId: string; readonly rowId: string };
 
 export type RowActions = {
+  readonly onCheck: (place: CellPlace, isChecked: boolean) => void;
   readonly onCancel: () => void;
   readonly onCommit: (place: CellPlace, text: string, next: NextCell | undefined) => void;
   readonly onOpen: (rowId: string) => void;
@@ -20,6 +21,8 @@ type TableRowViewProps = {
   readonly actions: RowActions;
   /** 列ごとの、入力の候補。 */
   readonly candidates: readonly (readonly string[])[];
+  /** チェックボックスで出す列の ID。 */
+  readonly checkboxes: ReadonlySet<string>;
   readonly columns: Table["columns"];
   /** この行で書いている列。 */
   readonly editingColumnId: string | undefined;
@@ -35,6 +38,7 @@ type TableRowViewProps = {
 export function TableRowView({
   actions,
   candidates,
+  checkboxes,
   columns,
   editingColumnId,
   isOpen,
@@ -49,6 +53,7 @@ export function TableRowView({
       {columns.map(({ id: columnId, name }, index) => {
         const place = { columnId, rowId: id };
         const isEditing = editingColumnId === columnId;
+        const isChecked = checkboxes.has(columnId) ? readChecked(cells[index]) : undefined;
         const label = t("{0}行目の「{1}」", number, name);
         return (
           <td
@@ -56,8 +61,8 @@ export function TableRowView({
             className="table-cell"
             data-cell-column={index}
             data-cell-row={number}
+            data-checkbox={isChecked !== undefined}
             data-editing={isEditing}
-
             tabIndex={tabColumn === index ? 0 : -1}
           >
             {isEditing ? (
@@ -74,7 +79,15 @@ export function TableRowView({
                 }}
               />
             ) : (
-              <CellText text={cells[index]} tint={tints[index]?.get(cells[index])} />
+              <CellValue
+                isChecked={isChecked}
+                label={label}
+                text={cells[index]}
+                tint={tints[index]?.get(cells[index])}
+                onCheck={(next) => {
+                  actions.onCheck(place, next);
+                }}
+              />
             )}
           </td>
         );
@@ -83,7 +96,34 @@ export function TableRowView({
   );
 }
 
-function CellText({ text, tint }: { readonly text: string; readonly tint: number | undefined }) {
+function CellValue({
+  isChecked,
+  label,
+  onCheck,
+  text,
+  tint,
+}: {
+  /** チェックボックスで出さないセルでは undefined。 */
+  readonly isChecked: boolean | undefined;
+  readonly label: string;
+  readonly onCheck: (isChecked: boolean) => void;
+  readonly text: string;
+  readonly tint: number | undefined;
+}) {
+  if (isChecked !== undefined) {
+    return (
+      <Checkbox
+        aria-label={label}
+        checked={isChecked}
+        className="table-cell-checkbox"
+        size="xs"
+        tabIndex={-1}
+        onChange={(event) => {
+          onCheck(event.currentTarget.checked);
+        }}
+      />
+    );
+  }
   return (
     <span className="table-cell-text" data-tint={tint}>
       {text}

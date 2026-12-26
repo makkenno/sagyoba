@@ -1,111 +1,11 @@
-import { MantineProvider } from "@mantine/core";
-import { createRoot } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
-import {
-  editTableDocument,
-  tableTemplate,
-  type TableDocument,
-} from "../../../../entities/flowchart";
-import { parseCommentLog } from "#shared/comment-log.ts";
-import { CommentIdSchema, CommentLinesSchema, SyncedFileNameSchema } from "#shared/values.ts";
-import type { Comments } from "../../model/comments/comments";
-import { createAnswerStore } from "../../model/file-sync/answer-store";
-import { CommentSurfaceHarness } from "../comments/comment-surface-harness";
-import { TableView } from "./table-view";
-import "@mantine/core/styles.css";
-import "../studio-page.css";
+import { fileName, findCell, openColumn, readNames, renderTable } from "./table-harness";
 
 const list = "名前\t状態\t数\n検索\t未着手\t10\n画面\t作業中\t2\n公開\t未着手\t\n";
-const fileName = SyncedFileNameSchema.parse("a.tsv");
 
-let cleanup = () => {};
-afterEach(() => {
-  cleanup();
-});
-
-async function render(text: string, log = "") {
-  await page.viewport(1200, 800);
-  const container = document.createElement("div");
-  container.style.cssText = "display:grid;height:700px;width:1100px";
-  document.body.append(container);
-  const root = createRoot(container);
-  const start = vi.fn<Comments["start"]>(() => CommentIdSchema.parse("new"));
-  const send = vi.fn<Parameters<typeof createAnswerStore>[0]>(() => true);
-  const store = createAnswerStore(send);
-  let current: TableDocument = { ...tableTemplate, text, title: "一覧" };
-  const draw = (next: TableDocument) => {
-    current = next;
-    root.render(
-      <MantineProvider>
-        <div className="app-shell" style={{ display: "grid", height: 700 }}>
-          <CommentSurfaceHarness
-            comments={{
-              ...parseCommentLog(CommentLinesSchema.parse(log)),
-              ais: [],
-              aiNames: [],
-              knownAiNames: [],
-              canSend: true,
-              confirm: () => {},
-              fileName,
-              findFirstToRead: () => 0,
-              markSeen: () => {},
-              reply: () => {},
-              setDeleted: () => {},
-              setReaction: () => {},
-              setResolved: () => {},
-              start,
-              unconfirmed: [],
-              changeDelayed: () => {},
-              delayed: [],
-              sendLater: () => {},
-              unreadThreads: [],
-            }}
-            diagram={current}
-          >
-            <TableView
-              answers={{ fileName, store }}
-              document={current}
-              onEdit={async (edit) => {
-                await Promise.resolve();
-                draw(editTableDocument(current, edit));
-              }}
-            />
-          </CommentSurfaceHarness>
-        </div>
-      </MantineProvider>,
-    );
-  };
-  draw(current);
-  cleanup = () => {
-    root.unmount();
-    container.remove();
-  };
-  await expect.poll(() => document.querySelector(".table-document")).not.toBeNull();
-  return {
-    readSaved: () => current.text,
-    receive: (next: string) => {
-      draw({ ...current, text: next });
-    },
-    send,
-    start,
-  };
-}
-
-const findCell = (row: number, column: number) => {
-  const cell = document.querySelector<HTMLElement>(
-    `[data-cell-row="${row}"][data-cell-column="${column}"]`,
-  );
-  if (cell === null) throw new Error(`セル ${row}, ${column} がない`);
-  return cell;
-};
-const readNames = () =>
-  [...document.querySelectorAll('[data-cell-column="0"]')].map(({ textContent }) => textContent);
 const readTint = (row: number) =>
   findCell(row, 1).querySelector<HTMLElement>(".table-cell-text")?.dataset.tint;
-const openColumn = async (name: string) => {
-  await userEvent.click(page.getByRole("button", { name: `列「${name}」の操作` }));
-};
 
 function paste(target: Element, text: string, html = "") {
   const clipboardData = new DataTransfer();
@@ -117,7 +17,7 @@ function paste(target: Element, text: string, html = "") {
 }
 
 it("writes a pressed cell, and moves down with Enter", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   await userEvent.click(findCell(1, 0));
   await userEvent.keyboard("と置換{Enter}");
   await expect.poll(readSaved).toBe(list.replace("検索", "検索と置換"));
@@ -128,7 +28,7 @@ it("writes a pressed cell, and moves down with Enter", async () => {
 });
 
 it("keeps line breaks in one line of the file", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   await userEvent.click(findCell(3, 2));
   await userEvent.keyboard("a{Shift>}{Enter}{/Shift}b{Tab}");
   await expect.poll(readSaved).toContain("公開\t未着手\ta\\nb\n");
@@ -136,7 +36,7 @@ it("keeps line breaks in one line of the file", async () => {
 });
 
 it("offers the values already used in the column", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   await userEvent.click(findCell(1, 1));
   await userEvent.click(page.getByRole("option", { name: "作業中" }));
   await expect.poll(readSaved).toContain("検索\t作業中\t10");
@@ -148,7 +48,7 @@ it("offers the values already used in the column", async () => {
 });
 
 it("does not lose what is being written when AI adds a row above", async () => {
-  const { readSaved, receive } = await render(list);
+  const { readSaved, receive } = await renderTable(list);
   await userEvent.click(findCell(2, 2));
   await userEvent.keyboard("0");
   receive(list.replace("検索", "追加\t完了\t1\n検索"));
@@ -157,7 +57,7 @@ it("does not lose what is being written when AI adds a row above", async () => {
 });
 
 it("sorts, filters, and searches without changing the file", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   await openColumn("数");
   await userEvent.click(page.getByRole("button", { name: "昇順で並べる" }));
   await expect.poll(readNames).toStrictEqual(["画面", "検索", "公開"]);
@@ -174,7 +74,7 @@ it("sorts, filters, and searches without changing the file", async () => {
 });
 
 it("copies the shown rows as a Markdown table", async () => {
-  await render(list);
+  await renderTable(list);
   const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   await openColumn("数");
   await userEvent.click(page.getByRole("button", { name: "降順で並べる" }));
@@ -190,7 +90,7 @@ it("copies the shown rows as a Markdown table", async () => {
 });
 
 it("adds a row and starts writing it", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   await userEvent.click(page.getByRole("button", { name: "行を追加" }));
   await expect.element(page.getByRole("textbox", { name: "4行目の「名前」" })).toHaveFocus();
   await userEvent.keyboard("検索{Enter}");
@@ -199,7 +99,7 @@ it("adds a row and starts writing it", async () => {
 });
 
 it("adds, renames, and removes a column", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   await userEvent.click(page.getByRole("button", { name: "列を追加" }));
   await userEvent.keyboard("担当{Enter}");
   await expect.poll(readSaved).toContain("名前\t状態\t数\t担当\n");
@@ -214,7 +114,7 @@ it("adds, renames, and removes a column", async () => {
 });
 
 it("pastes cells from a spreadsheet, and a sentence as one cell", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   findCell(3, 1).focus();
   paste(findCell(3, 1), '完了\t"1\n2"\r\n済み\t3\r\n');
   await expect.poll(readSaved).toContain("公開\t完了\t1\\n2\n\t済み\t3\n");
@@ -225,13 +125,13 @@ it("pastes cells from a spreadsheet, and a sentence as one cell", async () => {
 });
 
 it("starts an empty file from a pasted table", async () => {
-  const { readSaved } = await render("");
+  const { readSaved } = await renderTable("");
   paste(page.getByRole("textbox", { name: "表の貼り付け" }).element(), "a\tb\nx\ty");
   await expect.poll(readSaved).toBe("a\tb\nx\ty\n");
 });
 
 it("opens a row, and keeps it open when its name changes", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   await userEvent.click(page.getByRole("button", { name: "「画面」を開く" }));
   const details = page.getByRole("dialog", { name: "2行目の詳細" });
   await userEvent.fill(details.getByRole("textbox", { name: "名前" }), "新しい画面");
@@ -242,7 +142,7 @@ it("opens a row, and keeps it open when its name changes", async () => {
 });
 
 it("removes the opened row", async () => {
-  const { readSaved } = await render(list);
+  const { readSaved } = await renderTable(list);
   await userEvent.click(page.getByRole("button", { name: "「画面」を開く" }));
   await userEvent.click(page.getByRole("button", { name: "行を削除" }));
   await expect.poll(readSaved).toBe(list.replace("画面\t作業中\t2\n", ""));
@@ -251,7 +151,7 @@ it("removes the opened row", async () => {
 
 it("comments on a row by the value of its first column", async () => {
   const log = `${JSON.stringify({ by: "user", id: "c-1", on: "画面", text: "これは何？" })}\n`;
-  const { start } = await render(list, log);
+  const { start } = await renderTable(list, log);
   await expect
     .poll(() => document.querySelector(".table-row-pins")?.closest("tr")?.dataset.cardId)
     .toBe("画面#0");
@@ -262,7 +162,7 @@ it("comments on a row by the value of its first column", async () => {
 });
 
 it("colors the values of a column, and remembers it outside the file", async () => {
-  const { readSaved, send } = await render(list);
+  const { readSaved, send } = await renderTable(list);
   await openColumn("状態");
   await userEvent.click(page.getByRole("switch", { name: "値に色を付ける" }));
   await userEvent.keyboard("{Escape}");

@@ -47,10 +47,12 @@ export type {
 } from "./markdown-types";
 export { readDiffDocument } from "./diff-document";
 export { readCopiedCells } from "./table-cells";
+export { isBooleanColumn, readChecked } from "./table-checkbox";
 export { editTableDocument, tableTemplate, toTableText } from "./table-document";
 export {
   addTableColumn,
   addTableRow,
+  checkTableCell,
   pasteTableCells,
   readTable,
   removeTableColumn,
