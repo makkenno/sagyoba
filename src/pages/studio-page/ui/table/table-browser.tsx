@@ -146,6 +146,84 @@ it("moves a column from its menu, and keeps the filter on it", async () => {
   expect(page.getByRole("button", { exact: true, name: "右へ" }).elements()).toHaveLength(0);
 });
 
+const openRow = async (row: number) => {
+  await userEvent.click(page.getByRole("button", { name: `${row}行目の操作` }));
+};
+const findRowHeader = (row: number) => page.getByRole("button", { name: `${row}行目の操作` });
+const lines = list.split("\n");
+const toList = (...order: readonly number[]) =>
+  [0, ...order].map((index) => `${lines[index]}\n`).join("");
+
+it("adds a row between rows, and starts writing it", async () => {
+  const { readSaved } = await renderTable(list);
+  await openRow(2);
+  await userEvent.click(page.getByRole("menuitem", { name: "上に行を追加" }));
+  await expect.element(page.getByRole("textbox", { name: "2行目の「名前」" })).toHaveFocus();
+  // メニューが閉じきっても、書く所からフォーカスが外れない。
+  await expect.poll(() => document.querySelector("[role=menu]")).toBeNull();
+  await expect.element(page.getByRole("textbox", { name: "2行目の「名前」" })).toHaveFocus();
+  // もう空の行があっても、足した行のほうに書く。
+  await userEvent.keyboard("{Escape}");
+  await openRow(1);
+  await userEvent.click(page.getByRole("menuitem", { name: "下に行を追加" }));
+  await expect.element(page.getByRole("textbox", { name: "2行目の「名前」" })).toHaveFocus();
+  await userEvent.keyboard("追加{Enter}");
+  await expect.poll(readSaved).toBe(list.replace("画面", "追加\t\t\n\t\t\n画面"));
+});
+
+it("adds a row next to a filtered row while the details are open", async () => {
+  const { readSaved } = await renderTable(list);
+  await userEvent.click(page.getByRole("button", { name: "「公開」を開く" }));
+  await userEvent.fill(page.getByRole("textbox", { name: "表の中を検索" }), "公開");
+  await expect.poll(readNames).toStrictEqual(["公開"]);
+  await openRow(3);
+  await userEvent.click(page.getByRole("menuitem", { name: "上に行を追加" }));
+  await expect.element(page.getByRole("textbox", { name: "3行目の「名前」" })).toHaveFocus();
+  await userEvent.keyboard("追加{Enter}");
+  await expect.poll(readSaved).toBe(list.replace("公開", "追加\t\t\n公開"));
+});
+
+it("moves a row by dragging its number", async () => {
+  const { readSaved } = await renderTable(list);
+  // 下半分で離すとその下に、上半分で離すとその上に入る。
+  await userEvent.dragAndDrop(findRowHeader(1), findCell(3, 1), {
+    targetPosition: { x: 20, y: 34 },
+  });
+  await expect.poll(readSaved).toBe(toList(2, 3, 1));
+  await userEvent.dragAndDrop(findRowHeader(3), findCell(1, 1), {
+    targetPosition: { x: 20, y: 4 },
+  });
+  await expect.poll(readSaved).toBe(list);
+  expect(document.querySelector("[data-drop-side], [data-dragged=true]")).toBeNull();
+});
+
+it("moves a row from its menu, past the row shown next to it", async () => {
+  const { readSaved } = await renderTable(list);
+  await openRow(1);
+  await expect.element(page.getByRole("menuitem", { name: "上へ" })).toBeDisabled();
+  await userEvent.click(page.getByRole("menuitem", { name: "下へ" }));
+  await expect.poll(readSaved).toBe(toList(2, 1, 3));
+  // 続けて動かせるよう、動いた行の番号にフォーカスを残す。
+  await expect.element(findRowHeader(2)).toHaveFocus();
+  await userEvent.fill(page.getByRole("textbox", { name: "表の中を検索" }), "未着手");
+  await expect.poll(readNames).toStrictEqual(["検索", "公開"]);
+  await openRow(3);
+  await userEvent.click(page.getByRole("menuitem", { name: "上へ" }));
+  await expect.poll(readSaved).toBe(toList(2, 3, 1));
+});
+
+it("does not move or insert rows while a column is sorted", async () => {
+  const { readSaved } = await renderTable(list);
+  await openColumn("数");
+  await userEvent.click(page.getByRole("button", { name: "昇順で並べる" }));
+  await expect.poll(readNames).toStrictEqual(["画面", "検索", "公開"]);
+  await openRow(1);
+  await expect.poll(() => page.getByRole("menuitem", { disabled: true }).elements().length).toBe(4);
+  await userEvent.keyboard("{Escape}");
+  await userEvent.dragAndDrop(findRowHeader(1), findCell(3, 1));
+  expect(readSaved()).toBe(list);
+});
+
 it("pastes cells from a spreadsheet, and a sentence as one cell", async () => {
   const { readSaved } = await renderTable(list);
   findCell(3, 1).focus();

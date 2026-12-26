@@ -1,12 +1,12 @@
-import { ActionIcon, Checkbox, Tooltip } from "@mantine/core";
-import { MessageSquarePlus, PanelRightOpen } from "lucide-react";
-import { use } from "react";
+import { Checkbox } from "@mantine/core";
 import { readChecked, type Table, type TableRow } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import { CommentLink } from "../comments/comment-link";
-import { CardPinsContext, CommentOnElementContext } from "../comments/start-comment-context";
 import { toCellParts } from "./cell-links";
 import { CellInput, type NextCell } from "./cell-input";
+import { TableRowHeader } from "./table-row-header";
+import type { RowOrderActions } from "./table-row-menu";
+import type { RowDrag } from "./use-row-drag";
 
 /** 1つのセルを指す。 */
 export type CellPlace = { readonly columnId: string; readonly rowId: string };
@@ -26,9 +26,15 @@ type TableRowViewProps = {
   /** チェックボックスで出す列の ID。 */
   readonly checkboxes: ReadonlySet<string>;
   readonly columns: Table["columns"];
+  readonly drag: RowDrag;
   /** この行で書いている列。 */
   readonly editingColumnId: string | undefined;
   readonly isOpen: boolean;
+  /** 画面で、すぐ下にある行。 */
+  readonly nextId: string | undefined;
+  readonly order: RowOrderActions;
+  /** 画面で、すぐ上にある行。 */
+  readonly previousId: string | undefined;
   readonly row: TableRow;
   /** Tab キーで表に入ったときに、フォーカスを受けるセルの列。ほかの行にあれば undefined。 */
   readonly tabColumn: number | undefined;
@@ -42,16 +48,33 @@ export function TableRowView({
   candidates,
   checkboxes,
   columns,
+  drag,
   editingColumnId,
   isOpen,
+  nextId,
+  order,
+  previousId,
   row,
   tabColumn,
   tints,
 }: TableRowViewProps) {
   const { cells, id, number } = row;
   return (
-    <tr className="table-row" data-card-id={id} data-open={isOpen}>
-      <RowHeader row={row} onOpen={actions.onOpen} />
+    <tr
+      className="table-row"
+      data-card-id={id}
+      data-dragged={drag.draggedId === id}
+      data-drop-side={drag.toDropSide(id)}
+      data-open={isOpen}
+    >
+      <TableRowHeader
+        drag={drag}
+        nextId={nextId}
+        order={order}
+        previousId={previousId}
+        row={row}
+        onOpen={actions.onOpen}
+      />
       {columns.map(({ id: columnId, name }, index) => {
         const place = { columnId, rowId: id };
         const isEditing = editingColumnId === columnId;
@@ -138,54 +161,5 @@ function CellValue({
         ),
       )}
     </span>
-  );
-}
-
-function RowHeader({
-  onOpen,
-  row: { cells, id, number, writtenName },
-}: {
-  readonly onOpen: (rowId: string) => void;
-  readonly row: TableRow;
-}) {
-  const pins = use(CardPinsContext)?.(id);
-  const startComment = use(CommentOnElementContext);
-  const name = cells[0] === "" ? t("{0}行目", number) : cells[0];
-  return (
-    <th className="table-row-header" scope="row">
-      <span className="table-row-number">{number}</span>
-      {pins !== undefined && <span className="table-row-pins">{pins}</span>}
-      <span className="table-row-buttons">
-        <Tooltip label={t("行を開く")}>
-          <ActionIcon
-            aria-label={t("「{0}」を開く", name)}
-            color="gray"
-            size="sm"
-            variant="subtle"
-            onClick={() => {
-              onOpen(id);
-            }}
-          >
-            <PanelRightOpen size={14} />
-          </ActionIcon>
-        </Tooltip>
-        {/* コメントは1列目の値で行を指すので、値のない行には付けられない。 */}
-        {startComment !== undefined && writtenName !== "" && (
-          <Tooltip label={t("コメント")}>
-            <ActionIcon
-              aria-label={t("「{0}」にコメントする", name)}
-              color="gray"
-              size="sm"
-              variant="subtle"
-              onClick={() => {
-                startComment(id);
-              }}
-            >
-              <MessageSquarePlus size={14} />
-            </ActionIcon>
-          </Tooltip>
-        )}
-      </span>
-    </th>
   );
 }

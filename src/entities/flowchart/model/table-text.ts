@@ -34,6 +34,9 @@ export type PastePlace = {
   readonly rowIds: readonly string[];
 };
 
+/** ある行のすぐ上か、すぐ下。 */
+export type RowPlace = { readonly rowId: string; readonly side: "above" | "below" };
+
 type Lines = readonly (readonly string[])[];
 
 /** 1行目を列の名前、2行目からを1件ずつの行として読む。 */
@@ -73,11 +76,26 @@ export function checkTableCell(rowId: string, columnId: string, isChecked: boole
   };
 }
 
-/** 空の行を、最後に足す。 */
-export function addTableRow(): TableEdit {
-  return editLines((lines, { columns }) =>
-    columns.length === 0 ? lines : [...lines, columns.map(() => "")],
-  );
+/** 空の行を、place に足す。place がないか、その行がもうなければ、最後に足す。 */
+export function addTableRow(place?: RowPlace): TableEdit {
+  return editLines((lines, { columns, rows }) => {
+    if (columns.length === 0) return lines;
+    const index = findPlaceIndex(rows, place) ?? rows.length;
+    return lines.toSpliced(index + 1, 0, pad([], columns.length));
+  });
+}
+
+/** 行を place へ動かす。ほかの行の順と、行の書き方は変えない。 */
+export function moveTableRow(rowId: string, place: RowPlace): TableEdit {
+  return editLines((lines, { rows }) => {
+    const from = findIndex(rows, rowId);
+    const index = findPlaceIndex(rows, place);
+    // 自分のすぐ上か下なら、今と同じ所になる。
+    if (from === -1 || index === undefined || index === from || index === from + 1) return lines;
+    // 動かす行が抜ける分、下へ動かすときは1つ減らす。
+    const to = index > from ? index - 1 : index;
+    return lines.toSpliced(from + 1, 1).toSpliced(to + 1, 0, lines[from + 1]);
+  });
 }
 
 export function removeTableRow(rowId: string): TableEdit {
@@ -228,6 +246,13 @@ function toNames(columns: readonly TableColumn[]): readonly string[] {
 
 function findIndex(items: readonly { readonly id: string }[], id: string | undefined): number {
   return items.findIndex((item) => item.id === id);
+}
+
+/** place に入れる行の番号。0から数える。その行がなければ undefined。 */
+function findPlaceIndex(rows: readonly TableRow[], place?: RowPlace): number | undefined {
+  const index = findIndex(rows, place?.rowId);
+  if (index === -1) return undefined;
+  return place?.side === "below" ? index + 1 : index;
 }
 
 function pad(cells: readonly string[], length: number): readonly string[] {

@@ -37,10 +37,10 @@ export function useTableState(table: Table, checkboxes: ReadonlySet<string>) {
       });
     },
     showAll,
-    /** 足した行は最後に入るので、絞り込みや行の数で隠れないようにする。 */
-    showNewRow: () => {
+    /** 足した行が、絞り込みや行の数で隠れないようにする。number は、足した行の番号。 */
+    showNewRow: (number: number) => {
       showAll();
-      setLimit((current) => Math.max(current, table.rows.length + 1));
+      setLimit((current) => Math.max(current, number));
     },
     showMore: () => {
       setLimit((current) => current + pageSize);
