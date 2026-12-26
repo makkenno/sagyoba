@@ -136,7 +136,7 @@ export function forgetSyncedFile(
   const comments = commentLogStore.read(name);
   const answers = answerStore.read(name);
   sendFileDelete(name);
-  answerStore.receive({ answers: {}, name });
+  answerStore.forget(name);
   return (diagram) => {
     restoreFile(diagram);
     if (comments !== "") sendRestoredComments({ name, text: comments });
