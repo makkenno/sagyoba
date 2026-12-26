@@ -78,9 +78,7 @@ export function useConnection(
           },
           onRemoved: ({ name }) => {
             setReceivedFiles((received) => withoutFile(received, name));
-            enqueue(() => {
-              session.receiveRemoval(name);
-            });
+            enqueue(() => session.receiveRemoval(name));
           },
           onWritten: (result) => {
             enqueue(() => session.receiveWriteResult(result));

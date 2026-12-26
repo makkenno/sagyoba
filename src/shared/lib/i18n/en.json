@@ -256,6 +256,7 @@
   "ノートの操作": "Note actions",
   "新しいノード": "New node",
   "「{0}」を削除しました": "Deleted “{0}”",
+  "「{0}」は、ほかの場所で削除されたため閉じました": "Closed “{0}” because it was deleted somewhere else",
   "元に戻す": "Undo",
   "パネルを閉じる": "Close panel",
   "図": "Diagram",

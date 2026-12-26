@@ -41,6 +41,7 @@ function setup(saved: { records: Map<string, SyncRecord>; table: StudioFile | un
     importText: importDiagramFile,
     onChangesApplied: () => {},
     onFileCreated: () => {},
+    onFilesRemoved: () => Promise.resolve(),
     onProblem: () => {},
     records: {
       read: (key) => saved.records.get(key),

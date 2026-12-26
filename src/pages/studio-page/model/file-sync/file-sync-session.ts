@@ -9,6 +9,7 @@ import type { FileWriteResult, SyncedFiles } from "#shared/sync-protocol.ts";
 import type { FileVersion } from "#shared/synced-file.ts";
 import type { SyncedFileName } from "#shared/values.ts";
 import { withIdentity } from "./file-identity";
+import { canRemoveDiagram, markMissing, removeDiagrams } from "./file-removal";
 import { FileSyncEntries } from "./file-sync-entries";
 import { importVersion, isUnchanged } from "./file-version";
 import {
@@ -30,6 +31,7 @@ import { sendSource, toSentFile, toSourceResult, type SourceWriteResult } from "
  * .mmd と .md のファイルを、画面の図とノートに、両方向に同期する。
  * - 画面の編集は、1つずつ順にファイルへ書く。もとにした版がファイルと違えば、サーバーは書かない。
  * - ファイルの変更は、まだ書いていない編集がないときだけ図に重ねる。あるときは上書きせず、止めて選んでもらう。
+ * - ファイルが消えたら、まだ書いていない編集がないときだけ図も消す。あるときは残して、選んでもらう。
  */
 export class FileSyncSession {
   readonly files: FileSyncEntries;
@@ -47,7 +49,7 @@ export class FileSyncSession {
     for (const entry of this.files.values()) holdUnconfirmedWrite(entry);
   }
 
-  /** サーバーにつながった。今あるファイルを読み、knownIds のうちファイルがない図を知らせる。 */
+  /** サーバーにつながった。今あるファイルを読み、knownIds のうちファイルがない図を片付ける。 */
   async receiveFiles(
     { directoryKey, files }: Pick<SyncedFiles, "directoryKey" | "files">,
     knownIds: readonly string[],
@@ -60,23 +62,27 @@ export class FileSyncSession {
       await this.#receive(file, false);
     }
     const ids = new Set(files.map((file) => this.files.toId(file.name)));
+    const removedIds: string[] = [];
     for (const id of knownIds) {
       const name = this.files.toSyncedName(id);
       if (name === undefined || ids.has(id)) continue;
       // 同じ図への適用が重ならないよう、順に確かめる。
       // oxlint-disable-next-line no-await-in-loop
-      await this.#receiveAbsence(id, name);
+      if (await this.#receiveAbsence(id, name)) removedIds.push(id);
     }
+    await removeDiagrams(this.#host, this.files, removedIds);
   }
 
-  /** 一覧にないファイル。一度も書いていなければ、切れているあいだに作った図なので、新しく書く。 */
-  async #receiveAbsence(id: string, name: SyncedFileName): Promise<void> {
-    if (this.#host.records.read(id) !== undefined) {
-      this.#markMissing(id, name);
-      return;
-    }
+  /**
+   * 一覧にないファイル。図も消してよければ true を返す。
+   * 一度も書いていなければ、切れているあいだに作った図なので、新しく書く。
+   */
+  async #receiveAbsence(id: string, name: SyncedFileName): Promise<boolean> {
+    if (this.#host.records.read(id) !== undefined)
+      return canRemoveDiagram(this.#host, this.files, { id, name });
     const unwritten = await readDiagram(this.#host, id);
     if (unwritten !== undefined) this.startFile(unwritten, name);
+    return false;
   }
 
   async receiveFile(file: FileVersion): Promise<void> {
@@ -84,18 +90,14 @@ export class FileSyncSession {
     await this.#receive(file, !this.files.has(this.files.toId(file.name)));
   }
 
-  receiveRemoval(name: SyncedFileName): void {
+  async receiveRemoval(name: SyncedFileName): Promise<void> {
     const id = this.files.toId(name);
     const entry = this.files.get(id);
     this.files.confirmRemoval(id);
     // この画面で消した図は、もう覚えていない。書き込みの途中なら、サーバーの結果に任せる。
-    if (entry !== undefined && entry.inFlight === undefined) this.#markMissing(id, name);
-  }
-
-  #markMissing(id: string, name: SyncedFileName): void {
-    const entry = this.files.ensure(id, name);
-    entry.remote = undefined;
-    this.files.setProblem(id, { kind: "missing", name });
+    if (entry === undefined || entry.inFlight !== undefined) return;
+    if (await canRemoveDiagram(this.#host, this.files, { id, name }))
+      await removeDiagrams(this.#host, this.files, [id]);
   }
 
   async receiveWriteResult(result: FileWriteResult): Promise<void> {
@@ -107,7 +109,7 @@ export class FileSyncSession {
     if ("finish" in sent) {
       const file = toSentFile(entry, sent, result);
       if (file !== undefined) await this.#apply(id, entry, file, false);
-      else if (result.kind === "conflict") this.#markMissing(id, entry.name);
+      else if (result.kind === "conflict") markMissing(this.files, { id, name: entry.name });
       // 返事を待つあいだの、図の編集を書く。
       this.#flush(entry);
       sent.finish(toSourceResult(sent, result));
