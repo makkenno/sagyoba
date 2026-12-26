@@ -67,6 +67,8 @@ export function useGridCells(input: GridCellsInput) {
     onClick: ({ target }: MouseEvent) => {
       // チェックボックスそのものを押したときは、onCheck で受け取る。
       if (target instanceof HTMLInputElement) return;
+      // リンクは、押すと開く。書くときは、セルのほかの所を押すか、キーで入る。
+      if (target instanceof Element && target.closest("a, button") !== null) return;
       const place = lookup.findPlace(target);
       // 文を選んで写せるよう、ドラッグで選んだときは入力欄にしない。
       if (place !== undefined && !hasSelection()) start(place);
@@ -75,6 +77,7 @@ export function useGridCells(input: GridCellsInput) {
       const place = lookup.findPlace(event.target);
       if (place === undefined || !isCellItself(event.target) || hasSelection()) return;
       event.preventDefault();
+      // リンクも、書いたままの形で写す。
       event.clipboardData.setData("text/plain", lookup.readText(place));
     },
     onFocus: focus.onFocus,

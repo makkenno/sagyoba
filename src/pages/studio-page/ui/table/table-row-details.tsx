@@ -3,7 +3,9 @@ import { MessageSquarePlus, Trash2, X } from "lucide-react";
 import { use, useState } from "react";
 import { readChecked, type TableColumn, type TableRow } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
+import { FileLinkList } from "../comments/file-link-list";
 import { CommentOnElementContext } from "../comments/start-comment-context";
+import { useFileLinks } from "../comments/use-file-links";
 
 type TableRowDetailsProps = {
   /** チェックボックスで出す列の ID。 */
@@ -107,6 +109,7 @@ function DetailField({
   readonly text: string;
 }) {
   const [draft, setDraft] = useState<string>();
+  const links = useFileLinks(setDraft);
   const isChecked = isCheckbox ? readChecked(text) : undefined;
   if (isChecked !== undefined && draft === undefined) {
     return (
@@ -120,19 +123,26 @@ function DetailField({
     );
   }
   return (
-    <Textarea
-      autosize
-      label={name}
-      minRows={1}
-      value={draft ?? text}
-      onBlur={() => {
-        if (draft !== undefined && draft !== text) onCommit(draft);
-        setDraft(undefined);
-      }}
-      onChange={(event) => {
-        setDraft(event.currentTarget.value);
-      }}
-    />
+    <FileLinkList links={links}>
+      <Textarea
+        autosize
+        label={name}
+        minRows={1}
+        value={draft ?? text}
+        onBlur={() => {
+          if (draft !== undefined && draft !== text) onCommit(draft);
+          setDraft(undefined);
+          links.close();
+        }}
+        onChange={(event) => {
+          setDraft(event.currentTarget.value);
+          links.read(event.currentTarget);
+        }}
+        onKeyDown={(event) => {
+          links.handleKey(event);
+        }}
+      />
+    </FileLinkList>
   );
 }
 

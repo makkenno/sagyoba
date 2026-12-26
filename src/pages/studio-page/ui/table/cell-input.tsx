@@ -1,6 +1,9 @@
 import { Combobox, Textarea, useCombobox } from "@mantine/core";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { t } from "../../../../shared/lib/i18n";
 import { isPhone } from "../comments/is-phone";
+import { MentionOptions } from "../comments/mention-options";
+import { useFileLinks } from "../comments/use-file-links";
 import { readCopiedTable } from "./copied-table";
 
 /** 決めた後に、フォーカスを移す向き。 */
@@ -26,6 +29,8 @@ export function CellInput({
   text,
 }: CellInputProps) {
   const [draft, setDraft] = useState(text);
+  const links = useFileLinks(setDraft);
+  const isLinking = links.candidates.length > 0;
   const isClosedRef = useRef(false);
   const combobox = useCombobox({ defaultOpened: true });
   // 開いてすぐは、今の値を別の値に変えられるよう、すべて出す。
@@ -40,11 +45,11 @@ export function CellInput({
       onCommit(value, next);
     });
   };
+  const isChoosing = () => combobox.dropdownOpened && combobox.getSelectedOptionIndex() !== -1;
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // 変換を確定する Enter や、やめる Escape では閉じない。
-    if (event.nativeEvent.isComposing) return;
-    const isChoosing = combobox.dropdownOpened && combobox.getSelectedOptionIndex() !== -1;
-    if (event.key === "Enter" && isChoosing) return;
+    if (event.nativeEvent.isComposing || links.handleKey(event)) return;
+    if (event.key === "Enter" && isChoosing()) return;
     const next = toNextCell(event);
     if (next === undefined && event.key !== "Escape") return;
     event.preventDefault();
@@ -56,10 +61,12 @@ export function CellInput({
     <Combobox
       store={combobox}
       onOptionSubmit={(value) => {
-        commit(value, "stay");
+        const input = combobox.targetRef.current;
+        if (!isLinking) commit(value, "stay");
+        else if (input instanceof HTMLTextAreaElement) links.choose(input, value);
       }}
     >
-      <Combobox.Target withKeyboardNavigation={options.length > 0}>
+      <Combobox.Target withKeyboardNavigation={!isLinking && options.length > 0}>
         <Textarea
           ref={focusWhenShown}
           autosize
@@ -73,6 +80,7 @@ export function CellInput({
           }}
           onChange={(event) => {
             setDraft(event.currentTarget.value);
+            links.read(event.currentTarget);
             combobox.openDropdown();
             combobox.resetSelectedOption();
           }}
@@ -87,8 +95,30 @@ export function CellInput({
           }}
         />
       </Combobox.Target>
-      <Candidates values={options} />
+      <CellOptions links={links} values={options} />
     </Combobox>
+  );
+}
+
+/** @ を打っているあいだはファイルを、それ以外ではその列の値を出す。 */
+function CellOptions({
+  links: { activeIndex, candidates },
+  values,
+}: {
+  readonly links: ReturnType<typeof useFileLinks>;
+  readonly values: readonly string[];
+}) {
+  const optionId = useId();
+  if (candidates.length === 0) return <Candidates values={values} />;
+  return (
+    <Combobox.Dropdown className="file-link-list">
+      <MentionOptions
+        activeIndex={activeIndex}
+        candidates={candidates}
+        label={t("リンクするファイル")}
+        optionId={optionId}
+      />
+    </Combobox.Dropdown>
   );
 }
 
