@@ -34,6 +34,8 @@ export type FileSyncHost = {
   readonly onChangesApplied: (id: string, changes: FlowchartChanges) => void;
   /** 同期を始めた後に、新しいファイルができた。 */
   readonly onFileCreated: (id: string) => void;
+  /** ほかの場所で消され、書いていない編集もない図を、画面からも消す。 */
+  readonly onFilesRemoved: (ids: readonly string[]) => Promise<void>;
   readonly onProblem: (id: string, problem?: FileSyncProblem) => void;
   readonly records: SyncRecordStorage;
   readonly sendWrite: (request: FileWriteRequest) => void;

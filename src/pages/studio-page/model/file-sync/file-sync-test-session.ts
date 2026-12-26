@@ -61,6 +61,7 @@ export function setup(records = new Map<string, SyncRecord>(), stored?: Flowchar
   const state = {
     created: [] as string[],
     diagram: stored,
+    removed: [] as string[],
     problem: undefined as FileSyncProblem | undefined,
     writes: [] as FileWriteRequest[],
   };
@@ -77,6 +78,11 @@ export function setup(records = new Map<string, SyncRecord>(), stored?: Flowchar
     onChangesApplied: () => {},
     onFileCreated: (createdId) => {
       state.created.push(createdId);
+    },
+    onFilesRemoved: (ids) => {
+      state.removed.push(...ids);
+      state.diagram = undefined;
+      return Promise.resolve();
     },
     onProblem: (_id, problem) => {
       state.problem = problem;
