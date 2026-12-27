@@ -693,11 +693,6 @@ body:active button:disabled {
   min-width: 0;
 }
 
-/* 知らせがないときは、読み上げ用の場所だけを残し、すき間を作らない。 */
-.app-panel-meta:empty {
-  margin: 0;
-}
-
 .diagrams-panel-header {
   align-items: stretch;
   flex-direction: column;
@@ -720,12 +715,6 @@ body:active button:disabled {
   overflow-x: hidden;
   overflow-y: auto;
   padding-right: 2px;
-}
-
-.app-panel-meta {
-  color: var(--app-text-muted);
-  font-size: 13px;
-  margin: 4px 0 0;
 }
 
 .diagram-list-row {
@@ -1093,7 +1082,7 @@ div.diagram-list-item {
   justify-content: center;
 }
 
-.flow-canvas-toolbar {
+.canvas-toolbar {
   align-items: center;
   background: var(--app-panel-bg);
   border: 1px solid var(--app-border);
@@ -1151,7 +1140,7 @@ div.diagram-list-item {
   --flow-node-stroke: var(--app-accent);
   border-color: transparent;
   box-shadow:
-    0 0 0 3px rgb(15 118 110 / 18%),
+    0 0 0 3px color-mix(in srgb, var(--app-accent) 18%, transparent),
     0 12px 22px var(--app-shadow-strong);
   cursor: grabbing;
 }
@@ -1159,18 +1148,18 @@ div.diagram-list-item {
 .flow-node-selected {
   --flow-node-stroke: var(--app-accent);
   border-color: transparent;
-  box-shadow: 0 0 0 3px rgb(15 118 110 / 18%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 18%, transparent);
 }
 
 .flow-node-selected.flow-node-dragging {
   box-shadow:
-    0 0 0 4px rgb(15 118 110 / 22%),
+    0 0 0 4px color-mix(in srgb, var(--app-accent) 22%, transparent),
     0 12px 22px var(--app-shadow-strong);
 }
 
 .flow-group {
-  background: rgb(15 118 110 / 5%);
-  border: 1px solid rgb(15 118 110 / 28%);
+  background: color-mix(in srgb, var(--app-accent) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--app-accent) 28%, transparent);
   border-radius: 12px;
   height: 100%;
   pointer-events: none;
@@ -1248,36 +1237,19 @@ div.diagram-list-item {
 
 .flow-group-selected {
   border-color: var(--app-accent);
-  box-shadow: 0 0 0 2px rgb(15 118 110 / 18%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-accent) 18%, transparent);
 }
 
 .flow-group-drop-target {
-  background: rgb(15 118 110 / 10%);
-  border-color: rgb(15 118 110 / 72%);
+  background: color-mix(in srgb, var(--app-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--app-accent) 72%, transparent);
   box-shadow:
-    inset 0 0 0 2px rgb(15 118 110 / 18%),
+    inset 0 0 0 2px color-mix(in srgb, var(--app-accent) 18%, transparent),
     0 12px 24px rgb(15 23 42 / 10%);
 }
 
 .node-group-move-branch {
   color: var(--mantine-color-dimmed);
-}
-
-.flow-group-drop-hint {
-  background: rgb(15 118 110 / 92%);
-  border-radius: 6px;
-  box-shadow: 0 6px 16px rgb(15 23 42 / 18%);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  font-size: 12px;
-  gap: 2px;
-  line-height: 1.4;
-  padding: 4px 8px;
-  pointer-events: none;
-  position: fixed;
-  white-space: nowrap;
-  z-index: 1200;
 }
 
 .react-flow__node-flow-group-anchor {
@@ -1302,7 +1274,7 @@ div.diagram-list-item {
   background: var(--app-accent);
   border: 2px solid var(--app-panel-bg);
   box-shadow:
-    0 0 0 1px rgb(15 118 110 / 44%),
+    0 0 0 1px color-mix(in srgb, var(--app-accent) 44%, transparent),
     0 4px 8px rgb(15 23 42 / 14%);
   height: 10px;
   opacity: 1;
@@ -1321,7 +1293,7 @@ div.diagram-list-item {
 .flow-group-label {
   --flow-group-label-single-line-radius: 13px;
   background: var(--app-panel-bg);
-  border: 1px solid rgb(15 118 110 / 24%);
+  border: 1px solid color-mix(in srgb, var(--app-accent) 24%, transparent);
   border-radius: var(--flow-group-label-single-line-radius);
   color: var(--app-accent);
   cursor: pointer;
@@ -1679,7 +1651,7 @@ div.diagram-list-item {
 
 .flow-node:hover .flow-handle,
 .flow-node-selected .flow-handle {
-  box-shadow: 0 0 0 4px rgb(15 118 110 / 14%);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--app-accent) 14%, transparent);
   opacity: 1;
 }
 
@@ -1716,7 +1688,7 @@ div.diagram-list-item {
 }
 
 .flow-node-input:focus {
-  box-shadow: 0 0 0 3px rgb(15 118 110 / 18%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 18%, transparent);
 }
 
 .react-flow__edge-path {
@@ -1923,17 +1895,11 @@ div.diagram-list-item {
   position: absolute;
 }
 
-.sequence-participant-shape,
-.sequence-participant-shadow-shape {
+.sequence-participant-shape {
   fill: var(--app-panel-bg);
   stroke: var(--sequence-stroke);
   stroke-width: 1.6;
   vector-effect: non-scaling-stroke;
-}
-
-.sequence-participant-shadow-shape {
-  fill: var(--app-empty-bg);
-  stroke-opacity: 0.7;
 }
 
 .sequence-participant-detail {
@@ -2036,7 +2002,7 @@ div.diagram-list-item {
 }
 
 .sequence-fragment.is-drop-target .sequence-fragment-frame {
-  fill: rgb(15 118 110 / 14%);
+  fill: color-mix(in srgb, var(--app-accent) 14%, transparent);
   stroke-dasharray: none;
   stroke-width: 2.4;
 }
@@ -2098,8 +2064,10 @@ div.diagram-list-item {
   cursor: grabbing;
 }
 
-/* ドラッグで枠が変わるときだけ出す案内。フローチャートのグループの案内と同じ見た目。 */
-.sequence-drop-hint {
+/* ドラッグで入る枠が変わるときだけ出す案内。 */
+.flow-group-drop-hint,
+.sequence-drop-hint,
+.state-drop-hint {
   background: rgb(15 23 42 / 88%);
   border-radius: 6px;
   box-shadow: 0 6px 16px rgb(15 23 42 / 18%);
@@ -2111,13 +2079,21 @@ div.diagram-list-item {
   line-height: 1.4;
   padding: 4px 8px;
   pointer-events: none;
-  position: absolute;
+  position: fixed;
   white-space: nowrap;
-  z-index: 4;
+  z-index: 1200;
 }
 
-.sequence-drop-hint[data-kind="enter"] {
-  background: rgb(15 118 110 / 92%);
+.flow-group-drop-hint,
+.sequence-drop-hint[data-kind="enter"],
+.state-drop-hint[data-kind="enter"] {
+  background: color-mix(in srgb, var(--app-accent) 92%, transparent);
+  color: var(--app-panel-bg);
+}
+
+.sequence-drop-hint {
+  position: absolute;
+  z-index: 4;
 }
 
 .sequence-drop-hint-sub {
@@ -2458,33 +2434,6 @@ div.diagram-list-item {
   overflow: hidden;
 }
 
-.structured-diagram-workspace {
-  background: var(--app-canvas-bg);
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  display: grid;
-  gap: 18px;
-  min-height: 0;
-  overflow: auto;
-  padding: 16px;
-}
-
-.structured-diagram-grid {
-  align-items: start;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-.structured-diagram-card {
-  background: var(--app-panel-bg);
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  min-width: 0;
-  padding: 12px;
-}
-
-.structured-diagram-field,
 .structured-diagram-relation {
   background: var(--app-empty-bg);
   border: 1px solid var(--app-border-muted);
@@ -2797,7 +2746,7 @@ div.diagram-list-item {
 .er-entity-node.is-selected {
   border-color: var(--app-accent);
   box-shadow:
-    0 0 0 3px rgb(15 118 110 / 16%),
+    0 0 0 3px color-mix(in srgb, var(--app-accent) 16%, transparent),
     0 10px 24px var(--app-shadow);
 }
 
@@ -2892,25 +2841,6 @@ div.diagram-list-item {
   height: 100%;
 }
 
-.state-canvas-toolbar {
-  align-items: center;
-  background: var(--app-panel-bg);
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  bottom: 16px;
-  box-shadow: 0 12px 24px var(--app-shadow);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
-  /* 左下の拡大・縮小に重ならない幅で折り返す。 */
-  max-width: calc(100% - 72px);
-  padding: 8px;
-  position: absolute;
-  right: 16px;
-  z-index: 10;
-}
-
 .state-node {
   align-items: center;
   background: var(--app-panel-bg);
@@ -2999,7 +2929,7 @@ div.diagram-list-item {
 
 .state-node-selected {
   border-color: var(--app-accent);
-  box-shadow: 0 0 0 3px rgb(15 118 110 / 22%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 22%, transparent);
 }
 
 .state-node-selected:is(
@@ -3016,7 +2946,7 @@ div.diagram-list-item {
 
 .state-node-dragging {
   box-shadow:
-    0 0 0 3px rgb(15 118 110 / 18%),
+    0 0 0 3px color-mix(in srgb, var(--app-accent) 18%, transparent),
     0 12px 22px var(--app-shadow-strong);
   cursor: grabbing;
 }
@@ -3044,8 +2974,8 @@ div.diagram-list-item {
 }
 
 .state-composite {
-  background: rgb(15 118 110 / 5%);
-  border: 1.5px solid rgb(15 118 110 / 36%);
+  background: color-mix(in srgb, var(--app-accent) 5%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--app-accent) 36%, transparent);
   border-radius: 14px;
   box-sizing: border-box;
   height: 100%;
@@ -3060,20 +2990,20 @@ div.diagram-list-item {
 
 .state-composite-selected {
   border-color: var(--app-accent);
-  box-shadow: 0 0 0 2px rgb(15 118 110 / 18%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-accent) 18%, transparent);
 }
 
 .state-composite-drop-target {
-  background: rgb(15 118 110 / 10%);
-  border-color: rgb(15 118 110 / 72%);
+  background: color-mix(in srgb, var(--app-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--app-accent) 72%, transparent);
   box-shadow:
-    inset 0 0 0 2px rgb(15 118 110 / 18%),
+    inset 0 0 0 2px color-mix(in srgb, var(--app-accent) 18%, transparent),
     0 12px 24px rgb(15 23 42 / 10%);
 }
 
 .state-composite-label {
   background: var(--app-panel-bg);
-  border: 1px solid rgb(15 118 110 / 24%);
+  border: 1px solid color-mix(in srgb, var(--app-accent) 24%, transparent);
   border-radius: 999px;
   color: var(--app-accent);
   cursor: pointer;
@@ -3117,7 +3047,8 @@ div.diagram-list-item {
   outline: none;
 }
 
-.state-handle {
+.state-handle,
+.class-handle {
   background: var(--app-accent);
   border: 2px solid var(--app-panel-bg);
   height: 10px;
@@ -3177,27 +3108,6 @@ div.diagram-list-item {
   color: var(--mantine-color-dimmed);
 }
 
-.state-drop-hint {
-  background: rgb(15 23 42 / 88%);
-  border-radius: 6px;
-  box-shadow: 0 6px 16px rgb(15 23 42 / 18%);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  font-size: 12px;
-  gap: 2px;
-  line-height: 1.4;
-  padding: 4px 8px;
-  pointer-events: none;
-  position: fixed;
-  white-space: nowrap;
-  z-index: 1200;
-}
-
-.state-drop-hint[data-kind="enter"] {
-  background: rgb(15 118 110 / 92%);
-}
-
 .state-drop-hint[data-kind="blocked"] {
   background: rgb(185 28 28 / 92%);
 }
@@ -3252,21 +3162,12 @@ div.diagram-list-item {
 .class-node.is-selected {
   border-color: var(--app-accent);
   box-shadow:
-    0 0 0 3px rgb(15 118 110 / 16%),
+    0 0 0 3px color-mix(in srgb, var(--app-accent) 16%, transparent),
     0 10px 24px var(--app-shadow);
 }
 
 .class-node.is-dragging {
   cursor: grabbing;
-}
-
-.class-handle {
-  background: var(--app-accent);
-  border: 2px solid var(--app-panel-bg);
-  height: 10px;
-  opacity: 0;
-  transition: opacity 120ms ease;
-  width: 10px;
 }
 
 .class-node:hover .class-handle,
@@ -3299,11 +3200,11 @@ div.diagram-list-item {
 
 .class-namespace.is-selected {
   border-color: var(--app-accent);
-  box-shadow: 0 0 0 2px rgb(15 118 110 / 18%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-accent) 18%, transparent);
 }
 
 .class-namespace.is-drop-target {
-  background: rgb(15 118 110 / 10%);
+  background: color-mix(in srgb, var(--app-accent) 10%, transparent);
   border-color: var(--app-accent);
 }
 
@@ -3362,7 +3263,7 @@ div.diagram-list-item {
 
 .class-note.is-selected {
   border-color: var(--app-accent);
-  box-shadow: 0 0 0 3px rgb(15 118 110 / 16%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 16%, transparent);
 }
 
 .class-note.is-dragging {
@@ -3808,8 +3709,7 @@ div.diagram-list-item {
 
 /* 狭い画面では、道具箱を1列に収める。 */
 @media (max-width: 760px) {
-  .flow-canvas-toolbar,
-  .state-canvas-toolbar {
+  .canvas-toolbar {
     bottom: 8px;
     flex-wrap: nowrap;
     gap: 2px;
@@ -3823,8 +3723,7 @@ div.diagram-list-item {
     width: fit-content;
   }
 
-  .flow-canvas-toolbar .mantine-ActionIcon-root,
-  .state-canvas-toolbar .mantine-ActionIcon-root {
+  .canvas-toolbar .mantine-ActionIcon-root {
     flex: none;
     height: 36px;
     min-height: 36px;
@@ -3833,15 +3732,13 @@ div.diagram-list-item {
   }
 
   /* 収まらずに横へ流れても、追加のボタンはいつも押せる。 */
-  .flow-canvas-toolbar > .mantine-ActionIcon-root:last-child,
-  .state-canvas-toolbar > .mantine-ActionIcon-root:last-child {
+  .canvas-toolbar > .mantine-ActionIcon-root:last-child {
     position: sticky;
     right: 0;
   }
 
   /* 選んでいる数は図を見れば分かるので、ボタンに場所を譲る。 */
-  .flow-canvas-toolbar > p,
-  .state-canvas-toolbar > p {
+  .canvas-toolbar > p {
     display: none;
   }
 
@@ -3900,13 +3797,13 @@ div.diagram-list-item {
 }
 
 /* スマホで、画面の下に操作を並べる帯。 */
-.flow-canvas-toolbar.phone-bar {
+.canvas-toolbar.phone-bar {
   justify-content: stretch;
   margin-left: 0;
   width: auto;
 }
 
-.flow-canvas-toolbar.phone-selection-bar {
+.canvas-toolbar.phone-selection-bar {
   transition:
     opacity 160ms var(--app-ease-out),
     translate 160ms var(--app-ease-out);
@@ -4006,14 +3903,14 @@ div.diagram-list-item {
 }
 
 @starting-style {
-  .flow-canvas-toolbar.phone-selection-bar {
+  .canvas-toolbar.phone-selection-bar {
     opacity: 0;
     translate: 0 8px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flow-canvas-toolbar.phone-selection-bar {
+  .canvas-toolbar.phone-selection-bar {
     transition: opacity 160ms ease;
     translate: none;
   }

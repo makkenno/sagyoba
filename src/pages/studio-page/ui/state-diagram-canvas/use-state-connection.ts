@@ -9,6 +9,7 @@ import {
   type StateDiagramModel,
   type TextDiagramPosition,
 } from "../../../../entities/flowchart";
+import { toEventPoint } from "../common/canvas-pointer";
 import type { StateTransitionEdge } from "./state-canvas-types";
 
 type UseStateConnectionInput = {
@@ -74,10 +75,4 @@ function findStateAt(model: StateDiagramModel, point: TextDiagramPosition): stri
         : [];
     })
     .toSorted((left, right) => left.area - right.area)[0]?.id;
-}
-
-function toEventPoint(event: MouseEvent | TouchEvent): TextDiagramPosition | undefined {
-  if (event instanceof MouseEvent) return { x: event.clientX, y: event.clientY };
-  const touch = event.changedTouches[0];
-  return touch === undefined ? undefined : { x: touch.clientX, y: touch.clientY };
 }

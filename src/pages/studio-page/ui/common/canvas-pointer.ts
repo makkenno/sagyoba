@@ -1,4 +1,4 @@
-import type { Edge, Node, ReactFlowInstance } from "@xyflow/react";
+import type { Edge, FinalConnectionState, Node, ReactFlowInstance } from "@xyflow/react";
 import { useRef } from "react";
 import type { TextDiagramPosition } from "../../../../entities/flowchart";
 
@@ -19,11 +19,24 @@ export function usePaneDoubleClick(
   };
 }
 
-/** 点の下にある箱。つなぐ点でなく箱の上で離したときに使う。線をつなげない箱は isTarget で除く。 */
-export function findNodeAt<TNode extends Node, TEdge extends Edge>(
+/** つなぐ点でなく箱の上で離したときの、線の両端の箱。線をつなげない箱は isTarget で除く。 */
+export function findDroppedNodes<TNode extends Node, TEdge extends Edge>(
+  instance: ReactFlowInstance<TNode, TEdge> | undefined,
+  event: MouseEvent | TouchEvent,
+  { fromNode, isValid }: FinalConnectionState,
+  isTarget: (node: TNode) => boolean = () => true,
+): { readonly source: string; readonly target: string } | undefined {
+  const point = toEventPoint(event);
+  if (isValid === true || fromNode === null) return undefined;
+  if (instance === undefined || point === undefined) return undefined;
+  const target = findNodeAt(instance, instance.screenToFlowPosition(point), isTarget);
+  return target === undefined ? undefined : { source: fromNode.id, target };
+}
+
+function findNodeAt<TNode extends Node, TEdge extends Edge>(
   instance: ReactFlowInstance<TNode, TEdge>,
   point: TextDiagramPosition,
-  isTarget: (node: TNode) => boolean = () => true,
+  isTarget: (node: TNode) => boolean,
 ): string | undefined {
   const targets = instance.getNodes().filter((node) => isTarget(node));
   return targets.find(({ measured, position }) => {

@@ -10,15 +10,15 @@ import {
   type TextDiagramPosition,
 } from "../../../../entities/flowchart";
 import {
-  findNodeAt,
+  findDroppedNodes,
   roundPosition,
   toElementCenter,
-  toEventPoint,
   usePaneDoubleClick,
-  waitForFrame,
 } from "../common/canvas-pointer";
 import type { ErCanvasNode, ErDiagramCanvasProps, ErRelationshipEdge } from "./er-canvas-types";
 import { fitCanvas } from "../common/canvas-fit";
+import { findCreatedId } from "../common/created-id";
+import { useAutoLayout } from "../common/use-auto-layout";
 
 type Instance = ReactFlowInstance<ErCanvasNode, ErRelationshipEdge>;
 
@@ -29,11 +29,16 @@ export function useErCanvasCommands(
 ) {
   const { onEdit } = props;
   const [instance, setInstance] = useState<Instance | undefined>();
-  const [isArranging, setIsArranging] = useState(false);
+  const autoLayout = useAutoLayout(
+    () => onEdit(layoutErDiagram),
+    () => {
+      fitCanvas(instance);
+    },
+  );
   const addEntityAt = (screenPoint: TextDiagramPosition) => {
     const point = instance?.screenToFlowPosition(screenPoint);
     void onEdit((current) => addEntityAtPoint(current, point)).then((next) => {
-      const id = findCreatedId(props.diagram, next, "entities");
+      const id = findCreatedId(props.diagram.erModel?.entities, next?.erModel?.entities);
       if (id !== undefined) props.onSelect({ id, type: "entity" });
     });
   };
@@ -45,9 +50,12 @@ export function useErCanvasCommands(
         toEntityId,
       }),
     ).then((next) => {
-      const id = findCreatedId(props.diagram, next, "relationships");
+      const id = findCreatedId(props.diagram.erModel?.relationships, next?.erModel?.relationships);
       if (id !== undefined) props.onSelect({ id, type: "relationship" });
     });
+  };
+  const connectEntities = ({ source, target }: Pick<Connection, "source" | "target">) => {
+    if (source !== target) addRelationship(source, target);
   };
 
   return {
@@ -57,32 +65,12 @@ export function useErCanvasCommands(
     addRelationship: () => {
       addRelationship(props.selection?.type === "entity" ? props.selection.id : undefined);
     },
-    autoLayout: {
-      arrange: () => {
-        setIsArranging(true);
-        void onEdit(layoutErDiagram)
-          .then(waitForFrame)
-          .then(() => {
-            fitCanvas(instance);
-          })
-          .finally(() => {
-            setIsArranging(false);
-          });
-      },
-      busy: isArranging,
-    },
-    handleConnect: ({ source, target }: Connection) => {
-      if (source !== target) addRelationship(source, target);
-    },
+    autoLayout,
+    handleConnect: connectEntities,
     /** つなぐ点でなく箱の上で離しても、その箱につなぐ。 */
     handleConnectEnd: (event: MouseEvent | TouchEvent, state: FinalConnectionState) => {
-      const point = toEventPoint(event);
-      if (state.isValid === true || state.fromNode === null) return;
-      if (instance === undefined || point === undefined) return;
-      const target = findNodeAt(instance, instance.screenToFlowPosition(point));
-      if (target !== undefined && target !== state.fromNode.id) {
-        addRelationship(state.fromNode.id, target);
-      }
+      const dropped = findDroppedNodes(instance, event, state);
+      if (dropped !== undefined) connectEntities(dropped);
     },
     /** ドラッグを離したら、動かしたエンティティの位置を1回の編集として保存する。 */
     handleNodeDragStop: (_: unknown, _node: unknown, nodes: readonly ErCanvasNode[]) => {
@@ -92,15 +80,6 @@ export function useErCanvasCommands(
     handlePaneClick: usePaneDoubleClick(addEntityAt, props.onClearSelection),
     setInstance,
   };
-}
-
-function findCreatedId(
-  before: TextDiagram,
-  after: TextDiagram | undefined,
-  kind: "entities" | "relationships",
-): string | undefined {
-  const previous = new Set(before.erModel?.[kind].map((item) => item.id));
-  return after?.erModel?.[kind].map((item) => item.id).find((id) => !previous.has(id));
 }
 
 /** 点の場所を真ん中にしてエンティティを足す。 */
