@@ -28,7 +28,7 @@ type StateCanvasToolbarProps = {
 export function StateCanvasToolbar(props: StateCanvasToolbarProps) {
   const { clipboard, selectedCount } = props;
   return (
-    <div className="state-canvas-toolbar" role="toolbar" aria-label={t("状態遷移図操作")}>
+    <div className="canvas-toolbar" role="toolbar" aria-label={t("状態遷移図操作")}>
       <SelectedCount count={selectedCount} />
       <Text component="output" size="xs" aria-live="polite">
         {clipboard.status}

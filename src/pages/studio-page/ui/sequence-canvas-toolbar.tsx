@@ -30,11 +30,7 @@ export function SequenceCanvasToolbar({
   showsNumbers,
 }: SequenceCanvasToolbarProps) {
   return (
-    <div
-      className="state-canvas-toolbar sequence-canvas-toolbar"
-      role="toolbar"
-      aria-label={t("シーケンス図操作")}
-    >
+    <div className="canvas-toolbar" role="toolbar" aria-label={t("シーケンス図操作")}>
       <HistoryButtons />
       <LayerImageButtons
         excludes={sequenceImageExcludes}

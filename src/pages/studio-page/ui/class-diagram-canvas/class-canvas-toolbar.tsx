@@ -26,7 +26,7 @@ type ClassCanvasToolbarProps = {
 
 export function ClassCanvasToolbar(props: ClassCanvasToolbarProps) {
   return (
-    <div className="state-canvas-toolbar" role="toolbar" aria-label={t("クラス図操作")}>
+    <div className="canvas-toolbar" role="toolbar" aria-label={t("クラス図操作")}>
       <SelectedCount count={props.selectedCount} />
       <DeleteSelectionButton onDeleteSelection={props.onDeleteSelection} />
       <HistoryButtons />

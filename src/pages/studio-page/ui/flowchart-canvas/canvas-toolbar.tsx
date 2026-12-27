@@ -41,7 +41,7 @@ export function CanvasToolbar({
   onGroupSelection,
 }: CanvasToolbarProps) {
   return (
-    <div className="flow-canvas-toolbar" role="toolbar" aria-label={t("フローチャート操作")}>
+    <div className="canvas-toolbar" role="toolbar" aria-label={t("フローチャート操作")}>
       <SelectedCount count={clipboard.selectedCount} />
       <Text component="output" size="xs" aria-live="polite">
         {clipboard.status}

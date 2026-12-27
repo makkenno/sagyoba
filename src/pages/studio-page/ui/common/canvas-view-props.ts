@@ -7,7 +7,7 @@ export const canvasViewProps = {
   ariaLabelConfig: canvasAriaLabels,
   connectionLineContainerStyle: { zIndex: 1_100 },
   connectionLineStyle: {
-    stroke: "#0f766e",
+    stroke: "var(--app-accent)",
     strokeDasharray: "6 4",
     strokeLinecap: "round",
     strokeWidth: 2.4,

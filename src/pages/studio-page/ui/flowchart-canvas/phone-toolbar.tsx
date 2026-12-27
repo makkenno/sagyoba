@@ -41,11 +41,7 @@ export function PhoneToolbar({ canvas, title }: PhoneToolbarProps) {
           {message}
         </output>
       )}
-      <div
-        aria-label={t("フローチャート操作")}
-        className="flow-canvas-toolbar phone-bar"
-        role="toolbar"
-      >
+      <div aria-label={t("フローチャート操作")} className="canvas-toolbar phone-bar" role="toolbar">
         <PhoneBarButton
           icon={<Plus size={20} />}
           label={t("追加")}

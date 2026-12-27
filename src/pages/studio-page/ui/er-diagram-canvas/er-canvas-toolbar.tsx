@@ -20,7 +20,7 @@ type ErCanvasToolbarProps = {
 
 export function ErCanvasToolbar(props: ErCanvasToolbarProps) {
   return (
-    <div className="state-canvas-toolbar" role="toolbar" aria-label={t("ER 図操作")}>
+    <div className="canvas-toolbar" role="toolbar" aria-label={t("ER 図操作")}>
       <SelectedCount count={props.selectedCount} />
       <HistoryButtons />
       <AutoLayoutButton autoLayout={props.autoLayout} />

@@ -44,7 +44,7 @@ export function SequencePhoneSelectionBar(props: SequencePhoneSelectionBarProps)
   return (
     <div
       aria-label={t("選んだものの操作")}
-      className="flow-canvas-toolbar phone-bar phone-selection-bar sequence-phone-selection-bar"
+      className="canvas-toolbar phone-bar phone-selection-bar sequence-phone-selection-bar"
       role="toolbar"
     >
       <PhoneBarButton
