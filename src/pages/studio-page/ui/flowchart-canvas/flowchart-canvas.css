@@ -332,7 +332,7 @@
   min-height: 72px;
   min-width: 72px;
   padding: 12px;
-  width: 72px;
+  width: 100%;
 }
 
 .flow-node-shape-data,
@@ -503,16 +503,17 @@
   --flow-node-stroke: var(--app-accent);
 }
 
+/* 選択肢は .app-shell の外に出るので、--app- の色は届かない。 */
 .node-shape-option-preview {
-  --flow-node-detail-stroke: var(--app-border);
+  --flow-node-detail-stroke: var(--mantine-color-default-border);
   --flow-node-frame-detail-opacity: 0.7;
   --flow-node-frame-outline-opacity: 1;
-  --flow-node-fill: var(--app-panel-bg);
-  --flow-node-stroke: var(--app-text);
+  --flow-node-fill: var(--mantine-color-body);
+  --flow-node-stroke: var(--mantine-color-text);
   background: transparent;
   border: 0;
   box-shadow: none;
-  color: var(--app-text);
+  color: var(--mantine-color-text);
   display: inline-block;
   flex: 0 0 auto;
   height: 18px;
