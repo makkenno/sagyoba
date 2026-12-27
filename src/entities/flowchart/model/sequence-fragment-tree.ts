@@ -24,7 +24,7 @@ export type SequenceTreeNode =
       readonly type: "container";
     };
 
-export type SequenceTreeSection = {
+type SequenceTreeSection = {
   readonly children: readonly SequenceTreeNode[];
   readonly label: string;
   /** undefined は、枠の最初の区切り。 */
