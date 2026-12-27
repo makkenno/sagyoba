@@ -1,5 +1,5 @@
 import { t } from "../../../../shared/lib/i18n";
-import { Background, ReactFlow, applyNodeChanges, type OnNodesChange } from "@xyflow/react";
+import { Background, ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type {
   FlowchartDiagram,
@@ -64,7 +64,7 @@ export function FlowchartCanvas(props: FlowchartCanvasProps) {
   const { diagram, editable = true, onSelectNodes, selectedElement } = props;
   const keyboard = useCanvasKeyboardScope(props.keyboardScope ?? "window");
   const canvas = useFlowchartCanvas({ ...props, canDelete: editable && keyboard.isActive });
-  const { canvasNodes, setCanvasNodes, canvasEdges, canvasRef, groupDrop, groups } = canvas;
+  const { canvasNodes, canvasEdges, canvasRef, groupDrop, groups } = canvas;
 
   return (
     <FlowCanvasEditableContext value={editable}>
@@ -97,7 +97,7 @@ export function FlowchartCanvas(props: FlowchartCanvasProps) {
           onSelectionDragStart={groupDrop.handleSelectionDragStart}
           onSelectionDragStop={groupDrop.handleSelectionDragStop}
           onSelectionStart={groups.clearGroupSelection}
-          onNodesChange={toTransientNodesChange(setCanvasNodes)}
+          onNodesChange={canvas.handleNodesChange}
           onInit={canvas.setReactFlowInstance}
           onPaneClick={canvas.handlePaneClick}
           onSelectionChange={({ nodes }) => {
@@ -126,18 +126,4 @@ export function FlowchartCanvas(props: FlowchartCanvasProps) {
       </section>
     </FlowCanvasEditableContext>
   );
-}
-
-/** ノードの追加と削除は図だけで行う。React Flow からは選択や位置などの変化だけを受け取る。 */
-function toTransientNodesChange(
-  setCanvasNodes: (
-    update: (currentNodes: readonly FlowCanvasElement[]) => readonly FlowCanvasElement[],
-  ) => void,
-): OnNodesChange<FlowCanvasElement> {
-  return (changes) => {
-    const transientChanges = changes.filter(
-      (change) => change.type !== "add" && change.type !== "remove",
-    );
-    setCanvasNodes((currentNodes) => applyNodeChanges(transientChanges, [...currentNodes]));
-  };
 }
