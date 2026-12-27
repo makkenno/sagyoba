@@ -1,7 +1,7 @@
 import { t } from "../../../shared/lib/i18n";
-import { ActionIcon, Tooltip } from "@mantine/core";
 import { BoxSelect, ListOrdered, MoveRight, StickyNote, UserPlus } from "lucide-react";
 import { LayerImageButtons, type LayerImageTarget } from "./common/diagram-image-buttons";
+import { CanvasToolbarButton } from "./common/canvas-toolbar-buttons";
 import { HistoryButtons } from "./common/history-buttons";
 import { sequenceImageExcludes, sequenceImageItems } from "./sequence-image-source";
 
@@ -42,54 +42,44 @@ export function SequenceCanvasToolbar({
         target={image}
       />
       <NumbersButton showsNumbers={showsNumbers} onToggleNumbers={onToggleNumbers} />
-      <Tooltip
-        label={
+      <CanvasToolbarButton
+        label={t("枠で囲む")}
+        disabled={!canWrap}
+        onClick={onWrap}
+        tooltip={
           canWrap
             ? t("選んだものを枠（loop・alt など）で囲む（⌘G / Ctrl+G）")
             : t("メッセージやノートを選んでから使えます（Shift・⌘ クリックで複数選べます）")
         }
       >
-        <ActionIcon
-          aria-label={t("枠で囲む")}
-          disabled={!canWrap}
-          size="xl"
-          variant="default"
-          onClick={onWrap}
-        >
-          <BoxSelect size={20} />
-        </ActionIcon>
-      </Tooltip>
-      <Tooltip label={t("ノートを追加（ダブルクリックで文字を直せます）")}>
-        <ActionIcon aria-label={t("ノートを追加")} size="xl" variant="default" onClick={onAddNote}>
-          <StickyNote size={20} />
-        </ActionIcon>
-      </Tooltip>
-      <Tooltip
-        label={
+        <BoxSelect size={20} />
+      </CanvasToolbarButton>
+      <CanvasToolbarButton
+        label={t("ノートを追加")}
+        onClick={onAddNote}
+        tooltip={t("ノートを追加（ダブルクリックで文字を直せます）")}
+      >
+        <StickyNote size={20} />
+      </CanvasToolbarButton>
+      <CanvasToolbarButton
+        label={t("メッセージを追加")}
+        onClick={onAddMessage}
+        tooltip={
           canWrap
             ? t("選んだもののすぐ下にメッセージを追加")
             : t("メッセージを追加（生命線から別の生命線へドラッグしても追加できます）")
         }
       >
-        <ActionIcon
-          aria-label={t("メッセージを追加")}
-          size="xl"
-          variant="default"
-          onClick={onAddMessage}
-        >
-          <MoveRight size={20} />
-        </ActionIcon>
-      </Tooltip>
-      <Tooltip label={t("参加者を追加（右端の＋でも追加できます）")}>
-        <ActionIcon
-          aria-label={t("参加者を右端に追加")}
-          size="xl"
-          variant="filled"
-          onClick={onAddParticipant}
-        >
-          <UserPlus size={20} />
-        </ActionIcon>
-      </Tooltip>
+        <MoveRight size={20} />
+      </CanvasToolbarButton>
+      <CanvasToolbarButton
+        label={t("参加者を右端に追加")}
+        variant="filled"
+        onClick={onAddParticipant}
+        tooltip={t("参加者を追加（右端の＋でも追加できます）")}
+      >
+        <UserPlus size={20} />
+      </CanvasToolbarButton>
     </div>
   );
 }
@@ -99,16 +89,14 @@ function NumbersButton({
   showsNumbers,
 }: Pick<SequenceCanvasToolbarProps, "onToggleNumbers" | "showsNumbers">) {
   return (
-    <Tooltip label={showsNumbers ? t("番号を隠す") : t("番号を表示")}>
-      <ActionIcon
-        aria-label={t("番号を表示")}
-        aria-pressed={showsNumbers}
-        size="xl"
-        variant={showsNumbers ? "light" : "default"}
-        onClick={onToggleNumbers}
-      >
-        <ListOrdered size={20} />
-      </ActionIcon>
-    </Tooltip>
+    <CanvasToolbarButton
+      label={t("番号を表示")}
+      aria-pressed={showsNumbers}
+      variant={showsNumbers ? "light" : "default"}
+      onClick={onToggleNumbers}
+      tooltip={showsNumbers ? t("番号を隠す") : t("番号を表示")}
+    >
+      <ListOrdered size={20} />
+    </CanvasToolbarButton>
   );
 }

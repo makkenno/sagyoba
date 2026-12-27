@@ -1,11 +1,5 @@
 import { t } from "../../../../shared/lib/i18n";
-import {
-  Background,
-  ConnectionMode,
-  ReactFlow,
-  applyNodeChanges,
-  type OnNodesChange,
-} from "@xyflow/react";
+import { Background, ReactFlow, applyNodeChanges, type OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type {
   FlowchartDiagram,
@@ -21,9 +15,7 @@ import type {
   RemoveCanvasElementsInput,
 } from "./flow-canvas-types";
 import {
-  canvasAriaLabels,
-  canvasFitOptions,
-  canvasMinZoom,
+  canvasViewProps,
   CanvasControls,
   edgeTypes,
   FlowCanvasEditableContext,
@@ -36,17 +28,6 @@ import type { PasteCanvasNodes } from "./use-canvas-clipboard";
 import type { GroupCanvasActions } from "./use-canvas-groups";
 import { useCanvasKeyboardScope, type CanvasKeyboardScope } from "./use-canvas-keyboard-scope";
 import { useFlowchartCanvas } from "./use-flowchart-canvas";
-
-const connectionLineStyle = {
-  stroke: "#0f766e",
-  strokeDasharray: "6 4",
-  strokeLinecap: "round",
-  strokeWidth: 2.4,
-} as const;
-
-const connectionLineContainerStyle = {
-  zIndex: 1_100,
-} as const;
 
 export type FlowchartCanvasProps = {
   readonly diagram: FlowchartDiagram;
@@ -96,19 +77,8 @@ export function FlowchartCanvas(props: FlowchartCanvasProps) {
         {...keyboard.sectionProps}
       >
         <ReactFlow<FlowCanvasElement, FlowCanvasEdge>
-          ariaLabelConfig={canvasAriaLabels}
-          connectionMode={ConnectionMode.Loose}
-          connectionLineContainerStyle={connectionLineContainerStyle}
+          {...canvasViewProps}
           connectionLineComponent={FlowConnectionLine}
-          connectionLineStyle={connectionLineStyle}
-          fitView
-          fitViewOptions={canvasFitOptions}
-          minZoom={canvasMinZoom}
-          // 削除は Delete キーの処理で図から行う。React Flow が自分の一覧だけから消すと、図とずれる。
-          // React Flow は null で削除キーを無効にする。
-          // oxlint-disable-next-line unicorn/no-null
-          deleteKeyCode={null}
-          multiSelectionKeyCode={["Shift", "Meta", "Control"]}
           nodesConnectable={editable}
           {...keyboard.reactFlowKeyCodes}
           key={diagram.id}
