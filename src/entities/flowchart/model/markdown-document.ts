@@ -39,23 +39,12 @@ export const kanbanTemplate: MarkdownDocument = {
   title: t("カンバン"),
 };
 
-type MarkedText = { readonly text?: string; readonly type: string };
-
-/** 会話だけのノートか。 */
-export function isChatDocument(document: MarkedText): boolean {
-  return hasMark(document, chatMark);
-}
-
-/** カンバンとして出すノートか。 */
-export function isKanbanDocument(document: MarkedText): boolean {
-  return hasMark(document, kanbanMark);
-}
-
 /** コードの中などに書いた印と間違えないよう、最初の見出しのすぐ後だけを見る。 */
-function hasMark({ text, type }: MarkedText, mark: string): boolean {
-  if (type !== "markdown" || text === undefined) return false;
+export function readNoteKind(text: string): "chat" | "kanban" | "note" {
   const lines = text.split(/\r?\n/u).filter((line) => line.trim() !== "");
-  return lines.slice(0, 2).some((line) => line.trim() === mark);
+  const marks = new Set(lines.slice(0, 2).map((line) => line.trim()));
+  if (marks.has(chatMark)) return "chat";
+  return marks.has(kanbanMark) ? "kanban" : "note";
 }
 
 /** 同期する .md ファイルを読む。見出しがなければ、名前はファイルの名前から決める。 */

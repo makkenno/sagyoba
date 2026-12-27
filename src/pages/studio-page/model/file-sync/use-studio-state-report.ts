@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { parseCommentLog } from "#shared/comment-log.ts";
-import { isChatDocument, type StudioFile } from "../../../../entities/flowchart";
+import { toFileKind, type StudioFile } from "../../../../entities/flowchart";
 import { toCommentPath } from "#shared/sync-protocol.ts";
 import {
   StudioStateTextSchema,
@@ -98,7 +98,7 @@ function toOpenThreadId(
   log: CommentLines,
 ): CommentId | undefined {
   if (commentView.kind === "thread") return commentView.id;
-  return diagram !== undefined && isChatDocument(diagram)
+  return diagram !== undefined && toFileKind(diagram) === "chat"
     ? findCurrentThread(parseCommentLog(log).threads)?.id
     : undefined;
 }

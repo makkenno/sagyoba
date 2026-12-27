@@ -1,6 +1,7 @@
 import { ActionIcon, Menu, Tooltip } from "@mantine/core";
 import { Columns2 } from "lucide-react";
 import { Fragment, useState } from "react";
+import { toFileKind } from "../../../entities/flowchart";
 import { t } from "../../../shared/lib/i18n";
 import {
   flowchartCreationOptions,
@@ -52,11 +53,11 @@ function KindDropdown({ onCreate }: { readonly onCreate: (templateId: string) =>
   return (
     <Menu.Dropdown className="create-in-side-menu">
       <Menu.Label>{t("右に新規作成")}</Menu.Label>
-      {sideOptions.map(({ id, title }) => (
+      {sideOptions.map(({ id, template, title }) => (
         <Fragment key={id}>
           {id === firstC4Id && <Menu.Divider />}
           <Menu.Item
-            leftSection={<FileKindIcon kind={toFileKind(id)} />}
+            leftSection={<FileKindIcon kind={toFileKind(template)} />}
             onClick={() => {
               onCreate(id);
             }}
@@ -73,8 +74,3 @@ function KindDropdown({ onCreate }: { readonly onCreate: (templateId: string) =>
 const sideOptions = flowchartCreationOptions.filter(({ id }) => id !== pullRequestOptionId);
 
 const firstC4Id = flowchartCreationOptions.find(({ id }) => id.startsWith("c4-"))?.id;
-
-function toFileKind(id: string) {
-  if (id === "chat" || id === "kanban" || id === "table") return id;
-  return id === "markdown" ? "note" : "diagram";
-}

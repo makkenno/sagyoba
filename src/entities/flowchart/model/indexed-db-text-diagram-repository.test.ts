@@ -30,7 +30,7 @@ describe("createIndexedDbDiagramRepository text diagrams", () => {
       {
         id: "class-1",
         title: "ドメインモデル",
-        type: "class",
+        kind: "diagram",
         updatedAt: "2026-07-09T00:00:00.000Z",
       },
     ]);

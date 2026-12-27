@@ -15,8 +15,6 @@ export {
   chatTemplate,
   editKanbanDocument,
   editMarkdownText,
-  isChatDocument,
-  isKanbanDocument,
   kanbanTemplate,
   markdownTemplate,
   renameMarkdownDocument,
@@ -37,6 +35,7 @@ export {
   type KanbanColumn,
   type KanbanEdit,
 } from "./kanban-text";
+export { toFileKind, type FileKind } from "./file-kind";
 export { isWrittenDocument } from "./markdown-types";
 export type {
   DiffDocument,

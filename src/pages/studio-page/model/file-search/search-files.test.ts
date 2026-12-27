@@ -26,7 +26,7 @@ function search(query: string, written: Readonly<Record<string, Written>>) {
     files: entries.map(([name, { title = name }]) => ({
       id: `file:dir:${name}`,
       title,
-      type: "markdown" as const,
+      kind: "note" as const,
       updatedAt: "2026-01-01T00:00:00.000Z",
     })),
     receivedFiles: new Map(

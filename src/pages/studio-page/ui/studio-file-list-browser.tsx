@@ -18,7 +18,7 @@ let studioFiles: ComponentProps<typeof StudioFileList>["studioFiles"] = [];
 const toSummary = (id: string, title = id) => ({
   id,
   title,
-  type: "flowchart" as const,
+  kind: "diagram" as const,
   updatedAt: "2026-01-01T00:00:00.000Z",
 });
 
@@ -126,11 +126,11 @@ it("shows the extension of a file next to its title", async () => {
 
 it("shows a different icon and color for each kind of file", async () => {
   studioFiles = [
-    { ...toSummary("file:dir:talk.md", "相談"), isChat: true, type: "markdown" },
-    { ...toSummary("file:dir:board.md", "進み具合"), isKanban: true, type: "markdown" },
-    { ...toSummary("file:dir:memo.md", "メモ"), type: "markdown" },
-    { ...toSummary("file:dir:PR-1.diff", "直し"), type: "diff" },
-    { ...toSummary("file:dir:page.html", "資料"), type: "html" },
+    { ...toSummary("file:dir:talk.md", "相談"), kind: "chat" },
+    { ...toSummary("file:dir:board.md", "進み具合"), kind: "kanban" },
+    { ...toSummary("file:dir:memo.md", "メモ"), kind: "note" },
+    { ...toSummary("file:dir:PR-1.diff", "直し"), kind: "diff" },
+    { ...toSummary("file:dir:page.html", "資料"), kind: "html" },
     toSummary("file:dir:order.mmd", "注文の流れ"),
   ];
   show();

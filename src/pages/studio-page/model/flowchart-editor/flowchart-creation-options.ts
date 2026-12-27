@@ -1,5 +1,5 @@
 import { t } from "../../../../shared/lib/i18n";
-import type { StudioFile } from "../../../../entities/flowchart";
+import type { FileKind, StudioFile } from "../../../../entities/flowchart";
 import type { PullRequest } from "./pull-request-url";
 import {
   blankFlowchartTemplate,
@@ -32,7 +32,7 @@ type FlowchartCreationOption = {
   /** 選ぶ前に見せる見本。図なら Mermaid、ノートなら Markdown。 */
   readonly sample: string;
   /** 見本の種類。作るファイルと違うときだけ書く。 */
-  readonly sampleType?: StudioFile["type"];
+  readonly sampleKind?: FileKind;
   readonly template: StudioFile;
   readonly title: string;
 };
@@ -102,7 +102,7 @@ export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
     defaultTitle: t("PR の差分"),
     id: pullRequestOptionId,
     sample: diffSample,
-    sampleType: "diff",
+    sampleKind: "diff",
     template: chatTemplate,
     title: t("PR の差分"),
   },

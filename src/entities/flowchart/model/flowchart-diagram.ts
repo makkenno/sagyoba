@@ -1,11 +1,10 @@
 import { renameDiffDocument } from "./diff-document";
 import { renameHtmlDocument } from "./html-document";
 import { t } from "../../../shared/lib/i18n";
+import { toFileKind } from "./file-kind";
 import { createAvailableId } from "./diagram-element-id";
 import {
   createMarkdownFromTemplate,
-  isChatDocument,
-  isKanbanDocument,
   renameMarkdownDocument,
   retitleMarkdownCopy,
 } from "./markdown-document";
@@ -60,11 +59,8 @@ export function createStudioFileFromTemplate(
 export function toStudioFileSummary(diagram: StudioFile): StudioFileSummary {
   return {
     id: diagram.id,
-    isChat: isChatDocument(diagram) ? true : undefined,
-    isKanban: isKanbanDocument(diagram) ? true : undefined,
-    mode: diagram.type === "flowchart" ? diagram.mode : undefined,
+    kind: toFileKind(diagram),
     title: diagram.title,
-    type: diagram.type,
     updatedAt: diagram.updatedAt,
   };
 }

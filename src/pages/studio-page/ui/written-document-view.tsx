@@ -1,5 +1,5 @@
 import {
-  isKanbanDocument,
+  toFileKind,
   type KanbanEdit,
   type TableEdit,
   type WrittenDocument,
@@ -36,7 +36,7 @@ export function WrittenDocumentView({
   if (document.type === "html") {
     return <HtmlDocumentView answers={answers} document={document} onOpenFile={onOpenFile} />;
   }
-  return isKanbanDocument(document) ? (
+  return toFileKind(document) === "kanban" ? (
     <KanbanBoard document={document} onEdit={onEditKanban} onOpenFile={onOpenFile} />
   ) : (
     <MarkdownEditor document={document} onChangeText={onChangeText} onOpenFile={onOpenFile} />
