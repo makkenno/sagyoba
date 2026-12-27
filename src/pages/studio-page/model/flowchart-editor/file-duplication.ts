@@ -1,5 +1,5 @@
 import {
-  isChatDocument,
+  toFileKind,
   retitleFileCopy,
   type StudioFile,
   type StudioFileRepository,
@@ -67,7 +67,7 @@ function copyAttachments(
 ): void {
   const answers = toCopiedAnswers(from, answerStore.read(from));
   if (Object.keys(answers).length > 0) answerStore.write({ answers, name: to });
-  if (!isChatDocument(original)) return;
+  if (toFileKind(original) !== "chat") return;
   markCopySeen(to, readCommentLog(from, commentLogStore.read(from)).threads);
   sendCommentCopy(from, to);
 }

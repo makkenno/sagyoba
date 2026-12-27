@@ -1,10 +1,10 @@
 import {
-  isKanbanDocument,
   isWrittenDocument,
   readDiffDocument,
   readKanban,
   readTable,
   toDiagramFileElements,
+  toFileKind,
   toTableText,
   type StudioFile,
   type TableDocument,
@@ -65,7 +65,7 @@ export function toDiagramElements(diagram: StudioFile): DiagramElements {
 
 /** カンバンのカード。ファイルに ID はないので、カードの1行目の文で指す。 */
 function toCards(document: WrittenDocument): readonly NamedElement[] {
-  if (!isKanbanDocument(document)) return [];
+  if (toFileKind(document) !== "kanban") return [];
   return readKanban(document.text.replaceAll("\r\n", "\n"))
     .flatMap(({ cards }) => cards)
     .map(({ id, title }) => ({ id, label: title, name: title }));

@@ -1,10 +1,5 @@
 import { useRef, type MouseEvent, type ReactNode } from "react";
-import {
-  isChatDocument,
-  isKanbanDocument,
-  isWrittenDocument,
-  type StudioFile,
-} from "../../../../entities/flowchart";
+import { toFileKind, type StudioFile } from "../../../../entities/flowchart";
 import type { CommentView } from "../../model/comments/comment-view";
 import type { Comments } from "../../model/comments/comments";
 import { toDiagramElements } from "../../model/diagram-elements";
@@ -41,16 +36,16 @@ export function CommentSurface({
 }: CommentSurfaceProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const elements = toDiagramElements(diagram);
-  const isKanban = isKanbanDocument(diagram);
+  const kind = toFileKind(diagram);
   // カンバンと表では、文ではなくカードか行にコメントを付ける。
-  const hasCards = isKanban || diagram.type === "table";
-  const hasPinsInCards = hasCards || diagram.type === "diff";
-  const hasQuotes = isWrittenDocument(diagram) && !hasCards;
+  const hasCards = kind === "kanban" || kind === "table";
+  const hasPinsInCards = hasCards || kind === "diff";
+  const hasQuotes = kind !== "diagram" && !hasCards;
   const controls = useCommentView({
     elements,
     isEnabled: comments !== undefined,
     // 会話に付けるのは、選んだ文だけ。全体に付けると、会話そのものと見分けられない。
-    isQuoteNeeded: isChatDocument(diagram),
+    isQuoteNeeded: kind === "chat",
     onChangeView,
     readQuote: hasQuotes ? () => readQuote(surfaceRef.current) : undefined,
     surfaceRef,

@@ -1,3 +1,4 @@
+import type { FileKind } from "./file-kind";
 import type { WrittenDocument } from "./markdown-types";
 import type { TextDiagram } from "./text-diagram-types";
 
@@ -192,13 +193,8 @@ export type StudioFile = FlowchartDiagram | SequenceDiagram | TextDiagram | Writ
 
 export type StudioFileSummary = {
   readonly id: string;
-  /** AI との会話だけのノートか。 */
-  readonly isChat?: boolean;
-  /** カンバンとして出すノートか。 */
-  readonly isKanban?: boolean;
-  readonly mode?: FlowchartMode;
+  readonly kind: FileKind;
   readonly title: string;
-  readonly type: StudioFile["type"];
   readonly updatedAt: string;
 };
 

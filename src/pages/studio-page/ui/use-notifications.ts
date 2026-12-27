@@ -1,4 +1,4 @@
-import { isChatDocument } from "../../../entities/flowchart";
+import { toFileKind } from "../../../entities/flowchart";
 import { t } from "../../../shared/lib/i18n";
 import { alertReply } from "../model/comments/reply-alerts";
 import { markMessagesSeen, useSeenMessages } from "../model/comments/seen-messages";
@@ -78,7 +78,7 @@ function isReading(
   if (document.visibilityState !== "visible") return false;
   if (selectedStudioFile === undefined || fileSync.fileName !== fileName) return false;
   return (
-    (isChatDocument(selectedStudioFile) && !isChatComment) ||
+    (toFileKind(selectedStudioFile) === "chat" && !isChatComment) ||
     (commentView.kind === "thread" && commentView.id === threadId)
   );
 }

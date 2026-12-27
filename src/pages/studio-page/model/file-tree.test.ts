@@ -6,7 +6,7 @@ import { toFileTree } from "./file-tree";
 const toSummary = (name: string): StudioFileSummary => ({
   id: `file:dir:${name}`,
   title: name,
-  type: "markdown",
+  kind: "note",
   updatedAt: "2026-01-01T00:00:00.000Z",
 });
 

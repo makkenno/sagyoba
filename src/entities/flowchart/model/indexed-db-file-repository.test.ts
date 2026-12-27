@@ -47,16 +47,14 @@ describe("createIndexedDbDiagramRepository", () => {
     await expect(repository.list()).resolves.toEqual([
       {
         id: "diagram-2",
-        mode: "standard",
         title: "Second",
-        type: "flowchart",
+        kind: "diagram",
         updatedAt: "2026-07-06T00:00:00.000Z",
       },
       {
         id: "diagram-1",
-        mode: "standard",
         title: "First",
-        type: "flowchart",
+        kind: "diagram",
         updatedAt: "2026-07-05T00:00:00.000Z",
       },
     ]);
@@ -114,7 +112,7 @@ describe("createIndexedDbDiagramRepository sequence diagrams", () => {
       {
         id: "sequence-1",
         title: "ログインシーケンス",
-        type: "sequence",
+        kind: "diagram",
         updatedAt: "2026-07-05T00:00:00.000Z",
       },
     ]);
