@@ -5,6 +5,7 @@ import { isPhone } from "../comments/is-phone";
 import { MentionOptions } from "../comments/mention-options";
 import { useFileLinks } from "../comments/use-file-links";
 import { readCopiedTable } from "./copied-table";
+import { isTypingKey } from "../common/typing-key";
 
 /** 決めた後に、フォーカスを移す向き。 */
 export type NextCell = "down" | "left" | "right" | "stay";
@@ -48,7 +49,7 @@ export function CellInput({
   const isChoosing = () => combobox.dropdownOpened && combobox.getSelectedOptionIndex() !== -1;
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // 変換を確定する Enter や、やめる Escape では閉じない。
-    if (event.nativeEvent.isComposing || links.handleKey(event)) return;
+    if (isTypingKey(event.nativeEvent) || links.handleKey(event)) return;
     if (event.key === "Enter" && isChoosing()) return;
     const next = toNextCell(event);
     if (next === undefined && event.key !== "Escape") return;

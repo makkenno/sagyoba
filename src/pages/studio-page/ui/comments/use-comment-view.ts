@@ -8,6 +8,7 @@ import { closedCommentView, type CommentView } from "../../model/comments/commen
 import { toCommentTarget } from "../../model/comments/comment-targets";
 import type { DiagramElements } from "../../model/diagram-elements";
 import { findElementId, findElementIdAt } from "./comment-anchor";
+import { isTypingKey } from "../common/typing-key";
 
 export type CommentControls = ReturnType<typeof useCommentView>;
 
@@ -133,7 +134,7 @@ function useSurfaceKeys({
     captureOptions,
   );
   useWindowEvent("keydown", (event) => {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isTypingKey(event)) return;
     if (!isKeyForSurface(event.target, surfaceRef.current, isActive)) return;
     // 選択肢の一覧を閉じる Escape では、吹き出しを閉じない。
     if (event.key === "Escape" && !isInOpenListRef.current) onEscape();
