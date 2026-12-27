@@ -6,6 +6,7 @@ import { t } from "../../../../shared/lib/i18n";
 import { FileLinkList } from "../comments/file-link-list";
 import { CommentOnElementContext } from "../comments/start-comment-context";
 import { useFileLinks } from "../comments/use-file-links";
+import { isTypingKey } from "../common/typing-key";
 
 type TableRowDetailsProps = {
   /** チェックボックスで出す列の ID。 */
@@ -35,7 +36,7 @@ export function TableRowDetails({
       aria-label={t("{0}行目の詳細", number)}
       className="table-details"
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+        if (event.key !== "Escape" || isTypingKey(event.nativeEvent)) return;
         event.stopPropagation();
         // 書きかけの文を決めてから閉じる。
         if (event.target instanceof HTMLElement) event.target.blur();

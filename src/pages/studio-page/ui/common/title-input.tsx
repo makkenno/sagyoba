@@ -1,6 +1,7 @@
 import { TextInput } from "@mantine/core";
 import { useRef, useState } from "react";
 import { t } from "../../../../shared/lib/i18n";
+import { isTypingKey } from "./typing-key";
 
 /** 名前の入力欄。Enter か外を押すと決まり、Escape でやめる。 */
 export function TitleInput({
@@ -33,7 +34,7 @@ export function TitleInput({
       }}
       onKeyDown={(event) => {
         // 変換を確定する Enter や、やめる Escape では閉じない。
-        if (event.nativeEvent.isComposing) return;
+        if (isTypingKey(event.nativeEvent)) return;
         if (event.key === "Escape") isCancelledRef.current = true;
         if (event.key === "Enter" || event.key === "Escape") {
           event.preventDefault();

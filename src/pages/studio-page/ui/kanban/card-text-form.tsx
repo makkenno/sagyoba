@@ -4,6 +4,7 @@ import { t } from "../../../../shared/lib/i18n";
 import { FileLinkList } from "../comments/file-link-list";
 import { isPhone } from "../comments/is-phone";
 import { useFileLinks } from "../comments/use-file-links";
+import { isTypingKey } from "../common/typing-key";
 
 type CardTextFormProps = {
   readonly onClose: () => void;
@@ -54,7 +55,7 @@ export function CardTextForm({ onClose, onSubmit, submitLabel, text }: CardTextF
           }}
           onKeyDown={(event) => {
             // 変換を確定する Enter や、やめる Escape では閉じない。
-            if (event.nativeEvent.isComposing || links.handleKey(event)) return;
+            if (isTypingKey(event.nativeEvent) || links.handleKey(event)) return;
             if (event.key === "Escape") {
               event.stopPropagation();
               isCancelledRef.current = true;

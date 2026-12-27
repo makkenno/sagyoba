@@ -6,6 +6,7 @@ import type { PanelLayout } from "../model/studio-tools/use-panel-layout";
 import { MenuButtonContext } from "./common/menu-button-context";
 import { MenuResizeHandle } from "./menu-resize-handle";
 import { PanelHandle, PanelMenuButton } from "./panel-handle";
+import { isTypingKey } from "./common/typing-key";
 
 type PanelToggleProps = {
   readonly panels: PanelLayout;
@@ -52,7 +53,7 @@ function PanelBackdrop({ onClose }: { readonly onClose: () => void }) {
     (event) => {
       const isInDialog =
         event.target instanceof Element && event.target.closest("[role=dialog]") !== null;
-      if (event.key !== "Escape" || event.isComposing || isInDialog) return;
+      if (event.key !== "Escape" || isTypingKey(event) || isInDialog) return;
       event.stopPropagation();
       onClose();
     },

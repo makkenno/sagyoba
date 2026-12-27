@@ -38,14 +38,15 @@ it("comments on the pressed element without touching the diagram", async () => {
 
   const input = page.getByRole("textbox", { name: "コメントを書く" });
   await input.fill("これは？");
-  input
-    .element()
-    .dispatchEvent(
-      new KeyboardEvent("keydown", { bubbles: true, isComposing: true, key: "Enter" }),
-    );
-  expect(start).not.toHaveBeenCalled();
+  // 変換を決める Enter は、Safari では確定した後に keyCode 229 で届く。
+  for (const typing of [{ isComposing: true }, { keyCode: 229 }]) {
+    input
+      .element()
+      .dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Enter", ...typing }));
+  }
+  await userEvent.keyboard("何");
   await userEvent.keyboard("{Enter}");
-  expect(start).toHaveBeenCalledWith("api", "これは？");
+  expect(start.mock.calls).toEqual([["api", "これは？何"]]);
 
   await userEvent.keyboard("{Escape}");
   await node.click();

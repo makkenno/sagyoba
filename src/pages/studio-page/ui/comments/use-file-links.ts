@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from "react";
 import { useMentionList } from "./use-mention-list";
+import { isTypingKey } from "../common/typing-key";
 
 const noAis: readonly string[] = [];
 
@@ -10,7 +11,7 @@ export function useFileLinks(onChange: (text: string) => void) {
     ...links,
     /** 一覧を動かすキーなら、欄のほかの操作には渡さず true を返す。 */
     handleKey: (event: KeyboardEvent<HTMLTextAreaElement>): boolean => {
-      if (event.nativeEvent.isComposing || !links.handleKey(event)) return false;
+      if (isTypingKey(event.nativeEvent) || !links.handleKey(event)) return false;
       event.preventDefault();
       event.stopPropagation();
       return true;

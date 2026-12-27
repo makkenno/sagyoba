@@ -6,6 +6,7 @@ import { MentionOptions } from "./mention-options";
 import { SuggestionButton } from "./suggestion-button";
 import { useMentionList } from "./use-mention-list";
 import type { SuggestionControls } from "./use-suggestion";
+import { isTypingKey } from "../common/typing-key";
 
 type MentionInputProps = {
   /** 今つながっている AI の名前。 */
@@ -47,7 +48,7 @@ export function MentionInput({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // 変換を確定する Enter では、送りも選びもしない。
-    if (event.nativeEvent.isComposing) return;
+    if (isTypingKey(event.nativeEvent)) return;
     if (handleKey(event) || suggested.handleKey(event)) {
       event.preventDefault();
       // Escape で吹き出しまで閉じないようにする。

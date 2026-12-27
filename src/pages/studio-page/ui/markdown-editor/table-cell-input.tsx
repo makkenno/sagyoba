@@ -14,6 +14,7 @@ import {
   writeCell,
 } from "./edited-cell";
 import { readCellText, toCellSource } from "./table-row";
+import { isTypingKey } from "../common/typing-key";
 
 const moveTo = (move: CellMove) => (view: EditorView) => {
   moveCell(view, move);
@@ -57,7 +58,7 @@ export function TableCellInput({ readView, text }: TableCellInputProps) {
   };
   const links = useFileLinks(write);
   const pressKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    const isTyping = isTypingKey(event);
+    const isTyping = isTypingKey(event.nativeEvent);
     if (!isTyping && links.handleKey(event)) return;
     const command = isTyping ? undefined : findCommand(event);
     if (command === undefined) return;
@@ -137,12 +138,6 @@ function useCaretInCell(
       window.visualViewport?.removeEventListener("resize", revealLater);
     };
   }, [inputRef, readView]);
-}
-
-/** 変換を決める Enter などは、文字の入力として扱う。Safari では、確定した後に 229 で届く。 */
-function isTypingKey({ nativeEvent }: KeyboardEvent): boolean {
-  // oxlint-disable-next-line typescript/no-deprecated -- Safari で見分ける方法が、ほかにない。
-  return nativeEvent.isComposing || nativeEvent.keyCode === 229;
 }
 
 function findCommand(event: KeyboardEvent): ((view: EditorView) => unknown) | undefined {
