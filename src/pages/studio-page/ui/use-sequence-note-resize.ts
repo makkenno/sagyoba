@@ -1,6 +1,6 @@
 import type { PointerEvent } from "react";
 import { useState } from "react";
-import type { SequenceDiagram } from "../../../entities/flowchart";
+import { findSequenceNote, type SequenceDiagram } from "../../../entities/flowchart";
 import type { SequenceCanvasActions } from "./sequence-canvas-actions";
 import { type SequenceCanvasMetrics, toSvgPoint } from "./sequence-canvas-geometry";
 import {
@@ -30,7 +30,7 @@ function toNoteResizePreview({
   readonly participants: readonly Participant[];
   readonly resize: NoteResizeState | undefined;
 }): NoteMovePreview | undefined {
-  const note = diagram.extensions?.find((extension) => extension.id === resize?.noteId);
+  const note = resize === undefined ? undefined : findSequenceNote(diagram, resize.noteId);
   const current = note === undefined ? undefined : metrics.noteBoxById.get(note.id);
 
   if (resize === undefined || note === undefined || current === undefined) {

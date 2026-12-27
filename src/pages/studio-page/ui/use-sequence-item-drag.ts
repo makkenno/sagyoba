@@ -1,9 +1,10 @@
 import type { PointerEvent } from "react";
 import { useState } from "react";
-import type {
-  SequenceDiagram,
-  SequenceExtension,
-  SequenceNotePosition,
+import {
+  findSequenceNote,
+  type SequenceDiagram,
+  type SequenceNote,
+  type SequenceNotePosition,
 } from "../../../entities/flowchart";
 import type { SequenceCanvasActions } from "./sequence-canvas-actions";
 import { type ItemDragState, minItemDragDistance, toItemDropPreview } from "./sequence-canvas-drop";
@@ -64,7 +65,7 @@ export function useSequenceItemDrag({
         })
       : undefined;
   const noteResize = useSequenceNoteResize({ actions, diagram, metrics, participants });
-  const note = findNote(diagram, itemDrag?.itemId);
+  const note = itemDrag === undefined ? undefined : findSequenceNote(diagram, itemDrag.itemId);
   const noteMove =
     itemDrag?.isActive === true && note !== undefined
       ? toNoteMovePreview({ drag: itemDrag, metrics, note, participants })
@@ -134,12 +135,6 @@ function finishDrop({
   }
 }
 
-function findNote(diagram: SequenceDiagram, itemId: string | undefined) {
-  return itemId === undefined
-    ? undefined
-    : diagram.extensions?.find((extension) => extension.id === itemId && extension.kind === "note");
-}
-
 /** ドラッグした分だけ動かしたノートの中心から、離すと置かれる場所を決める。 */
 function toNoteMovePreview({
   drag,
@@ -149,7 +144,7 @@ function toNoteMovePreview({
 }: {
   readonly drag: ItemDragState;
   readonly metrics: SequenceCanvasMetrics;
-  readonly note: SequenceExtension;
+  readonly note: SequenceNote;
   readonly participants: readonly Participant[];
 }): NoteMovePreview | undefined {
   const current = metrics.noteBoxById.get(note.id);
