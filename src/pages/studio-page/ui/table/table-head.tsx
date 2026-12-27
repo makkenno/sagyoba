@@ -1,6 +1,7 @@
 import type { Table } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import type { ColumnDrag } from "../common/use-column-drag";
+import { AddColumnCell } from "./table-add-buttons";
 import { TableColumnHeader, type ColumnActions } from "./table-column-header";
 import type { RowSelection } from "./use-row-selection";
 import type { TableState } from "./use-table-state";
@@ -12,6 +13,7 @@ type TableHeadProps = {
   readonly columns: Table["columns"];
   readonly drag: ColumnDrag;
   readonly isTinted: (columnName: string) => boolean;
+  readonly onAddColumn: ((name: string) => void) | undefined;
   readonly selection: RowSelection;
   readonly state: TableState;
   /** 列ごとの、使っている値。 */
@@ -25,6 +27,7 @@ export function TableHead({
   columns,
   drag,
   isTinted,
+  onAddColumn,
   selection,
   state,
   values,
@@ -55,6 +58,9 @@ export function TableHead({
             values={values[index]}
           />
         ))}
+        {onAddColumn !== undefined && (
+          <AddColumnCell columnCount={columns.length} onAdd={onAddColumn} />
+        )}
       </tr>
     </thead>
   );
