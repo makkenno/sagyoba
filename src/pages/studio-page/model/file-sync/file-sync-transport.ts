@@ -64,17 +64,12 @@ export function connectFileSync(handlers: FileSyncHandlers): () => void {
 
   const abort = new AbortController();
   const { signal } = abort;
+  const receivers = toReceivers(handlers);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const handleMessage = ({ data }: MessageEvent<string>) => {
     const message = parseFileSyncServerMessage(data);
     if (message === undefined) return;
-    if (message.type === "image") images.receive(message.data);
-    else if (message.type === "image-saved") images.finishSaving(message.data);
-    else if (message.type === "steps") steps.receive(message.data.id, message.data.steps);
-    else if (message.type === "trash") receiveTrashStatus(message.data);
-    else if (message.type === "layout") handlers.onLayout(message.data);
-    else if (message.type === "folder-failed") handlers.onFolderFailed(message.data);
-    else receive(message, handlers);
+    dispatch(message, receivers);
   };
   const open = () => {
     // 起動し直すと合言葉が変わる。新しい URL を開いたタブが残したものを使えるよう、毎回読む。
@@ -103,43 +98,40 @@ export function connectFileSync(handlers: FileSyncHandlers): () => void {
   };
 }
 
-function receive(
-  message: Exclude<
-    FileSyncServerMessage,
-    { readonly type: "folder-failed" | "image" | "image-saved" | "layout" | "steps" | "trash" }
-  >,
-  handlers: FileSyncHandlers,
+type ServerMessageType = FileSyncServerMessage["type"];
+type ServerMessageData<TType extends ServerMessageType> = Extract<
+  FileSyncServerMessage,
+  { readonly type: TType }
+>["data"];
+type Receivers = {
+  readonly [TType in ServerMessageType]: (data: ServerMessageData<TType>) => void;
+};
+
+function toReceivers(handlers: FileSyncHandlers): Receivers {
+  return {
+    answers: handlers.onAnswers,
+    changed: handlers.onChanged,
+    comments: handlers.onComments,
+    files: handlers.onFiles,
+    "folder-failed": handlers.onFolderFailed,
+    image: images.receive,
+    "image-saved": images.finishSaving,
+    layout: handlers.onLayout,
+    presence: handlers.onPresence,
+    removed: handlers.onRemoved,
+    steps: ({ id, steps: loaded }) => {
+      steps.receive(id, loaded);
+    },
+    trash: receiveTrashStatus,
+    written: handlers.onWritten,
+  };
+}
+
+function dispatch<TType extends ServerMessageType>(
+  message: { readonly data: ServerMessageData<TType>; readonly type: TType },
+  receivers: Receivers,
 ): void {
-  switch (message.type) {
-    case "answers": {
-      handlers.onAnswers(message.data);
-      break;
-    }
-    case "changed": {
-      handlers.onChanged(message.data);
-      break;
-    }
-    case "comments": {
-      handlers.onComments(message.data);
-      break;
-    }
-    case "files": {
-      handlers.onFiles(message.data);
-      break;
-    }
-    case "presence": {
-      handlers.onPresence(message.data);
-      break;
-    }
-    case "removed": {
-      handlers.onRemoved(message.data);
-      break;
-    }
-    case "written": {
-      handlers.onWritten(message.data);
-      break;
-    }
-  }
+  receivers[message.type](message.data);
 }
 
 /** つながっていなければ、送らずに false を返す。 */
