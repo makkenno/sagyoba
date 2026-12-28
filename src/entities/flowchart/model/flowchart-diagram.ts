@@ -1,11 +1,10 @@
 import { renameDiffDocument } from "./diff-document";
 import { renameHtmlDocument } from "./html-document";
 import { t } from "../../../shared/lib/i18n";
+import { toFileKind } from "./file-kind";
 import { createAvailableId } from "./diagram-element-id";
 import {
   createMarkdownFromTemplate,
-  isChatDocument,
-  isKanbanDocument,
   renameMarkdownDocument,
   retitleMarkdownCopy,
 } from "./markdown-document";
@@ -22,7 +21,7 @@ import type {
   NodeShape,
   TextDiagram,
 } from "./types";
-import { resolveFlowchartNodeKind } from "./flowchart-node-kinds";
+import { getDefaultNodeShape, resolveFlowchartNodeKind } from "./flowchart-node-kinds";
 
 export { addEdge, bendEdge, updateEdge } from "./flowchart-edge";
 
@@ -60,11 +59,8 @@ export function createStudioFileFromTemplate(
 export function toStudioFileSummary(diagram: StudioFile): StudioFileSummary {
   return {
     id: diagram.id,
-    isChat: isChatDocument(diagram) ? true : undefined,
-    isKanban: isKanbanDocument(diagram) ? true : undefined,
-    mode: diagram.type === "flowchart" ? diagram.mode : undefined,
+    kind: toFileKind(diagram),
     title: diagram.title,
-    type: diagram.type,
     updatedAt: diagram.updatedAt,
   };
 }
@@ -265,7 +261,7 @@ function createNewNode(
     label: kind?.defaultLabel ?? t("新しいノード"),
     order,
     position: position ?? { x: 120, y: 80 + order * 80 },
-    shape: kind?.shape ?? "process",
+    shape: kind?.shape ?? getDefaultNodeShape(diagram.mode),
   };
 }
 

@@ -4,6 +4,7 @@ import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 
 import { t } from "../../../../shared/lib/i18n";
 import { FileLinkList } from "../comments/file-link-list";
 import { useFileLinks } from "../comments/use-file-links";
+import { isComposingInput, isTypingKey } from "../common/typing-key";
 import {
   type CellMove,
   finishCell,
@@ -57,7 +58,7 @@ export function TableCellInput({ readView, text }: TableCellInputProps) {
   };
   const links = useFileLinks(write);
   const pressKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    const isTyping = isTypingKey(event);
+    const isTyping = isTypingKey(event.nativeEvent);
     if (!isTyping && links.handleKey(event)) return;
     const command = isTyping ? undefined : findCommand(event);
     if (command === undefined) return;
@@ -87,7 +88,7 @@ export function TableCellInput({ readView, text }: TableCellInputProps) {
           }}
           onChange={({ currentTarget, nativeEvent }) => {
             const next = currentTarget.value.replaceAll("\n", " ");
-            if (nativeEvent instanceof InputEvent && nativeEvent.isComposing) setDraft(next);
+            if (isComposingInput(nativeEvent)) setDraft(next);
             else write(next);
             links.read(currentTarget);
           }}
@@ -137,12 +138,6 @@ function useCaretInCell(
       window.visualViewport?.removeEventListener("resize", revealLater);
     };
   }, [inputRef, readView]);
-}
-
-/** 変換を決める Enter などは、文字の入力として扱う。Safari では、確定した後に 229 で届く。 */
-function isTypingKey({ nativeEvent }: KeyboardEvent): boolean {
-  // oxlint-disable-next-line typescript/no-deprecated -- Safari で見分ける方法が、ほかにない。
-  return nativeEvent.isComposing || nativeEvent.keyCode === 229;
 }
 
 function findCommand(event: KeyboardEvent): ((view: EditorView) => unknown) | undefined {

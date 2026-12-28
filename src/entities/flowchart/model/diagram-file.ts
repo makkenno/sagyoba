@@ -15,28 +15,12 @@ export {
   chatTemplate,
   editKanbanDocument,
   editMarkdownText,
-  isChatDocument,
-  isKanbanDocument,
   kanbanTemplate,
   markdownTemplate,
   renameMarkdownDocument,
   toTextChange,
 } from "./markdown-document";
-export {
-  addKanbanCard,
-  addKanbanColumn,
-  changeKanbanCard,
-  checkKanbanCard,
-  moveKanbanCard,
-  moveKanbanColumn,
-  readKanban,
-  removeKanbanCard,
-  removeKanbanColumn,
-  renameKanbanColumn,
-  type KanbanCard,
-  type KanbanColumn,
-  type KanbanEdit,
-} from "./kanban-text";
+export { toFileKind, type FileKind } from "./file-kind";
 export { isWrittenDocument } from "./markdown-types";
 export type {
   DiffDocument,
@@ -46,26 +30,4 @@ export type {
   WrittenDocument,
 } from "./markdown-types";
 export { readDiffDocument } from "./diff-document";
-export { readCopiedCells } from "./table-cells";
-export { isBooleanColumn, readChecked } from "./table-checkbox";
 export { editTableDocument, tableTemplate, toTableText } from "./table-document";
-export {
-  addTableColumn,
-  addTableRow,
-  checkTableCell,
-  duplicateTableRow,
-  moveTableColumn,
-  moveTableRows,
-  pasteTableCells,
-  readTable,
-  removeTableColumn,
-  removeTableRows,
-  renameTableColumn,
-  setTableCell,
-  toMovedRows,
-  type Table,
-  type TableColumn,
-  type RowPlace,
-  type TableEdit,
-  type TableRow,
-} from "./table-text";

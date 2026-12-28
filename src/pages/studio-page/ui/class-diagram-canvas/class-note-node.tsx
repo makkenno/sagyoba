@@ -4,6 +4,7 @@ import { useEffect, useRef, type KeyboardEvent, type SyntheticEvent } from "reac
 import { t } from "../../../../shared/lib/i18n";
 import type { ClassNoteNode as ClassNoteNodeType } from "./class-canvas-types";
 import { ClassHandles } from "./class-handles";
+import { isTypingKey } from "../common/typing-key";
 
 /** 付箋。ダブルクリックすると、その場で文を書き換えられる。選んでいるあいだは、角に消すボタンを出す。 */
 export function ClassNoteNode({ data, dragging, id, selected }: NodeProps<ClassNoteNodeType>) {
@@ -99,7 +100,7 @@ function NoteTextInput({
 }
 
 function handleNoteKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-  if (event.nativeEvent.isComposing) return;
+  if (isTypingKey(event.nativeEvent)) return;
   const isCommit = event.key === "Enter" && (event.metaKey || event.ctrlKey);
   if (event.key === "Escape") event.currentTarget.value = event.currentTarget.defaultValue;
   if (isCommit || event.key === "Escape") event.currentTarget.blur();

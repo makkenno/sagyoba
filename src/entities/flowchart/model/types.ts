@@ -1,3 +1,4 @@
+import type { FileKind } from "./file-kind";
 import type { WrittenDocument } from "./markdown-types";
 import type { SequenceDiagram } from "./sequence-diagram-types";
 import type { TextDiagram } from "./text-diagram-types";
@@ -11,7 +12,10 @@ export type FlowchartMode =
   | "c4-context"
   | "c4-deployment"
   | "c4-landscape"
+  | "dfd"
   | "standard";
+/** C4 の各図のモード。要素の種類・枠・矢印の技術を持つ。 */
+export type C4Mode = Exclude<FlowchartMode, "dfd" | "standard">;
 export type FlowchartNodeKind =
   | "c4-component"
   | "c4-container"
@@ -104,13 +108,8 @@ export type StudioFile = FlowchartDiagram | SequenceDiagram | TextDiagram | Writ
 
 export type StudioFileSummary = {
   readonly id: string;
-  /** AI との会話だけのノートか。 */
-  readonly isChat?: boolean;
-  /** カンバンとして出すノートか。 */
-  readonly isKanban?: boolean;
-  readonly mode?: FlowchartMode;
+  readonly kind: FileKind;
   readonly title: string;
-  readonly type: StudioFile["type"];
   readonly updatedAt: string;
 };
 
@@ -188,40 +187,5 @@ export type FlowchartEdge = {
   readonly order: number;
 };
 
-export type {
-  ClassDiagramClass,
-  ClassDiagramMember,
-  ClassDiagramModel,
-  ClassDiagramRelation,
-  ClassDiagramRelationType,
-  ErDiagramAttribute,
-  ErDiagramCardinality,
-  ErDiagramEntity,
-  ErDiagramModel,
-  ErDiagramRelationship,
-  StateDiagramDirection,
-  StateDiagramModel,
-  StateDiagramState,
-  StateDiagramStateKind,
-  StateDiagramTransition,
-  TextDiagram,
-  TextDiagramPosition,
-  TextDiagramType,
-} from "./text-diagram-types";
-
-export type {
-  SequenceActivation,
-  SequenceArrowType,
-  SequenceDiagram,
-  SequenceExtension,
-  SequenceExtensionKind,
-  SequenceFragment,
-  SequenceFragmentBranch,
-  SequenceFragmentKind,
-  SequenceFragmentMembership,
-  SequenceMessage,
-  SequenceNote,
-  SequenceNotePlacement,
-  SequenceParticipant,
-  SequenceParticipantKind,
-} from "./sequence-diagram-types";
+export type * from "./sequence-diagram-types";
+export type * from "./text-diagram-types";

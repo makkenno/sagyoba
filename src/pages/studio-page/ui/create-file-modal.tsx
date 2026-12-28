@@ -2,6 +2,7 @@ import { t } from "../../../shared/lib/i18n";
 import { Button, Group, Modal, Radio, TextInput } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useRef, useState } from "react";
+import { toFileKind } from "../../../entities/flowchart";
 import {
   flowchartCreationOptions,
   pullRequestOptionId,
@@ -158,9 +159,9 @@ function CreationOptions({ onCreate }: { readonly onCreate: (id: string) => void
 }
 
 function OptionSample({
-  option: { sample, sampleType, template },
+  option: { sample, sampleKind, template },
 }: {
   readonly option: ReturnType<typeof resolveFlowchartCreationOption>;
 }) {
-  return <CreationSample sample={sample} type={sampleType ?? template.type} />;
+  return <CreationSample sample={sample} kind={sampleKind ?? toFileKind(template)} />;
 }

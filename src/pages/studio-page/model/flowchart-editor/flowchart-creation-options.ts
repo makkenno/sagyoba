@@ -1,5 +1,5 @@
 import { t } from "../../../../shared/lib/i18n";
-import type { StudioFile } from "../../../../entities/flowchart";
+import type { FileKind, StudioFile } from "../../../../entities/flowchart";
 import type { PullRequest } from "./pull-request-url";
 import {
   blankFlowchartTemplate,
@@ -10,6 +10,7 @@ import {
   c4LandscapeTemplate,
   chatTemplate,
   classDiagramTemplate,
+  dfdTemplate,
   erDiagramTemplate,
   generateDiagramMermaid,
   kanbanTemplate,
@@ -32,7 +33,7 @@ type FlowchartCreationOption = {
   /** 選ぶ前に見せる見本。図なら Mermaid、ノートなら Markdown。 */
   readonly sample: string;
   /** 見本の種類。作るファイルと違うときだけ書く。 */
-  readonly sampleType?: StudioFile["type"];
+  readonly sampleKind?: FileKind;
   readonly template: StudioFile;
   readonly title: string;
 };
@@ -102,7 +103,7 @@ export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
     defaultTitle: t("PR の差分"),
     id: pullRequestOptionId,
     sample: diffSample,
-    sampleType: "diff",
+    sampleKind: "diff",
     template: chatTemplate,
     title: t("PR の差分"),
   },
@@ -117,6 +118,7 @@ export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
   toOption("class-diagram", t("クラス図"), classDiagramTemplate, t("クラス図")),
   toOption("er-diagram", t("ER 図"), erDiagramTemplate, t("ER 図")),
   toOption("state-diagram", t("状態遷移図"), stateDiagramTemplate, t("状態遷移図")),
+  toOption("dfd", t("DFD（データフロー図）"), dfdTemplate),
   toOption("c4-landscape", t("C4 システムランドスケープ"), c4LandscapeTemplate),
   toOption("c4-context", t("C4 システムコンテキスト"), c4ContextTemplate),
   toOption("c4-container", t("C4 コンテナ"), c4ContainerTemplate),

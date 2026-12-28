@@ -2,7 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
-import type { TextDiagram } from "../../../../entities/flowchart";
+import type { StateDiagram } from "../../../../entities/flowchart";
 import { StudioPage } from "../studio-page";
 import {
   readCanvasStateIds,
@@ -88,12 +88,12 @@ function nextFrame(): Promise<void> {
   });
 }
 
-function stateOf(diagram: TextDiagram, stateId: string) {
-  return diagram.stateModel?.states.find((state) => state.id === stateId);
+function stateOf(diagram: StateDiagram, stateId: string) {
+  return diagram.stateModel.states.find((state) => state.id === stateId);
 }
 
-function statesLabeled(diagram: TextDiagram, label: string) {
-  return (diagram.stateModel?.states ?? []).filter((state) => state.label === label);
+function statesLabeled(diagram: StateDiagram, label: string) {
+  return diagram.stateModel.states.filter((state) => state.label === label);
 }
 
 function handleOf(container: HTMLElement, stateId: string): HTMLElement {
@@ -102,8 +102,8 @@ function handleOf(container: HTMLElement, stateId: string): HTMLElement {
   return handle;
 }
 
-function parentOf(diagram: TextDiagram, stateId: string): string | undefined {
-  return diagram.stateModel?.states.find((state) => state.id === stateId)?.parentStateId;
+function parentOf(diagram: StateDiagram, stateId: string): string | undefined {
+  return diagram.stateModel.states.find((state) => state.id === stateId)?.parentStateId;
 }
 
 function nodeOf(container: HTMLElement, stateId: string): HTMLElement {
@@ -213,7 +213,7 @@ it("does not connect states inside separate composites", async () => {
   await expect
     .element(page.getByRole("status").filter({ hasText: "別々の複合状態の中どうしはつなげません" }))
     .toBeInTheDocument();
-  expect((await readSavedStateDiagram()).stateModel?.transitions).toHaveLength(6);
+  expect((await readSavedStateDiagram()).stateModel.transitions).toHaveLength(6);
 });
 
 it("deletes selected states with the delete key in one undoable step", async () => {
@@ -223,7 +223,7 @@ it("deletes selected states with the delete key in one undoable step", async () 
   await userEvent.keyboard("{Delete}");
   await expect.poll(() => readCanvasStateIds(container)).toHaveLength(7);
   const diagram = await waitForSettledStateDiagram(container);
-  expect(diagram.stateModel?.transitions.map((item) => item.fromStateId)).toEqual([
+  expect(diagram.stateModel.transitions.map((item) => item.fromStateId)).toEqual([
     "Work_start",
     "Editing",
   ]);
@@ -240,6 +240,18 @@ it("copies a composite with its contents and pastes it", async () => {
   const diagram = await waitForSettledStateDiagram(container);
   const copies = statesLabeled(diagram, "確認");
   expect(copies.map((state) => state.parentStateId)).toEqual(["Work", "Work"]);
+});
+
+it("selects every pasted state so that the next delete removes only the copies", async () => {
+  const container = await renderImported();
+  const before = readCanvasStateIds(container);
+  await userEvent.click(nodeOf(container, "Idle"));
+  await userEvent.click(nodeOf(container, "Done"), { modifiers: ["Shift"] });
+  await userEvent.keyboard("{Meta>}c{/Meta}");
+  await userEvent.keyboard("{Meta>}v{/Meta}");
+  await expect.poll(() => readCanvasStateIds(container)).toHaveLength(before.length + 2);
+  await userEvent.keyboard("{Delete}");
+  await expect.poll(() => readCanvasStateIds(container)).toEqual(before);
 });
 
 it("ignores canvas shortcuts pressed in a menu drawn outside the canvas", async () => {

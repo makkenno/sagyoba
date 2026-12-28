@@ -2,7 +2,7 @@ import { t } from "../../../../shared/lib/i18n";
 import { ActionIcon, Text, Tooltip } from "@mantine/core";
 import { ClipboardCopy, CodeXml, ImageDown } from "lucide-react";
 import type { RefObject } from "react";
-import { toLayerImageSource } from "./diagram-image-export";
+import { toLayerImageSource, toReactFlowImageSource } from "./diagram-image-export";
 import { useDiagramImage, type DiagramImageInput } from "./use-diagram-image";
 
 type DiagramImageButtonsProps = DiagramImageInput & {
@@ -92,6 +92,24 @@ export function LayerImageButtons({
     <DiagramImageButtons
       resolveSource={() => toLayerImageSource(target.layerRef.current, { excludes, items })}
       size={size}
+      title={target.title}
+      onBeforeCapture={target.onBeforeCapture}
+    />
+  );
+}
+
+/** React Flow で描く図の、画像のボタン。 */
+export function ReactFlowImageButtons({
+  target,
+  ...source
+}: {
+  readonly excludes: readonly string[];
+  readonly items: readonly string[];
+  readonly target: LayerImageTarget;
+}) {
+  return (
+    <DiagramImageButtons
+      resolveSource={() => toReactFlowImageSource(target.layerRef.current, source)}
       title={target.title}
       onBeforeCapture={target.onBeforeCapture}
     />

@@ -1,7 +1,7 @@
 import { Button, TextInput } from "@mantine/core";
 import { FilterX, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import type { TableColumn } from "../../../../entities/flowchart";
+import type { TableColumn } from "../../../../entities/table";
 import { t } from "../../../../shared/lib/i18n";
 import { TitleInput } from "../common/title-input";
 import { CopyMarkdownTable } from "./copy-markdown-table";
@@ -9,15 +9,18 @@ import type { TableState } from "./use-table-state";
 
 type TableToolbarProps = {
   readonly columns: readonly TableColumn[];
+  /** 行と列を足すボタンも並べるか。広い画面では、表の中に置く。 */
+  readonly hasAddButtons: boolean;
   readonly onAddColumn: (name: string) => void;
   readonly onAddRow: () => void;
   readonly rowCount: number;
   readonly state: TableState;
 };
 
-/** 表の上の帯。検索と、行や列を足すボタン。 */
+/** 表の上の帯。検索とコピー。スマホでは、行や列を足すボタンも並べる。 */
 export function TableToolbar({
   columns,
+  hasAddButtons,
   onAddColumn,
   onAddRow,
   rowCount,
@@ -37,10 +40,14 @@ export function TableToolbar({
           setQuery(event.currentTarget.value);
         }}
       />
-      <Button {...look} leftSection={<Plus size={14} />} onClick={onAddRow}>
-        {t("行を追加")}
-      </Button>
-      <NewColumn onAdd={onAddColumn} />
+      {hasAddButtons && (
+        <>
+          <Button {...look} leftSection={<Plus size={14} />} onClick={onAddRow}>
+            {t("行を追加")}
+          </Button>
+          <NewColumn onAdd={onAddColumn} />
+        </>
+      )}
       <CopyMarkdownTable table={{ columns, rows: matched }} />
       <span aria-live="polite" className="table-count">
         {isNarrowed ? t("{0}件 / 全{1}件", matched.length, rowCount) : t("全{0}件", rowCount)}

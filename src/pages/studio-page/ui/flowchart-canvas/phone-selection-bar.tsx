@@ -31,7 +31,7 @@ export function PhoneSelectionBar({
   return (
     <div
       aria-label={t("選んだものの操作")}
-      className="flow-canvas-toolbar phone-bar phone-selection-bar"
+      className="canvas-toolbar phone-bar phone-selection-bar"
       role="toolbar"
     >
       <VisuallyHidden aria-live="polite">{clipboard.status}</VisuallyHidden>

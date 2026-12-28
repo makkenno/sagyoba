@@ -80,7 +80,7 @@ export function FileRow({ actions, file, isOutside }: FileRowProps) {
           actions={actions}
           folder={folder}
           id={id}
-          isChat={file.isChat === true}
+          isChat={file.kind === "chat"}
           name={name}
           title={title}
         />

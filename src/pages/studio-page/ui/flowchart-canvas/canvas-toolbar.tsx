@@ -1,18 +1,23 @@
 import { t } from "../../../../shared/lib/i18n";
-import { ActionIcon, Text, Tooltip } from "@mantine/core";
+import { Text } from "@mantine/core";
+import {
+  AutoLayoutButton,
+  CanvasToolbarButton,
+  DeleteSelectionButton,
+  type AutoLayout,
+} from "../common/canvas-toolbar-buttons";
 import { HistoryButtons } from "../common/history-buttons";
 import { SelectedCount } from "../common/selected-count";
-import { ClipboardPaste, Copy, Group, Plus, LayoutGrid, Trash2 } from "lucide-react";
+import { ClipboardPaste, Copy, Group, Plus } from "lucide-react";
 
 import { DiagramImageButtons, type LayerImageTarget } from "../common/diagram-image-buttons";
 import { toFlowchartImageSource } from "./flowchart-image-source";
 import { NodeGroupMoveControls } from "./node-group-move-controls";
-import type { useCanvasAutoLayout } from "./use-canvas-auto-layout";
 import type { useCanvasClipboard } from "./use-canvas-clipboard";
 import type { NodeGroupMove } from "./use-canvas-groups";
 
 type CanvasToolbarProps = {
-  readonly autoLayout: ReturnType<typeof useCanvasAutoLayout>;
+  readonly autoLayout: AutoLayout;
   readonly canDeleteSelection: boolean;
   readonly canGroupSelection: boolean;
   readonly clipboard: ReturnType<typeof useCanvasClipboard>;
@@ -36,95 +41,52 @@ export function CanvasToolbar({
   onGroupSelection,
 }: CanvasToolbarProps) {
   return (
-    <div className="flow-canvas-toolbar" role="toolbar" aria-label={t("フローチャート操作")}>
+    <div className="canvas-toolbar" role="toolbar" aria-label={t("フローチャート操作")}>
       <SelectedCount count={clipboard.selectedCount} />
       <Text component="output" size="xs" aria-live="polite">
         {clipboard.status}
       </Text>
-      <Tooltip label={t("選択ノードをコピー（⌘/Ctrl+C）")}>
-        <ActionIcon
-          aria-label={t("選択ノードをコピー")}
-          disabled={clipboard.selectedCount === 0}
-          size="xl"
-          variant="default"
-          onClick={clipboard.copy}
-        >
-          <Copy size={20} />
-        </ActionIcon>
-      </Tooltip>
+      <CanvasToolbarButton
+        label={t("選択ノードをコピー")}
+        disabled={clipboard.selectedCount === 0}
+        onClick={clipboard.copy}
+        tooltip={t("選択ノードをコピー（⌘/Ctrl+C）")}
+      >
+        <Copy size={20} />
+      </CanvasToolbarButton>
       {canGroupSelection && (
-        <Tooltip label={t("選択ノードをグループにする（⌘/Ctrl+G）")}>
-          <ActionIcon
-            aria-label={t("グループにする")}
-            size="xl"
-            variant="default"
-            onClick={onGroupSelection}
-          >
-            <Group size={20} />
-          </ActionIcon>
-        </Tooltip>
+        <CanvasToolbarButton
+          label={t("グループにする")}
+          onClick={onGroupSelection}
+          tooltip={t("選択ノードをグループにする（⌘/Ctrl+G）")}
+        >
+          <Group size={20} />
+        </CanvasToolbarButton>
       )}
       {nodeGroupMove !== undefined && <NodeGroupMoveControls move={nodeGroupMove} />}
-      <Tooltip label={t("ノードを貼り付け（⌘/Ctrl+V）")}>
-        <ActionIcon
-          aria-label={t("ノードを貼り付け")}
-          disabled={!clipboard.canPaste}
-          loading={clipboard.isPasting}
-          size="xl"
-          variant="default"
-          onClick={() => void clipboard.paste()}
-        >
-          <ClipboardPaste size={20} />
-        </ActionIcon>
-      </Tooltip>
-      <Tooltip label={t("選んだものを削除（Delete キー）")}>
-        <ActionIcon
-          aria-label={t("選んだものを削除")}
-          disabled={!canDeleteSelection}
-          size="xl"
-          variant="default"
-          onClick={onDeleteSelection}
-        >
-          <Trash2 size={20} />
-        </ActionIcon>
-      </Tooltip>
+      <CanvasToolbarButton
+        label={t("ノードを貼り付け")}
+        disabled={!clipboard.canPaste}
+        loading={clipboard.isPasting}
+        onClick={() => void clipboard.paste()}
+        tooltip={t("ノードを貼り付け（⌘/Ctrl+V）")}
+      >
+        <ClipboardPaste size={20} />
+      </CanvasToolbarButton>
+      <DeleteSelectionButton
+        onDeleteSelection={canDeleteSelection ? onDeleteSelection : undefined}
+      />
       {/* 操作バーは右端にそろえる。選択で増減するボタンより右に置き、続けて押しても位置が動かないようにする。 */}
       <HistoryButtons />
-      <AutoLayoutControls autoLayout={autoLayout} />
+      <AutoLayoutButton autoLayout={autoLayout} />
       <DiagramImageButtons
         resolveSource={() => toFlowchartImageSource(image.layerRef.current)}
         title={image.title}
         onBeforeCapture={image.onBeforeCapture}
       />
-      <Tooltip label={t("ノードを追加")}>
-        <ActionIcon aria-label={t("ノードを追加")} size="xl" variant="filled" onClick={onAddNode}>
-          <Plus size={20} />
-        </ActionIcon>
-      </Tooltip>
+      <CanvasToolbarButton label={t("ノードを追加")} variant="filled" onClick={onAddNode}>
+        <Plus size={20} />
+      </CanvasToolbarButton>
     </div>
-  );
-}
-
-function AutoLayoutControls({ autoLayout }: Pick<CanvasToolbarProps, "autoLayout">) {
-  return (
-    <>
-      <Tooltip label={t("自動整列")}>
-        <ActionIcon
-          aria-label={t("自動整列")}
-          disabled={autoLayout.disabled}
-          loading={autoLayout.busy}
-          size="xl"
-          variant="default"
-          onClick={() => void autoLayout.arrange()}
-        >
-          <LayoutGrid size={20} />
-        </ActionIcon>
-      </Tooltip>
-      {autoLayout.error !== "" && (
-        <Text component="output" c="red" size="xs">
-          {autoLayout.error}
-        </Text>
-      )}
-    </>
   );
 }

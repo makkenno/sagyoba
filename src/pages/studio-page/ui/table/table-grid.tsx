@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from "react";
-import type { Table, TableEdit } from "../../../../entities/flowchart";
+import type { Table, TableEdit } from "../../../../entities/table";
 import { useColumnDrag } from "../common/use-column-drag";
 import type { ColumnActions } from "./table-column-header";
 import { TableHead } from "./table-head";
@@ -20,6 +20,8 @@ type TableGridProps = {
   readonly label: string;
   /** 選んだ行への操作。 */
   readonly menu: RowMenuActions;
+  /** 渡すと、最後の列の名前の右に、列を足すボタンを出す。 */
+  readonly onAddColumn: ((name: string) => void) | undefined;
   readonly onChangeEditing: (place?: CellPlace) => void;
   readonly onEdit: (edit: TableEdit) => void;
   readonly onOpenRow: (rowId: string) => void;
@@ -36,6 +38,7 @@ export function TableGrid({
   isTinted,
   label,
   menu,
+  onAddColumn,
   onChangeEditing,
   onEdit,
   onOpenRow,
@@ -93,6 +96,7 @@ export function TableGrid({
         selection={menu.selection}
         state={state}
         values={values}
+        onAddColumn={onAddColumn}
       />
       <TableBody
         candidates={candidates}

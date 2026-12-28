@@ -33,11 +33,7 @@ export function SequencePhoneToolbar({
   const history = use(HistoryControlsContext);
 
   return (
-    <div
-      aria-label={t("シーケンス図操作")}
-      className="flow-canvas-toolbar phone-bar"
-      role="toolbar"
-    >
+    <div aria-label={t("シーケンス図操作")} className="canvas-toolbar phone-bar" role="toolbar">
       <Menu position="top-start" shadow="md" width={240} withinPortal>
         <Menu.Target>
           <UnstyledButton className="phone-bar-action">
@@ -144,7 +140,7 @@ export function SequencePhoneConnectBar({ onCancel }: { readonly onCancel: () =>
   return (
     <div
       aria-label={t("メッセージをつなぐ")}
-      className="flow-canvas-toolbar phone-bar phone-selection-bar"
+      className="canvas-toolbar phone-bar phone-selection-bar"
       role="toolbar"
     >
       <output className="phone-connect-guide">

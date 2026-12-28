@@ -10,10 +10,10 @@ import {
   toStateBoundsMap,
   toStateNodeSize,
   ungroupCompositeState,
-  type TextDiagram,
+  type StateDiagram,
   type TextDiagramPosition,
 } from "../../../../entities/flowchart";
-import { toElementCenter, usePaneDoubleClick, waitForFrame } from "../common/canvas-pointer";
+import { toElementCenter, usePaneDoubleClick } from "../common/canvas-pointer";
 import type {
   StateCanvasElement,
   StateDiagramCanvasProps,
@@ -21,6 +21,8 @@ import type {
 } from "./state-canvas-types";
 import type { CompositeToolbarActions } from "./state-composite-toolbar";
 import { fitCanvas } from "../common/canvas-fit";
+import { findCreatedId } from "../common/created-id";
+import { useAutoLayout } from "../common/use-auto-layout";
 
 type Instance = ReactFlowInstance<StateCanvasElement, StateTransitionEdge>;
 
@@ -31,10 +33,16 @@ export function useStateCanvasCommands(
 ) {
   const { onEdit } = props;
   const [instance, setInstance] = useState<Instance | undefined>();
-  const [isArranging, setIsArranging] = useState(false);
+  const autoLayout = useAutoLayout(
+    () => onEdit(layoutStateDiagram),
+    () => {
+      fitCanvas(instance);
+    },
+  );
   const toFlowPosition = (point: TextDiagramPosition) => instance?.screenToFlowPosition(point);
-  const selectCreated = (next: TextDiagram | undefined, kind: "state" | "transition") => {
-    const created = findCreatedId(props.diagram, next, kind);
+  const selectCreated = (next: StateDiagram | undefined, kind: "state" | "transition") => {
+    const items = kind === "state" ? "states" : "transitions";
+    const created = findCreatedId(props.diagram.stateModel[items], next?.stateModel[items]);
     if (created !== undefined) props.onSelect({ id: created, type: kind });
   };
   const addStateAt = (point: TextDiagramPosition | undefined) => {
@@ -56,20 +64,7 @@ export function useStateCanvasCommands(
         selectCreated(next, "transition");
       });
     },
-    autoLayout: {
-      arrange: () => {
-        setIsArranging(true);
-        void onEdit(layoutStateDiagram)
-          .then(waitForFrame)
-          .then(() => {
-            fitCanvas(instance);
-          })
-          .finally(() => {
-            setIsArranging(false);
-          });
-      },
-      busy: isArranging,
-    },
+    autoLayout,
     compositeToolbarActions: toCompositeToolbarActions(props),
     connectStates: (fromStateId: string, toStateId: string) => {
       void onEdit((current) => addStateDiagramTransition(current, { fromStateId, toStateId })).then(
@@ -84,23 +79,10 @@ export function useStateCanvasCommands(
   };
 }
 
-function findCreatedId(
-  before: TextDiagram,
-  after: TextDiagram | undefined,
-  kind: "state" | "transition",
-): string | undefined {
-  const toIds = (diagram: TextDiagram | undefined) =>
-    kind === "state"
-      ? (diagram?.stateModel?.states ?? []).map((item) => item.id)
-      : (diagram?.stateModel?.transitions ?? []).map((item) => item.id);
-  const previous = new Set(toIds(before));
-  return toIds(after).find((id) => !previous.has(id));
-}
-
 /** 点の場所に状態を追加する。点が複合状態の枠の中なら、最も内側の複合状態の中に追加する。 */
-function addStateAtPoint(diagram: TextDiagram, point: TextDiagramPosition | undefined) {
+function addStateAtPoint(diagram: StateDiagram, point: TextDiagramPosition | undefined) {
   if (point === undefined) return addStateDiagramState(diagram);
-  const model = diagram.stateModel ?? { states: [], transitions: [] };
+  const model = diagram.stateModel;
   const boundsById = toStateBoundsMap(model);
   const parent = model.states
     .filter((state) => state.kind === "composite")

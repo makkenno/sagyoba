@@ -224,7 +224,7 @@ function toCardPlace(
 
 /** 吹き出しを置ける高さ。操作バーは右下にあるので、吹き出しの右端が届くときだけ、その上までにする。 */
 function toSpaceAboveToolbar(surface: HTMLElement, frameBox: DOMRect, cardRight: number): number {
-  const toolbar = surface.querySelector(".flow-canvas-toolbar, .state-canvas-toolbar");
+  const toolbar = surface.querySelector(".canvas-toolbar");
   const box = toolbar?.getBoundingClientRect();
   const isReached = box !== undefined && box.height > 0 && cardRight > box.left - frameBox.x;
   return isReached ? box.top - frameBox.y : frameBox.height;

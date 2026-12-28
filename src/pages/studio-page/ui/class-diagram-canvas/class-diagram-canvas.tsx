@@ -1,5 +1,5 @@
 import { t } from "../../../../shared/lib/i18n";
-import { Background, ConnectionMode, ReactFlow } from "@xyflow/react";
+import { Background, ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type { MouseEvent } from "react";
 import type { ClassDiagramSelection } from "../../model/studio-tools/element-selection";
@@ -14,15 +14,6 @@ import { useClassDiagramCanvas } from "./use-class-diagram-canvas";
 import { StateDropHintView } from "../state-diagram-canvas/state-drop-hint";
 import { CanvasControls } from "../common/canvas-controls";
 import { canvasViewProps } from "../common/canvas-view-props";
-
-const connectionLineStyle = {
-  stroke: "#0f766e",
-  strokeDasharray: "6 4",
-  strokeLinecap: "round",
-  strokeWidth: 2.4,
-} as const;
-
-const connectionLineContainerStyle = { zIndex: 1_100 } as const;
 
 /**
  * クラス図のキャンバス。React Flow で描き、どのクラス・関係があるかは保存される図だけで決める。
@@ -40,17 +31,9 @@ export function ClassDiagramCanvas(props: ClassDiagramCanvasProps) {
       {...keyboard.sectionProps}
     >
       <ReactFlow<ClassCanvasNode, ClassCanvasEdge>
-        connectionLineContainerStyle={connectionLineContainerStyle}
-        connectionLineStyle={connectionLineStyle}
-        connectionMode={ConnectionMode.Loose}
-        // 削除は Delete キーの処理で図から行う。React Flow が自分の一覧だけから消すと、図とずれる。
-        // React Flow は null で削除キーを無効にする。
-        // oxlint-disable-next-line unicorn/no-null
-        deleteKeyCode={null}
         edgeTypes={classEdgeTypes}
         edges={canvas.edges}
         {...canvasViewProps}
-        multiSelectionKeyCode={["Shift", "Meta", "Control"]}
         nodeTypes={classNodeTypes}
         nodes={canvas.nodes}
         nodesConnectable={editable}

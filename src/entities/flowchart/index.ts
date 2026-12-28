@@ -1,5 +1,6 @@
 export { blankFlowchartTemplate } from "./model/flowchart-template";
 export { c4ComponentTemplate, c4ContainerTemplate, c4ContextTemplate } from "./model/c4-templates";
+export { dfdNodeShapes, dfdTemplate, isDfdMode } from "./model/dfd";
 export { c4DeploymentTemplate, c4LandscapeTemplate } from "./model/c4-supplementary-templates";
 export {
   toC4NodeText,
@@ -234,12 +235,14 @@ export type { CreateStudioFileInput, StudioFileRepository } from "./model/studio
 export type { SelectedElement } from "./model/selected-element";
 export type {
   EdgeType,
+  ClassDiagram,
   ClassDiagramClass,
   ClassDiagramMember,
   ClassDiagramModel,
   ClassDiagramRelation,
   ClassDiagramRelationType,
   StudioFile,
+  ErDiagram,
   ErDiagramAttribute,
   ErDiagramCardinality,
   ErDiagramEntity,
@@ -259,18 +262,7 @@ export type {
   FlowchartNode,
   FlowchartPosition,
   NodeShape,
-  SequenceActivation,
-  SequenceArrowType,
-  SequenceDiagram,
-  SequenceExtension,
-  SequenceExtensionKind,
-  SequenceFragment,
-  SequenceFragmentKind,
-  SequenceMessage,
-  SequenceNote,
-  SequenceNotePlacement,
-  SequenceParticipant,
-  SequenceParticipantKind,
+  StateDiagram,
   StateDiagramDirection,
   StateDiagramModel,
   StateDiagramState,
@@ -280,6 +272,7 @@ export type {
   TextDiagramPosition,
   TextDiagramType,
 } from "./model/types";
+export type * from "./model/sequence-diagram-types";
 
 export { importClassMermaid, importDiagramMermaid } from "./model/diagram-import";
 export * from "./model/class-diagram";

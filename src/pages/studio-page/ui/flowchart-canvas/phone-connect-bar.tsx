@@ -7,7 +7,7 @@ export function PhoneConnectBar({ onCancel }: { readonly onCancel: () => void })
   return (
     <div
       aria-label={t("線をつなぐ")}
-      className="flow-canvas-toolbar phone-bar phone-selection-bar"
+      className="canvas-toolbar phone-bar phone-selection-bar"
       role="toolbar"
     >
       <output className="phone-connect-guide">{t("接続先のノードを選んでください")}</output>

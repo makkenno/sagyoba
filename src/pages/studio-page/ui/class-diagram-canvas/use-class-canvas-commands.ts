@@ -7,16 +7,14 @@ import {
   addClassDiagramRelation,
   layoutClassDiagram,
   toClassNodeSize,
-  type TextDiagram,
+  type ClassDiagram,
   type TextDiagramPosition,
 } from "../../../../entities/flowchart";
 import {
-  findNodeAt,
+  findDroppedNodes,
   roundPosition,
   toElementCenter,
-  toEventPoint,
   usePaneDoubleClick,
-  waitForFrame,
 } from "../common/canvas-pointer";
 import type {
   ClassCanvasEdge,
@@ -25,6 +23,8 @@ import type {
 } from "./class-canvas-types";
 import { addNoteNearClass, attachNote, hasNote } from "./class-note-placement";
 import { fitCanvas } from "../common/canvas-fit";
+import { findCreatedId } from "../common/created-id";
+import { useAutoLayout } from "../common/use-auto-layout";
 
 type Instance = ReactFlowInstance<ClassCanvasNode, ClassCanvasEdge>;
 
@@ -36,10 +36,15 @@ export function useClassCanvasCommands(
 ) {
   const { onEdit } = props;
   const [instance, setInstance] = useState<Instance | undefined>();
-  const autoLayout = useAutoLayout(onEdit, instance);
+  const autoLayout = useAutoLayout(
+    () => onEdit(layoutClassDiagram),
+    () => {
+      fitCanvas(instance);
+    },
+  );
   const toFlowPosition = (point: TextDiagramPosition) => instance?.screenToFlowPosition(point);
-  const selectCreated = (next: TextDiagram | undefined, kind: CreatedKind) => {
-    const created = findCreatedId(props.diagram, next, kind);
+  const selectCreated = (next: ClassDiagram | undefined, kind: CreatedKind) => {
+    const created = findCreatedId(toItems(props.diagram, kind), toItems(next, kind));
     if (created !== undefined) props.onSelect({ id: created, type: kind });
     return created;
   };
@@ -88,14 +93,8 @@ export function useClassCanvasCommands(
     },
     /** つなぐ点でなく箱の上で離しても、その箱につなぐ。 */
     handleConnectEnd: (event: MouseEvent | TouchEvent, state: FinalConnectionState) => {
-      if (state.isValid === true || state.fromNode === null || instance === undefined) return;
-      const point = toEventPoint(event);
-      const flowPoint = point === undefined ? undefined : instance.screenToFlowPosition(point);
-      const target =
-        flowPoint === undefined
-          ? undefined
-          : findNodeAt(instance, flowPoint, (node) => node.type !== "class-namespace");
-      if (target !== undefined) connectClasses(state.fromNode.id, target);
+      const dropped = findDroppedNodes(instance, event, state, isConnectable);
+      if (dropped !== undefined) connectClasses(dropped.source, dropped.target);
     },
     handlePaneClick: usePaneDoubleClick((point) => {
       if (props.editable !== false) addClassAt(toFlowPosition(point));
@@ -113,47 +112,22 @@ export function useClassCanvasCommands(
   };
 }
 
-function useAutoLayout(onEdit: ClassDiagramCanvasProps["onEdit"], instance: Instance | undefined) {
-  const [isArranging, setIsArranging] = useState(false);
-  return {
-    arrange: () => {
-      setIsArranging(true);
-      void onEdit(layoutClassDiagram)
-        .then(waitForFrame)
-        .then(() => {
-          fitCanvas(instance);
-        })
-        .finally(() => {
-          setIsArranging(false);
-        });
-    },
-    busy: isArranging,
-  };
-}
+const isConnectable = (node: ClassCanvasNode) => node.type !== "class-namespace";
 
 type CreatedKind = "class" | "namespace" | "note" | "relation";
 
-function findCreatedId(
-  before: TextDiagram,
-  after: TextDiagram | undefined,
-  kind: CreatedKind,
-): string | undefined {
-  const toIds = (diagram: TextDiagram | undefined) => {
-    const model = diagram?.classModel;
-    const items = {
-      class: model?.classes,
-      namespace: model?.namespaces,
-      note: model?.notes,
-      relation: model?.relations,
-    }[kind];
-    return (items ?? []).map((item) => item.id);
-  };
-  const previous = new Set(toIds(before));
-  return toIds(after).find((id) => !previous.has(id));
+function toItems(diagram: ClassDiagram | undefined, kind: CreatedKind) {
+  const model = diagram?.classModel;
+  return {
+    class: model?.classes,
+    namespace: model?.namespaces,
+    note: model?.notes,
+    relation: model?.relations,
+  }[kind];
 }
 
 /** 点の場所を真ん中にしてクラスを足す。 */
-function addClassAtPoint(diagram: TextDiagram, point: TextDiagramPosition | undefined) {
+function addClassAtPoint(diagram: ClassDiagram, point: TextDiagramPosition | undefined) {
   if (point === undefined) return addClassDiagramClass(diagram);
   const size = toClassNodeSize({ attributes: [], id: "", methods: [], name: "Class", order: 0 });
   return addClassDiagramClass(diagram, {

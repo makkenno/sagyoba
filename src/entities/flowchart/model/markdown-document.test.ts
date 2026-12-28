@@ -5,24 +5,31 @@ import {
   toDiagramFileKey,
   writeDiagramFileText,
 } from "./diagram-file";
+import { toFileKind } from "./file-kind";
+import { blankFlowchartTemplate } from "./flowchart-template";
 import { toStudioFileSummary } from "./flowchart-diagram";
 import {
   chatTemplate,
   createMarkdownFromTemplate,
   editMarkdownText,
   importMarkdownDocument,
-  isChatDocument,
+  kanbanTemplate,
   renameMarkdownDocument,
 } from "./markdown-document";
 
 describe("markdown documents", () => {
   it("stays a chat after it is named, but not when a note only mentions the mark", () => {
     const created = createMarkdownFromTemplate(chatTemplate, { id: "a", now: "", title: "相談" });
-    expect(isChatDocument(created)).toBe(true);
-    expect(isChatDocument(renameMarkdownDocument(created, "別の名前"))).toBe(true);
-    expect(toStudioFileSummary(created).isChat).toBe(true);
+    expect(toFileKind(created)).toBe("chat");
+    expect(toFileKind(renameMarkdownDocument(created, "別の名前"))).toBe("chat");
+    expect(toStudioFileSummary(created).kind).toBe("chat");
     const mention = "# 使い方\n\n次の印を付けます。\n\n<!-- sagyoba-mode: chat -->\n";
-    expect(isChatDocument(importMarkdownDocument(mention))).toBe(false);
+    expect(toFileKind(importMarkdownDocument(mention))).toBe("note");
+  });
+
+  it("reads a kanban note as its own kind, and a diagram as a diagram", () => {
+    expect(toFileKind(importMarkdownDocument(kanbanTemplate.text))).toBe("kanban");
+    expect(toFileKind(blankFlowchartTemplate)).toBe("diagram");
   });
 
   it("takes the title from the first heading outside code", () => {

@@ -53,7 +53,7 @@ it.each([900, 640])(
     await expect.element(page.getByRole("region", { name: "選んだものの編集" })).toBeVisible();
 
     const editor = container.querySelector(".element-editor")!;
-    const toolbar = container.querySelector(".flow-canvas-toolbar")!;
+    const toolbar = container.querySelector(".canvas-toolbar")!;
     await expect
       .poll(() => toolbar.getBoundingClientRect().top - editor.getBoundingClientRect().bottom)
       .toBeGreaterThanOrEqual(0);

@@ -1,9 +1,6 @@
-import {
-  isKanbanDocument,
-  type KanbanEdit,
-  type TableEdit,
-  type WrittenDocument,
-} from "../../../entities/flowchart";
+import { toFileKind, type WrittenDocument } from "../../../entities/flowchart";
+import type { KanbanEdit } from "../../../entities/kanban";
+import type { TableEdit } from "../../../entities/table";
 import { DiffDocumentView } from "./diff-document/diff-document-view";
 import { HtmlDocumentView } from "./html-document/html-document-view";
 import type { HtmlAnswers } from "./html-document/use-html-answers";
@@ -36,7 +33,7 @@ export function WrittenDocumentView({
   if (document.type === "html") {
     return <HtmlDocumentView answers={answers} document={document} onOpenFile={onOpenFile} />;
   }
-  return isKanbanDocument(document) ? (
+  return toFileKind(document) === "kanban" ? (
     <KanbanBoard document={document} onEdit={onEditKanban} onOpenFile={onOpenFile} />
   ) : (
     <MarkdownEditor document={document} onChangeText={onChangeText} onOpenFile={onOpenFile} />

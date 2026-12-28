@@ -15,7 +15,7 @@ const toTime = (day: number) =>
 const toSummary = (name: string, day: number, directory = "dir") => ({
   id: `file:${directory}:${name}`,
   title: name,
-  type: "markdown" as const,
+  kind: "note" as const,
   updatedAt: toTime(day),
 });
 const toLines = (...lines: readonly object[]) =>

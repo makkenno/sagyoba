@@ -22,7 +22,7 @@ describe("createIndexedDbDiagramRepository text diagrams", () => {
     });
 
     await expect(repository.get(diagram.id)).resolves.toMatchObject({
-      source: classDiagramTemplate.source,
+      classModel: classDiagramTemplate.classModel,
       title: "ドメインモデル",
       type: "class",
     });
@@ -30,7 +30,7 @@ describe("createIndexedDbDiagramRepository text diagrams", () => {
       {
         id: "class-1",
         title: "ドメインモデル",
-        type: "class",
+        kind: "diagram",
         updatedAt: "2026-07-09T00:00:00.000Z",
       },
     ]);
