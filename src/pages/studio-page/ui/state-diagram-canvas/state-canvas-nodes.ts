@@ -1,12 +1,12 @@
 import { t } from "../../../../shared/lib/i18n";
+import { byOrder } from "../../../../shared/lib/ordered-items";
 import {
-  byOrder,
   toStateAncestorIds,
   toStateBoundsMap,
   type StateBounds,
   type StateDiagramModel,
   type StateDiagramState,
-} from "../../../../entities/flowchart";
+} from "../../../../entities/state-diagram";
 import type {
   StateCanvasElement,
   StateCanvasSelection,

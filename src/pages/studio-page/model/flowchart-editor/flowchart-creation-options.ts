@@ -1,7 +1,7 @@
 import { t } from "../../../../shared/lib/i18n";
-import type { FileKind, StudioFile } from "../../../../entities/flowchart";
-import type { PullRequest } from "./pull-request-url";
 import {
+  type FileKind,
+  type StudioFile,
   blankFlowchartTemplate,
   c4ComponentTemplate,
   c4ContainerTemplate,
@@ -9,16 +9,17 @@ import {
   c4DeploymentTemplate,
   c4LandscapeTemplate,
   chatTemplate,
-  classDiagramTemplate,
   dfdTemplate,
-  erDiagramTemplate,
   generateDiagramMermaid,
   kanbanTemplate,
   markdownTemplate,
-  sequenceDiagramTemplate,
-  stateDiagramTemplate,
   tableTemplate,
 } from "../../../../entities/flowchart";
+import { stateDiagramTemplate } from "../../../../entities/state-diagram";
+import { erDiagramTemplate } from "../../../../entities/er-diagram";
+import { classDiagramTemplate } from "../../../../entities/class-diagram";
+import type { PullRequest } from "./pull-request-url";
+import { sequenceDiagramTemplate } from "../../../../entities/sequence-diagram";
 
 export type FlowchartCreationInput = {
   /** 差分を見たい PR。「PR の差分」を選んだときだけ渡す。 */

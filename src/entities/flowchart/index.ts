@@ -11,12 +11,6 @@ export {
   type C4NodeText,
   type EdgeDisplayLine,
 } from "./model/c4-labels";
-export { sequenceDiagramTemplate } from "./model/sequence-template";
-export {
-  classDiagramTemplate,
-  erDiagramTemplate,
-  stateDiagramTemplate,
-} from "./model/text-diagram-template";
 export {
   addEdge,
   addNode,
@@ -33,119 +27,6 @@ export {
   updateEdge,
   updateNodeDetails,
 } from "./model/flowchart-diagram";
-export { byOrder } from "./model/ordered-items";
-export {
-  addSequenceParticipant,
-  changeSequenceNumbersVisibility,
-  changeSequenceParticipantKind,
-  moveSequenceMessage,
-  moveSequenceParticipant,
-  removeSequenceMessage,
-  removeSequenceParticipant,
-  renameSequenceParticipant,
-  updateSequenceMessage,
-} from "./model/sequence-diagram";
-export {
-  addSequenceExtension,
-  renameSequenceExtension,
-  removeSequenceExtension,
-  updateSequenceExtension,
-  type SequenceExtensionInput,
-} from "./model/sequence-diagram-extension";
-export { addSequenceMessage, insertSequenceMessage } from "./model/sequence-message-insert";
-export {
-  isSameSequenceNotePosition,
-  placeSequenceNote,
-  toSequenceNotePosition,
-  type SequenceNotePosition,
-} from "./model/sequence-note-placement";
-export {
-  addSequenceFragmentBranch,
-  changeSequenceFragmentKind,
-  removeSequenceFragmentBranch,
-  renameSequenceFragmentBranch,
-} from "./model/sequence-fragment-branches";
-export {
-  findSequenceFragment,
-  findSequenceNote,
-  isSequenceFragment,
-} from "./model/sequence-extension";
-export { normalizeSequenceDiagram } from "./model/sequence-fragment-placement";
-export {
-  moveSequenceItem,
-  removeSequenceFragment,
-  toSequenceSiblingPosition,
-  unwrapSequenceFragment,
-  wrapSequenceItemsInFragment,
-  type SequenceDropTarget,
-} from "./model/sequence-fragment-editing";
-export {
-  resolveSequenceFragmentKind,
-  sequenceFragmentKinds,
-  toSequenceFragmentKind,
-} from "./model/sequence-fragment-kinds";
-export {
-  toSequenceFragmentBranches,
-  toSequenceTree,
-  type SequenceSlot,
-  type SequenceTreeNode,
-} from "./model/sequence-fragment-tree";
-export {
-  addClassDiagramClass,
-  addClassDiagramMember,
-  addClassDiagramNote,
-  addClassDiagramRelation,
-  addErDiagramAttribute,
-  addErDiagramEntity,
-  addErDiagramRelationship,
-  addStateDiagramState,
-  addStateDiagramTransition,
-  canChangeStateKind,
-  canConnectStates,
-  changeCompositeDirection,
-  changeStateParents,
-  commitStatePositions,
-  containsStatePoint,
-  copyStateDiagramStates,
-  findResurrectedStateElements,
-  findStateDiagramIntegrityViolations,
-  groupStatesIntoComposite,
-  isStateAncestor,
-  layoutStateDiagram,
-  moveStatesToComposite,
-  pasteStateDiagramStates,
-  planGroupStatesIntoComposite,
-  planMoveStatesToComposite,
-  planRemoveStatesFromComposite,
-  removeStateDiagramElements,
-  removeStatesFromComposite,
-  stateTransitionProblemMessage,
-  toStateAncestorIds,
-  toStateBoundsMap,
-  toStateNodeSize,
-  toStateTransitionScope,
-  toTopLevelStateIds,
-  ungroupCompositeState,
-  type StateBounds,
-  type StateDiagramElementKind,
-  type StateDiagramFragment,
-  type StateMembershipChange,
-  removeErDiagramAttribute,
-  moveErDiagramEntities,
-  removeErDiagramElements,
-  moveClassDiagramElements,
-  removeClassDiagramElements,
-  removeClassDiagramMember,
-  updateClassDiagramClass,
-  updateClassDiagramMember,
-  updateClassDiagramNote,
-  updateClassDiagramRelation,
-  updateErDiagramAttribute,
-  updateErDiagramEntity,
-  updateErDiagramRelationship,
-  updateStateDiagramState,
-  updateStateDiagramTransition,
-} from "./model/text-diagram-editing";
 export {
   isKnownEdgeEndpoint,
   isNodeEdgeEndpoint,
@@ -185,8 +66,6 @@ export {
   findResurrectedElements,
   type FlowchartElementKind,
 } from "./model/flowchart-diagram-integrity";
-export { toErEntityPosition, toErEntitySize } from "./model/er-diagram-geometry";
-export { layoutErDiagram } from "./model/er-diagram-layout";
 export { createIndexedDbFileRepository } from "./model/indexed-db-file-repository";
 export { flowchartNodeColors, resolveFlowchartNodeColor } from "./model/flowchart-node-colors";
 export {
@@ -201,17 +80,6 @@ export {
   resolveEdgeType,
   unidirectionalEdgeTypes,
 } from "./model/flowchart-edge-types";
-export {
-  resolveSequenceArrowType,
-  sequenceArrowTypes,
-  toSequenceArrowType,
-} from "./model/sequence-arrow-types";
-export type { SequenceArrowMarker } from "./model/sequence-arrow-types";
-export {
-  isSequenceParticipantKind,
-  resolveSequenceParticipantKind,
-  sequenceParticipantKinds,
-} from "./model/sequence-participant-kinds";
 export {
   canFlowchartModeHaveGroupKinds,
   canFlowchartModeHaveGroups,
@@ -230,24 +98,11 @@ export type {
 export * from "./model/diagram-file";
 export { generateFlowchartMermaid } from "./model/flowchart-mermaid";
 export { generateDiagramMermaid } from "./model/diagram-mermaid";
-export { generateSequenceMermaid } from "./model/sequence-mermaid";
 export type { CreateStudioFileInput, StudioFileRepository } from "./model/studio-file-repository";
 export type { SelectedElement } from "./model/selected-element";
 export type {
   EdgeType,
-  ClassDiagram,
-  ClassDiagramClass,
-  ClassDiagramMember,
-  ClassDiagramModel,
-  ClassDiagramRelation,
-  ClassDiagramRelationType,
   StudioFile,
-  ErDiagram,
-  ErDiagramAttribute,
-  ErDiagramCardinality,
-  ErDiagramEntity,
-  ErDiagramModel,
-  ErDiagramRelationship,
   FlowchartDiagram,
   FlowchartDirection,
   StudioFileSummary,
@@ -262,20 +117,11 @@ export type {
   FlowchartNode,
   FlowchartPosition,
   NodeShape,
-  StateDiagram,
-  StateDiagramDirection,
-  StateDiagramModel,
-  StateDiagramState,
-  StateDiagramStateKind,
-  StateDiagramTransition,
   TextDiagram,
-  TextDiagramPosition,
   TextDiagramType,
 } from "./model/types";
-export type * from "./model/sequence-diagram-types";
 
 export { importClassMermaid, importDiagramMermaid } from "./model/diagram-import";
-export * from "./model/class-diagram";
 export { importFlowchartMermaid, writeFlowchartLayoutComments } from "./model/flowchart-import";
 export {
   copyFlowchartNodes,

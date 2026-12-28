@@ -1,6 +1,6 @@
 import type { FileKind } from "./file-kind";
 import type { WrittenDocument } from "./markdown-types";
-import type { SequenceDiagram } from "./sequence-diagram-types";
+import type { SequenceDiagram } from "../../sequence-diagram/@x/flowchart";
 import type { TextDiagram } from "./text-diagram-types";
 
 export { isWrittenDocument, type WrittenDocument } from "./markdown-types";
@@ -187,5 +187,4 @@ export type FlowchartEdge = {
   readonly order: number;
 };
 
-export type * from "./sequence-diagram-types";
-export type * from "./text-diagram-types";
+export type { TextDiagram, TextDiagramType } from "./text-diagram-types";

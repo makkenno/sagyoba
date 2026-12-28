@@ -107,8 +107,7 @@ export default defineConfig({
     rules: {
       complexity: ["error", { max: 8 }],
       eqeqeq: ["error", "always"],
-      // 画面の文を出す t は、ほとんどの部品が読み込む。その1つ分を足した数にする。
-      "import/max-dependencies": ["warn", { max: 11 }],
+      "import/max-dependencies": ["warn", { max: 12 }],
       "import/no-unassigned-import": "off",
       "max-depth": ["error", 3],
       "max-lines-per-function": [

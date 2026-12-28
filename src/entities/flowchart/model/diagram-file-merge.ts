@@ -1,21 +1,23 @@
-import { classDiagramFileFormat } from "./class-diagram-file";
+import { classDiagramFileFormat } from "../../class-diagram/@x/flowchart";
 import {
   matchElements,
   type DiagramFileElements,
   type DiagramFileFormat,
   type FileBox,
   type FileLink,
-} from "./diagram-file-format";
+} from "../../../shared/lib/diagram-file-format";
 import { placeFileBoxes } from "./diagram-file-positions";
 import { generateDiagramMermaid } from "./diagram-mermaid";
-import { erDiagramFileFormat } from "./er-diagram-file";
+import { erDiagramFileFormat } from "../../er-diagram/@x/flowchart";
 import { keepEdgeIds, mergeFlowchartFile, type FlowchartChanges } from "./flowchart-file-merge";
-import { sequenceDiagramFileFormat } from "./sequence-diagram-file";
-import { stateDiagramFileFormat } from "./state-diagram-file";
+import {
+  sequenceDiagramFileFormat,
+  type SequenceDiagram,
+} from "../../sequence-diagram/@x/flowchart";
+import { stateDiagramFileFormat } from "../../state-diagram/@x/flowchart";
 import {
   isWrittenDocument,
   type StudioFile,
-  type SequenceDiagram,
   type TextDiagram,
   type WrittenDocument,
 } from "./types";

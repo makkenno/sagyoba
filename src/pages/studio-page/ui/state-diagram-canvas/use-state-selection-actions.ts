@@ -1,6 +1,6 @@
 import { t } from "../../../../shared/lib/i18n";
+import { byOrder } from "../../../../shared/lib/ordered-items";
 import {
-  byOrder,
   groupStatesIntoComposite,
   moveStatesToComposite,
   planGroupStatesIntoComposite,
@@ -11,7 +11,7 @@ import {
   toStateAncestorIds,
   type StateDiagramModel,
   type StateMembershipChange,
-} from "../../../../entities/flowchart";
+} from "../../../../entities/state-diagram";
 import type { StateCanvasEditor, StateCanvasSelection } from "./state-canvas-types";
 
 type CompositeMoveItem = {

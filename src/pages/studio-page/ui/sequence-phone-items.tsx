@@ -1,7 +1,7 @@
 import { SplitSquareVertical, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { byOrder } from "../../../shared/lib/ordered-items";
 import {
-  byOrder,
   findSequenceFragment,
   findSequenceNote,
   isSequenceParticipantKind,
@@ -14,7 +14,7 @@ import {
   sequenceParticipantKinds,
   toSequenceArrowType,
   toSequenceFragmentKind,
-} from "../../../entities/flowchart";
+} from "../../../entities/sequence-diagram";
 import { t } from "../../../shared/lib/i18n";
 import { addBranchAndEdit, type SequenceCanvasActions } from "./sequence-canvas-actions";
 import type { SequenceCanvasSelection } from "./sequence-message-types";

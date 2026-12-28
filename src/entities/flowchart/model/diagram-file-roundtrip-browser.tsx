@@ -14,15 +14,16 @@ import {
   trickyDiagrams,
   unnamedDiagrams,
 } from "./diagram-file-fixtures";
-import { sequenceFragmentEditArbitrary } from "./sequence-fragment-edit-arbitrary";
-import { sequenceDiagramTemplate } from "./sequence-template";
-import { stateEditArbitrary } from "./state-diagram-edit-arbitrary";
-import { addStateDiagramState, groupStatesIntoComposite } from "./text-diagram-editing";
+import { sequenceFragmentEditArbitrary } from "../../sequence-diagram/model/sequence-fragment-edit-arbitrary";
+import { sequenceDiagramTemplate } from "../../sequence-diagram";
+import { stateEditArbitrary } from "../../state-diagram/model/state-diagram-edit-arbitrary";
 import {
-  classDiagramTemplate,
-  erDiagramTemplate,
+  addStateDiagramState,
+  groupStatesIntoComposite,
   stateDiagramTemplate,
-} from "./text-diagram-template";
+} from "../../state-diagram";
+import { classDiagramTemplate } from "../../class-diagram";
+import { erDiagramTemplate } from "../../er-diagram";
 import { isWrittenDocument, type StudioFile } from "./types";
 
 const numRuns = Number(import.meta.env.VITE_PROPERTY_RUNS ?? 30);

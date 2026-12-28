@@ -1,11 +1,11 @@
 import { Stack } from "@mantine/core";
 import type { ReactNode } from "react";
+import { byOrder } from "../../../shared/lib/ordered-items";
 import {
-  byOrder,
   findSequenceFragment,
   findSequenceNote,
   normalizeSequenceDiagram,
-} from "../../../entities/flowchart";
+} from "../../../entities/sequence-diagram";
 import type { SequenceSelectionItem } from "../model/studio-tools/sequence-selection";
 import type {
   SequenceInspectorFieldsProps,

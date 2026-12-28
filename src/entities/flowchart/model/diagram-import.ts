@@ -1,11 +1,11 @@
 import { t } from "../../../shared/lib/i18n";
-import { importStateDatabase } from "./state-diagram-import";
+import { importStateDatabase } from "../../state-diagram/@x/flowchart";
 import { importFlowchartDatabase } from "./flowchart-import";
-import { importErDatabase } from "./er-diagram-import";
-import { importClassDatabase } from "./class-diagram-import";
-import { importSequenceDatabase } from "./sequence-diagram-import";
-import { parseMermaidImport } from "./mermaid-import-parser";
-import type { ClassDiagram, StudioFile } from "./types";
+import { importErDatabase } from "../../er-diagram/@x/flowchart";
+import { importClassDatabase, type ClassDiagram } from "../../class-diagram/@x/flowchart";
+import { importSequenceDatabase } from "../../sequence-diagram/@x/flowchart";
+import { parseMermaidImport } from "../../../shared/lib/mermaid";
+import type { StudioFile } from "./types";
 
 /** classDiagram だけを読み込む（HTML に埋め込む図で使う）。ほかの図は理由を添えてエラーにする。 */
 export async function importClassMermaid(source: string): Promise<ClassDiagram> {
