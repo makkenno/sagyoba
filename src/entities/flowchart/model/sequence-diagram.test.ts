@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { SequenceDiagram } from "./types";
-import { moveSequenceMessage, moveSequenceParticipant } from "./sequence-diagram";
+import {
+  moveSequenceMessage,
+  moveSequenceParticipant,
+  removeSequenceParticipant,
+} from "./sequence-diagram";
+import { addSequenceExtension } from "./sequence-diagram-extension";
 import { byOrder } from "./ordered-items";
 
 const baseDiagram = {
@@ -76,5 +81,18 @@ describe("sequence diagram editing", () => {
         messageId: "message_1",
       }),
     ).toBe(baseDiagram);
+  });
+
+  it("keeps the activations of the other participants when one is removed", () => {
+    const activated = ["participant_2", "participant_3"].reduce<SequenceDiagram>(
+      (diagram, participantId) =>
+        addSequenceExtension(diagram, { kind: "activation", participantId }),
+      baseDiagram,
+    );
+    const removed = removeSequenceParticipant(activated, { participantId: "participant_2" });
+
+    expect(removed.extensions?.map((extension) => extension.participantId)).toEqual([
+      "participant_3",
+    ]);
   });
 });

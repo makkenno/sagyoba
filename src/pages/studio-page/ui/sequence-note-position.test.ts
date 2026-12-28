@@ -4,6 +4,7 @@ import {
   byOrder,
   addSequenceExtension,
   addSequenceParticipant,
+  findSequenceNote,
   placeSequenceNote,
   type SequenceDiagram,
   sequenceDiagramTemplate,
@@ -35,7 +36,7 @@ function toContext(diagram: SequenceDiagram) {
     participants,
     timelineLayout: createSequenceTimelineLayout(diagram),
   });
-  const note = diagram.extensions?.find((extension) => extension.id === "extension_1");
+  const note = findSequenceNote(diagram, "extension_1");
 
   if (note === undefined) {
     throw new Error("The note was not found.");
