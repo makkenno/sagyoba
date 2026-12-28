@@ -15,6 +15,7 @@ import type {
   SequenceFragmentBranch,
   SequenceFragmentMembership,
 } from "./types";
+import { byOrder } from "./ordered-items";
 
 export const sequenceDiagramFileFormat: DiagramFileFormat<SequenceDiagram> = {
   rebuild: (input) =>
@@ -32,32 +33,28 @@ export const sequenceDiagramFileFormat: DiagramFileFormat<SequenceDiagram> = {
   toLinks: (diagram) => {
     const { extensions, messages } = normalizeSequenceDiagram(diagram);
     return [
-      ...messages
-        .toSorted((left, right) => left.order - right.order)
-        .map((message) => ({
-          group: `message ${message.fromParticipantId} ${message.toParticipantId}`,
-          id: message.id,
-          label: message.label,
-          sourceId: message.fromParticipantId,
-          targetId: message.toParticipantId,
-          text: toMessageLine(message),
-        })),
-      ...(extensions ?? [])
-        .toSorted((left, right) => left.order - right.order)
-        .map((extension) => ({
-          group:
-            extension.kind === "note"
-              ? `note ${toSequenceTextId(extension.participantId)}`
-              : extension.kind,
-          id: extension.id,
-          label: extension.label,
-          sourceId: extension.participantId,
-          targetId: toSequenceExtensionParticipantIds(extension).at(-1) ?? extension.participantId,
-          text:
-            extension.kind === "note"
-              ? toNoteLine(extension)
-              : toContainerHeaderLines(extension).join("\n"),
-        })),
+      ...messages.toSorted(byOrder).map((message) => ({
+        group: `message ${message.fromParticipantId} ${message.toParticipantId}`,
+        id: message.id,
+        label: message.label,
+        sourceId: message.fromParticipantId,
+        targetId: message.toParticipantId,
+        text: toMessageLine(message),
+      })),
+      ...(extensions ?? []).toSorted(byOrder).map((extension) => ({
+        group:
+          extension.kind === "note"
+            ? `note ${toSequenceTextId(extension.participantId)}`
+            : extension.kind,
+        id: extension.id,
+        label: extension.label,
+        sourceId: extension.participantId,
+        targetId: toSequenceExtensionParticipantIds(extension).at(-1) ?? extension.participantId,
+        text:
+          extension.kind === "note"
+            ? toNoteLine(extension)
+            : toContainerHeaderLines(extension).join("\n"),
+      })),
     ];
   },
   withPositions: (diagram) => diagram,

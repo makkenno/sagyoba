@@ -17,6 +17,7 @@ import {
 } from "./sequence-fragment-structure";
 import type { SequenceSlot } from "./sequence-fragment-tree";
 import type { SequenceDiagram, SequenceFragment, SequenceFragmentKind } from "./types";
+import { byOrder } from "./ordered-items";
 
 /** 置く場所。beforeItemId があれば、その前に置く。なければ区切りの最後に置く。 */
 export type SequenceDropTarget = SequenceSlot & { readonly beforeItemId?: string };
@@ -211,7 +212,7 @@ function toWrappedParticipantIds(
     });
 
   const ordered = diagram.participants
-    .toSorted((left, right) => left.order - right.order)
+    .toSorted(byOrder)
     .filter((participant) => participantIds.size === 0 || participantIds.has(participant.id));
   const first = ordered[0]?.id ?? "";
 
