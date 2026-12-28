@@ -38,12 +38,12 @@ export const classDiagramFileFormat: DiagramFileFormat<ClassDiagram> = {
       type: "class",
     }),
   keptLines: {
+    blockContents: "box",
     // `style` は、英数字の名前だけを読める。
-    canWriteKey: (key, line) => !/^\s*style\s/u.test(line) || /^\w+$/u.test(key),
-    // 枠の中の行も、外の行と同じ文になる。
-    isTransparentBlock: (line) => /^\s*namespace\s.*\{\s*$/u.test(line),
+    canParseKey: (key, line) => !/^\s*style\s/u.test(line) || /^\w+$/u.test(key),
+    isDepthNeutralBlock: (line) => /^\s*namespace\s.*\{\s*$/u.test(line),
     linePatterns: [classDefPattern],
-    targetPatterns: [
+    beforeTargetsAfterPatterns: [
       /^(\s*style\s+)(\S+)(\s.*)$/u,
       /^(\s*cssClass\s+")([^"]+)(".*)$/u,
       /^(\s*(?:callback|click|link)\s+)(\S+)(\s.*)$/u,

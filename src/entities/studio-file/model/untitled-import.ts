@@ -8,7 +8,6 @@ import {
 import { diagramFormats } from "./diagram-formats";
 import type { StudioFile } from "./types";
 
-/** タイトルのない Mermaid を読み込んだときに付ける名前。 */
 export const untitledImportTitles = {
   class: diagramFormats.class.untitledTitle,
   diff: untitledDiffTitle,
@@ -21,7 +20,6 @@ export const untitledImportTitles = {
   table: untitledTableTitle,
 } as const satisfies Record<StudioFile["type"], string>;
 
-/** 読み込んだ図に、タイトルが書かれていなかったか。 */
 export function isUntitledImport(diagram: Pick<StudioFile, "title" | "type">): boolean {
   return diagram.title === untitledImportTitles[diagram.type];
 }

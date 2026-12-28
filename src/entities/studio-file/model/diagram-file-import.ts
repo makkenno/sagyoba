@@ -55,7 +55,6 @@ function toBlankDiagram(code: string): StudioFile | undefined {
   return format.createEmpty({ ...identity, title: title ?? format.untitledTitle });
 }
 
-/** 図の種類の行だけなら、その行の読み取り結果。 */
 function readBlankHeader(code: string) {
   const statements = code
     .replace(frontmatterPattern, "")

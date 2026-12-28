@@ -58,7 +58,6 @@ function renameDiagram<TDiagram extends StudioFile>(diagram: TDiagram, title: st
   };
 }
 
-/** 名前を変える。ノートと HTML と差分の名前は文の中にあるので、文も変わる。 */
 export function retitleStudioFile(diagram: StudioFile, title: string): StudioFile {
   if (diagram.type === "diff") return renameDiffDocument(diagram, title);
   if (diagram.type === "html") return renameHtmlDocument(diagram, title);
@@ -67,7 +66,6 @@ export function retitleStudioFile(diagram: StudioFile, title: string): StudioFil
     : renameDiagram(diagram, title);
 }
 
-/** 複製したファイルに名前を付ける。HTML と差分は、中の名前も含めてそのまま写す。 */
 export function retitleFileCopy(file: StudioFile, title: string): StudioFile {
   if (file.type === "diff" || file.type === "html") return file;
   return file.type === "markdown" ? retitleMarkdownCopy(file, title) : renameDiagram(file, title);

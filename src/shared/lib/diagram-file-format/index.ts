@@ -14,9 +14,8 @@ export {
   accessibilityPattern,
   classDefPattern,
   commentPattern,
-  inlineClassPattern,
   keepTargets,
-  quotedTextPattern,
+  readInlineClasses,
   toKeptDiagramLines,
 } from "./kept-lines";
 export { isStoredDiagram } from "./stored-diagram";

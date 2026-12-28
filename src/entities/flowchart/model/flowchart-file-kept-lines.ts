@@ -6,9 +6,8 @@ import {
   accessibilityPattern,
   classDefPattern,
   commentPattern,
-  inlineClassPattern,
   keepTargets,
-  quotedTextPattern,
+  readInlineClasses,
 } from "../../../shared/lib/diagram-file-format";
 import { byOrder } from "../../../shared/lib/ordered-items";
 
@@ -67,12 +66,10 @@ const classKeepers: readonly LineKeeper[] = [
     keepTargets(styleTargetsPattern.exec(removeNodeColor(line)), (id) => toKnownId(id, ids)),
   // 箱の行は書き直すので、箱に付いた class は別の行にして残す。
   (line, { ids }) =>
-    [...line.replaceAll(quotedTextPattern, "").matchAll(inlineClassPattern)].flatMap(
-      ([, rawId, classNames]) => {
-        const id = toKnownId(rawId, ids);
-        return id === undefined ? [] : [`  class ${id} ${classNames}`];
-      },
-    ),
+    readInlineClasses(line).flatMap(({ classNames, rawName }) => {
+      const id = toKnownId(rawName, ids);
+      return id === undefined ? [] : [`  class ${id} ${classNames}`];
+    }),
 ];
 
 /** 選べる色の指定は図が持つので、書き出しが毎回作る。残すのは、ほかの指定だけ。 */

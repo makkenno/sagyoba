@@ -6,7 +6,11 @@ import {
   type FileLink,
 } from "../../../shared/lib/diagram-file-format";
 import { placeFileBoxes } from "./diagram-file-positions";
-import { diagramFormats, type DiagramByType, type FormattedDiagram } from "./diagram-formats";
+import {
+  diagramFormats,
+  type FormattedDiagramByType,
+  type FormattedDiagram,
+} from "./diagram-formats";
 import { generateDiagramMermaid } from "./diagram-mermaid";
 import {
   keepEdgeIds,
@@ -79,9 +83,9 @@ export function toDiagramFileElements(diagram: FormattedDiagram): DiagramFileEle
   return toFormattedElements(diagram.type, diagram);
 }
 
-function toFormattedElements<TType extends keyof DiagramByType>(
+function toFormattedElements<TType extends keyof FormattedDiagramByType>(
   type: TType,
-  diagram: DiagramByType[TType],
+  diagram: FormattedDiagramByType[TType],
 ): DiagramFileElements {
   return toElements(diagramFormats[type], diagram);
 }
@@ -95,9 +99,9 @@ function toElements<TDiagram>(
 
 const noElements: DiagramFileElements = { boxes: [], links: [] };
 
-function mergeFormatted<TType extends keyof DiagramByType>(
+function mergeFormatted<TType extends keyof FormattedDiagramByType>(
   type: TType,
-  input: MergeInput<DiagramByType[TType]>,
+  input: MergeInput<FormattedDiagramByType[TType]>,
 ): MergeResult {
   const format = diagramFormats[type];
   const { code, imported } = input;

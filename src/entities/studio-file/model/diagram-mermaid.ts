@@ -1,17 +1,16 @@
 import { generateFlowchartMermaid, isWrittenDocument } from "../../flowchart/@x/studio-file";
-import { diagramFormats, type DiagramByType } from "./diagram-formats";
+import { diagramFormats, type FormattedDiagramByType } from "./diagram-formats";
 import type { StudioFile } from "./types";
 
-/** 図の Mermaid。ノートと HTML は、書いた文をそのまま返す。 */
 export function generateDiagramMermaid(diagram: StudioFile): string {
   if (isWrittenDocument(diagram)) return diagram.text;
   if (diagram.type === "flowchart") return generateFlowchartMermaid(diagram);
   return generateFormattedMermaid(diagram.type, diagram);
 }
 
-function generateFormattedMermaid<TType extends keyof DiagramByType>(
+function generateFormattedMermaid<TType extends keyof FormattedDiagramByType>(
   type: TType,
-  diagram: DiagramByType[TType],
+  diagram: FormattedDiagramByType[TType],
 ): string {
   return diagramFormats[type].toMermaid(diagram);
 }

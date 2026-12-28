@@ -31,10 +31,11 @@ export const erDiagramFileFormat: DiagramFileFormat<ErDiagram> = {
       type: "er",
     }),
   keptLines: {
+    blockContents: "box",
     // 引用符のいらない名前だけを読める。
-    canWriteKey: (key) => /^[\p{L}_][\p{L}\p{N}_]*$/u.test(key) && !isErReservedWord(key),
+    canParseKey: (key) => /^[\p{L}_][\p{L}\p{N}_]*$/u.test(key) && !isErReservedWord(key),
     linePatterns: [classDefPattern],
-    targetPatterns: [/^(\s*(?:class|style)\s+)(\S+)(\s.*)$/u],
+    beforeTargetsAfterPatterns: [/^(\s*(?:class|style)\s+)(\S+)(\s.*)$/u],
     toClassLine: (key, classNames) => `  class ${key} ${classNames}`,
   },
   rebuild: ({ boxes, current, imported, links }) => {

@@ -87,8 +87,8 @@ function toCode(diagram: FormattedDiagram, previous: DiagramFileSource | undefin
     ...(title === undefined ? [] : [title]),
     ...previous.text.split(/\r?\n/u).filter((line) => directivePattern.test(line)),
     typeLine,
-    ...kept.header,
-    ...(format.restoreBody?.(body, previous.text) ?? body),
+    ...kept.afterTypeLine,
+    ...(format.restoreNumbering?.(body, previous.text) ?? body),
     // タイトルを変えたら、フロントマターに書いたほうを使う。
     ...kept.footer.filter((line) => !(isRenamed && sequenceTitlePattern.test(line))),
   ].join("\n");
@@ -116,8 +116,8 @@ function toKeyResolver(
       : toDiagramFileElements(previous.diagram).boxes;
   const nextNames = new Map(previousBoxes.map((box) => [box.group, names.get(box.id)] as const));
 
-  const { toTextKey = (name) => name } = diagramFormats[diagram.type];
-  return (rawName) => nextNames.get(toTextKey(rawName.trim().replaceAll('"', "")));
+  const { toBoxGroup = (name) => name } = diagramFormats[diagram.type];
+  return (rawName) => nextNames.get(toBoxGroup(rawName.trim().replaceAll('"', "")));
 }
 
 function toLayoutItems(diagram: FormattedDiagram): readonly LayoutCommentItem[] {

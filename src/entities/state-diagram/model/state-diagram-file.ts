@@ -34,9 +34,9 @@ export const stateDiagramFileFormat: DiagramFileFormat<StateDiagram> = {
       type: "state",
     }),
   keptLines: {
-    hasNestedStatements: true,
+    blockContents: "statements",
     linePatterns: [classDefPattern, /^\s*(?:hide\s+empty\s+description|scale\s+\d+\s+width)\s*$/u],
-    targetPatterns: [/^(\s*(?:class|click|style)\s+)(\S+)(\s.*)$/u],
+    beforeTargetsAfterPatterns: [/^(\s*(?:class|click|style)\s+)(\S+)(\s.*)$/u],
     // `class` は英数字の ID しか読めないので、`:::` のまま書く。
     toClassLine: (key, classNames) => `  ${key}:::${classNames}`,
   },
@@ -84,7 +84,7 @@ export const stateDiagramFileFormat: DiagramFileFormat<StateDiagram> = {
     });
   },
   toMermaid: generateStateDiagramMermaid,
-  toTextKey: toStateId,
+  toBoxGroup: toStateId,
   untitledTitle: untitledStateDiagramTitle,
   withPositions: (diagram, positions) => {
     const model = diagram.stateModel;

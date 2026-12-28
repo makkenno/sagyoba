@@ -1,6 +1,5 @@
 import type { DiagramHeader } from "./diagram-file-format";
 
-/** 保存先から読んだ値が、共通の項目と、種類に合った中身を持つか。 */
 export function isStoredDiagram(
   value: unknown,
   {

@@ -23,7 +23,6 @@ import { decodeMermaidText, parseMermaidImport } from "../../../shared/lib/merma
 
 export const untitledClassDiagramTitle = t("インポートしたクラス図");
 
-/** classDiagram だけを読み込む（HTML に埋め込む図で使う）。ほかの図は理由を添えてエラーにする。 */
 export async function importClassMermaid(source: string): Promise<ClassDiagram> {
   const { parsed, code } = await parseMermaidImport(source);
   if (parsed.type === "class" || parsed.type === "classDiagram")

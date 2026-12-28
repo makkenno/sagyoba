@@ -7,17 +7,18 @@ import {
 import { stateDiagramFileFormat, type StateDiagram } from "../../state-diagram/@x/studio-file";
 import type { DiagramFileFormat } from "../../../shared/lib/diagram-file-format";
 
-/** フローチャートのほかの図。ファイルの読み書きは、図の種類ごとの format に任せる。 */
-export type DiagramByType = {
+export type FormattedDiagramByType = {
   readonly class: ClassDiagram;
   readonly er: ErDiagram;
   readonly sequence: SequenceDiagram;
   readonly state: StateDiagram;
 };
-export type FormattedDiagram = DiagramByType[keyof DiagramByType];
+export type FormattedDiagram = FormattedDiagramByType[keyof FormattedDiagramByType];
 
 export const diagramFormats: {
-  readonly [TType in keyof DiagramByType]: DiagramFileFormat<DiagramByType[TType]>;
+  readonly [TType in keyof FormattedDiagramByType]: DiagramFileFormat<
+    FormattedDiagramByType[TType]
+  >;
 } = {
   class: classDiagramFileFormat,
   er: erDiagramFileFormat,

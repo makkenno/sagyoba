@@ -27,16 +27,16 @@ export const sequenceDiagramFileFormat: DiagramFileFormat<SequenceDiagram> = {
   createEmpty: (header) => ({ ...header, messages: [], participants: [], type: "sequence" }),
   isDiagram: isSequenceDiagram,
   keptLines: {
+    blockContents: "box",
     linePatterns: [/^\s*title(?:\s|:)/u],
-    targetPatterns: [/^(\s*(?:details|links?|properties)\s+)([^:]+)(:.*)$/u],
+    beforeTargetsAfterPatterns: [/^(\s*(?:details|links?|properties)\s+)([^:]+)(:.*)$/u],
   },
   rebuild: (input) =>
     rebuildSequence({
       ...input,
       current: input.current === undefined ? undefined : normalizeSequenceDiagram(input.current),
     }),
-  // 番号の始まりと間隔（`autonumber 10 5`）は図が持たない。
-  restoreBody: (body, previousText) => {
+  restoreNumbering: (body, previousText) => {
     const numbering = /^\s*autonumber\s+\d.*$/mu.exec(previousText)?.[0];
     return numbering === undefined
       ? body
@@ -77,7 +77,7 @@ export const sequenceDiagramFileFormat: DiagramFileFormat<SequenceDiagram> = {
     ];
   },
   toMermaid: generateSequenceMermaid,
-  toTextKey: toSequenceTextId,
+  toBoxGroup: toSequenceTextId,
   untitledTitle: untitledSequenceDiagramTitle,
   withPositions: (diagram) => diagram,
 };
