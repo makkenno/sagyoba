@@ -1,15 +1,42 @@
 import {
   applyPosition,
+  classDefPattern,
+  isStoredDiagram,
   reuseElement,
   toMatchedId,
   type DiagramFileFormat,
 } from "../../../shared/lib/diagram-file-format";
 import { toErEntityPosition, toErEntitySize } from "./er-diagram-geometry";
-import { toErEntityLines, toErRelationshipLine, toErTextNames } from "./er-diagram-mermaid";
+import { untitledErDiagramTitle } from "./er-diagram-import";
+import {
+  generateErDiagramMermaid,
+  isErReservedWord,
+  toErEntityLines,
+  toErRelationshipLine,
+  toErTextNames,
+} from "./er-diagram-mermaid";
 import { getNextOrder } from "../../../shared/lib/ordered-items";
 import type { ErDiagram } from "./er-diagram-types";
 
 export const erDiagramFileFormat: DiagramFileFormat<ErDiagram> = {
+  createEmpty: (header) => ({
+    ...header,
+    erModel: { entities: [], relationships: [] },
+    type: "er",
+  }),
+  isDiagram: (value): value is ErDiagram =>
+    isStoredDiagram(value, {
+      listKeys: ["entities", "relationships"],
+      modelKey: "erModel",
+      type: "er",
+    }),
+  keptLines: {
+    // 引用符のいらない名前だけを読める。
+    canWriteKey: (key) => /^[\p{L}_][\p{L}\p{N}_]*$/u.test(key) && !isErReservedWord(key),
+    linePatterns: [classDefPattern],
+    targetPatterns: [/^(\s*(?:class|style)\s+)(\S+)(\s.*)$/u],
+    toClassLine: (key, classNames) => `  class ${key} ${classNames}`,
+  },
   rebuild: ({ boxes, current, imported, links }) => {
     const model = imported.erModel;
     const currentEntities = current?.erModel.entities ?? [];
@@ -61,6 +88,8 @@ export const erDiagramFileFormat: DiagramFileFormat<ErDiagram> = {
       text: toErRelationshipLine(relationship, textNames),
     }));
   },
+  toMermaid: generateErDiagramMermaid,
+  untitledTitle: untitledErDiagramTitle,
   withPositions: (diagram, positions) => {
     const model = diagram.erModel;
     return {

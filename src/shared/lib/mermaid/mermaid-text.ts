@@ -1,3 +1,6 @@
+export const directivePattern = /^\s*%%\{.*\}%%\s*$/u;
+export const frontmatterPattern = /^---\s*\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/u;
+
 const numericEntityPattern = /ﬂ°°(\d+)¶ß/gu;
 const namedEntityPattern = /ﬂ°(\w+)¶ß/gu;
 

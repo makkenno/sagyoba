@@ -2,21 +2,22 @@ import { toMermaidElementIds, toMermaidId } from "./flowchart-mermaid";
 import { isC4Mode } from "./flowchart-node-kinds";
 import { removeNodeColorStyle } from "./flowchart-node-colors";
 import type { FlowchartDiagram, FlowchartEdge } from "./types";
+import {
+  accessibilityPattern,
+  classDefPattern,
+  commentPattern,
+  inlineClassPattern,
+  keepTargets,
+  quotedTextPattern,
+} from "../../../shared/lib/diagram-file-format";
 import { byOrder } from "../../../shared/lib/ordered-items";
 
-export const commentPattern = /^\s*%%(?!\{)(?!\s*layout\s)(?!\s*sagyoba-mode:)/u;
-export const classDefPattern = /^\s*classDef\s/u;
 const classIdsPattern = /^(\s*class\s+)(\S+)(\s+.*)$/u;
 const styleTargetsPattern = /^(\s*style\s+)(\S+)(\s+.*)$/u;
 const stylePattern = /^(\s*style\s+\S+\s+)(.*)$/u;
 const clickPattern = /^(\s*click\s+)(\S+)(\s+.*)$/u;
 const defaultLinkStylePattern = /^\s*linkStyle\s+default\s/u;
 const linkStylePattern = /^(\s*linkStyle\s+)(\d+(?:\s*,\s*\d+)*)(\s+.*)$/u;
-export const accessibilityPattern = /^[ \t]*acc(?:Title[ \t]*:.*|Descr[ \t]*(?::.*|\{[^}]*\}))/gmu;
-export const quotedTextPattern = /"[^"]*"/gu;
-/** `A:::name`、`A[名前]:::name`、`A@{ … }:::name` の、ID と class の名前。 */
-export const inlineClassPattern =
-  /([\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*)(?:~[^~]+~)?(?:@?[[({>]+[^\])}]*[\])}]+)?:::([\p{L}\p{N}_-]+(?:,[\p{L}\p{N}_-]+)*)/gu;
 
 type KeptLinesInput = {
   readonly diagram: FlowchartDiagram;
@@ -81,21 +82,6 @@ function removeNodeColor(line: string): string {
   const rest = removeNodeColorStyle(style);
 
   return rest === "" ? "" : `${target}${rest}`;
-}
-
-/** 「前、対象（,区切り）、後」に分けた行の対象を付け替える。対象が残らない行は書かない。 */
-export function keepTargets(
-  match: RegExpExecArray | null,
-  toTarget: (target: string) => number | string | undefined,
-): readonly string[] {
-  if (match === null) return [];
-  const [, before, targets, after] = match;
-  const kept = targets
-    .split(",")
-    .map((target) => toTarget(target.trim()))
-    .filter((target) => target !== undefined);
-
-  return kept.length === 0 ? [] : [`${before}${kept.join(",")}${after}`];
 }
 
 /** 消えた箱を指す行を残すと、Mermaid がその ID の箱を作り直してしまう。 */

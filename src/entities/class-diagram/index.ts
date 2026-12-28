@@ -39,3 +39,4 @@ export type {
   ClassDiagramNote,
   ClassDiagramRelation,
 } from "./model/class-diagram-types";
+export { importClassMermaid } from "./model/class-diagram-import";

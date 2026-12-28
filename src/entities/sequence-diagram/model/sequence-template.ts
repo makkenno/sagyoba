@@ -30,3 +30,19 @@ export const sequenceDiagramTemplate: SequenceDiagram = {
   createdAt: "2026-07-05T00:00:00.000Z",
   updatedAt: "2026-07-05T00:00:00.000Z",
 };
+
+export function createSequenceDiagramFromTemplate(
+  template: SequenceDiagram,
+  input: { readonly id: string; readonly title: string; readonly now: string },
+): SequenceDiagram {
+  return {
+    ...template,
+    id: input.id,
+    title: input.title,
+    participants: template.participants.map((participant) => ({ ...participant })),
+    messages: template.messages.map((message) => ({ ...message })),
+    extensions: template.extensions?.map((extension) => ({ ...extension })),
+    createdAt: input.now,
+    updatedAt: input.now,
+  };
+}

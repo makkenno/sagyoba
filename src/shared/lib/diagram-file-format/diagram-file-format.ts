@@ -1,4 +1,5 @@
 import type { BoxPosition, BoxSize } from "../box-geometry";
+import type { KeptLineRules } from "./kept-lines";
 
 /** ファイルに書く要素。text が同じなら、ファイルの上では同じもの。 */
 type FileElement = {
@@ -34,12 +35,32 @@ export type RebuildInput<TDiagram> = {
   readonly links: ElementMatches;
 };
 
-/** 図の種類ごとの、ファイルとの突き合わせ方。 */
+/** どの図も持つ項目。 */
+export type DiagramHeader = {
+  readonly createdAt: string;
+  readonly id: string;
+  readonly title: string;
+  readonly updatedAt: string;
+};
+
+/** 図の種類ごとの、ファイルの読み書きと突き合わせ方。 */
 export type DiagramFileFormat<TDiagram> = {
+  /** まだ何も置いていない図。 */
+  readonly createEmpty: (header: DiagramHeader) => TDiagram;
+  /** 保存先から読んだ値が、この種類の図か。 */
+  readonly isDiagram: (value: unknown) => value is TDiagram;
+  readonly keptLines: KeptLineRules;
+  /** 図が持たない番号などを、前のテキストから書き出した行に戻す。 */
+  readonly restoreBody?: (body: readonly string[], previousText: string) => readonly string[];
   /** 読み込んだ図を、今の図の ID と、ファイルに書けない情報を引き継いで作り直す。 */
   readonly rebuild: (input: RebuildInput<TDiagram>) => TDiagram;
   readonly toBoxes: (diagram: TDiagram) => readonly FileBox[];
   readonly toLinks: (diagram: TDiagram) => readonly FileLink[];
+  readonly toMermaid: (diagram: TDiagram) => string;
+  /** ファイルに書かれた名前を、箱の group と同じ書き方にする。なければ、そのまま比べる。 */
+  readonly toTextKey?: (name: string) => string;
+  /** タイトルのない Mermaid を読み込んだときに付ける名前。 */
+  readonly untitledTitle: string;
   readonly withPositions: (
     diagram: TDiagram,
     positions: ReadonlyMap<string, BoxPosition>,

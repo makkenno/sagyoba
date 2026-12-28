@@ -1,11 +1,19 @@
 import {
   applyPosition,
+  classDefPattern,
+  isStoredDiagram,
   reuseElement,
   toMatchedId,
   type DiagramFileFormat,
 } from "../../../shared/lib/diagram-file-format";
 import { toClassNodeSize, toClassPosition } from "./class-diagram-geometry";
-import { toClassLines, toClassRelationLine, toNamespaceDeclaration } from "./class-diagram-mermaid";
+import { untitledClassDiagramTitle } from "./class-diagram-import";
+import {
+  generateClassDiagramMermaid,
+  toClassLines,
+  toClassRelationLine,
+  toNamespaceDeclaration,
+} from "./class-diagram-mermaid";
 import {
   sortNotes,
   toClassNoteLine,
@@ -18,6 +26,30 @@ import { toClassNamespaceTextIds, toClassTextIds } from "./class-diagram-text-id
 import type { ClassDiagram } from "./class-diagram-types";
 
 export const classDiagramFileFormat: DiagramFileFormat<ClassDiagram> = {
+  createEmpty: (header) => ({
+    ...header,
+    classModel: { classes: [], relations: [] },
+    type: "class",
+  }),
+  isDiagram: (value): value is ClassDiagram =>
+    isStoredDiagram(value, {
+      listKeys: ["classes", "relations"],
+      modelKey: "classModel",
+      type: "class",
+    }),
+  keptLines: {
+    // `style` は、英数字の名前だけを読める。
+    canWriteKey: (key, line) => !/^\s*style\s/u.test(line) || /^\w+$/u.test(key),
+    // 枠の中の行も、外の行と同じ文になる。
+    isTransparentBlock: (line) => /^\s*namespace\s.*\{\s*$/u.test(line),
+    linePatterns: [classDefPattern],
+    targetPatterns: [
+      /^(\s*style\s+)(\S+)(\s.*)$/u,
+      /^(\s*cssClass\s+")([^"]+)(".*)$/u,
+      /^(\s*(?:callback|click|link)\s+)(\S+)(\s.*)$/u,
+    ],
+    toClassLine: (key, classNames) => `  cssClass "${key}" ${classNames}`,
+  },
   rebuild: ({ boxes, current, imported, links }) => {
     const model = imported.classModel;
     return {
@@ -115,6 +147,8 @@ export const classDiagramFileFormat: DiagramFileFormat<ClassDiagram> = {
     );
     return [...relationLinks, ...noteLinks];
   },
+  toMermaid: generateClassDiagramMermaid,
+  untitledTitle: untitledClassDiagramTitle,
   withPositions: (diagram, positions) => {
     const model = diagram.classModel;
     return {

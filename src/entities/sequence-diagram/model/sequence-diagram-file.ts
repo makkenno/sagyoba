@@ -7,7 +7,13 @@ import {
 import { isSequenceFragment, toSequenceExtensionParticipantIds } from "./sequence-extension";
 import { toContainerHeaderLines, toNoteLine } from "./sequence-extension-mermaid";
 import { normalizeSequenceDiagram } from "./sequence-fragment-placement";
-import { toMessageLine, toParticipantDeclaration } from "./sequence-mermaid";
+import { untitledSequenceDiagramTitle } from "./sequence-diagram-import";
+import { isSequenceDiagram } from "./sequence-diagram-validation";
+import {
+  generateSequenceMermaid,
+  toMessageLine,
+  toParticipantDeclaration,
+} from "./sequence-mermaid";
 import { toSequenceTextId } from "./sequence-mermaid-text";
 import { byOrder } from "../../../shared/lib/ordered-items";
 import type {
@@ -18,11 +24,24 @@ import type {
 } from "./sequence-diagram-types";
 
 export const sequenceDiagramFileFormat: DiagramFileFormat<SequenceDiagram> = {
+  createEmpty: (header) => ({ ...header, messages: [], participants: [], type: "sequence" }),
+  isDiagram: isSequenceDiagram,
+  keptLines: {
+    linePatterns: [/^\s*title(?:\s|:)/u],
+    targetPatterns: [/^(\s*(?:details|links?|properties)\s+)([^:]+)(:.*)$/u],
+  },
   rebuild: (input) =>
     rebuildSequence({
       ...input,
       current: input.current === undefined ? undefined : normalizeSequenceDiagram(input.current),
     }),
+  // 番号の始まりと間隔（`autonumber 10 5`）は図が持たない。
+  restoreBody: (body, previousText) => {
+    const numbering = /^\s*autonumber\s+\d.*$/mu.exec(previousText)?.[0];
+    return numbering === undefined
+      ? body
+      : body.map((line) => (line.trim() === "autonumber" ? numbering : line));
+  },
   toBoxes: (diagram) =>
     diagram.participants.map((participant) => ({
       group: toSequenceTextId(participant.id),
@@ -57,6 +76,9 @@ export const sequenceDiagramFileFormat: DiagramFileFormat<SequenceDiagram> = {
       })),
     ];
   },
+  toMermaid: generateSequenceMermaid,
+  toTextKey: toSequenceTextId,
+  untitledTitle: untitledSequenceDiagramTitle,
   withPositions: (diagram) => diagram,
 };
 

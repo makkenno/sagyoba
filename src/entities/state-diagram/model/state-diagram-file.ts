@@ -1,5 +1,7 @@
 import {
   applyPosition,
+  classDefPattern,
+  isStoredDiagram,
   reuseElement,
   toMatchedId,
   type DiagramFileFormat,
@@ -7,7 +9,9 @@ import {
 } from "../../../shared/lib/diagram-file-format";
 import { byOrder, getNextOrder } from "../../../shared/lib/ordered-items";
 import { toStateNodeSize, toStatePosition } from "./state-diagram-geometry";
+import { untitledStateDiagramTitle } from "./state-diagram-import";
 import {
+  generateStateDiagramMermaid,
   isWrittenAsBlock,
   toStateDeclarationLine,
   toStateId,
@@ -18,6 +22,24 @@ import type { StateDiagram, StateDiagramModel, StateDiagramState } from "./state
 const emptyModel: StateDiagramModel = { states: [], transitions: [] };
 
 export const stateDiagramFileFormat: DiagramFileFormat<StateDiagram> = {
+  createEmpty: (header) => ({
+    ...header,
+    stateModel: emptyModel,
+    type: "state",
+  }),
+  isDiagram: (value): value is StateDiagram =>
+    isStoredDiagram(value, {
+      listKeys: ["states", "transitions"],
+      modelKey: "stateModel",
+      type: "state",
+    }),
+  keptLines: {
+    hasNestedStatements: true,
+    linePatterns: [classDefPattern, /^\s*(?:hide\s+empty\s+description|scale\s+\d+\s+width)\s*$/u],
+    targetPatterns: [/^(\s*(?:class|click|style)\s+)(\S+)(\s.*)$/u],
+    // `class` は英数字の ID しか読めないので、`:::` のまま書く。
+    toClassLine: (key, classNames) => `  ${key}:::${classNames}`,
+  },
   rebuild: (input) => ({ ...input.imported, stateModel: rebuildModel(input) }),
   toBoxes: (diagram) => {
     const model = diagram.stateModel;
@@ -61,6 +83,9 @@ export const stateDiagramFileFormat: DiagramFileFormat<StateDiagram> = {
       };
     });
   },
+  toMermaid: generateStateDiagramMermaid,
+  toTextKey: toStateId,
+  untitledTitle: untitledStateDiagramTitle,
   withPositions: (diagram, positions) => {
     const model = diagram.stateModel;
     return {

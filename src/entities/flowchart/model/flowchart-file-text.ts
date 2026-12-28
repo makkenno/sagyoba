@@ -8,11 +8,9 @@ import {
   toNodeColorLines,
 } from "./flowchart-mermaid";
 import { writeLayoutComments } from "../../../shared/lib/diagram-file-format";
+import { directivePattern, frontmatterPattern } from "../../../shared/lib/mermaid";
 import type { FlowchartDiagram, FlowchartEdge } from "./types";
 import { byOrder } from "../../../shared/lib/ordered-items";
-
-export const directivePattern = /^\s*%%\{.*\}%%\s*$/u;
-export const frontmatterPattern = /^---\s*\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/u;
 
 /** 位置と曲げ方を除いた図の中身。同じなら、違いは箱の位置と線の曲げ方だけ。 */
 export function toFlowchartContentKey(diagram: FlowchartDiagram): string {
