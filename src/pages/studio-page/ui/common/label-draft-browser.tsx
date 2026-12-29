@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { cdp, page, userEvent } from "vite-plus/test/browser/context";
 import { EdgeLabelEditor } from "../flowchart-canvas/flow-edge-label-editor";
 import { FlowNode, type FlowCanvasNode } from "../flowchart-canvas/flow-node";
-import { CommitTextInput } from "./commit-text-input";
-import { CommitTextarea } from "./commit-textarea";
+import { CommitTextInput } from "../../../../shared/ui/commit-input";
+import { CommitTextarea } from "../../../../shared/ui/commit-input";
 import "@mantine/core/styles.css";
 import "@xyflow/react/dist/style.css";
 

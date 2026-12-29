@@ -2,7 +2,7 @@ import { t } from "../../../../shared/lib/i18n";
 import { Stack } from "@mantine/core";
 import type { ErDiagram } from "../../../../entities/flowchart";
 import type { ErDiagramSelection } from "../../model/studio-tools/element-selection";
-import { CommitTextInput } from "../common/commit-text-input";
+import { CommitTextInput } from "../../../../shared/ui/commit-input";
 import { ElementHeading } from "../common/element-heading";
 import type { ErCanvasEditor } from "./er-canvas-types";
 import { toErDiagramActions } from "./er-diagram-actions";

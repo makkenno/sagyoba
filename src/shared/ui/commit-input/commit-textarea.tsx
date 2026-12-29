@@ -1,12 +1,12 @@
 import { Textarea } from "@mantine/core";
 import { useRef, type ComponentProps } from "react";
-import { commitOnEnter } from "../../../../shared/lib/keyboard";
-import { toLineCount } from "../../../../shared/lib/text";
+import { commitOnEnter } from "../../lib/keyboard";
+import { toLineCount } from "../../lib/text";
 import {
   useCommitDraft,
   type CommitDraftFieldProp,
   type CommitDraftInput,
-} from "../../../../shared/lib/commit-draft";
+} from "../../lib/commit-draft";
 
 type CommitTextareaProps = Omit<
   ComponentProps<typeof Textarea>,

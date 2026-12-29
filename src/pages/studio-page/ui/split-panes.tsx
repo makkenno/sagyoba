@@ -6,7 +6,7 @@ import {
   readPaneShare,
   storePaneShare,
 } from "../model/studio-tools/pane-share";
-import { EdgeResizeHandle } from "./common/edge-resize-handle";
+import { EdgeResizeHandle } from "../../../shared/ui/edge-resize-handle";
 import { SplitContext } from "./common/split-context";
 import "./split-panes.css";
 

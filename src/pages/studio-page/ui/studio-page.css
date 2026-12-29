@@ -105,8 +105,11 @@ body:active button:disabled {
 }
 
 .app-title.mantine-Title-root {
+  align-items: center;
+  display: flex;
   font-size: 18px;
   font-weight: 700;
+  gap: 6px;
   line-height: 1.1;
   margin: 0;
 }
