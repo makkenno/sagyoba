@@ -6,7 +6,7 @@ import {
   elementAt,
   findEnabledButton,
   withTimeout,
-} from "./common/canvas-ui-driver";
+} from "./diagram-canvas/canvas-ui-driver";
 
 /** テストで使う、画面と同じ保存先。 */
 export const repository = createIndexedDbFileRepository();

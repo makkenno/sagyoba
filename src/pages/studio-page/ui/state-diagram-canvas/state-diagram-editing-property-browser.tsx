@@ -22,14 +22,14 @@ import {
   type StateDiagram,
   type StateDiagramElementKind,
 } from "../../../../entities/flowchart";
-import { selectAllWithRectangle } from "../common/canvas-ui-driver";
+import { selectAllWithRectangle } from "../diagram-canvas/canvas-ui-driver";
 import {
   isSameDiagram,
   recordEdit,
   replayHistory,
   type EditHistoryModel,
   type HistoryDirection,
-} from "../common/edit-history-model";
+} from "../diagram-canvas/edit-history-model";
 import { StudioPage } from "../studio-page";
 import {
   clickButton,
