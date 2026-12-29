@@ -12,7 +12,7 @@ import {
   type NodeShape,
 } from "../../../../entities/flowchart";
 import { commitOnEnter } from "../common/inline-input-keyboard";
-import { LabelTextarea } from "../common/label-textarea";
+import { LabelTextarea } from "./label-textarea";
 import { toLineCount } from "../common/line-count";
 import { useCommitDraft } from "../common/use-commit-draft";
 import { FlowCanvasEditableContext } from "./flow-canvas-editable-context";

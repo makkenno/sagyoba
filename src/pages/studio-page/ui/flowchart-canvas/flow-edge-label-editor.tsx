@@ -3,7 +3,7 @@ import type { ChangeEventHandler, FocusEvent, FocusEventHandler, SyntheticEvent 
 import type { EdgeDisplayLine } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import { commitOnEnter } from "../common/inline-input-keyboard";
-import { LabelTextarea } from "../common/label-textarea";
+import { LabelTextarea } from "./label-textarea";
 import { toLineCount } from "../common/line-count";
 import { useCommitDraft } from "../common/use-commit-draft";
 import { isTypingKey } from "../common/typing-key";

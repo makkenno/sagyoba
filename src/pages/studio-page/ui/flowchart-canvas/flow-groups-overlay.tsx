@@ -10,7 +10,7 @@ import {
   type FlowchartGroup,
 } from "../../../../entities/flowchart";
 import { handleInlineTextareaKeyDown } from "../common/inline-input-keyboard";
-import { LabelTextarea } from "../common/label-textarea";
+import { LabelTextarea } from "./label-textarea";
 import { toLineCount } from "../common/line-count";
 import { FlowChangeHighlightContext } from "./flow-change-highlight-context";
 import { toGroupBoundsList } from "./flow-group-layout";
