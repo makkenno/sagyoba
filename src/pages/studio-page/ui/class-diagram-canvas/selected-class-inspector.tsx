@@ -2,7 +2,7 @@ import { Select, Stack } from "@mantine/core";
 import type { ClassDiagramClass, ClassDiagramModel } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import { CommitTextInput } from "../../../../shared/ui/commit-input";
-import { ElementHeading } from "../common/element-heading";
+import { ElementHeading } from "../element-heading";
 import type { ClassDiagramCanvasActions } from "./class-diagram-actions";
 import { ClassMemberInspector } from "./class-member-inspector";
 import { ClassNamespaceSelect } from "./class-namespace-inspector";

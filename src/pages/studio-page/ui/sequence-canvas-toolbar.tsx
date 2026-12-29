@@ -2,7 +2,7 @@ import { t } from "../../../shared/lib/i18n";
 import { BoxSelect, ListOrdered, MoveRight, StickyNote, UserPlus } from "lucide-react";
 import { LayerImageButtons, type LayerImageTarget } from "./diagram-canvas/diagram-image-buttons";
 import { CanvasToolbarButton } from "./diagram-canvas/canvas-toolbar-buttons";
-import { HistoryButtons } from "./common/history-buttons";
+import { HistoryButtons } from "./pane-chrome/history-buttons";
 import { sequenceImageExcludes, sequenceImageItems } from "./sequence-image-source";
 
 export type SequenceCanvasToolbarProps = {

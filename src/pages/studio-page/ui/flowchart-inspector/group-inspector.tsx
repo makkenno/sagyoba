@@ -12,7 +12,7 @@ import {
 } from "../../../../entities/flowchart";
 import { CommitTextInput } from "../../../../shared/ui/commit-input";
 import { CommitTextarea } from "../../../../shared/ui/commit-input";
-import { ElementHeading } from "../common/element-heading";
+import { ElementHeading } from "../element-heading";
 import {
   groupDirectionOptions,
   groupInstancesPlaceholder,

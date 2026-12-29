@@ -7,7 +7,7 @@ import {
   storePaneShare,
 } from "../model/studio-tools/pane-share";
 import { EdgeResizeHandle } from "../../../shared/ui/edge-resize-handle";
-import { SplitContext } from "./common/split-context";
+import { SplitContext } from "./pane-chrome/split-context";
 import "./split-panes.css";
 
 declare module "react" {

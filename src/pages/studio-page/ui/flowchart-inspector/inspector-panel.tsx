@@ -18,7 +18,7 @@ import type {
   SelectedElement,
 } from "../../../../entities/flowchart";
 import { CommitTextarea } from "../../../../shared/ui/commit-input";
-import { ElementHeading } from "../common/element-heading";
+import { ElementHeading } from "../element-heading";
 import { C4NodeFields, type NodeDetailsChange } from "./c4-node-fields";
 import { EdgeInspector } from "./edge-inspector";
 import { NodeColorField } from "./node-color-field";

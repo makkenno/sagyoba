@@ -5,7 +5,7 @@ import {
   CanvasToolbarButton,
   type AutoLayout,
 } from "../diagram-canvas/canvas-toolbar-buttons";
-import { HistoryButtons } from "../common/history-buttons";
+import { HistoryButtons } from "../pane-chrome/history-buttons";
 import { SelectedCount } from "../diagram-canvas/selected-count";
 import { ClipboardPaste, Copy, GitBranch, Group, Plus } from "lucide-react";
 import {

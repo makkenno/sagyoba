@@ -1,4 +1,4 @@
-import { findActivePane } from "../common/active-pane";
+import { findActivePane } from "../../model/studio-tools/active-pane";
 import { t } from "../../../../shared/lib/i18n";
 import type { NodeProps } from "@xyflow/react";
 import type { ClassDiagramClass } from "../../../../entities/flowchart";
