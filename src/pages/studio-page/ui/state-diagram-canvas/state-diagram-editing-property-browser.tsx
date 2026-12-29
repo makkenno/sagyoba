@@ -54,9 +54,10 @@ import "../studio-page.css";
  * 1回あたり数秒かかるため、通常は12通りにする。VITE_PROPERTY_RUNS で増やせる。
  */
 
+type CreatableKinds = readonly StateDiagramElementKind[];
+
 type UiAction = {
-  /** その操作で新しく作ってよい要素か、履歴を進める向き。 */
-  readonly effect: readonly StateDiagramElementKind[] | HistoryDirection;
+  readonly effect: CreatableKinds | HistoryDirection;
   readonly label: string;
   readonly run: (container: HTMLElement) => Promise<unknown>;
 };

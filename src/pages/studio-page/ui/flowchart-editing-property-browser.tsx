@@ -55,9 +55,10 @@ import "./studio-page.css";
  * 1回あたり2秒ほどかかるため、通常は20通りにする。VITE_PROPERTY_RUNS で増やせる。
  */
 
+type CreatableKinds = readonly FlowchartElementKind[];
+
 type UiAction = {
-  /** その操作で新しく作ってよい要素か、履歴を進める向き。 */
-  readonly effect: readonly FlowchartElementKind[] | HistoryDirection;
+  readonly effect: CreatableKinds | HistoryDirection;
   readonly label: string;
   readonly run: (container: HTMLElement) => Promise<unknown>;
 };
