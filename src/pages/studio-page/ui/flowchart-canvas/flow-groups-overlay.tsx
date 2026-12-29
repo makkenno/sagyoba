@@ -11,7 +11,6 @@ import {
 } from "../../../../entities/flowchart";
 import { handleInlineTextareaKeyDown } from "../../../../shared/lib/keyboard";
 import { LabelTextarea } from "./label-textarea";
-import { toLineCount } from "../../../../shared/lib/text";
 import { FlowChangeHighlightContext } from "./flow-change-highlight-context";
 import { toGroupBoundsList } from "./flow-group-layout";
 import type { GroupOverlayActions } from "./use-canvas-groups";
@@ -128,7 +127,7 @@ function GroupLabelEditor({
   readonly group: FlowchartGroup;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [lineCount, setLineCount] = useState(() => toLineCount(group.label));
+  const [lineCount, setLineCount] = useState(() => group.label.split("\n").length);
 
   useEffect(() => {
     textareaRef.current?.focus();
@@ -147,7 +146,7 @@ function GroupLabelEditor({
         actions.onCommitGroupLabel(group.id, event.currentTarget.value);
       }}
       onChange={(event) => {
-        setLineCount(toLineCount(event.currentTarget.value));
+        setLineCount(event.currentTarget.value.split("\n").length);
       }}
       onKeyDown={(event) => {
         event.stopPropagation();

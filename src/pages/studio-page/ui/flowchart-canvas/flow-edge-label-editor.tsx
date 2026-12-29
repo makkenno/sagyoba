@@ -4,7 +4,6 @@ import type { EdgeDisplayLine } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
 import { commitOnEnter } from "../../../../shared/lib/keyboard";
 import { LabelTextarea } from "./label-textarea";
-import { toLineCount } from "../../../../shared/lib/text";
 import { useCommitDraft } from "../../../../shared/lib/commit-draft";
 import { isTypingKey } from "../../../../shared/lib/keyboard";
 
@@ -105,7 +104,7 @@ function EdgeLabelField({ allowsLineBreaks, ...inputProps }: EdgeLabelFieldProps
     return (
       <LabelTextarea
         {...fieldProps}
-        lineCount={toLineCount(inputProps.value)}
+        lineCount={inputProps.value.split("\n").length}
         onKeyDown={(event) => {
           event.stopPropagation();
           commitOnEnter(event);

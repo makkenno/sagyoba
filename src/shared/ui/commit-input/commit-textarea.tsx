@@ -1,7 +1,6 @@
 import { Textarea } from "@mantine/core";
 import { useRef, type ComponentProps } from "react";
 import { commitOnEnter } from "../../lib/keyboard";
-import { toLineCount } from "../../lib/text";
 import {
   useCommitDraft,
   type CommitDraftFieldProp,
@@ -22,7 +21,7 @@ export function CommitTextarea({ onCommit, syncKey, value, ...props }: CommitTex
     <Textarea
       {...props}
       classNames={{ input: "commit-textarea-input" }}
-      rows={toLineCount(text)}
+      rows={text.split("\n").length}
       value={text}
       onBlur={commit}
       onChange={onChange}
