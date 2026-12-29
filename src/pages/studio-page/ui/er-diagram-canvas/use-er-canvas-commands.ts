@@ -14,11 +14,11 @@ import {
   roundPosition,
   toElementCenter,
   usePaneDoubleClick,
-} from "../common/canvas-pointer";
+} from "../diagram-canvas/canvas-pointer";
 import type { ErCanvasNode, ErDiagramCanvasProps, ErRelationshipEdge } from "./er-canvas-types";
-import { fitCanvas } from "../common/canvas-fit";
+import { fitCanvas } from "../diagram-canvas/canvas-fit";
 import { findCreatedId } from "../../../../shared/lib/created-id";
-import { useAutoLayout } from "../common/use-auto-layout";
+import { useAutoLayout } from "../diagram-canvas/use-auto-layout";
 
 type Instance = ReactFlowInstance<ErCanvasNode, ErRelationshipEdge>;
 

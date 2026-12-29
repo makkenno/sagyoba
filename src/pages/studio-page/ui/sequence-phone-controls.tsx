@@ -16,7 +16,7 @@ import {
 import { use } from "react";
 import { t } from "../../../shared/lib/i18n";
 import { HistoryControlsContext } from "./common/history-controls-context";
-import { useDiagramImage } from "./common/use-diagram-image";
+import { useDiagramImage } from "./diagram-canvas/use-diagram-image";
 import { PhoneBarButton } from "./flowchart-canvas/phone-bar-button";
 import type { SequenceCanvasToolbarProps } from "./sequence-canvas-toolbar";
 import { toSequenceImageSource } from "./sequence-image-source";
