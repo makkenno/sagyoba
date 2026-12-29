@@ -21,7 +21,7 @@ import type {
 } from "./state-canvas-types";
 import type { CompositeToolbarActions } from "./state-composite-toolbar";
 import { fitCanvas } from "../diagram-canvas/canvas-fit";
-import { findCreatedId } from "../../../../shared/lib/created-id";
+import { findCreatedId } from "../diagram-canvas/created-id";
 import { useAutoLayout } from "../diagram-canvas/use-auto-layout";
 
 type Instance = ReactFlowInstance<StateCanvasElement, StateTransitionEdge>;

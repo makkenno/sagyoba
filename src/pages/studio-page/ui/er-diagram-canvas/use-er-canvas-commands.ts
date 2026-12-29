@@ -17,7 +17,7 @@ import {
 } from "../diagram-canvas/canvas-pointer";
 import type { ErCanvasNode, ErDiagramCanvasProps, ErRelationshipEdge } from "./er-canvas-types";
 import { fitCanvas } from "../diagram-canvas/canvas-fit";
-import { findCreatedId } from "../../../../shared/lib/created-id";
+import { findCreatedId } from "../diagram-canvas/created-id";
 import { useAutoLayout } from "../diagram-canvas/use-auto-layout";
 
 type Instance = ReactFlowInstance<ErCanvasNode, ErRelationshipEdge>;
