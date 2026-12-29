@@ -474,8 +474,10 @@ GitHub Actions（`.github/workflows/release.yml`）が、npm の「承認待ち�
 1. `package.json` の `version` を上げて、`main` に入れる。
 2. 同じ版のタグを付けて上げる: `git tag v0.1.2 && git push origin v0.1.2`
 3. GitHub Actions の Release が検査して、npm の承認待ちに置く。
-4. npm の自動の確認が終わるのを待つ。`npm stage list sagyoba` の status が `validating` から `staged` に変わる（0.1.2 では約10分）。
-5. ターミナルで `npm stage approve <受付番号>` を打ち、ブラウザで認証する。受付番号は、Release のログか `npm stage list sagyoba` に出る。
+4. [npmjs.com の sagyoba のページ](https://www.npmjs.com/package/sagyoba)にログインして「Staged Packages」を開き、上げた版があることを確かめる。npm の自動の確認が終わるまでは承認できない（0.1.2 では約10分）。
+5. 中身を見て「Approve」を押し、2段階認証をする。
+
+承認はブラウザだけで済むので、リモートの開発環境で `npm login` をする必要はない。ターミナルで承認するときは、`npm login` をしてから `npm stage list sagyoba` で受付番号を調べ、`npm stage approve <受付番号>` を打つ。
 
 npm には、信頼できる公開元として、このリポジトリ（makkenno/sagyoba）と `release.yml` を登録しておく。npm のトークンは GitHub に置かない。
 
