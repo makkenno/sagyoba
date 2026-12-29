@@ -4,8 +4,8 @@ import {
   useCommitDraft,
   type CommitDraftFieldProp,
   type CommitDraftInput,
-} from "./use-commit-draft";
-import { isTypingKey } from "./typing-key";
+} from "../../../../shared/lib/commit-draft";
+import { isTypingKey } from "../../../../shared/lib/keyboard";
 
 type CommitTextInputProps = Omit<
   ComponentProps<typeof TextInput>,

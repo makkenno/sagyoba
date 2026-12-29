@@ -23,7 +23,7 @@ import type {
 } from "./class-canvas-types";
 import { addNoteNearClass, attachNote, hasNote } from "./class-note-placement";
 import { fitCanvas } from "../common/canvas-fit";
-import { findCreatedId } from "../common/created-id";
+import { findCreatedId } from "../../../../shared/lib/created-id";
 import { useAutoLayout } from "../common/use-auto-layout";
 
 type Instance = ReactFlowInstance<ClassCanvasNode, ClassCanvasEdge>;

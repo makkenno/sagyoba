@@ -2,11 +2,11 @@ import { Trash2 } from "lucide-react";
 import type { ChangeEventHandler, FocusEvent, FocusEventHandler, SyntheticEvent } from "react";
 import type { EdgeDisplayLine } from "../../../../entities/flowchart";
 import { t } from "../../../../shared/lib/i18n";
-import { commitOnEnter } from "../common/inline-input-keyboard";
+import { commitOnEnter } from "../../../../shared/lib/keyboard";
 import { LabelTextarea } from "./label-textarea";
-import { toLineCount } from "../common/line-count";
-import { useCommitDraft } from "../common/use-commit-draft";
-import { isTypingKey } from "../common/typing-key";
+import { toLineCount } from "../../../../shared/lib/text";
+import { useCommitDraft } from "../../../../shared/lib/commit-draft";
+import { isTypingKey } from "../../../../shared/lib/keyboard";
 
 const noEdgeLabel = undefined;
 

@@ -2,7 +2,7 @@ import { ActionIcon } from "@mantine/core";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { t } from "../../../../shared/lib/i18n";
-import { useSwipeAway } from "./use-swipe-away";
+import { useSwipeAway } from "../../../../shared/lib/pointer";
 
 type DismissibleNoticeProps = {
   readonly children: ReactNode;
