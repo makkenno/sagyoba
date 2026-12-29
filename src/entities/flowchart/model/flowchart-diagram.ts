@@ -101,7 +101,7 @@ export function retitleFileCopy(file: StudioFile, title: string): StudioFile {
   return file.type === "markdown" ? retitleMarkdownCopy(file, title) : renameDiagram(file, title);
 }
 
-function updateNode(
+export function updateNode(
   diagram: FlowchartDiagram,
   nodeId: string,
   update: (node: FlowchartNode) => FlowchartNode,
