@@ -14,6 +14,17 @@
   overscroll-behavior: contain;
 }
 
+/* 投稿の列と書く欄の幅をそろえるため、どちらにもスクロールバーの分の幅を空けておく。 */
+.scrap-posts,
+.scrap-new-post {
+  scrollbar-gutter: stable;
+}
+
+/* scrollbar-gutter は、overflow が visible のままだと効かない。 */
+.scrap-new-post {
+  overflow: hidden;
+}
+
 /* まだ投稿がなければ、書く欄までの真ん中に出す。 */
 .scrap-posts:has(.empty-message) {
   align-items: center;

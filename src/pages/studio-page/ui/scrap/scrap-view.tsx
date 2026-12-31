@@ -57,15 +57,17 @@ export function ScrapView({ document, onEdit, onOpenFile }: ScrapViewProps) {
           </ol>
         </div>
       </div>
-      <div className="scrap-column">
-        <ScrapPostForm
-          isFocusedWhenShown={!isTouchScreen()}
-          submitLabel={t("投稿")}
-          onSubmit={(text) => {
-            endWantedRef.current = { from: document.text };
-            edit(addScrapPost(text, new Date()));
-          }}
-        />
+      <div className="scrap-new-post">
+        <div className="scrap-column">
+          <ScrapPostForm
+            isFocusedWhenShown={!isTouchScreen()}
+            submitLabel={t("投稿")}
+            onSubmit={(text) => {
+              endWantedRef.current = { from: document.text };
+              edit(addScrapPost(text, new Date()));
+            }}
+          />
+        </div>
       </div>
     </section>
   );
