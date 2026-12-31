@@ -53,7 +53,7 @@ const kanbanSample = t(
 );
 
 const scrapSample = t(
-  "# スクラップ\n\n<!-- sagyoba-mode: scrap -->\n\n## 2026-01-10 19:20\n\nきゅうりをぬか床に入れた。\n\n## 2026-01-11 07:45\n\nしょっぱい。次は時間を半分にする。\n",
+  "# スクラップ\n\n<!-- sagyoba-mode: scrap -->\n\n## 2026-01-10 10:20\n\n箱の取り寄せに3日かかった。\n\n## 2026-01-13 16:45\n\n在庫が残り10個になったら注文する。\n",
 );
 
 const tableSample = t(
