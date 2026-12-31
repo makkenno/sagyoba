@@ -100,6 +100,22 @@ it("adds a post with the time at the end, without calling AI", async () => {
   expect(start).not.toHaveBeenCalled();
 });
 
+const countLines = (element: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return new Set(Array.from(range.getClientRects(), ({ top }) => Math.round(top))).size;
+};
+
+it("shows a single line break as it was written", async () => {
+  const body = "一行目\n二行目\n\n- 項目\n  - 中の項目\n- 次の項目\n";
+  await render(`${head}\n## 2026-01-10 19:20\n\n${body}`);
+  const [text] = document.querySelectorAll(".scrap .markdown-body p");
+  expect(countLines(text)).toBe(2);
+  // 項目のあいだに、空の行は増やさない。
+  const [list] = document.querySelectorAll(".scrap .markdown-body ul");
+  expect(list.getBoundingClientRect().height).toBeLessThan(120);
+});
+
 it("shows the newest post when it opens and after adding one", async () => {
   const many = Array.from({ length: 40 }, (_, index) => `## 2026-01-10 10:${index + 10}\n\n文\n`);
   await render(`${head}\n${many.join("\n")}`);

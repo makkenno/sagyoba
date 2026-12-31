@@ -78,6 +78,11 @@
   padding: 0;
 }
 
+/* 1つの改行も、会話と同じく、書いたとおりに改行して見せる。 */
+.scrap .markdown-body :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) {
+  white-space: pre-wrap;
+}
+
 .scrap .markdown-body > :first-child {
   margin-top: 0;
 }
