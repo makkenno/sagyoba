@@ -40,6 +40,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 - Bend the arrows of a flowchart: select an arrow and drag the handle in its middle. Double-click the handle to go back to the automatic shape.
 - Write notes in Markdown, with tables you edit cell by cell, and view HTML pages that your AI made.
 - Chat with your AI in a note of its own: choose "Chat with AI" under "New". If you do not name it, the AI gives it a title that sums up your first message.
+- Keep a scrap, a plain Markdown file of short posts with the time you wrote them, and ask AI about a post when you want to: choose "Scrap" under "New".
 - Move cards on a kanban board that is a plain Markdown file: choose "Kanban" under "New".
 - Keep lists in a table that is a plain TSV file: edit the cells, paste from a spreadsheet, search, filter, sort, and comment on a row. Choose "Table" under "New".
 - Read a pull request and ask about its lines: choose "Pull request diff" under "New" and paste the URL. AI makes the diff.
@@ -116,6 +117,7 @@ npx sagyoba
 - Markdown のノートを書けます。表は、セルを押してそのまま直せます。AI が作った HTML も見られます。
 - 「新規作成」の「AI との会話」で、AI と話すだけのノートを作れます。
 - 「新規作成」の「PR の差分」に PR の URL を貼ると、AI が差分のファイルを作ります。行を選んで質問できます。
+- 「新規作成」の「スクラップ」で、試したことや気づいたことを、時刻つきの短い投稿として書きためられます。聞きたい投稿にだけコメントして、AI に聞けます。中身は普通の Markdown です。
 - 「新規作成」の「カンバン」で、カードを列に並べて動かせます。中身は普通の Markdown です。
 - 「新規作成」の「テーブル」で、一覧を表にして、検索、絞り込み、並べ替えができます。スプレッドシートから貼り付けられ、行ごとにコメントできます。中身は普通の TSV です。
 - 画面の右端の＋を押すと、読んでいるものの右に、新しい図やノートを並べて作れます。
