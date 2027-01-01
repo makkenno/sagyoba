@@ -38,7 +38,7 @@ export function MenuHeader({
       )}
       <Title className="app-title" order={1}>
         {onClose === undefined && <AppCharacter size={22} />}
-        Sagyoba
+        <span className="app-title-name">Sagyoba</span>
       </Title>
       <NotificationMenu {...notifications} />
       {ai !== undefined && ai.calls.kinds.length + ai.delayedComments.length > 0 && (

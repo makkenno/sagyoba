@@ -104,14 +104,18 @@ body:active button:disabled {
   grid-column: 1 / -1;
 }
 
+/* 名前が入らない幅では、名前が次の行に折り返して隠れ、キャラクターだけが残る。 */
 .app-title.mantine-Title-root {
   align-items: center;
+  column-gap: 6px;
   display: flex;
+  flex-wrap: wrap;
   font-size: 18px;
   font-weight: 700;
-  gap: 6px;
-  line-height: 1.1;
+  height: 22px;
+  line-height: 22px;
   margin: 0;
+  overflow: hidden;
 }
 
 .ai-status.mantine-UnstyledButton-root {

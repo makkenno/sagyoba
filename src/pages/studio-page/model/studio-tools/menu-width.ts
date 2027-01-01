@@ -2,7 +2,7 @@ import { createStoredWidth } from "./stored-width";
 
 /** studio-page.css の初めの幅とそろえる。 */
 export const defaultMenuWidth = 252;
-/** 一番上の名前とボタンが、1行に収まる幅。 */
+/** 一番上のキャラクターとボタンが、1行に収まる幅。名前は、入らなければ隠れる。 */
 const minMenuWidth = 200;
 const maxMenuWidth = 640;
 
