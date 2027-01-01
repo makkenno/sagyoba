@@ -61,7 +61,7 @@ export function ErDiagramCanvas(props: ErDiagramCanvasProps) {
           title: props.diagram.title,
         }}
         selectedCount={canvasNodes.selectedIds.length}
-        onAddEntity={canvas.addEntityAtCenter}
+        onAddEntity={canvas.addEntity}
         onAddRelationship={canvas.addRelationship}
       />
     </section>

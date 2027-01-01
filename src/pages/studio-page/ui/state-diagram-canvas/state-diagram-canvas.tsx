@@ -21,7 +21,7 @@ import { canvasViewProps } from "../diagram-canvas/canvas-view-props";
  */
 export function StateDiagramCanvas(props: StateDiagramCanvasProps) {
   const {
-    addStateAtCenter,
+    addState,
     addTransition,
     autoLayout,
     canvasNodes,
@@ -89,7 +89,7 @@ export function StateDiagramCanvas(props: StateDiagramCanvasProps) {
           title: props.diagram.title,
         }}
         selectedCount={selectionActions.selectedStateIds.length}
-        onAddState={addStateAtCenter}
+        onAddState={addState}
         onAddTransition={addTransition}
         onGroupSelection={() => void selectionActions.groupSelection()}
       />

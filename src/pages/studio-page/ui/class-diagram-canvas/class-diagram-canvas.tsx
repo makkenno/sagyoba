@@ -74,7 +74,7 @@ export function ClassDiagramCanvas(props: ClassDiagramCanvasProps) {
             title: props.diagram.title,
           }}
           selectedCount={canvas.selectedCount}
-          onAddClass={canvas.addClassAtCenter}
+          onAddClass={canvas.addClass}
           onAddNote={canvas.addNote}
           onAddRelation={canvas.addRelation}
           onDeleteSelection={canvas.deleteSelection}

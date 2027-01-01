@@ -6,19 +6,18 @@ import {
   layoutErDiagram,
   moveErDiagramEntities,
   toErEntitySize,
-  type ErDiagram,
   type TextDiagramPosition,
 } from "../../../../entities/flowchart";
 import {
   findDroppedNodes,
   roundPosition,
-  toElementCenter,
   usePaneDoubleClick,
 } from "../diagram-canvas/canvas-pointer";
 import type { ErCanvasNode, ErDiagramCanvasProps, ErRelationshipEdge } from "./er-canvas-types";
 import { fitCanvas } from "../diagram-canvas/canvas-fit";
 import { findCreatedId } from "../diagram-canvas/created-id";
 import { useAutoLayout } from "../diagram-canvas/use-auto-layout";
+import { useNewBoxPlace } from "../diagram-canvas/use-new-box-place";
 
 type Instance = ReactFlowInstance<ErCanvasNode, ErRelationshipEdge>;
 
@@ -35,9 +34,9 @@ export function useErCanvasCommands(
       fitCanvas(instance);
     },
   );
-  const addEntityAt = (screenPoint: TextDiagramPosition) => {
-    const point = instance?.screenToFlowPosition(screenPoint);
-    void onEdit((current) => addEntityAtPoint(current, point)).then((next) => {
+  const findNewBoxPlace = useNewBoxPlace(instance, canvasRef);
+  const addEntityAt = (position: TextDiagramPosition | undefined) => {
+    void onEdit((current) => addErDiagramEntity(current, { position })).then((next) => {
       const id = findCreatedId(props.diagram.erModel.entities, next?.erModel.entities);
       if (id !== undefined) props.onSelect({ id, type: "entity" });
     });
@@ -59,8 +58,9 @@ export function useErCanvasCommands(
   };
 
   return {
-    addEntityAtCenter: () => {
-      addEntityAt(toElementCenter(canvasRef.current));
+    /** 見えている範囲の真ん中に近い、空いた場所に足す。 */
+    addEntity: () => {
+      addEntityAt(findNewBoxPlace(newEntitySize));
     },
     addRelationship: () => {
       addRelationship(props.selection?.type === "entity" ? props.selection.id : undefined);
@@ -77,16 +77,18 @@ export function useErCanvasCommands(
       const positions = new Map(nodes.map((node) => [node.id, roundPosition(node.position)]));
       void onEdit((current) => moveErDiagramEntities(current, positions));
     },
-    handlePaneClick: usePaneDoubleClick(addEntityAt, props.onClearSelection),
+    handlePaneClick: usePaneDoubleClick((screenPoint) => {
+      const point = instance?.screenToFlowPosition(screenPoint);
+      addEntityAt(point && toCenteredEntityPosition(point));
+    }, props.onClearSelection),
     setInstance,
   };
 }
 
-/** 点の場所を真ん中にしてエンティティを足す。 */
-function addEntityAtPoint(diagram: ErDiagram, point: TextDiagramPosition | undefined) {
-  if (point === undefined) return addErDiagramEntity(diagram);
-  const { height, width } = toErEntitySize({ attributes: [] });
-  return addErDiagramEntity(diagram, {
-    position: roundPosition({ x: point.x - width / 2, y: point.y - height / 2 }),
-  });
+const newEntitySize = toErEntitySize({ attributes: [] });
+
+/** 点が真ん中になる、新しいエンティティの位置（左上）。 */
+function toCenteredEntityPosition(point: TextDiagramPosition) {
+  const { height, width } = newEntitySize;
+  return roundPosition({ x: point.x - width / 2, y: point.y - height / 2 });
 }

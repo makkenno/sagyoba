@@ -1,9 +1,17 @@
 import type { FitViewOptions } from "@xyflow/react";
 
-/** 図の全体を映すときの余白。下は、重ねて置いた道具箱に図が隠れないように広く空ける。 */
+/** 図を映すときに端に空ける余白（px）。下は、重ねて置いた道具箱に図が隠れないように広く空ける。 */
+export const canvasPadding = { bottom: 88, left: 56, right: 32, top: 40 } as const;
+
+/** 図の全体を映すときの見せ方。 */
 export const canvasFitOptions = {
   maxZoom: 1.25,
-  padding: { bottom: "88px", left: "56px", right: "32px", top: "40px" },
+  padding: {
+    bottom: `${canvasPadding.bottom}px`,
+    left: `${canvasPadding.left}px`,
+    right: `${canvasPadding.right}px`,
+    top: `${canvasPadding.top}px`,
+  },
 } as const satisfies FitViewOptions;
 
 /** どこまで小さくできるか。大きな図でも、全体が映るようにする。 */

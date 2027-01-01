@@ -1,16 +1,19 @@
 import type { Connection, FinalConnectionState, ReactFlowInstance } from "@xyflow/react";
 import { useRef, useState, type MouseEvent, type RefObject } from "react";
-import type {
-  FlowchartEdgeEndpoint,
-  FlowchartPosition,
-  SelectedElement,
+import {
+  addNode,
+  toFlowchartNodeSize,
+  type FlowchartDiagram,
+  type FlowchartEdgeEndpoint,
+  type FlowchartPosition,
+  type SelectedElement,
 } from "../../../../entities/flowchart";
 import type { FlowCanvasElement } from "./flow-canvas-types";
 import type { FlowCanvasEdge } from "./flow-edge";
 import { toFlowchartEndpointFromCanvasId } from "./flow-group-anchor-id";
-import { toCanvasCenterFlowPosition, toFlowPosition } from "./flow-position";
 import { fitCanvas } from "../diagram-canvas/canvas-fit";
 import { toEventPoint } from "../diagram-canvas/canvas-pointer";
+import { useNewBoxPlace } from "../diagram-canvas/use-new-box-place";
 import { findConnectionTarget } from "./flow-connection-target";
 import { useTapConnection } from "./use-tap-connection";
 
@@ -18,6 +21,7 @@ const doubleClickDelayMs = 280;
 
 type UseCanvasActionsInput = {
   readonly clearEditingNode: () => void;
+  readonly diagram: FlowchartDiagram;
   readonly onClearSelection: () => void;
   readonly onConnectElements: (from: FlowchartEdgeEndpoint, to: FlowchartEdgeEndpoint) => void;
   readonly onCreateNode: (position?: FlowchartPosition) => void;
@@ -27,6 +31,7 @@ type UseCanvasActionsInput = {
 
 export function useCanvasActions({
   clearEditingNode,
+  diagram,
   onClearSelection,
   onConnectElements,
   onCreateNode,
@@ -39,6 +44,7 @@ export function useCanvasActions({
   const [reactFlowInstance, setReactFlowInstance] = useState<
     ReactFlowInstance<FlowCanvasElement, FlowCanvasEdge> | undefined
   >();
+  const findNewBoxPlace = useNewBoxPlace(reactFlowInstance, canvasRef, isGroupFrame);
 
   return {
     canvasRef,
@@ -46,8 +52,9 @@ export function useCanvasActions({
     fitView: () => {
       fitCanvas(reactFlowInstance);
     },
-    handleAddNodeAtCenter: () => {
-      onCreateNode(toCanvasCenterFlowPosition(canvasRef.current, reactFlowInstance));
+    /** 見えている範囲の真ん中に近い、空いた場所に足す。 */
+    handleAddNode: () => {
+      onCreateNode(findNewBoxPlace(toNewNodeSize(diagram)));
     },
     handleConnect: (connection: Connection) => {
       connectElements(connection, onConnectElements);
@@ -88,6 +95,14 @@ export function useCanvasActions({
   };
 }
 
+const isGroupFrame = (node: FlowCanvasElement) => node.type === "flow-group-anchor";
+
+/** これから足すノードの大きさ。C4 の図では、はじめの種類と文で決まる。 */
+function toNewNodeSize(diagram: FlowchartDiagram) {
+  const node = addNode(diagram).nodes.at(-1);
+  return node === undefined ? { height: 0, width: 0 } : toFlowchartNodeSize(node);
+}
+
 function handleDoublePaneClick(
   event: MouseEvent,
   paneClickTimeRef: RefObject<number>,
@@ -99,7 +114,7 @@ function handleDoublePaneClick(
   paneClickTimeRef.current = isDoubleClick ? 0 : currentTime;
 
   if (isDoubleClick) {
-    onCreateNode(toFlowPosition(reactFlowInstance, event));
+    onCreateNode(reactFlowInstance?.screenToFlowPosition({ x: event.clientX, y: event.clientY }));
   }
 
   return isDoubleClick;

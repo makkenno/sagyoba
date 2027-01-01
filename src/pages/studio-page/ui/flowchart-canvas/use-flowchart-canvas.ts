@@ -48,6 +48,7 @@ export function useFlowchartCanvas({
   const { canvasNodes, clearEditingNode, clearElementSelection, selectNodes } = nodeState;
   const actions = useCanvasActions({
     clearEditingNode,
+    diagram,
     onClearSelection,
     onConnectElements,
     onCreateNode,

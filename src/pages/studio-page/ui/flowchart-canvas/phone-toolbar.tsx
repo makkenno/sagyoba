@@ -26,7 +26,7 @@ type PhoneToolbarProps = {
 /** スマホで何も選んでいないときの帯。よく使うものだけを並べ、残りは「ほかの操作」に入れる。 */
 export function PhoneToolbar({ canvas, title }: PhoneToolbarProps) {
   const history = use(HistoryControlsContext);
-  const { autoLayout, canvasRef, clearSelection, handleAddNodeAtCenter } = canvas;
+  const { autoLayout, canvasRef, clearSelection, handleAddNode } = canvas;
   const image = useDiagramImage({
     onBeforeCapture: clearSelection,
     resolveSource: () => toFlowchartImageSource(canvasRef.current),
@@ -42,11 +42,7 @@ export function PhoneToolbar({ canvas, title }: PhoneToolbarProps) {
         </output>
       )}
       <div aria-label={t("フローチャート操作")} className="canvas-toolbar phone-bar" role="toolbar">
-        <PhoneBarButton
-          icon={<Plus size={20} />}
-          label={t("追加")}
-          onClick={handleAddNodeAtCenter}
-        />
+        <PhoneBarButton icon={<Plus size={20} />} label={t("追加")} onClick={handleAddNode} />
         {history !== undefined && (
           <>
             <PhoneBarButton

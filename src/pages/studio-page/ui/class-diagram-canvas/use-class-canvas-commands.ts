@@ -25,6 +25,7 @@ import { addNoteNearClass, attachNote, hasNote } from "./class-note-placement";
 import { fitCanvas } from "../diagram-canvas/canvas-fit";
 import { findCreatedId } from "../diagram-canvas/created-id";
 import { useAutoLayout } from "../diagram-canvas/use-auto-layout";
+import { useNewBoxPlace } from "../diagram-canvas/use-new-box-place";
 
 type Instance = ReactFlowInstance<ClassCanvasNode, ClassCanvasEdge>;
 
@@ -48,8 +49,9 @@ export function useClassCanvasCommands(
     if (created !== undefined) props.onSelect({ id: created, type: kind });
     return created;
   };
-  const addClassAt = (point: TextDiagramPosition | undefined) => {
-    void onEdit((current) => addClassAtPoint(current, point)).then((next) => {
+  const findNewBoxPlace = useNewBoxPlace(instance, canvasRef, isNamespaceFrame);
+  const addClassAt = (position: TextDiagramPosition | undefined) => {
+    void onEdit((current) => addClassDiagramClass(current, { position })).then((next) => {
       selectCreated(next, "class");
     });
   };
@@ -67,8 +69,9 @@ export function useClassCanvasCommands(
   };
 
   return {
-    addClassAtCenter: () => {
-      addClassAt(toFlowPosition(toElementCenter(canvasRef.current)));
+    /** 見えている範囲の真ん中に近い、空いた場所に足す。 */
+    addClass: () => {
+      addClassAt(findNewBoxPlace(editingClassSize));
     },
     /** クラスを選んでいればその隣に、選んでいなければ画面の真ん中に付箋を足し、すぐ文を書けるようにする。 */
     addNote: () => {
@@ -96,8 +99,9 @@ export function useClassCanvasCommands(
       const dropped = findDroppedNodes(instance, event, state, isConnectable);
       if (dropped !== undefined) connectClasses(dropped.source, dropped.target);
     },
-    handlePaneClick: usePaneDoubleClick((point) => {
-      if (props.editable !== false) addClassAt(toFlowPosition(point));
+    handlePaneClick: usePaneDoubleClick((screenPoint) => {
+      const point = toFlowPosition(screenPoint);
+      if (props.editable !== false) addClassAt(point && toCenteredClassPosition(point));
     }, props.onClearSelection),
     setInstance,
     /** 選んだクラスを新しい枠で囲み、すぐ名前を書けるようにする。 */
@@ -112,7 +116,8 @@ export function useClassCanvasCommands(
   };
 }
 
-const isConnectable = (node: ClassCanvasNode) => node.type !== "class-namespace";
+const isNamespaceFrame = (node: ClassCanvasNode) => node.type === "class-namespace";
+const isConnectable = (node: ClassCanvasNode) => !isNamespaceFrame(node);
 
 type CreatedKind = "class" | "namespace" | "note" | "relation";
 
@@ -126,11 +131,19 @@ function toItems(diagram: ClassDiagram | undefined, kind: CreatedKind) {
   }[kind];
 }
 
-/** 点の場所を真ん中にしてクラスを足す。 */
-function addClassAtPoint(diagram: ClassDiagram, point: TextDiagramPosition | undefined) {
-  if (point === undefined) return addClassDiagramClass(diagram);
-  const size = toClassNodeSize({ attributes: [], id: "", methods: [], name: "Class", order: 0 });
-  return addClassDiagramClass(diagram, {
-    position: roundPosition({ x: point.x - size.width / 2, y: point.y - size.height / 2 }),
-  });
+const newClassSize = toClassNodeSize({
+  attributes: [],
+  id: "",
+  methods: [],
+  name: "Class",
+  order: 0,
+});
+
+/** 足した直後のクラスの大きさ。選ばれて、名前とメンバーの入力欄が出ている分だけ大きい。 */
+const editingClassSize = { height: 176, width: 220 };
+
+/** 点が真ん中になる、新しいクラスの位置（左上）。 */
+function toCenteredClassPosition(point: TextDiagramPosition) {
+  const { height, width } = newClassSize;
+  return roundPosition({ x: point.x - width / 2, y: point.y - height / 2 });
 }

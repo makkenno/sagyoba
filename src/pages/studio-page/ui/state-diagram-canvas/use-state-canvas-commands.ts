@@ -13,7 +13,7 @@ import {
   type StateDiagram,
   type TextDiagramPosition,
 } from "../../../../entities/flowchart";
-import { toElementCenter, usePaneDoubleClick } from "../diagram-canvas/canvas-pointer";
+import { usePaneDoubleClick } from "../diagram-canvas/canvas-pointer";
 import type {
   StateCanvasElement,
   StateDiagramCanvasProps,
@@ -23,6 +23,7 @@ import type { CompositeToolbarActions } from "./state-composite-toolbar";
 import { fitCanvas } from "../diagram-canvas/canvas-fit";
 import { findCreatedId } from "../diagram-canvas/created-id";
 import { useAutoLayout } from "../diagram-canvas/use-auto-layout";
+import { useNewBoxPlace } from "../diagram-canvas/use-new-box-place";
 
 type Instance = ReactFlowInstance<StateCanvasElement, StateTransitionEdge>;
 
@@ -50,13 +51,21 @@ export function useStateCanvasCommands(
       selectCreated(next, "state");
     });
   };
+  const findNewBoxPlace = useNewBoxPlace(instance, canvasRef, isCompositeFrame);
   const handlePaneClick = usePaneDoubleClick((point) => {
     addStateAt(toFlowPosition(point));
   }, props.onClearSelection);
 
   return {
-    addStateAtCenter: () => {
-      addStateAt(toFlowPosition(toElementCenter(canvasRef.current)));
+    /** 見えている範囲の真ん中に近い、空いた場所に足す。 */
+    addState: () => {
+      const place = findNewBoxPlace(newStateSize);
+      addStateAt(
+        place && {
+          x: place.x + newStateSize.width / 2,
+          y: place.y + newStateSize.height / 2,
+        },
+      );
     },
     addTransition: () => {
       const fromStateId = props.selection?.type === "state" ? props.selection.id : undefined;
@@ -79,6 +88,10 @@ export function useStateCanvasCommands(
   };
 }
 
+const isCompositeFrame = (node: StateCanvasElement) => node.type === "state-composite";
+
+const newStateSize = toStateNodeSize({ kind: "state", label: "State 00" });
+
 /** 点の場所に状態を追加する。点が複合状態の枠の中なら、最も内側の複合状態の中に追加する。 */
 function addStateAtPoint(diagram: StateDiagram, point: TextDiagramPosition | undefined) {
   if (point === undefined) return addStateDiagramState(diagram);
@@ -93,10 +106,12 @@ function addStateAtPoint(diagram: StateDiagram, point: TextDiagramPosition | und
         : [];
     })
     .toSorted((left, right) => left.area - right.area)[0]?.state;
-  const size = toStateNodeSize({ kind: "state", label: "State 00" });
   return addStateDiagramState(diagram, {
     parentStateId: parent?.id,
-    position: { x: Math.round(point.x - size.width / 2), y: Math.round(point.y - size.height / 2) },
+    position: {
+      x: Math.round(point.x - newStateSize.width / 2),
+      y: Math.round(point.y - newStateSize.height / 2),
+    },
   });
 }
 

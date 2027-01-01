@@ -21,7 +21,7 @@ export function FlowchartCanvasControls(props: PhoneControlsProps) {
           }
           canGroupSelection={groups.canGroupSelection}
           nodeGroupMove={groups.nodeGroupMove}
-          onAddNode={canvas.handleAddNodeAtCenter}
+          onAddNode={canvas.handleAddNode}
           onDeleteSelection={canvas.deleteSelection}
           onGroupSelection={() => void groups.groupSelectedNodes()}
           clipboard={clipboard}
