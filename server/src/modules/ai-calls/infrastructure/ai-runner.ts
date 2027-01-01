@@ -1,8 +1,6 @@
 import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { accessSync, constants } from "node:fs";
-import path from "node:path";
 import type { Readable } from "node:stream";
 import { text as readAll } from "node:stream/consumers";
 import { z } from "zod";
@@ -14,6 +12,7 @@ import type { AiRunner, AiRunOptions } from "../application/ports.ts";
 import { AiFailureSchema, AiSessionSchema } from "../domain/ai-run.ts";
 import type { AiFailure, AiPrompt, AiRun, AiSession } from "../domain/ai-run.ts";
 import { readClaudeActivity, readCodexActivity, readGeminiActivity } from "./ai-activity.ts";
+import { findCommand, killAi, toLaunch } from "./ai-command.ts";
 import { readModels } from "./ai-models.ts";
 
 interface AiTool {
@@ -139,7 +138,7 @@ const tools: Readonly<Record<AiKind, AiTool>> = {
       "--skip-git-repo-check",
       "--json",
       ...(model === undefined ? [] : ["--model", model]),
-      ...(effort === undefined ? [] : ["--config", `model_reasoning_effort="${effort}"`]),
+      ...(effort === undefined ? [] : ["--config", `model_reasoning_effort=${effort}`]),
       ...(session === undefined ? [] : [session]),
       "-",
     ],
@@ -167,25 +166,8 @@ const tools: Readonly<Record<AiKind, AiTool>> = {
   },
 };
 
-const isExecutable = (file: string): boolean => {
-  try {
-    accessSync(file, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const findAiKinds = (): readonly AiKind[] => {
-  // Windows では、npm で入れた claude と codex（.cmd）を直に起動できず、止め方も違う。確かめるまでは呼べないようにする。
-  if (process.platform === "win32") {
-    return [];
-  }
-  const folders = (process.env.PATH ?? "").split(path.delimiter).filter((folder) => folder !== "");
-  return aiKinds.filter((kind) =>
-    folders.some((folder) => isExecutable(path.join(folder, tools[kind].command))),
-  );
-};
+const findAiKinds = (): readonly AiKind[] =>
+  aiKinds.filter((kind) => findCommand(tools[kind].command) !== undefined);
 
 /**
  * AI の中からサーバーを起動していても、別の会話として動かす。
@@ -235,15 +217,26 @@ const runAi = async (
   { folder, onActivity, onSession, prompt, session, settings, signal }: AiRunOptions,
 ): Promise<AiRun> => {
   const { command, readActivity, readOutput, readSession, toArguments, toInput } = tools[kind];
-  const child = spawn(command, toArguments(session, settings), {
+  // 見つからないときは名前のまま起動し、起動できなかった理由を返す。
+  const launch = toLaunch(findCommand(command) ?? command, toArguments(session, settings));
+  if (launch === undefined) {
+    return { failure: AiFailureSchema.parse(`${command}: unsupported argument`), kind: "failed" };
+  }
+  const child = spawn(launch.command, launch.args, {
     cwd: folder,
     env: toEnvironment(),
-    signal,
     stdio: ["pipe", "pipe", "pipe"],
+    windowsHide: true,
+    windowsVerbatimArguments: launch.isVerbatim,
   });
   const kill = () => {
-    child.kill();
+    killAi(child);
   };
+  // spawn に signal を渡すと、Windows では子のプロセスが残るので、自分で止める。
+  signal.addEventListener("abort", kill, { once: true });
+  if (signal.aborted) {
+    kill();
+  }
   // サーバーが先に終わっても、AI だけが動き続けないようにする。
   process.once("exit", kill);
   // 読む前に終わった AI に書くと失敗するが、理由は出力で分かる。
@@ -269,6 +262,7 @@ const runAi = async (
     waitForEnd(child, kind),
   ]);
   process.off("exit", kill);
+  signal.removeEventListener("abort", kill);
   const run = readOutput(output);
   if (failure === undefined || run.kind === "failed") {
     return run;

@@ -4,5 +4,5 @@ Sagyoba を npm に公開する前に終えることを書く。終わったら�
 
 0.1.0 の分は終わった。次の版までに確かめたいことは、次のとおり。
 
-- [ ] 画面から AI を呼ぶ機能を、Windows で動かす。今は Windows では呼べないようにしている。npm で入れた `claude.cmd` と `codex.cmd` は、Node.js から直に起動できず、止めるときも子のプロセスまで止める必要がある。
+- [ ] 画面から AI を呼ぶ機能を、本物の Windows で確かめる。npm で入れた `claude.cmd` と `codex.cmd`、`claude.exe`、`agy.exe` を呼べることと、「止める」で子のプロセスまで止まることを見る。CI の Windows では、にせの `.cmd` で確かめる。
 - [ ] Windows と Linux で、起動、同期、コメントを確かめる。

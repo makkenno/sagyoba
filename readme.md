@@ -72,7 +72,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 - Only this computer can connect to Sagyoba, and only with the URL shown in the terminal. The URL contains a key that changes each time you start Sagyoba. Do not share it: anyone on this computer who has it can read your files and start an AI with your permissions.
 - Sagyoba asks npm once a day whether a new version is out, and shows an "Update" button when there is one. Your diagrams are not sent.
 - When an AI reads your diagrams, their content goes to that AI service.
-- On macOS and Linux, you can also start Claude Code, Codex, or Gemini (through the [Antigravity CLI](https://antigravity.google/docs/cli/headless), `agy`) from the page. An AI started this way changes files and runs commands without asking you each time. Sagyoba asks for your permission once for each folder.
+- You can also start Claude Code, Codex, or Gemini (through the [Antigravity CLI](https://antigravity.google/docs/cli/headless), `agy`) from the page. An AI started this way changes files and runs commands without asking you each time. Sagyoba asks for your permission once for each folder.
 - A folder from someone else can contain comments that look like yours. When a comment has no record of being written in Sagyoba on this computer, your AI gets it only after you check it on the page.
 - Comments, attached files, and deleted files are kept in another `.sagyoba/` inside the folder you open. Deleted files and unused images are removed for good after 30 days; you can change this in the settings. Git ignores it too.
 
@@ -150,6 +150,6 @@ npx sagyoba
 - つなげるのは同じ PC の中からだけで、ターミナルに出る URL が要ります。URL には、起動のたびに変わる合言葉が入っています。ほかの人に見せないでください。同じ PC を使う人が知ると、あなたのファイルを読んだり、あなたの権限で AI を動かしたりできます。
 - 1日に1回、新しい版があるかを npm に問い合わせ、あれば画面に「更新する」のボタンを出します。設定の「新しい版を確認」で、すぐに調べることもできます。図の中身は送りません。
 - AI が図を読むと、その内容は使っている AI のサービスに送られます。
-- Mac と Linux では、画面から Claude Code、Codex、Gemini（[Antigravity CLI](https://antigravity.google/docs/cli/headless) の `agy` を使います）を呼ぶこともできます。呼んだ AI は、毎回の確認なしでファイルを変更し、コマンドを実行します。そのため、フォルダごとに、はじめに1回だけ許可を聞きます。
+- 画面から Claude Code、Codex、Gemini（[Antigravity CLI](https://antigravity.google/docs/cli/headless) の `agy` を使います）を呼ぶこともできます。呼んだ AI は、毎回の確認なしでファイルを変更し、コマンドを実行します。そのため、フォルダごとに、はじめに1回だけ許可を聞きます。
 - もらったフォルダには、あなたが書いたように見えるコメントが入っていることがあります。この PC の Sagyoba で書いた記録がないコメントは、画面で確かめるまで AI に渡しません。
 - コメント、添付した画像やファイル、消したファイルは、開いたフォルダの中にできる、もう1つの `.sagyoba/` に残ります。これも Git には入りません。
