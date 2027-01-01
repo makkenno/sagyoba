@@ -28,7 +28,9 @@ export async function checkTutorial(page: Page, directory: string) {
     const tutorials = [tutorialFileName, boardTutorialFileName, materialTutorialFileName];
     return JSON.stringify(names) === JSON.stringify(tutorials);
   });
-  await item(tutorialFileName).click();
+  const opened = page.locator(".diagram-list-item-selected");
+  await until("はじめに、チュートリアル 1 が開く", async () => (await opened.count()) > 0);
+  assert.equal(await opened.getAttribute("data-file"), tutorialFileName);
   const start = page.getByText("注文の流れを図にしました。");
   await until("はじめてのフォルダで、AI の説明が出る", async () => (await start.count()) > 0);
   const guide = await readFile(path.join(directory, ".sagyoba/README.md"), "utf8");

@@ -1,3 +1,4 @@
+import type { SyncedFiles } from "#shared/sync-protocol.ts";
 import type { SyncedFile } from "#shared/synced-file.ts";
 import { FileTextSchema, type FolderKey, type SyncedFileName } from "#shared/values.ts";
 import type { StudioFileSummary } from "../../../../entities/flowchart";
@@ -72,10 +73,25 @@ export function toListedFiles(
       const name = toSyncedFileName(file.id, directoryKey);
       if (name === undefined) return file;
       const writtenAt = receivedFiles.get(name)?.writtenAt ?? file.updatedAt;
-      const updatedAt = toLatest([writtenAt, ...toCommentTimes(commentLogs, name)]);
-      return Object.assign({}, file, { updatedAt });
+      return Object.assign({}, file, { updatedAt: toUpdatedAt(name, writtenAt, commentLogs) });
     })
     .toSorted((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt));
+}
+
+/** サーバーから届いたファイルを、一覧に出る順に並べる。はじめに読んだものが開くので、一覧の一番上が開く。 */
+export function toListedOrder({
+  comments,
+  files,
+}: Pick<SyncedFiles, "comments" | "files">): readonly SyncedFile[] {
+  const logs: CommentLogs = new Map(comments.map(({ name, text }) => [name, text]));
+  return files
+    .map((file) => ({ file, time: Date.parse(toUpdatedAt(file.name, file.writtenAt, logs)) }))
+    .toSorted((left, right) => right.time - left.time)
+    .map(({ file }) => file);
+}
+
+function toUpdatedAt(name: SyncedFileName, writtenAt: string, logs: CommentLogs): string {
+  return toLatest([writtenAt, ...toCommentTimes(logs, name)]);
 }
 
 function toCommentTimes(logs: CommentLogs, name: SyncedFileName): readonly string[] {

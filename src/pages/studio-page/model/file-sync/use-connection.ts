@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState, type Dispatch, type SetStateAction
 import type { AiConnections, SyncedAnswers, SyncedFiles } from "#shared/sync-protocol.ts";
 import { isListed, toSyncedFileId } from "./file-identity";
 import { connectFileSync } from "./file-sync-transport";
-import { withoutFile, type ReceivedFiles } from "./listed-files";
+import { toListedOrder, withoutFile, type ReceivedFiles } from "./listed-files";
 import { receiveServerVersion } from "./reload-for-update";
 import type { SessionController, UseFileSyncInput } from "./session-controller";
 import { readTableTitle } from "./table-title";
@@ -49,7 +49,8 @@ export function useConnection(
               session.disconnect();
             });
           },
-          onFiles: (files) => {
+          onFiles: (received) => {
+            const files = { ...received, files: toListedOrder(received) };
             answerStore.receiveAll(files.answers);
             commentLogStore.replaceAll(files.comments);
             setReceivedFiles(new Map(files.files.map((file) => [file.name, file])));

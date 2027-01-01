@@ -6,7 +6,7 @@ import {
   WrittenAtSchema,
 } from "#shared/values.ts";
 import { toFile } from "./file-sync-test-session";
-import { toListedFiles } from "./listed-files";
+import { toListedFiles, toListedOrder } from "./listed-files";
 
 const directoryKey = FolderKeySchema.parse("dir");
 const toName = (name: string) => SyncedFileNameSchema.parse(name);
@@ -48,4 +48,19 @@ it("counts a comment as an update, but not a mark that an AI has read it", () =>
   ]);
   const listed = toListedFiles(files, { commentLogs, directoryKey, receivedFiles: new Map() });
   expect(listed.map(({ title }) => title)).toEqual(["a.md", "c.md", "b.md"]);
+});
+
+it("reads the file at the top of the list first, so that it is the one that opens", () => {
+  const files = [
+    { ...toFile("1", "", toName("a.md")), writtenAt: toTime(1) },
+    { ...toFile("1", "", toName("b.md")), writtenAt: toTime(3) },
+    { ...toFile("1", "", toName("c.md")), writtenAt: toTime(2) },
+  ];
+  const text = toLines({ at: toTime(5), by: "user", id: "c-1", text: "x" });
+  const comments = [{ name: toName("c.md"), text }];
+  expect(toListedOrder({ comments, files }).map(({ name }) => name)).toEqual([
+    "c.md",
+    "b.md",
+    "a.md",
+  ]);
 });

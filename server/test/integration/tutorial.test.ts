@@ -82,7 +82,7 @@ describe("tutorials", () => {
   });
 
   it.each(["en", "ja"] as const)("lists the %s files in the order of their numbers", (language) => {
-    // 画面は、サーバーが名前順に送ったファイルを、後のものから並べる。
+    // 画面は更新の新しい順に並べるが、名前も、逆順にすると番号の順になるようにそろえる。
     const { board, diagram, material } = tutorialNames[language];
     expect([board, diagram, material].toSorted().toReversed()).toStrictEqual([
       diagram,
