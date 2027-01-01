@@ -36,7 +36,7 @@ it("widens the text of an open note to the whole pane from the settings, and bac
   expect(normalSpace).toBeGreaterThan(300);
 
   await page.getByRole("button", { name: "設定" }).click();
-  await page.getByText("画面いっぱい").click();
+  await page.getByText("全幅").click();
   await expect.poll(readSpace).toBe(0);
   expect(localStorage.getItem("sagyoba.note-width")).toBe('["full"]');
 

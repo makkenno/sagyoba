@@ -143,7 +143,7 @@ function NoteWidthSetting() {
           aria-labelledby={labelId}
           data={[
             { label: t("標準"), value: "normal" },
-            { label: t("画面いっぱい"), value: "full" },
+            { label: t("全幅"), value: "full" },
           ]}
           size="xs"
           value={width}
