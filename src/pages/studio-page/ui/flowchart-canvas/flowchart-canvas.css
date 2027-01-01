@@ -1,3 +1,8 @@
+/* 図そのものはキーを受け取るためだけにフォーカスを持つので、ブラウザの枠線は出さない。 */
+.canvas-panel:focus {
+  outline: none;
+}
+
 .flow-node {
   --flow-node-block-padding: 10px;
   --flow-node-border-width: 1px;

@@ -60,6 +60,16 @@ export function useCanvasNodes({
       onClearSelection();
     },
     handleNodesChange,
+    /** 範囲選択と同じく、どれか1つを主に選んだ状態にはしない。 */
+    selectAllNodes: () => {
+      const nextSelection = undefined;
+      selectNodes(
+        diagram.nodes.map((node) => node.id),
+        nextSelection,
+      );
+      setEditingNodeId(undefined);
+      onClearSelection();
+    },
     selectNodes: (nodeIds: readonly string[]) => {
       const lastId = nodeIds.at(-1);
       if (lastId === undefined) return;

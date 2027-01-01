@@ -16,12 +16,21 @@ import { FlowchartCanvasControls } from "./flowchart-canvas-controls";
 import type { FlowchartCanvasProps } from "./flowchart-canvas-props";
 import { useCanvasKeyboardScope } from "./use-canvas-keyboard-scope";
 import { useFlowchartCanvas } from "./use-flowchart-canvas";
+import { useSelectAllShortcut } from "./use-select-all-shortcut";
 
 export function FlowchartCanvas(props: FlowchartCanvasProps) {
   const { diagram, editable = true, onSelectNodes, selectedElement } = props;
   const keyboard = useCanvasKeyboardScope(props.keyboardScope ?? "window");
   const canvas = useFlowchartCanvas({ ...props, canDelete: editable && keyboard.isActive });
   const { canvasNodes, canvasEdges, canvasRef, groupDrop, groups } = canvas;
+  useSelectAllShortcut({
+    canvasRef,
+    enabled: keyboard.isActive,
+    onSelectAll: () => {
+      groups.clearGroupSelection();
+      canvas.selectAllNodes();
+    },
+  });
 
   return (
     <FlowCanvasEditableContext value={editable}>
@@ -31,6 +40,7 @@ export function FlowchartCanvas(props: FlowchartCanvasProps) {
         className="canvas-panel"
         aria-label={t("フローチャートキャンバス")}
         onKeyDown={canvas.handleKeyDown}
+        tabIndex={-1}
         {...keyboard.sectionProps}
       >
         <ReactFlow<FlowCanvasElement, FlowCanvasEdge>
