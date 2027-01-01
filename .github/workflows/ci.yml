@@ -28,3 +28,15 @@ jobs:
       - run: vp run check:delete-key-code
       - run: vp run check:find-created-id
       - run: vp build
+
+  # 画面から AI を呼ぶところは、起動のしかたと止め方が Windows だけ違う。
+  windows-ai-calls:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          node-version: "26"
+          cache: true
+      - run: vp install
+      - run: vp test run server/test/integration/ai-runner.test.ts server/src/modules/ai-calls

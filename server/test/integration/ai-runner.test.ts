@@ -19,6 +19,11 @@ const print = (event) => console.log(JSON.stringify(event));
 print({ type: "thread.started", thread_id: "t-1" });
 console.log("読めない行");
 if (prompt === "失敗") { print({ type: "turn.failed", error: { message: "上限です" } }); process.exit(1); }
+if (prompt === "待つ") {
+  print({ type: "item.completed", item: { type: "agent_message", text: String(process.pid) } });
+  setInterval(() => {}, 1000);
+  return;
+}
 if (prompt === "落ちる") { console.error("ログインしてください"); process.exit(1); }
 print({ type: "item.completed", item: { type: "agent_message", text: "途中の言葉" } });
 const { CLAUDECODE, NODE_ENV } = process.env;
@@ -27,6 +32,25 @@ print({ type: "item.completed", item: { type: "agent_message", text } });
 `;
 
 const activities: AiActivity[] = [];
+
+/** npm と同じように、Windows では .cmd から Node.js を動かす。 */
+const writeCommand = async (name: string, script: string) => {
+  const file = path.join(root, "bin", name);
+  if (process.platform === "win32") {
+    await writeFile(`${file}.cjs`, script);
+    await writeFile(`${file}.cmd`, `@echo off\r\nnode "%~dp0${name}.cjs" %*\r\n`);
+    return;
+  }
+  await writeFile(file, script, { mode: 0o755 });
+};
+
+const isRunning = (pid: number): boolean => {
+  try {
+    return process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+};
 
 const runKind = async (kind: AiKind, prompt: string, session?: string, settings: AiSettings = {}) =>
   await createAiRunner().run(kind, {
@@ -79,9 +103,9 @@ const readAnswer = (result: AiRun): unknown =>
 const setUp = async () => {
   root = await realpath(await mkdtemp(path.join(os.tmpdir(), "ai-runner-")));
   await mkdir(path.join(root, "bin"));
-  await writeFile(path.join(root, "bin/codex"), fakeCodex, { mode: 0o755 });
-  await writeFile(path.join(root, "bin/agy"), fakeAgy, { mode: 0o755 });
-  await writeFile(path.join(root, "bin/claude"), fakeClaude, { mode: 0o755 });
+  await writeCommand("codex", fakeCodex);
+  await writeCommand("agy", fakeAgy);
+  await writeCommand("claude", fakeClaude);
   activities.length = 0;
   const folders = [path.join(root, "bin"), path.dirname(process.execPath)];
   vi.stubEnv("PATH", folders.join(path.delimiter));
@@ -142,7 +166,7 @@ describe("running Codex", () => {
         "--model",
         "gpt-a",
         "--config",
-        'model_reasoning_effort="high"',
+        "model_reasoning_effort=high",
         "t-1",
         "-",
       ],
@@ -165,6 +189,32 @@ describe("running Codex", () => {
     vi.stubEnv("PATH", path.join(root, "empty"));
     const result = await run("直して");
     expect("failure" in result ? result.failure : undefined).toContain("ENOENT");
+  });
+});
+
+describe("stopping an AI", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("stops Codex itself, not only the command that started it", async () => {
+    const controller = new AbortController();
+    const pids: number[] = [];
+    const result = await createAiRunner().run("codex", {
+      folder: FolderPathSchema.parse(root),
+      onActivity: ({ detail }) => {
+        pids.push(Number(detail));
+        controller.abort();
+      },
+      prompt: AiPromptSchema.parse("待つ"),
+      session: undefined,
+      settings: {},
+      signal: controller.signal,
+    });
+    expect(result.kind).toBe("failed");
+    expect(pids).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(pids.filter(isRunning)).toStrictEqual([]);
+    });
   });
 });
 

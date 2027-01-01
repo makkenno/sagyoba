@@ -3,6 +3,7 @@ import { rmSync } from "node:fs";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { toWindowsSystemPath } from "./windows-system.ts";
 
 interface Opener {
   readonly args: readonly string[];
@@ -22,10 +23,6 @@ const writeRedirectPage = async (url: string): Promise<string> => {
   return file;
 };
 
-/** 名前だけで起動すると、今いるフォルダに仕込まれた cmd.exe が先に動くので、場所を省かずに書く。 */
-const toWindowsShell = (): string =>
-  path.win32.join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "cmd.exe");
-
 /**
  * Mac と Linux では、動いているコマンドの引数を、同じ PC のほかのユーザーも見られる。
  * URL には合言葉が入っているので、引数に書かずに渡す。
@@ -35,7 +32,7 @@ const toOpener = async (url: string): Promise<Opener> => {
     return { args: ["-"], command: "osascript", input: `open location "${url}"` };
   }
   return process.platform === "win32"
-    ? { args: ["/c", "start", "", url], command: toWindowsShell() }
+    ? { args: ["/c", "start", "", url], command: toWindowsSystemPath("cmd.exe") }
     : { args: [await writeRedirectPage(url)], command: "xdg-open" };
 };
 
