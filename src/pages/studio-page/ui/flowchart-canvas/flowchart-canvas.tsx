@@ -37,6 +37,8 @@ export function FlowchartCanvas(props: FlowchartCanvasProps) {
           {...canvasViewProps}
           connectionLineComponent={FlowConnectionLine}
           nodesConnectable={editable}
+          // 編集できるときは、空いた所のダブルクリックでノードを足すので、拡大はしない。
+          zoomOnDoubleClick={!editable}
           {...keyboard.reactFlowKeyCodes}
           key={diagram.id}
           edgeTypes={edgeTypes}
