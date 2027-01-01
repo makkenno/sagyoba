@@ -102,15 +102,9 @@
   margin-bottom: 0;
 }
 
-.scrap-form {
-  display: grid;
-  gap: 8px;
-}
-
-.scrap-form-buttons {
+.scrap-edit-buttons {
   display: flex;
-  gap: 8px;
-  justify-content: flex-end;
+  gap: 4px;
 }
 
 @media (max-width: 760px) {
@@ -121,11 +115,6 @@
   .scrap .mantine-ActionIcon-root {
     min-height: 40px;
     min-width: 40px;
-  }
-
-  /* 欄を押したときに、画面が拡大されない大きさにする。 */
-  .scrap-form textarea {
-    font-size: 16px;
   }
 }
 

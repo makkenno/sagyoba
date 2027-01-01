@@ -12,17 +12,7 @@ type SendButtonsProps = {
 /** 書いた文を送るボタン。レビューの下書きにもできる所では、どちらにするかを選ぶ。 */
 export function SendButtons({ disabled, onAddToReview, onSend }: SendButtonsProps) {
   if (onAddToReview === undefined) {
-    return (
-      <ActionIcon
-        aria-label={t("送る")}
-        className="comment-send"
-        disabled={disabled}
-        size={32}
-        onClick={onSend}
-      >
-        <SendHorizontal size={16} />
-      </ActionIcon>
-    );
+    return <SendIconButton disabled={disabled} label={t("送る")} onClick={onSend} />;
   }
   return (
     <div className="comment-send review-form-buttons">
@@ -40,5 +30,28 @@ export function SendButtons({ disabled, onAddToReview, onSend }: SendButtonsProp
         {t("すぐ聞く")}
       </Button>
     </div>
+  );
+}
+
+/** 書いた文を決める、入力欄の右下のボタン。 */
+export function SendIconButton({
+  disabled,
+  label,
+  onClick,
+}: {
+  readonly disabled: boolean;
+  readonly label: string;
+  readonly onClick: () => void;
+}) {
+  return (
+    <ActionIcon
+      aria-label={label}
+      className="comment-send"
+      disabled={disabled}
+      size={32}
+      onClick={onClick}
+    >
+      <SendHorizontal size={16} />
+    </ActionIcon>
   );
 }
