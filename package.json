@@ -66,6 +66,7 @@
     "@feature-sliced/steiger-plugin": "^0.5.8",
     "@interfere/landmines": "0.1.0",
     "@lezer/common": "^1.5.7",
+    "@lezer/markdown": "^1.8.3",
     "@ls-lint/ls-lint": "^2.3.1",
     "@mantine/core": "^9.4.1",
     "@mantine/hooks": "^9.4.1",

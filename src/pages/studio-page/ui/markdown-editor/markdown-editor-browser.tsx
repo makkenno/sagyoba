@@ -47,6 +47,22 @@ it.each([
   expect(await type(before, keys)).toBe(after);
 });
 
+it.each([
+  ["これは**「太字」**です", ["「太字」"], "これは「太字」です"],
+  ["割合は**20%**です", ["20%"], "割合は20%です"],
+  ["**注意：**必ず読む", ["注意："], "注意：必ず読む"],
+  ["**一**「二」**三**", ["一", "三"], "一「二」三"],
+  ["**`code`**と**[名前](a.md)**を見る", ["code", "名前"], "codeと名前を見る"],
+  ["3 ** 4 は**「 太字", [], "3 ** 4 は**「 太字"],
+  ['a**"b"**c', [], 'a**"b"**c'],
+])("shows Japanese text as bold also next to brackets and signs: %j", async (text, bold, shown) => {
+  const { container } = await render(`一行目\n\n${text}\n`);
+  const line = [...container.querySelectorAll(".cm-line")].at(2);
+  expect(line?.textContent).toBe(shown);
+  const strong = [...container.querySelectorAll(".note-strong")];
+  expect(strong.map(({ textContent }) => textContent)).toEqual(bold);
+});
+
 it("shows a to-do as a checkbox only, and toggles it in the file", async () => {
   const { container, readSaved } = await render("- [ ] 牛乳\n- [x] 卵\n");
   expect(container.querySelector(".cm-content")?.textContent).toBe("牛乳卵");

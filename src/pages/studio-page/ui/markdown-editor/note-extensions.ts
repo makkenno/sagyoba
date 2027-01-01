@@ -4,6 +4,7 @@ import type { Extension } from "@codemirror/state";
 import { drawSelection, EditorView, keymap } from "@codemirror/view";
 import { isTouchScreen } from "../quotes/is-touch-screen";
 import { commentedText } from "../quotes/note-marks";
+import { japaneseEmphasis } from "./japanese-emphasis";
 import { liveMarkdown } from "./live-markdown";
 import { keepCaretAfterMark, noteKeymap } from "./note-commands";
 import { pasteImages, type SaveNoteImages } from "./note-images";
@@ -27,7 +28,12 @@ export function toNoteExtensions(
     EditorView.scrollMargins.of(readCoveredHeight),
     history(),
     keymap.of([...noteKeymap, ...defaultKeymap, ...historyKeymap]),
-    markdown({ addKeymap: false, base: markdownLanguage, pasteURLAsLink: true }),
+    markdown({
+      addKeymap: false,
+      base: markdownLanguage,
+      extensions: japaneseEmphasis,
+      pasteURLAsLink: true,
+    }),
     liveMarkdown(blocks),
     commentedText,
     keepCaretAfterMark,
