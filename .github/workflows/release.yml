@@ -1,5 +1,5 @@
 # 版のタグ（v0.1.2 など）を上げると、検査してから npm の「承認待ち」に置く。
-# 公開するには、npmjs.com の sagyoba の「Staged Packages」で中身を見て Approve を押す（2段階認証が要る）。
+# 公開するには、npmjs.com のアカウントの設定にある「Staged Packages」タブで中身を見て Approve を押す（2段階認証が要る）。
 # npm には、このファイル名（release.yml）を信頼できる公開元として登録しておく。トークンは使わない。
 name: Release
 
