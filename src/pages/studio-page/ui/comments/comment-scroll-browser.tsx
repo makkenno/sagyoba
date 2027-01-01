@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
-import { page } from "vite-plus/test/browser/context";
+import { cdp, page } from "vite-plus/test/browser/context";
 import { renderSurface } from "./comment-surface-test-render";
 
 let cleanup = () => {};
@@ -8,8 +8,9 @@ beforeEach(async () => {
   await page.viewport(1200, 800);
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await cdp().send("Emulation.setScrollbarsHidden", { hidden: false });
 });
 
 async function render(log: string, seen: readonly string[]) {
@@ -83,6 +84,8 @@ it("moves to what the person writes, but not to a reply while they are reading",
 
 it("shows the thread from the bottom on a narrow screen, and keeps the reply box in view", async () => {
   await page.viewport(390, 700);
+  // スマホのスクロールバーは、幅を取らない。
+  await cdp().send("Emulation.setScrollbarsHidden", { hidden: true });
   const replies = Array.from({ length: 12 }, (_, index) =>
     JSON.stringify({ by: "ai", reply: "t", text: `返事${index}` }),
   );

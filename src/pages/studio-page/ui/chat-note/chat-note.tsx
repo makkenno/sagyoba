@@ -26,8 +26,10 @@ export function ChatNote({ comments, title }: ChatNoteProps) {
   return (
     <section ref={noteRef} aria-label={title} className="app-panel chat-note">
       <ChatMessages comments={comments} />
-      <div className="chat-note-column chat-note-form">
-        <ChatForm comments={comments} thread={current} />
+      <div className="chat-note-new-message">
+        <div className="chat-note-column chat-note-form">
+          <ChatForm comments={comments} thread={current} />
+        </div>
       </div>
     </section>
   );

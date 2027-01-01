@@ -87,6 +87,8 @@ export default defineConfig({
         contextOptions: { locale: "ja-JP" },
         launchOptions: {
           executablePath: browserExecutablePath,
+          // スクロールバーが幅を取る設定での、列の幅も確かめる。
+          ignoreDefaultArgs: ["--hide-scrollbars"],
         },
       }),
     },
