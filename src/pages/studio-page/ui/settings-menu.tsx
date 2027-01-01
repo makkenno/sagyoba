@@ -2,6 +2,7 @@ import { changeLanguage, readLanguageSetting, t } from "../../../shared/lib/i18n
 import { ActionIcon, Popover, SegmentedControl, Stack, useMantineColorScheme } from "@mantine/core";
 import { MonitorCog, Moon, Settings, Sun } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
+import { setNoteWidth, useNoteWidth } from "../model/note-width";
 import { AiCallLimitSetting, type AiCallLimitSettingProps } from "./ai-call-limit-setting";
 import { AiFolderSetting, type AiFolderSettingProps } from "./ai-folder-setting";
 import { AiInstructionsSetting, type AiInstructionsSettingProps } from "./ai-instructions-setting";
@@ -58,6 +59,7 @@ export function SettingsMenu({ ai }: { readonly ai: AiSettingProps | undefined }
           )}
           <ThemeSetting />
           <LanguageSetting />
+          <NoteWidthSetting />
           {ai !== undefined && (
             <AiInstructionsSetting
               draft={draft}
@@ -124,6 +126,29 @@ function LanguageSetting() {
           value={readLanguageSetting()}
           onChange={(value) => {
             changeLanguage(value === "en" || value === "ja" ? value : "auto");
+          }}
+        />
+      )}
+    </Setting>
+  );
+}
+
+function NoteWidthSetting() {
+  const width = useNoteWidth();
+  return (
+    <Setting label={t("ノートの幅")}>
+      {(labelId) => (
+        <SegmentedControl
+          fullWidth
+          aria-labelledby={labelId}
+          data={[
+            { label: t("標準"), value: "normal" },
+            { label: t("画面いっぱい"), value: "full" },
+          ]}
+          size="xs"
+          value={width}
+          onChange={(value) => {
+            setNoteWidth(value === "full" ? value : "normal");
           }}
         />
       )}

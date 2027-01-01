@@ -26,6 +26,11 @@
   padding: 20px 32px 40vh;
 }
 
+/* 左右の端に出るパネルの取っ手と重ならないよう、padding は残す。 */
+.note[data-width="full"] .cm-content {
+  max-width: none;
+}
+
 .note .cm-line {
   padding: 0;
 }
