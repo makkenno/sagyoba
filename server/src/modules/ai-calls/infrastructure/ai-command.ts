@@ -21,13 +21,30 @@ const isExecutable = (file: string): boolean => {
 };
 
 /**
+ * Windows で、公式のインストーラー、npm、WinGet がコマンドを置く場所。
+ * Claude Code のインストーラーは PATH に足さず、ほかも端末を開き直すまで PATH に出ないので、PATH の後に探す。
+ */
+const toWindowsInstallFolders = (): readonly string[] => {
+  const { APPDATA, LOCALAPPDATA, USERPROFILE } = process.env;
+  const places: readonly (readonly [string | undefined, string])[] = [
+    [USERPROFILE, String.raw`.local\bin`],
+    [LOCALAPPDATA, String.raw`Programs\OpenAI\Codex\bin`],
+    [LOCALAPPDATA, String.raw`agy\bin`],
+    [APPDATA, "npm"],
+    [LOCALAPPDATA, String.raw`Microsoft\WinGet\Links`],
+  ];
+  return places.flatMap(([base, folder]) =>
+    base === undefined ? [] : [path.win32.join(base, folder)],
+  );
+};
+
+/**
  * Windows でコマンドを探す場所。同じフォルダでは、直に起動できる .exe を先に使う。
  * 相対の場所は、開いたフォルダに仕込まれたものを動かさないように外す。
  * " と % は、cmd.exe に渡すと囲みや変数として読まれるので外す。
  */
 const toWindowsFiles = (command: string, searchPath: string): readonly string[] =>
-  searchPath
-    .split(path.win32.delimiter)
+  [...searchPath.split(path.win32.delimiter), ...toWindowsInstallFolders()]
     .map((folder) => folder.trim().replace(/^"(?<inner>.*)"$/u, "$<inner>"))
     .filter((folder) => path.win32.isAbsolute(folder) && !/["%]/u.test(folder))
     .flatMap((folder) =>
@@ -40,7 +57,7 @@ const toPosixFiles = (command: string, searchPath: string): readonly string[] =>
     .filter((folder) => folder !== "")
     .map((folder) => path.posix.join(folder, command));
 
-/** PATH から、コマンドのファイルを探す。なければ undefined。 */
+/** コマンドのファイルを探す。Windows では、PATH の後に標準のインストール先も見る。なければ undefined。 */
 export const findCommand = (
   command: string,
   platform: NodeJS.Platform = process.platform,

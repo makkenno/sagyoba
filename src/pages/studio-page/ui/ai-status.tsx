@@ -4,7 +4,7 @@ import type { AiCalls, AiFolderChange, AiPresence, AiRequest } from "#shared/syn
 import type { AiName } from "#shared/values.ts";
 import { t } from "../../../shared/lib/i18n";
 import { toAiLabel, toAiState } from "./ai-presence-label";
-import { CallAi, ConnectOpenAi } from "./call-ai";
+import { CallAi, ConnectOpenAi, NoAiToCall } from "./call-ai";
 import { AiActivityNote } from "./ai-activity-note";
 import { ConfirmButton } from "./confirm-button";
 
@@ -62,8 +62,10 @@ export function AiConnection({
           {t("接続中の AI はありません。AI を接続すると、コメントに返信が届きます。")}
         </Text>
       )}
-      {calls.kinds.length > 0 && (
+      {calls.kinds.length > 0 ? (
         <CallAi calls={calls} onChangeFolder={onChangeFolder} onCall={onCall} />
+      ) : (
+        <NoAiToCall />
       )}
       <ConnectOpenAi directory={directory} />
     </div>

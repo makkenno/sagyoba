@@ -753,6 +753,7 @@
   "許可を取り消すと、このフォルダで動いている AI も止まります。取り消しますか？": "Any AI running in this folder will stop. Remove permission?",
   "止める": "Stop",
   "新しい AI を呼ぶ": "Start a new AI",
+  "この PC で、呼べる AI のコマンド（claude、codex、agy）が見つかりませんでした。デスクトップ版のアプリだけでは呼べません。コマンドを入れてから、Sagyoba を起動し直してください。": "No AI command (claude, codex, or agy) was found on this computer. A desktop app alone is not enough. Install a command, then restart Sagyoba.",
   "すぐに返信がほしいときに使います。呼んだ AI は、コメントを待って返信します。": "For a quick reply. It waits for your comments and answers them.",
   "{0} を呼ぶ": "Call {0}",
   "モデル": "Model",

@@ -106,6 +106,22 @@ export function AllowFolder({
   );
 }
 
+/** 呼ぶ欄を黙って消すと、機能がないように見えるので、理由を出す。 */
+export function NoAiToCall() {
+  return (
+    <div className="ai-status-call">
+      <Text component="h3" fw={600} size="sm">
+        {t("新しい AI を呼ぶ")}
+      </Text>
+      <Text size="sm">
+        {t(
+          "この PC で、呼べる AI のコマンド（claude、codex、agy）が見つかりませんでした。デスクトップ版のアプリだけでは呼べません。コマンドを入れてから、Sagyoba を起動し直してください。",
+        )}
+      </Text>
+    </div>
+  );
+}
+
 /** もう開いている AI に文を貼って、コメントを待ってもらう。 */
 export function ConnectOpenAi({ directory }: { readonly directory: string }) {
   const message = t(
