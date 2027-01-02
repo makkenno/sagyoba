@@ -39,9 +39,10 @@ describe.each([
   { add: "ノードを追加", kind: "フローチャート" },
   { add: "ノードを追加", kind: "C4 コンテナ" },
   { add: "クラスを追加", kind: "クラス図" },
+  { add: "付箋を追加", kind: "クラス図" },
   { add: "エンティティを追加", kind: "ER 図" },
   { add: "状態を追加", kind: "状態遷移図" },
-])("$kind", ({ add, kind }) => {
+])("$kind: $add", ({ add, kind }) => {
   it("puts each new box in a free place that is visible", async () => {
     await create(kind);
     for (let count = 1; count <= 4; count += 1) {

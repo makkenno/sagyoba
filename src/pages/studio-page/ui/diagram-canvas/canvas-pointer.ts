@@ -68,10 +68,3 @@ export function toEventPoint(event: MouseEvent | TouchEvent): TextDiagramPositio
   const touch = event.changedTouches[0];
   return touch === undefined ? undefined : { x: touch.clientX, y: touch.clientY };
 }
-
-export function toElementCenter(element: HTMLElement | null): TextDiagramPosition {
-  const bounds = element?.getBoundingClientRect();
-  return bounds === undefined
-    ? { x: 0, y: 0 }
-    : { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
-}

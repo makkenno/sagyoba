@@ -13,7 +13,6 @@ import {
 import {
   findDroppedNodes,
   roundPosition,
-  toElementCenter,
   usePaneDoubleClick,
 } from "../diagram-canvas/canvas-pointer";
 import type {
@@ -73,11 +72,11 @@ export function useClassCanvasCommands(
     addClass: () => {
       addClassAt(findNewBoxPlace(editingClassSize));
     },
-    /** クラスを選んでいればその隣に、選んでいなければ画面の真ん中に付箋を足し、すぐ文を書けるようにする。 */
+    /** クラスを選んでいればその隣に、選んでいなければ空いた場所に付箋を足し、すぐ文を書けるようにする。 */
     addNote: () => {
       const classId = props.selection?.type === "class" ? props.selection.id : undefined;
-      const center = toFlowPosition(toElementCenter(canvasRef.current)) ?? { x: 0, y: 0 };
-      void onEdit((current) => addNoteNearClass(current, classId, center)).then((next) => {
+      const freePlace = classId === undefined ? findNewBoxPlace(editingNoteSize) : undefined;
+      void onEdit((current) => addNoteNearClass(current, classId, freePlace)).then((next) => {
         const created = selectCreated(next, "note");
         if (created !== undefined) onEditText(created);
       });
@@ -141,6 +140,9 @@ const newClassSize = toClassNodeSize({
 
 /** 足した直後のクラスの大きさ。選ばれて、名前とメンバーの入力欄が出ている分だけ大きい。 */
 const editingClassSize = { height: 176, width: 220 };
+
+/** 足した直後の付箋の大きさ。文の入力欄が出ている分だけ大きい。 */
+const editingNoteSize = { height: 39, width: 207 };
 
 /** 点が真ん中になる、新しいクラスの位置（左上）。 */
 function toCenteredClassPosition(point: TextDiagramPosition) {
