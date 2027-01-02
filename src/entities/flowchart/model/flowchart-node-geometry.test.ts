@@ -74,6 +74,6 @@ describe("flowchart node geometry", () => {
 
     expect(size.width).toBeGreaterThan(200);
     expect(size.width).toBeLessThan(300);
-    expect(160 / size.width + (2 * 16.25) / size.height).toBeLessThanOrEqual(1);
+    expect(160 / (size.width * 0.95) + (2 * 16.25) / (size.height * 0.9)).toBeLessThanOrEqual(1);
   });
 });

@@ -2,6 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
+  layoutFlowchart,
   toFlowchartNodeSize,
   type FlowchartDiagram,
   type NodeShape,
@@ -56,9 +57,30 @@ describe("フローチャートの箱の長い文", () => {
     root = renderNode(japanese, "decision");
     const { box, text } = await readNode();
 
-    expect(text.width / box.width + (text.lineCount * lineHeight) / box.height).toBeLessThanOrEqual(
-      1,
+    // ひし形の線は、箱の幅の95%、高さの90%の所を通る。
+    expect(
+      text.width / (box.width * 0.95) + (text.lineCount * lineHeight) / (box.height * 0.9),
+    ).toBeLessThanOrEqual(1);
+  });
+
+  it("長い文の箱を自動で整列すると、画面に出た箱どうしが重ならない", async () => {
+    const shapes: readonly NodeShape[] = ["process", "decision", "terminal", "database"];
+    const nodes = shapes.map((shape, order) => ({
+      id: shape,
+      label: japanese,
+      order,
+      position: { x: 0, y: 0 },
+      shape,
+    }));
+    root = renderDiagram(layoutFlowchart({ ...toDiagram("", "process"), direction: "TB", nodes }));
+    await expect.poll(() => document.querySelectorAll(".flow-node > span").length).toBe(4);
+    const boxes = [...document.querySelectorAll(".flow-node")].map((node) =>
+      node.getBoundingClientRect(),
     );
+
+    expect(
+      boxes.flatMap((box, index) => boxes.slice(index + 1).filter((other) => overlaps(box, other))),
+    ).toEqual([]);
   });
 
   it("短い名前の箱は、今までの大きさのまま変えない", async () => {
@@ -69,7 +91,15 @@ describe("フローチャートの箱の長い文", () => {
   });
 });
 
+function overlaps(a: DOMRect, b: DOMRect): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
 function renderNode(label: string, shape: NodeShape): Root {
+  return renderDiagram(toDiagram(label, shape));
+}
+
+function renderDiagram(diagram: FlowchartDiagram): Root {
   const container = document.createElement("div");
   container.className = "app-shell";
   container.style.cssText = "width:960px;height:720px;display:grid";
@@ -78,7 +108,7 @@ function renderNode(label: string, shape: NodeShape): Root {
   nextRoot.render(
     <MantineProvider>
       <FlowchartCanvas
-        diagram={toDiagram(label, shape)}
+        diagram={diagram}
         groupActions={noopGroupActions}
         selectedElement={undefined}
         selectedGroupId={undefined}
