@@ -144,6 +144,11 @@ async function checkRename(page: Page, file: string) {
   await until("右の HTML の名前が、ファイルに書かれる", async () => {
     return (await readFile(html, "utf8")) === htmlBefore.replace("注文の説明", "注文 &amp; 発送");
   });
+  // 一覧は更新の新しい順に並び替わる。その前に行を押すと、押すあいだに行がずれて、開かないことがある。
+  await until("名前を変えた HTML が、一覧の先頭に移る", async () => {
+    const first = page.locator(".diagram-list-item[data-file]").first();
+    return (await first.getAttribute("data-file")) === "page.html";
+  });
 }
 
 /** 「新規作成」に PR の URL を貼ると、新しい会話で、差分を作るよう AI に頼む。 */

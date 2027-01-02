@@ -267,3 +267,20 @@ it("keeps the saved diagram and the canvas consistent for random sequences of ed
     numRuns,
   });
 }, 600_000);
+
+it("presses a button of a group whose editor is already open", async () => {
+  const { cleanup, real } = await renderStudio();
+  const { container } = real;
+  try {
+    await clickNode(container, 0, false);
+    await groupSelection();
+    await waitForSettledDiagram(container);
+    // グループには「ノードを削除」がないので、吹き出しは開いたまま残る。
+    await clickInEditor("ノードを削除");
+    await clickGroupAction(container, 0, "グループを解除");
+    await waitForSettledDiagram(container);
+    expect(container.querySelector(".flow-group-label")).toBeNull();
+  } finally {
+    cleanup();
+  }
+}, 20_000);
