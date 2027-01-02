@@ -532,10 +532,10 @@ GitHub Actions（`.github/workflows/release.yml`）が、npm の「承認待ち�
 
 承認はブラウザだけで済むので、リモートの開発環境で `npm login` をする必要はない。ターミナルで承認するときは、`npm login` をしてから `npm stage list sagyoba` で受付番号を調べ、`npm stage approve <受付番号>` を打つ。古い版は、その前に `npm stage reject <受付番号>` で取り下げる。
 
-古い版の確認と取り下げは、GitHub Actions では自動にできない。信頼できる公開元の証明では、`npm stage list` と `npm stage reject` を使えないため（[npm の説明](https://docs.npmjs.com/trusted-publishers)）。
-npm にログインしていないときは、次のコマンドで、タグがあるのに公開されていない版を調べる。承認待ちに残っている版のほかに、取り下げた版も出る。
+承認待ちの一覧を見ることと取り下げることは、GitHub Actions では自動にできない。信頼できる公開元の証明では、`npm stage list` と `npm stage reject` を使えないため（[npm の説明](https://docs.npmjs.com/trusted-publishers)）。
+npm にログインしていないときは、次のコマンドで、タグがあるのに公開されていない版を調べる（bash か zsh で動く）。取り下げた版、承認待ちに置けなかった版、まだ承認していない今回の版も出るので、実際に残っているかは「Staged Packages」タブで確かめる。
 
-```sh
+```bash
 comm -23 <(git ls-remote --tags --refs origin 'v*' | sed 's|.*/v||' | sort) <(npm view sagyoba versions --json | tr -d ' ",[]' | sort)
 ```
 
