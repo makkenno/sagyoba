@@ -11,7 +11,10 @@ export type OwnEdit = {
 };
 
 /** カンバンの編集とドラッグ。編集してできた文を覚えておき、AI などが変えたものと見分けられるようにする。 */
-export function useBoardEdit(onEdit: (edit: KanbanEdit) => Promise<void>) {
+export function useBoardEdit(
+  onEdit: (edit: KanbanEdit) => Promise<void>,
+  toLastPlace: (columnIndex: number) => string | undefined,
+) {
   const ownEditRef = useRef<OwnEdit>(undefined);
   const edit = (change: KanbanEdit, droppedId?: string) =>
     void onEdit((current) => {
@@ -24,5 +27,5 @@ export function useBoardEdit(onEdit: (edit: KanbanEdit) => Promise<void>) {
       edit(moveKanbanColumn(from, to));
     },
   });
-  return { columnDrag, drag: useCardDrag(edit), edit, ownEditRef };
+  return { columnDrag, drag: useCardDrag(edit, toLastPlace), edit, ownEditRef };
 }

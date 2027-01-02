@@ -1093,6 +1093,8 @@
   "行を複製": "Duplicate row",
   "列の並べ替えをやめると、行の追加と移動ができます。": "Turn off column sorting to add or move rows here.",
   "表の中を検索": "Search this table",
+  "カードを絞り込む": "Filter cards",
+  "すべてのカードを表示": "Show all cards",
   "行を追加": "Add row",
   "{0}件 / 全{1}件": "{0} of {1}",
   "全{0}件": "{0|row|rows}",

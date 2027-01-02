@@ -157,7 +157,7 @@ it("adds, edits, checks and removes cards", async () => {
   await expect
     .poll(readSaved)
     .toContain("## 作業中\n\n- [ ] 一つ目\n  メモ\n- [ ] 二つ目\n\n## 完了");
-  await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
+  await expect.element(page.getByRole("textbox", { name: "カードの内容" })).not.toBeInTheDocument();
 
   await userEvent.dblClick(page.getByText("二つ目"));
   await userEvent.keyboard("目{Enter}");

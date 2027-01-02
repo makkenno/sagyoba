@@ -3,25 +3,25 @@ import { ArrowLeft, ArrowRight, Ellipsis, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { t } from "../../../../shared/lib/i18n";
 import {
-  addKanbanCard,
   moveKanbanCard,
   removeKanbanColumn,
   renameKanbanColumn,
-  type KanbanColumn,
   type KanbanEdit,
 } from "../../../../entities/kanban";
 import { EditableTitle } from "../../../../shared/ui/editable-title";
 import { CardTextForm } from "./card-text-form";
 import { KanbanCardView } from "./kanban-card";
+import { findNextCardId, type ShownColumn } from "./kanban-filter";
 import type { CardDrag } from "./use-card-drag";
 import type { ColumnDrag } from "../../../../shared/lib/pointer";
 
 type KanbanColumnViewProps = {
-  readonly column: KanbanColumn;
+  readonly column: ShownColumn;
   readonly columnCount: number;
   readonly columnDrag: ColumnDrag;
   readonly drag: CardDrag;
   readonly index: number;
+  readonly onAddCard: (text: string) => void;
   readonly onEdit: (edit: KanbanEdit) => void;
   /** メニューからカードを動かす。動かした後も、そのカードにフォーカスを残す。 */
   readonly onMoveByMenu: (cardId: string, edit: KanbanEdit) => void;
@@ -37,12 +37,13 @@ export function KanbanColumnView({
   columnDrag,
   drag,
   index,
+  onAddCard,
   onEdit,
   onMoveByMenu,
   onMoveColumnByMenu,
   onOpenFile,
 }: KanbanColumnViewProps) {
-  const { cards } = column;
+  const { cards, shownCards } = column;
   const place = drag.place?.columnIndex === index ? drag.place : undefined;
 
   return (
@@ -67,7 +68,7 @@ export function KanbanColumnView({
         className="kanban-cards"
         data-drop-end={place !== undefined && place.beforeId === undefined}
       >
-        {cards.map((card, cardIndex) => {
+        {shownCards.map((card, cardIndex) => {
           const move = (columnIndex: number, beforeId?: string) => () => {
             onMoveByMenu(card.id, moveKanbanCard(card.id, columnIndex, beforeId));
           };
@@ -79,12 +80,12 @@ export function KanbanColumnView({
               isDropBefore={place?.beforeId === card.id}
               moves={{
                 down:
-                  cardIndex < cards.length - 1
-                    ? move(index, cards.at(cardIndex + 2)?.id)
+                  cardIndex < shownCards.length - 1
+                    ? move(index, findNextCardId(cards, shownCards[cardIndex + 1].id))
                     : undefined,
                 next: index < columnCount - 1 ? move(index + 1) : undefined,
                 previous: index > 0 ? move(index - 1) : undefined,
-                up: cardIndex > 0 ? move(index, cards[cardIndex - 1].id) : undefined,
+                up: cardIndex > 0 ? move(index, shownCards[cardIndex - 1].id) : undefined,
               }}
               onEdit={onEdit}
               onOpenFile={onOpenFile}
@@ -92,18 +93,13 @@ export function KanbanColumnView({
           );
         })}
       </ul>
-      <NewCard
-        columnTitle={column.title}
-        onAdd={(text) => {
-          onEdit(addKanbanCard(index, text));
-        }}
-      />
+      <NewCard columnTitle={column.title} onAdd={onAddCard} />
     </section>
   );
 }
 
 function ColumnHeader({
-  column: { cards, isEmpty, title },
+  column: { cards, isEmpty, shownCards, title },
   columnCount,
   columnDrag,
   index,
@@ -137,7 +133,11 @@ function ColumnHeader({
           <Trash2 size={14} />
         </ActionIcon>
       ) : (
-        <span className="kanban-column-count">{cards.length}</span>
+        <span className="kanban-column-count">
+          {shownCards.length === cards.length
+            ? cards.length
+            : `${shownCards.length} / ${cards.length}`}
+        </span>
       )}
       <ColumnMenu
         columnCount={columnCount}

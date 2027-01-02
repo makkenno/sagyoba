@@ -6,8 +6,14 @@ type DropPlace = { readonly beforeId: string | undefined; readonly columnIndex: 
 
 export type CardDrag = ReturnType<typeof useCardDrag>;
 
-/** カードをドラッグして、列の間や列の中で動かす。 */
-export function useCardDrag(onDrop: (edit: KanbanEdit, cardId: string) => void) {
+/**
+ * カードをドラッグして、列の間や列の中で動かす。
+ * toLastPlace は、見えている最後のカードのすぐ下にある、隠れたカードの ID を返す。
+ */
+export function useCardDrag(
+  onDrop: (edit: KanbanEdit, cardId: string) => void,
+  toLastPlace: (columnIndex: number) => string | undefined,
+) {
   const [draggedId, setDraggedId] = useState<string>();
   const [place, setPlace] = useState<DropPlace>();
   const end = () => {
@@ -44,7 +50,8 @@ export function useCardDrag(onDrop: (edit: KanbanEdit, cardId: string) => void) 
       onDrop: (event: DragEvent<HTMLElement>) => {
         if (draggedId === undefined) return;
         event.preventDefault();
-        const beforeId = findCardBelow(event.currentTarget, event.clientY);
+        const beforeId =
+          findCardBelow(event.currentTarget, event.clientY) ?? toLastPlace(columnIndex);
         onDrop(moveKanbanCard(draggedId, columnIndex, beforeId), draggedId);
         end();
       },
