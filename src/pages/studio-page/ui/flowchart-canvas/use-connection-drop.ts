@@ -80,7 +80,7 @@ export function useConnectionDrop({
       else if (isOnDiagram(canvasRef.current, point))
         void createConnectedNode(nodes, from, flowPoint);
     },
-    /** 自分が入っているグループの、つなぐ点には吸い付かせない（その線は Mermaid で描けない）。 */
+    /** 自分が入っているグループの、つなぐ点には吸い付かせない（Mermaid では、その線が正しく描かれない）。 */
     isValidConnection: (({ source, target }) => {
       const to = toFlowchartEndpointFromCanvasId(target);
       return (
