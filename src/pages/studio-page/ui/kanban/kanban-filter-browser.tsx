@@ -98,6 +98,22 @@ it("keeps the file when the last shown card is dropped where it was", async () =
     .toContain("- [ ] 画面\n- [ ] 検索の印\n- [ ] 検索\n  速くする\n- [ ] 公開\n");
 });
 
+it("keeps the file when a card is dropped right above the next shown one", async () => {
+  const { readSaved } = await render(filtered);
+  await filterInput.fill("検索");
+  await expect.poll(readShownCards).toHaveLength(2);
+  // 間の「画面」は隠れている。見た目の順が変わらないなら、越えさせない。
+  await userEvent.dragAndDrop(findCard("検索"), findCard("検索の印"), {
+    targetPosition: { x: 40, y: 8 },
+  });
+  await expect.poll(() => document.querySelector("[data-dragged=true]")).toBeNull();
+  expect(readSaved()).toBe(filtered);
+  await userEvent.dragAndDrop(findCard("検索の印"), findCard("検索"), {
+    targetPosition: { x: 40, y: 8 },
+  });
+  await expect.poll(readSaved).toContain("- [ ] 検索の印\n- [ ] 検索\n  速くする\n- [ ] 画面\n");
+});
+
 it("shows every card when a new one would be hidden", async () => {
   await render(filtered);
   await filterInput.fill("検索");

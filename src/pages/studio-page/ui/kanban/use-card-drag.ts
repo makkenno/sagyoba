@@ -50,9 +50,12 @@ export function useCardDrag(
       onDrop: (event: DragEvent<HTMLElement>) => {
         if (draggedId === undefined) return;
         event.preventDefault();
-        const beforeId =
-          findCardBelow(event.currentTarget, event.clientY) ?? toLastPlace(columnIndex);
-        onDrop(moveKanbanCard(draggedId, columnIndex, beforeId), draggedId);
+        const below = findCardBelow(event.currentTarget, event.clientY);
+        // 見た目の順が変わらないなら、間の隠れたカードも越えさせない。
+        if (!isJustAbove(event.currentTarget, draggedId, below)) {
+          const beforeId = below ?? toLastPlace(columnIndex);
+          onDrop(moveKanbanCard(draggedId, columnIndex, beforeId), draggedId);
+        }
         end();
       },
     }),
@@ -61,8 +64,19 @@ export function useCardDrag(
 
 /** その高さより下に真ん中がある、最初のカード。 */
 function findCardBelow(column: HTMLElement, y: number): string | undefined {
-  return [...column.querySelectorAll<HTMLElement>("[data-card-id]")].find((card) => {
+  return readCards(column).find((card) => {
     const { height, top } = card.getBoundingClientRect();
     return y < top + height / 2;
   })?.dataset.cardId;
+}
+
+/** そのカードが、今も画面で below のすぐ上にあるか。below がなければ、列の最後にあるか。 */
+function isJustAbove(column: HTMLElement, cardId: string, below: string | undefined): boolean {
+  const ids = readCards(column).map(({ dataset }) => dataset.cardId);
+  const index = ids.indexOf(cardId);
+  return index !== -1 && ids.at(index + 1) === below;
+}
+
+function readCards(column: HTMLElement): readonly HTMLElement[] {
+  return [...column.querySelectorAll<HTMLElement>("[data-card-id]")];
 }
