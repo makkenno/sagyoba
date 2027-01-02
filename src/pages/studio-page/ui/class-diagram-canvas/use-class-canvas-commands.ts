@@ -74,7 +74,7 @@ export function useClassCanvasCommands(
     },
     /** クラスを選んでいればその隣に、選んでいなければ空いた場所に付箋を足し、すぐ文を書けるようにする。 */
     addNote: () => {
-      const classId = props.selection?.type === "class" ? props.selection.id : undefined;
+      const classId = findSelectedClassId(props);
       const freePlace = classId === undefined ? findNewBoxPlace(editingNoteSize) : undefined;
       void onEdit((current) => addNoteNearClass(current, classId, freePlace)).then((next) => {
         const created = selectCreated(next, "note");
@@ -113,6 +113,12 @@ export function useClassCanvasCommands(
       });
     },
   };
+}
+
+/** 選んでいるクラス。選んだ後にファイルから消されたクラスは、選んでいないものとみなす。 */
+function findSelectedClassId({ diagram, selection }: ClassDiagramCanvasProps): string | undefined {
+  if (selection?.type !== "class") return undefined;
+  return diagram.classModel.classes.find(({ id }) => id === selection.id)?.id;
 }
 
 const isNamespaceFrame = (node: ClassCanvasNode) => node.type === "class-namespace";
