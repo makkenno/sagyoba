@@ -24,7 +24,8 @@ export function importMindmapDatabase(db: object, code: string): MindmapDiagram 
 
 /** 枝と、その下の枝を、ファイルに書いた順に並べる。 */
 function toBranches(node: MindmapNode, parentId?: string): readonly MindmapBranch[] {
-  const id = `import_branch_${node.id}`;
+  // 番号から作ると、消えた枝の ID を別の枝が受け継ぎ、書きかけの文がそちらに入る。
+  const id = crypto.randomUUID();
   const textId = toText(node.nodeId);
   const label = toText(node.descr);
   return [

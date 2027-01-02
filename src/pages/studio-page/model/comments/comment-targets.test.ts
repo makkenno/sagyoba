@@ -2,6 +2,7 @@ import { expect, it } from "vite-plus/test";
 import {
   addMindmapBranch,
   mindmapTemplate,
+  removeMindmapBranches,
   renameMindmapBranch,
   type MindmapDiagram,
 } from "../../../../entities/flowchart";
@@ -33,6 +34,11 @@ it("同じ文の枝が前に増えても、コメントは元の枝に付いた�
 it("親の文が変わっても、同じ文の枝が1つなら付いたまま", () => {
   const renamed = renameMindmapBranch(diagram, { id: "b", label: "別の案" });
   expect(findCommentedId(toDiagramElements(renamed), target)).toBe("cost");
+});
+
+it("コメントを付けた枝が消えたら、同じ文の別の枝には付けない", () => {
+  const removed = removeMindmapBranches(withSameText, ["cost"]);
+  expect(findCommentedId(toDiagramElements(removed), target)).toBeUndefined();
 });
 
 it("どの枝か決められないときは、別の枝に付けない", () => {

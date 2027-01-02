@@ -34,13 +34,23 @@ function findNamedId({ boxes, groups }: DiagramElements, name: string): string |
   return match?.id ?? findRenamedParentId(boxes, name);
 }
 
-/** マインドマップの枝の名前は「親の文/文」。親の文だけが変わっても、同じ文の枝が1つなら、そこに付ける。 */
+/**
+ * マインドマップの枝の名前は「親の文/文」。親の文だけが変わっても、同じ文の枝が1つなら、そこに付ける。
+ * 前の親が残っていれば、枝のほうが消えたので、ほかの枝には付けない。
+ */
 function findRenamedParentId(boxes: DiagramElements["boxes"], name: string): string | undefined {
   const matches = boxes.filter((box) => {
-    const ending = `/${box.label.replaceAll(/\s+/gu, " ").trim()}`;
+    const ending = `/${toOneLine(box.label)}`;
     return box.name.endsWith(ending) && name.endsWith(ending);
   });
-  return matches.length === 1 ? matches[0].id : undefined;
+  if (matches.length !== 1) return undefined;
+  const [match] = matches;
+  const parent = name.slice(0, -toOneLine(match.label).length - 1);
+  return boxes.some((box) => toOneLine(box.label) === parent) ? undefined : match.id;
+}
+
+function toOneLine(text: string): string {
+  return text.replaceAll(/\s+/gu, " ").trim();
 }
 
 /** AI は、カンバンのカードを、ノートと同じように文で指すこともある。 */
