@@ -28,6 +28,7 @@ const ai: MenuAiProps = {
   onChangeInstructions: () => {},
   onChangeLimit: () => {},
   onChangeTrash: () => {},
+  onRequestTrashFile: () => {},
   onCheckUpdate: () => {},
   onDismiss: () => {},
   onUpdate: () => {},

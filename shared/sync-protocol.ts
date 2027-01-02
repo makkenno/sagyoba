@@ -44,7 +44,12 @@ import {
   type CommentPath,
   type SyncedFileName,
 } from "./values.ts";
-import { TrashChangeSchema, TrashStatusSchema } from "./trash.ts";
+import {
+  TrashChangeSchema,
+  TrashFileReplySchema,
+  TrashFileRequestSchema,
+  TrashStatusSchema,
+} from "./trash.ts";
 
 export type { AiConnections, AiPresence, InterruptedThread, ResumeRequest };
 
@@ -181,6 +186,8 @@ const FileSyncClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ data: StudioStateTextSchema, type: z.literal("state") }).readonly(),
   /** ごみ箱の様子を読む、空にする、消すまでの日数を変える。 */
   z.object({ data: TrashChangeSchema, type: z.literal("trash") }).readonly(),
+  /** ごみ箱のファイルの一覧か中身を読む、元に戻す。 */
+  z.object({ data: TrashFileRequestSchema, type: z.literal("trash-file") }).readonly(),
   /** 新しい版に更新して、起動し直す。 */
   z.object({ type: z.literal("update") }).readonly(),
   /** ファイルに書く。 */
@@ -219,6 +226,8 @@ const FileSyncServerMessageSchema = z.discriminatedUnion("type", [
   z.object({ data: LoadedStepsSchema, type: z.literal("steps") }).readonly(),
   /** ごみ箱の様子。 */
   z.object({ data: TrashStatusSchema, type: z.literal("trash") }).readonly(),
+  /** ごみ箱のファイルの一覧か中身か、元に戻した結果。 */
+  z.object({ data: TrashFileReplySchema, type: z.literal("trash-file") }).readonly(),
   /**
    * つながるとすぐに届く、サーバーの版。前と違えば、画面も新しくする。
    * ほかの知らせの形が変わっても、前の版の画面が読めるように、分けて送る。

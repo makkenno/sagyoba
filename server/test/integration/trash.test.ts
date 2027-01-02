@@ -1,8 +1,20 @@
 import { existsSync } from "node:fs";
-import { appendFile, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  appendFile,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { TrashFileIdSchema } from "#shared/trash.ts";
+import type { TrashedFile, TrashFileId } from "#shared/trash.ts";
+import { SyncedFileNameSchema } from "#shared/values.ts";
 import { DocumentTextSchema } from "../../src/shared/values.ts";
 import { createWorkspace } from "../../src/bootstrap/workspace.ts";
 
@@ -18,14 +30,30 @@ const toLine = (line: object) => `${JSON.stringify(line)}\n`;
 const toImageLine = (id: string, image: string) =>
   toLine({ by: "user", id, text: `見て ![a](.sagyoba/images/${image})` });
 
-const open = async () => {
+const openWorkspace = async () => {
   const workspace = createWorkspace(directory, (reason) => {
     errors.push(reason);
   });
   await workspace.prepare(DocumentTextSchema.parse(""));
   await mkdir(at("trash"), { recursive: true });
   await mkdir(at("images"), { recursive: true });
-  return workspace.trash;
+  return workspace;
+};
+
+const open = async () => {
+  const { trash } = await openWorkspace();
+  return trash;
+};
+
+const readTexts = async (...files: readonly string[]) =>
+  await Promise.all(files.map(async (file) => await readFile(file, "utf-8")));
+
+const toId = (files: readonly TrashedFile[], name: string): TrashFileId => {
+  const file = files.find((other) => other.name === name);
+  if (file === undefined) {
+    throw new Error(`${name} is not in the trash`);
+  }
+  return file.id;
 };
 
 const addImages = async (...names: readonly string[]) => {
@@ -213,5 +241,84 @@ describe("the steps of answers", () => {
     await expect(readdir(at("steps"))).resolves.toStrictEqual(["deleted.json", "shown.json"]);
     await sweepAfter(trash, 2);
     await expect(readdir(at("steps"))).resolves.toStrictEqual(["shown.json"]);
+  });
+});
+
+describe("restoring from the trash", () => {
+  useTemporaryFolders();
+
+  it("lists the deleted files with their names and times, the newest first", async () => {
+    const { files, trash } = await openWorkspace();
+    await writeFile(path.join(directory, "a.md"), "# A");
+    await writeFile(path.join(directory, "b.html"), "<p>B</p>");
+    await writeFile(at("comments", "a.md.jsonl"), toLine({ by: "user", text: "はい" }));
+    await writeFile(at("answers", "b.html.json"), "{}");
+    await files.moveToTrash(SyncedFileNameSchema.parse("a.md"));
+    vi.setSystemTime(Date.now() + day);
+    await files.moveToTrash(SyncedFileNameSchema.parse("b.html"));
+    await writeFile(at("trash", "memo.md"), "");
+    await writeFile(at("trash", `${toStamp(0)}-memo.txt`), "");
+
+    const listed = await trash.listFiles();
+    expect(listed.map(({ name }) => name)).toStrictEqual(["b.html", "a.md"]);
+    expect(listed[0]?.trashedAt).toBe(new Date().toISOString());
+    await expect(trash.readText(toId(listed, "a.md"))).resolves.toBe("# A");
+  });
+
+  it("puts back a file with its comments and answers", async () => {
+    const { files, trash } = await openWorkspace();
+    const line = toLine({ by: "user", text: "はい" });
+    await writeFile(path.join(directory, "a.html"), "<p>A</p>");
+    await writeFile(at("comments", "a.html.jsonl"), line);
+    await writeFile(at("answers", "a.html.json"), `{"a":true}`);
+    await files.moveToTrash(SyncedFileNameSchema.parse("a.html"));
+
+    const id = toId(await trash.listFiles(), "a.html");
+    await expect(trash.restore(id)).resolves.toBe("a.html");
+    await expect(
+      readTexts(
+        path.join(directory, "a.html"),
+        at("comments", "a.html.jsonl"),
+        at("answers", "a.html.json"),
+      ),
+    ).resolves.toStrictEqual(["<p>A</p>", line, `{"a":true}`]);
+    await expect(readdir(at("trash"))).resolves.toStrictEqual([]);
+    await expect(trash.restore(id)).resolves.toBeUndefined();
+  });
+
+  it("uses another name when the name is used in any folder, or has comments of its own", async () => {
+    const { files, trash } = await openWorkspace();
+    await writeFile(path.join(directory, "a.md"), "old");
+    await writeFile(at("comments", "a.md.jsonl"), "old comment\n");
+    await files.moveToTrash(SyncedFileNameSchema.parse("a.md"));
+    await mkdir(path.join(directory, "sub"));
+    await writeFile(path.join(directory, "sub", "A.md"), "new");
+    await writeFile(at("comments", "a-2.md.jsonl"), "left comment\n");
+
+    const id = toId(await trash.listFiles(), "a.md");
+    await expect(trash.restore(id)).resolves.toBe("a-3.md");
+    await expect(
+      readTexts(
+        path.join(directory, "sub", "A.md"),
+        path.join(directory, "a-3.md"),
+        at("comments", "a-3.md.jsonl"),
+        at("comments", "a-2.md.jsonl"),
+      ),
+    ).resolves.toStrictEqual(["new", "old", "old comment\n", "left comment\n"]);
+  });
+
+  it("does not read or move anything that is not a deleted file", async () => {
+    const { trash } = await openWorkspace();
+    await writeFile(path.join(directory, "a.md"), "# A");
+    await writeFile(at("trash", "memo.md"), "memo");
+    const ids = ["memo.md", "../../a.md", `${toStamp(0)}-/../../../a.md`];
+    for (const text of ids) {
+      const id = TrashFileIdSchema.parse(text);
+      // oxlint-disable-next-line no-await-in-loop
+      await expect(trash.readText(id)).resolves.toBeUndefined();
+      // oxlint-disable-next-line no-await-in-loop
+      await expect(trash.restore(id)).resolves.toBeUndefined();
+    }
+    await expect(readdir(at("trash"))).resolves.toStrictEqual(["memo.md"]);
   });
 });

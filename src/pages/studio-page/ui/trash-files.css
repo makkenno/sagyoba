@@ -1,0 +1,44 @@
+/* 画面の外側に出るので、アプリの色の変数（--app-…）は使えない。 */
+.trash-files {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.trash-files > li + li {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.trash-file.mantine-UnstyledButton-root {
+  border-radius: 6px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  width: 100%;
+}
+
+.trash-file.mantine-UnstyledButton-root:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.trash-file-name {
+  overflow-wrap: anywhere;
+}
+
+.trash-file-time {
+  color: var(--mantine-color-dimmed);
+  font-size: 12px;
+}
+
+.trash-file-text {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 6px;
+  font-size: 12px;
+  margin: 0;
+  max-height: 55dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  white-space: pre-wrap;
+}

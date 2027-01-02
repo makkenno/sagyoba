@@ -17,6 +17,7 @@ import {
   sendRestoredComments,
   sendScheduleChange,
   sendTrashChange,
+  sendTrashFileRequest,
   sendFileDelete,
   sendFolderChange,
 } from "./file-sync-transport";
@@ -194,6 +195,7 @@ function toShownConnection({ hasFailed, isConnected, server }: Connection) {
       onChangeTrash: sendTrashChange,
       onDismiss: sendAiDismissal,
       onCheckUpdate: sendUpdateCheck,
+      onRequestTrashFile: sendTrashFileRequest,
       onUpdate: sendAppUpdate,
       presence: ais,
       reviewDrafts,

@@ -13,13 +13,10 @@ import { readFolderText } from "../../../adapters/read-text.ts";
 import { replaceText } from "../../../adapters/replace-text.ts";
 import { InstantSchema, toWrittenAt } from "../../../shared/values.ts";
 import type { TrashRepository } from "../application/ports.ts";
-import { TrashNameSchema } from "../domain/stored-items.ts";
 import type { StoredImage } from "../domain/stored-items.ts";
 import { readFileTexts, readTrashTexts } from "./image-uses.ts";
 import { listStoredFiles } from "./stored-files.ts";
-
-/** ごみ箱に移すときに付ける時刻（file-repository.ts）。ほかの名前のものは、人が置いたかもしれないので触らない。 */
-const stampPattern = /^(?<date>\d{4}-\d\d-\d\dT\d\d)-(?<minute>\d\d)-(?<second>\d\d\.\d{3}Z)-./u;
+import { createTrashedItems } from "./trashed-items.ts";
 
 const UnusedSchema = z.record(ImageNameSchema, WrittenAtSchema);
 
@@ -69,6 +66,7 @@ export const createTrashRepository = (options: TrashRepositoryOptions): TrashRep
   const unusedFile = path.join(directory, internalFolder, "unused-images.json");
 
   return {
+    ...createTrashedItems({ directory, readLayout: options.readLayout, trashFolder }),
     listImages: async () => {
       const stored = await listStoredFiles(images);
       const found = stored.flatMap(({ bytes, name }) => {
@@ -80,18 +78,6 @@ export const createTrashRepository = (options: TrashRepositoryOptions): TrashRep
       }
       const findUse = await createUseFinder(options);
       return found.map(({ bytes, name }) => ({ bytes, name, usedBy: findUse(name) }));
-    },
-    listItems: async () => {
-      const stored = await listStoredFiles(trashFolder);
-      return stored.flatMap(({ bytes, name }) => {
-        const { date, minute, second } = stampPattern.exec(name)?.groups ?? {};
-        const { data: trashedAt } = InstantSchema.safeParse(
-          Date.parse(`${date ?? ""}:${minute ?? ""}:${second ?? ""}`),
-        );
-        return trashedAt === undefined
-          ? []
-          : [{ bytes, name: TrashNameSchema.parse(name), trashedAt }];
-      });
     },
     listSteps: async () => {
       const stored = await listStoredFiles(steps);
@@ -117,9 +103,6 @@ export const createTrashRepository = (options: TrashRepositoryOptions): TrashRep
     },
     removeImage: async (name) => {
       await rm(path.join(images, name), { force: true });
-    },
-    removeItem: async (name) => {
-      await rm(path.join(trashFolder, name), { force: true });
     },
     removeSteps: async (id) => {
       await rm(path.join(steps, `${id}.json`), { force: true });

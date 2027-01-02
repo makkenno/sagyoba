@@ -8,7 +8,11 @@ type FilePreview = { readonly isCut: boolean; readonly text: string };
 /** 添えたファイルの、画面に出す文。文字のファイルでなければ undefined。 */
 export function toPreviewText(name: ImageName, content: ImageContent): FilePreview | undefined {
   if (name.endsWith(".pdf")) return undefined;
-  const text = decode(toBytes(content));
+  return toCutText(decode(toBytes(content)));
+}
+
+/** 長い文は、はじめの部分だけにする。 */
+export function toCutText(text: string): FilePreview {
   return { isCut: text.length > maxPreviewLength, text: text.slice(0, maxPreviewLength) };
 }
 

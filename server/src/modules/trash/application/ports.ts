@@ -1,5 +1,5 @@
 import type { TrashKeep } from "#shared/trash.ts";
-import type { ImageName, StepsId } from "#shared/values.ts";
+import type { FileText, ImageName, StepsId, SyncedFileName } from "#shared/values.ts";
 import type {
   StoredImage,
   StoredSteps,
@@ -15,10 +15,14 @@ export interface TrashRepository {
   readonly listItems: () => Promise<readonly TrashItem[]>;
   /** 返事が残っているか分からないときは、消さないよう、残っていることにする。 */
   readonly listSteps: () => Promise<readonly StoredSteps[]>;
+  /** ファイルの中身。なければ undefined。大きすぎれば失敗する。 */
+  readonly readItemText: (name: TrashName) => Promise<FileText | undefined>;
   readonly readUnusedSince: () => Promise<UnusedSince>;
   readonly removeImage: (name: ImageName) => Promise<void>;
   readonly removeItem: (name: TrashName) => Promise<void>;
   readonly removeSteps: (id: StepsId) => Promise<void>;
+  /** 付いていたものと一緒に戻し、戻した後の名前を返す。同じ名前がもうあれば、番号を付ける。 */
+  readonly restoreItem: (name: TrashName, fileName: SyncedFileName) => Promise<SyncedFileName>;
   readonly writeUnusedSince: (unused: UnusedSince) => Promise<void>;
 }
 

@@ -49,6 +49,7 @@ async function openSettings(
           onChangeLimit,
           onChangeTrash,
           onCheckUpdate: () => {},
+          onRequestTrashFile: () => {},
           onUpdate: () => {},
           update: undefined,
         }}

@@ -19,8 +19,8 @@ import type { DelayedCommentChange } from "#shared/delayed-comments.ts";
 import type { FileLayout, FolderChange } from "#shared/folders.ts";
 import type { ScheduleChange } from "#shared/schedules.ts";
 import type { ConfirmedThread } from "#shared/unconfirmed-thread.ts";
-import type { TrashChange } from "#shared/trash.ts";
-import { receiveTrashStatus } from "./trash-status";
+import type { TrashChange, TrashFileRequest } from "#shared/trash.ts";
+import { trashReceivers } from "./trash-files";
 import { createExchanges } from "./exchanges";
 import { readSyncKey } from "./sync-key-storage";
 import { toSyncSubprotocol } from "#shared/values.ts";
@@ -126,7 +126,7 @@ function toReceivers(handlers: FileSyncHandlers): Receivers {
     steps: ({ id, steps: loaded }) => {
       steps.receive(id, loaded);
     },
-    trash: receiveTrashStatus,
+    ...trashReceivers,
     version: handlers.onVersion,
     written: handlers.onWritten,
   };
@@ -188,6 +188,11 @@ export function sendAiInstructions(instructions: AiInstructions): void {
 /** ごみ箱の様子を読む、空にする、消すまでの日数を変える。 */
 export function sendTrashChange(change: TrashChange): void {
   sendMessage({ data: change, type: "trash" });
+}
+
+/** ごみ箱のファイルの一覧か中身を読む、元に戻す。 */
+export function sendTrashFileRequest(request: TrashFileRequest): void {
+  sendMessage({ data: request, type: "trash-file" });
 }
 
 /** レビューの下書きを足す、消す、まとめて頼む。 */

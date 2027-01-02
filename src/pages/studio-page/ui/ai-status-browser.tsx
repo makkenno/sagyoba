@@ -259,6 +259,7 @@ it("guides to connecting AI where a comment is written, until one is there", asy
     container.remove();
   };
   const flags = { isNarrow: false, isOpen: false, isOverlay: false };
+  const noChanges = { onChangeLimit: () => {}, onChangeTrash: () => {}, onUpdate: () => {} };
   const closedPanels = { ...flags, closeOverlay: () => {}, toggle: () => {} };
   const show = (presence: readonly AiPresence[]) => {
     root.render(
@@ -271,12 +272,11 @@ it("guides to connecting AI where a comment is written, until one is there", asy
             instructions: AiInstructionsSchema.parse(""),
             onCall,
             onChangeFolder,
+            ...noChanges,
             onChangeInstructions: () => {},
-            onChangeLimit: () => {},
             onCheckUpdate: () => {},
-            onUpdate: () => {},
             update: undefined,
-            onChangeTrash: () => {},
+            onRequestTrashFile: () => {},
             onDismiss,
             presence,
           }}

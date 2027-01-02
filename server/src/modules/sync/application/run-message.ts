@@ -6,6 +6,7 @@ import type {
 } from "#shared/sync-protocol.ts";
 import type { LoadedSteps } from "#shared/ai-activity.ts";
 import type { FolderChange } from "#shared/folders.ts";
+import type { TrashFileReply, TrashFileRequest } from "#shared/trash.ts";
 import { WriteFailureSchema } from "#shared/values.ts";
 import type { FolderKey, FolderPath, StepsId } from "#shared/values.ts";
 import type { AiCalls, InstructionsStore, Resumption, StepsStore } from "../../ai-calls/public.ts";
@@ -166,6 +167,40 @@ const changeFolderTree = async (
   }
 };
 
+/** ごみ箱のファイルを読むか、元に戻す。できなくても、画面で知らせられるよう、返事をする。 */
+const runTrashFileRequest = async (
+  request: TrashFileRequest,
+  trash: Trash,
+): Promise<TrashFileReply> => {
+  if (request.action === "list") {
+    return { files: await trash.listFiles(), kind: "list" };
+  }
+  const { id } = request;
+  if (request.action === "read") {
+    try {
+      return { id, kind: "text", text: await trash.readText(id) };
+    } catch {
+      return { id, kind: "text" };
+    }
+  }
+  const [restored] = await Promise.allSettled([trash.restore(id)]);
+  const name = restored.status === "fulfilled" ? restored.value : undefined;
+  return { files: await trash.listFiles(), id, kind: "restored", name };
+};
+
+type TrashRequest = Extract<FileSyncClientMessage, { readonly type: "trash" | "trash-file" }>;
+
+const isTrashRequest = (message: FileSyncClientMessage): message is TrashRequest =>
+  ["trash", "trash-file"].includes(message.type);
+
+const runTrashRequest = async (
+  message: TrashRequest,
+  trash: Trash,
+): Promise<FileSyncServerMessage> =>
+  message.type === "trash"
+    ? { data: await trash.change(message.data), type: "trash" }
+    : { data: await runTrashFileRequest(message.data, trash), type: "trash-file" };
+
 type UnsentChange = Extract<
   FileSyncClientMessage,
   { readonly type: "delayed-comment" | "review-draft" }
@@ -217,8 +252,9 @@ const runTask = async (
     | CommentChange
     | AppChange
     | ImageRequest
+    | TrashRequest
     | {
-        readonly type: "folder" | "hello" | "read-steps" | "trash" | "write";
+        readonly type: "folder" | "hello" | "read-steps" | "write";
       }
   >,
   source: MessageSource,
@@ -291,8 +327,8 @@ export const runMessage = async (
   if (message.type === "folder") {
     return await changeFolderTree(message.data, source.files);
   }
-  if (message.type === "trash") {
-    return { data: await source.trash.change(message.data), type: "trash" };
+  if (isTrashRequest(message)) {
+    return await runTrashRequest(message, source.trash);
   }
   if (isAppChange(message)) {
     await changeApp(message, source);

@@ -1,9 +1,17 @@
-import { ByteCountSchema, ItemCountSchema } from "#shared/trash.ts";
-import type { StoredAmount, TrashChange, TrashKeep, TrashStatus } from "#shared/trash.ts";
+import { ByteCountSchema, ItemCountSchema, TrashFileIdSchema } from "#shared/trash.ts";
+import type {
+  StoredAmount,
+  TrashChange,
+  TrashedFile,
+  TrashFileId,
+  TrashKeep,
+  TrashStatus,
+} from "#shared/trash.ts";
+import type { FileText, SyncedFileName } from "#shared/values.ts";
 import type { Clock } from "../../../shared/clock.ts";
 import { runInBackground } from "../../../shared/run-in-background.ts";
 import type { RunInOrder } from "../../../shared/run-in-order.ts";
-import { MillisecondsSchema } from "../../../shared/values.ts";
+import { MillisecondsSchema, toWrittenAt } from "../../../shared/values.ts";
 import type { Instant } from "../../../shared/values.ts";
 import { isExpired, toUnusedSince } from "../domain/stored-items.ts";
 import type { StoredImage, TrashItem } from "../domain/stored-items.ts";
@@ -68,6 +76,49 @@ const sweepSteps = async (repository: TrashRepository, days: TrashKeep, now: Ins
   );
 };
 
+/** 一覧にあるものだけを探すので、画面から届いた値で、ごみ箱の外のファイルを指すことはできない。 */
+const findFile = async (repository: TrashRepository, id: TrashFileId) => {
+  const items = await repository.listItems();
+  return items.flatMap(({ fileName, name }) =>
+    fileName !== undefined && TrashFileIdSchema.parse(name) === id ? [{ fileName, name }] : [],
+  )[0];
+};
+
+/** ごみ箱のファイルを、画面から見て元に戻す。 */
+const createTrashFiles = ({
+  repository,
+  runInOrder,
+}: Pick<TrashOptions, "repository" | "runInOrder">) => ({
+  /** 新しく消したものから並べる。 */
+  listFiles: async (): Promise<readonly TrashedFile[]> => {
+    const items = await repository.listItems();
+    return items
+      .toSorted((left, right) => right.trashedAt - left.trashedAt)
+      .flatMap(({ fileName, name, trashedAt }) =>
+        fileName === undefined
+          ? []
+          : [
+              {
+                id: TrashFileIdSchema.parse(name),
+                name: fileName,
+                trashedAt: toWrittenAt(trashedAt),
+              },
+            ],
+      );
+  },
+  /** ごみ箱になければ undefined。大きすぎれば失敗する。 */
+  readText: async (id: TrashFileId): Promise<FileText | undefined> => {
+    const file = await findFile(repository, id);
+    return file && (await repository.readItemText(file.name));
+  },
+  /** 戻した後の名前を返す。ごみ箱になければ undefined。 */
+  restore: async (id: TrashFileId): Promise<SyncedFileName | undefined> =>
+    await runInOrder(async () => {
+      const file = await findFile(repository, id);
+      return file && (await repository.restoreItem(file.name, file.fileName));
+    }),
+});
+
 /** 削除したファイルと、使われなくなった画像を、日数がたったら消す。 */
 export const createTrash = ({ clock, keep, onError, repository, runInOrder }: TrashOptions) => {
   const readStatus = async (): Promise<TrashStatus> => {
@@ -121,6 +172,7 @@ export const createTrash = ({ clock, keep, onError, repository, runInOrder }: Tr
   };
 
   return {
+    ...createTrashFiles({ repository, runInOrder }),
     /** 変えた後の様子を返す。日数を短くしても、選び間違いを直せるよう、すぐには消さない。 */
     change: async (change: TrashChange): Promise<TrashStatus> =>
       await runInOrder(async () => {

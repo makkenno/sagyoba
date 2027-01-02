@@ -1,4 +1,4 @@
-import { NativeSelect, Text } from "@mantine/core";
+import { Button, NativeSelect, Text } from "@mantine/core";
 import {
   TrashKeepSchema,
   type ByteCount,
@@ -6,25 +6,46 @@ import {
   type TrashStatus,
 } from "#shared/trash.ts";
 import { language, t } from "../../../shared/lib/i18n";
+import { forgetTrashFiles } from "../model/file-sync/trash-files";
 import { useTrashStatus } from "../model/file-sync/trash-status";
 import { ConfirmButton } from "./confirm-button";
+import type { TrashFilesProps } from "./trash-files-modal";
 
-export type TrashSettingProps = { readonly onChangeTrash: (change: TrashChange) => void };
+export type TrashSettingProps = TrashFilesProps & {
+  readonly onChangeTrash: (change: TrashChange) => void;
+  /** 消したファイルの一覧を開く。 */
+  readonly onOpenFiles: () => void;
+};
 
 /** ごみ箱の大きさと、自動で消すまでの日数。大きさは、設定を開いたときに読む。 */
-export function TrashSetting({ onChangeTrash }: TrashSettingProps) {
+export function TrashSetting(props: TrashSettingProps) {
   const status = useTrashStatus();
-  return status !== undefined && <TrashFields status={status} onChangeTrash={onChangeTrash} />;
+  return status !== undefined && <TrashFields {...props} status={status} />;
 }
 
 function TrashFields({
   onChangeTrash,
+  onOpenFiles,
+  onRequestTrashFile,
   status: { files, keep, unusedImages },
 }: TrashSettingProps & { readonly status: TrashStatus }) {
   return (
     <section className="setting" aria-label={t("ごみ箱")}>
       <span className="setting-label">{t("ごみ箱")}</span>
       <Text size="xs">{t("ファイル {0}個（{1}）", files.count, toSizeLabel(files.bytes))}</Text>
+      {files.count > 0 && (
+        <Button
+          size="compact-xs"
+          variant="default"
+          onClick={() => {
+            forgetTrashFiles();
+            onRequestTrashFile({ action: "list" });
+            onOpenFiles();
+          }}
+        >
+          {t("削除したファイルを見る")}
+        </Button>
+      )}
       {unusedImages.count > 0 && (
         <Text size="xs">
           {t(

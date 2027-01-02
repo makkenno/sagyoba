@@ -7,27 +7,59 @@ import { AiCallLimitSetting, type AiCallLimitSettingProps } from "./ai-call-limi
 import { AiFolderSetting, type AiFolderSettingProps } from "./ai-folder-setting";
 import { AiInstructionsSetting, type AiInstructionsSettingProps } from "./ai-instructions-setting";
 import { AppUpdateSetting, type AppUpdateSettingProps } from "./app-update";
+import { TrashFilesModal } from "./trash-files-modal";
 import { TrashSetting, type TrashSettingProps } from "./trash-setting";
 
 export type AiSettingProps = AiFolderSettingProps &
   AiInstructionsSettingProps &
   Pick<AiCallLimitSettingProps, "onChangeLimit"> &
-  TrashSettingProps &
+  Omit<TrashSettingProps, "onOpenFiles"> &
   AppUpdateSettingProps;
 
-/** 画面の設定。 */
-export function SettingsMenu({ ai }: { readonly ai: AiSettingProps | undefined }) {
+type SettingsMenuProps = { readonly ai: AiSettingProps | undefined };
+
+/** 画面の設定。消したファイルの一覧は、設定を閉じて広く出す。 */
+export function SettingsMenu({ ai }: SettingsMenuProps) {
+  const [isTrashOpen, setIsTrashOpen] = useState(false);
+  return (
+    <>
+      <SettingsPopover
+        ai={ai}
+        onOpenTrash={() => {
+          setIsTrashOpen(true);
+        }}
+      />
+      {ai !== undefined && (
+        <TrashFilesModal
+          isOpen={isTrashOpen}
+          onRequestTrashFile={ai.onRequestTrashFile}
+          onClose={() => {
+            setIsTrashOpen(false);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function SettingsPopover({
+  ai,
+  onOpenTrash,
+}: SettingsMenuProps & { readonly onOpenTrash: () => void }) {
   // 外を押して閉じても、書きかけの指示を失わないよう、閉じているあいだも覚えておく。
   const [draft, setDraft] = useState<string>();
+  const [isOpen, setIsOpen] = useState(false);
   return (
     <Popover
       // スマホではキーボードが出ると設定のボタンが画面の外へ出る。一緒に隠すと、入力が続けられない。
       hideDetached={false}
+      opened={isOpen}
       position="bottom-start"
       shadow="md"
       trapFocus
       width={300}
       withArrow
+      onChange={setIsOpen}
       onClose={() => {
         if (draft?.trim() === ai?.instructions) setDraft(undefined);
       }}
@@ -43,6 +75,9 @@ export function SettingsMenu({ ai }: { readonly ai: AiSettingProps | undefined }
           size="md"
           title={t("設定")}
           variant="subtle"
+          onClick={() => {
+            setIsOpen((before) => !before);
+          }}
         >
           <Settings size={18} />
         </ActionIcon>
@@ -74,7 +109,16 @@ export function SettingsMenu({ ai }: { readonly ai: AiSettingProps | undefined }
               <AiCallLimitSetting limit={ai.calls.limit} onChangeLimit={ai.onChangeLimit} />
             </>
           )}
-          {ai !== undefined && <TrashSetting onChangeTrash={ai.onChangeTrash} />}
+          {ai !== undefined && (
+            <TrashSetting
+              onChangeTrash={ai.onChangeTrash}
+              onRequestTrashFile={ai.onRequestTrashFile}
+              onOpenFiles={() => {
+                setIsOpen(false);
+                onOpenTrash();
+              }}
+            />
+          )}
         </Stack>
       </Popover.Dropdown>
     </Popover>

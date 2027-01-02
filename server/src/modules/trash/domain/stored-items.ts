@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ByteCount, TrashKeep } from "#shared/trash.ts";
-import type { ImageName, StepsId } from "#shared/values.ts";
+import type { ImageName, StepsId, SyncedFileName } from "#shared/values.ts";
 import type { Instant } from "../../../shared/values.ts";
 
 /** ごみ箱のフォルダにあるファイルの名前。はじめに、移した時刻が付いている。 */
@@ -9,6 +9,8 @@ export type TrashName = z.infer<typeof TrashNameSchema>;
 
 export interface TrashItem {
   readonly bytes: ByteCount;
+  /** 消す前のファイルの名前。コメントなど、ファイルに付いていたものなら undefined。 */
+  readonly fileName: SyncedFileName | undefined;
   readonly name: TrashName;
   readonly trashedAt: Instant;
 }
