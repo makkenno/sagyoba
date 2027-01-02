@@ -154,6 +154,7 @@ export {
   deleteGroup,
   groupNodes,
   isDescendantGroup,
+  isInsideGroup,
   renameGroup,
   ungroup,
 } from "./model/flowchart-group";

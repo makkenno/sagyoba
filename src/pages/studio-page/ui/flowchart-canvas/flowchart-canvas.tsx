@@ -53,6 +53,7 @@ export function FlowchartCanvas(props: FlowchartCanvasProps) {
           key={diagram.id}
           edgeTypes={edgeTypes}
           edges={canvasEdges}
+          isValidConnection={canvas.isValidConnection}
           nodeTypes={nodeTypes}
           nodes={canvasNodes}
           onConnect={canvas.handleConnect}

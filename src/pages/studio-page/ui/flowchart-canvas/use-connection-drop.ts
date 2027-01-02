@@ -1,9 +1,16 @@
-import type { Connection, FinalConnectionState, ReactFlowInstance } from "@xyflow/react";
-import type { RefObject } from "react";
 import type {
-  ConnectedNodeInput,
-  FlowchartEdgeEndpoint,
-  FlowchartPosition,
+  Connection,
+  FinalConnectionState,
+  IsValidConnection,
+  ReactFlowInstance,
+} from "@xyflow/react";
+import type { RefObject } from "react";
+import {
+  isInsideGroup,
+  type ConnectedNodeInput,
+  type FlowchartDiagram,
+  type FlowchartEdgeEndpoint,
+  type FlowchartPosition,
 } from "../../../../entities/flowchart";
 import { toEventPoint } from "../diagram-canvas/canvas-pointer";
 import type { PlaceSize } from "../diagram-canvas/free-place";
@@ -16,6 +23,7 @@ import { toFlowchartEndpointFromCanvasId } from "./flow-group-anchor-id";
 type UseConnectionDropInput = {
   readonly beginEditingNode: (nodeId: string) => void;
   readonly canvasRef: RefObject<HTMLElement | null>;
+  readonly diagram: FlowchartDiagram;
   readonly onConnectElements: (from: FlowchartEdgeEndpoint, to: FlowchartEdgeEndpoint) => void;
   readonly onCreateConnectedNode?: (input: ConnectedNodeInput) => Promise<string | undefined>;
   readonly reactFlowInstance: ReactFlowInstance<FlowCanvasElement, FlowCanvasEdge> | undefined;
@@ -26,6 +34,7 @@ type UseConnectionDropInput = {
 export function useConnectionDrop({
   beginEditingNode,
   canvasRef,
+  diagram,
   onConnectElements,
   onCreateConnectedNode,
   reactFlowInstance,
@@ -71,6 +80,14 @@ export function useConnectionDrop({
       else if (isOnDiagram(canvasRef.current, point))
         void createConnectedNode(nodes, from, flowPoint);
     },
+    /** 自分が入っているグループの、つなぐ点には吸い付かせない（その線は Mermaid で描けない）。 */
+    isValidConnection: (({ source, target }) => {
+      const to = toFlowchartEndpointFromCanvasId(target);
+      return (
+        to.type !== "group" ||
+        !isInsideGroup(diagram, toFlowchartEndpointFromCanvasId(source), to.id)
+      );
+    }) satisfies IsValidConnection<FlowCanvasEdge>,
   };
 }
 

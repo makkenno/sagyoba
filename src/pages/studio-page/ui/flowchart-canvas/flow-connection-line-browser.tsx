@@ -41,6 +41,12 @@ it.each([
     target: "finish",
   },
   {
+    at: center,
+    place: "a handle of a group",
+    selector: '[data-id="group_anchor_team"] .react-flow__handle-left',
+    target: "group_anchor_team",
+  },
+  {
     // 中の箱も、枠のつなぐ点もない、左下の隅。
     at: { x: 0.05, y: 0.95 },
     place: "an empty place in a group",
@@ -66,6 +72,28 @@ it.each([
       `Edge from start to ${target}`,
     );
     expect(marker).toMatch(/^url\(#/u);
+  } finally {
+    unmount();
+  }
+});
+
+it("does not connect a node to the group that it is in, also near a handle of the frame", async () => {
+  const { container, unmount } = await renderCanvas();
+
+  try {
+    const handle = findPart(container, '[data-id="group_anchor_team"] .react-flow__handle-bottom');
+    startConnection(container, "member");
+    // 点の中心から少し外れた、枠の中。点に吸い付く近さ。
+    fireMouse(document, "mousemove", handle, { shift: 12 });
+    await expect.poll(() => readPath(container, connectionPath)).toMatch(/^M /u);
+    const end = readPathEnd(container, connectionPath);
+    const { width, x } = handle.getBoundingClientRect();
+    fireMouse(document, "mouseup", handle, { shift: 12 });
+    await expect.poll(() => container.querySelector(connectionPath)).toBeNull();
+
+    expect(container.querySelectorAll(edgePath)).toHaveLength(0);
+    // 引いている途中の線も、点に吸い付かず、指している所へ向かう。
+    expect(Math.abs(end.x - (x + width / 2 + 12))).toBeLessThan(3);
   } finally {
     unmount();
   }
@@ -112,9 +140,9 @@ async function renderCanvas() {
   };
 }
 
-/** 「Start」の右の点から、線を引き始める。 */
-function startConnection(container: HTMLElement) {
-  const handle = findPart(container, '[data-id="start"] .react-flow__handle-right');
+/** 箱の右の点から、線を引き始める。 */
+function startConnection(container: HTMLElement, nodeId = "start") {
+  const handle = findPart(container, `[data-id="${nodeId}"] .react-flow__handle-right`);
   fireMouse(handle, "mousedown", handle);
   fireMouse(document, "mousemove", handle, { shift: 40 });
 }
@@ -179,4 +207,12 @@ function fireMouse(
 
 function readPath(container: HTMLElement, selector: string): string | null | undefined {
   return container.querySelector(selector)?.getAttribute("d");
+}
+
+/** 線の終わりの、画面での位置。 */
+function readPathEnd(container: HTMLElement, selector: string): DOMPoint {
+  const path = container.querySelector<SVGPathElement>(selector);
+  const matrix = path?.getScreenCTM() ?? undefined;
+  if (path === null || matrix === undefined) throw new Error(`Missing ${selector}`);
+  return path.getPointAtLength(path.getTotalLength()).matrixTransform(matrix);
 }

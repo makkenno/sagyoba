@@ -73,7 +73,7 @@ export function useEdgeEndBoxes(
  */
 export function useConnectionRoute(
   source: InternalNode<Node>,
-  target: InternalNode<Node> | null,
+  target: InternalNode<Node> | null | undefined,
   pointer: FlowPoint,
 ): FlowEdgeRoute | undefined {
   const targetId = useStore(

@@ -3,7 +3,12 @@ import { createAvailableId } from "./diagram-element-id";
 import { updateNode } from "./flowchart-diagram";
 import { toMermaidElementIds } from "./flowchart-mermaid";
 import { canFlowchartModeHaveGroups } from "./flowchart-node-kinds";
-import type { FlowchartDiagram, FlowchartDirection, FlowchartGroup } from "./types";
+import type {
+  FlowchartDiagram,
+  FlowchartDirection,
+  FlowchartEdgeEndpoint,
+  FlowchartGroup,
+} from "./types";
 
 const newGroupLabel = t("新しいグループ");
 
@@ -248,6 +253,21 @@ export function isDescendantGroup(
   return (
     group.parentGroupId === possibleAncestorGroupId ||
     isDescendantGroup(groups, group.parentGroupId, possibleAncestorGroupId)
+  );
+}
+
+/** ノードやグループが、そのグループの中にあるか。入れ子の内側も含む。グループ自身は含めない。 */
+export function isInsideGroup(
+  { groups = [], nodes }: FlowchartDiagram,
+  element: FlowchartEdgeEndpoint,
+  groupId: string,
+): boolean {
+  if (element.type === "group") return isDescendantGroup(groups, element.id, groupId);
+  const ownGroupId = nodes.find((node) => node.id === element.id)?.groupId;
+
+  return (
+    ownGroupId !== undefined &&
+    (ownGroupId === groupId || isDescendantGroup(groups, ownGroupId, groupId))
   );
 }
 

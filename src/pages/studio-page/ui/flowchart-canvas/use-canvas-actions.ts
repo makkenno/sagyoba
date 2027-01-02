@@ -54,6 +54,7 @@ export function useCanvasActions({
   const connectionDrop = useConnectionDrop({
     beginEditingNode: nodeEditing.beginEditingNode,
     canvasRef,
+    diagram,
     onConnectElements,
     onCreateConnectedNode,
     reactFlowInstance,

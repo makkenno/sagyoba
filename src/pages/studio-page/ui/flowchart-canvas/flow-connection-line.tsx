@@ -8,13 +8,16 @@ import { useConnectionRoute } from "./use-floating-edge-route";
 /** 線を引いている途中に出す線。つないだ後の線と同じ形と矢印で見せる。 */
 export function FlowConnectionLine({
   connectionLineStyle,
+  connectionStatus,
   fromNode,
   toNode,
   toX,
   toY,
 }: ConnectionLineComponentProps<FlowCanvasElement>) {
   const markerIdPrefix = `flow-connection-${toStableSvgId(useId())}`;
-  const route = useConnectionRoute(fromNode, toNode, { x: toX, y: toY });
+  // つなげない点のそばでは、離したときと同じように、点がないものとして引く。
+  const target = connectionStatus === "invalid" ? undefined : toNode;
+  const route = useConnectionRoute(fromNode, target, { x: toX, y: toY });
 
   return (
     <>
