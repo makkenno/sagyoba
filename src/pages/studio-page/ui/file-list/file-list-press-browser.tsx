@@ -4,6 +4,8 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { cdp, page } from "vite-plus/test/browser/context";
+import { FileTextSchema, SyncedFileNameSchema } from "#shared/values.ts";
+import { toFile } from "../../model/file-sync/file-sync-test-session";
 import { FilesPanel } from "../files-panel";
 import "@mantine/core/styles.css";
 import "../studio-page.css";
@@ -11,12 +13,15 @@ import "../studio-page.css";
 type PanelProps = ComponentProps<typeof FilesPanel>;
 
 const ignore = () => {};
+const onOpenLine = vi.fn<PanelProps["onOpenLine"]>();
 const onSelectFile = vi.fn<(id: string) => void>();
+const toName = (id: string) => SyncedFileNameSchema.parse(`${id}.md`);
+const toId = (id: string) => `file:dir:${toName(id)}`;
 let root: Root;
 let container: HTMLElement;
 
 /** 更新の新しい順に渡したファイルを、一覧に出す。 */
-const show = (ids: readonly string[]) => {
+const show = (ids: readonly string[], { text = "", title = (id: string) => id } = {}) => {
   const fileSync: PanelProps["fileSync"] = {
     commentLogs: new Map(),
     folders: {
@@ -27,7 +32,12 @@ const show = (ids: readonly string[]) => {
       layout: undefined,
     },
     isConnected: true,
-    receivedFiles: new Map(),
+    receivedFiles: new Map(
+      ids.map((id) => {
+        const name = toName(id);
+        return [name, toFile("1", FileTextSchema.parse(text), name)];
+      }),
+    ),
     unreadableFiles: [],
   };
   root.render(
@@ -38,16 +48,16 @@ const show = (ids: readonly string[]) => {
         selectedStudioFileId={undefined}
         side={{ document: undefined, toggle: ignore }}
         studioFiles={ids.map((id) => ({
-          id,
+          id: toId(id),
           kind: "note",
-          title: id,
+          title: title(id),
           updatedAt: "2026-01-01T00:00:00.000Z",
         }))}
         onCreateFile={ignore}
         onDeleteFile={ignore}
         onDuplicateFile={ignore}
         onImportFile={async () => {}}
-        onOpenLine={ignore}
+        onOpenLine={onOpenLine}
         onOpenThread={ignore}
         onRenameFile={ignore}
         onSelectFile={onSelectFile}
@@ -57,7 +67,11 @@ const show = (ids: readonly string[]) => {
 };
 
 const readTitles = () =>
-  [...document.querySelectorAll(".diagram-list-item p")].map((title) => title.textContent);
+  [...document.querySelectorAll(".diagram-list-item p")].map((title) =>
+    title.textContent.replace(/\.md$/u, ""),
+  );
+
+const readPassages = () => document.querySelectorAll(".found-passage").length;
 
 /** 画面に描き終わるまで待つ。並びが変わらないことを確かめる前に使う。 */
 const waitForPaint = async () => {
@@ -68,9 +82,8 @@ const waitForPaint = async () => {
   });
 };
 
-const findCenter = (title: string) => {
-  const row = page.getByRole("button", { name: new RegExp(`^ノート ?${title}`, "u") }).element();
-  const { height, left, top, width } = row.getBoundingClientRect();
+const findCenter = (pressed: Element) => {
+  const { height, left, top, width } = pressed.getBoundingClientRect();
   // テストの画面は iframe の中にあり、縮めて出ることがある。
   const frame = window.frameElement?.getBoundingClientRect();
   const scale = (frame?.width ?? window.innerWidth) / window.innerWidth;
@@ -78,6 +91,12 @@ const findCenter = (title: string) => {
     x: (frame?.left ?? 0) + (left + width / 2) * scale,
     y: (frame?.top ?? 0) + (top + height / 2) * scale,
   };
+};
+
+const findRow = (id: string) => {
+  const row = document.querySelector(`[data-file="${toName(id)}"]`);
+  if (row === null) throw new Error(`一覧に ${id} がありません`);
+  return row;
 };
 
 type Point = ReturnType<typeof findCenter>;
@@ -94,6 +113,7 @@ const sendMouse = async (type: "mouseMoved" | "mousePressed" | "mouseReleased", 
 
 beforeEach(async () => {
   localStorage.clear();
+  onOpenLine.mockClear();
   onSelectFile.mockClear();
   container = document.createElement("div");
   container.className = "app-shell";
@@ -110,18 +130,18 @@ afterEach(() => {
 });
 
 it("opens the pressed file even when the order changes during the press", async () => {
-  const point = findCenter("二");
+  const point = findCenter(findRow("二"));
   await sendMouse("mousePressed", point);
   show(["三", "一", "二"]);
   await waitForPaint();
   expect(readTitles()).toStrictEqual(["一", "二", "三"]);
   await sendMouse("mouseReleased", point);
-  await expect.poll(() => onSelectFile.mock.calls).toStrictEqual([["二"]]);
+  await expect.poll(() => onSelectFile.mock.calls).toStrictEqual([[toId("二")]]);
   await expect.poll(readTitles).toStrictEqual(["三", "一", "二"]);
 });
 
 it("opens the pressed file when the order changes between the release and the click", async () => {
-  const point = findCenter("二");
+  const point = findCenter(findRow("二"));
   await sendMouse("mousePressed", point);
   // 指で押したときと同じく、離してからクリックが届く前に並びが変わる。
   window.addEventListener(
@@ -134,25 +154,28 @@ it("opens the pressed file when the order changes between the release and the cl
     { once: true },
   );
   await sendMouse("mouseReleased", point);
-  await expect.poll(() => onSelectFile.mock.calls).toStrictEqual([["二"]]);
+  await expect.poll(() => onSelectFile.mock.calls).toStrictEqual([[toId("二")]]);
   await expect.poll(readTitles).toStrictEqual(["三", "一", "二"]);
 });
 
 it("keeps the order through a second press right after the first", async () => {
-  const point = findCenter("二");
+  const point = findCenter(findRow("二"));
   await sendMouse("mousePressed", point);
   show(["三", "一", "二"]);
   await sendMouse("mouseReleased", point);
   await sendMouse("mousePressed", point);
-  await waitForPaint();
+  // 1回目を離した後に並びを戻す時間（0.3秒）を過ぎても、2回目を押しているあいだは変えない。
+  await new Promise((resolve) => {
+    setTimeout(resolve, 400);
+  });
   expect(readTitles()).toStrictEqual(["一", "二", "三"]);
   await sendMouse("mouseReleased", point);
-  await expect.poll(() => onSelectFile.mock.calls).toStrictEqual([["二"], ["二"]]);
+  await expect.poll(() => onSelectFile.mock.calls).toStrictEqual([[toId("二")], [toId("二")]]);
   await expect.poll(readTitles).toStrictEqual(["三", "一", "二"]);
 });
 
 it("does not open anything when the pressed file is gone", async () => {
-  const point = findCenter("二");
+  const point = findCenter(findRow("二"));
   await sendMouse("mousePressed", point);
   show(["一", "三"]);
   await waitForPaint();
@@ -161,11 +184,40 @@ it("does not open anything when the pressed file is gone", async () => {
   expect(onSelectFile).not.toHaveBeenCalled();
 });
 
-it("follows the new order again after a row is dragged", async () => {
-  const point = findCenter("二");
+it("opens the pressed search result, but not when its file is gone", async () => {
+  const text = "りんごを買う";
+  show(["一", "二", "三"], { text });
+  await page.getByRole("searchbox").or(page.getByRole("textbox")).first().fill("りんご");
+  await expect.poll(readPassages).toBe(3);
+  const press = async (changed: readonly string[]) => {
+    const found = page.getByRole("list", { name: "「二」の検索結果" }).getByRole("button");
+    const point = findCenter(found.element());
+    await sendMouse("mousePressed", point);
+    show(changed, { text });
+    await waitForPaint();
+    expect(readPassages()).toBe(3);
+    await sendMouse("mouseReleased", point);
+    await expect.poll(readTitles).toStrictEqual(changed);
+  };
+  await press(["三", "一", "二"]);
+  expect(onOpenLine.mock.calls).toStrictEqual([[{ diagramId: toId("二"), lineNumber: 1 }]]);
+  await press(["三", "一"]);
+  expect(onOpenLine).toHaveBeenCalledOnce();
+});
+
+it("shows a new name at once, without moving the pressed row", async () => {
+  const point = findCenter(findRow("二"));
   await sendMouse("mousePressed", point);
-  const row = page.getByText("二", { exact: true }).element().closest(".diagram-list-row");
-  row?.dispatchEvent(
+  show(["三", "一", "二"], { title: (id) => `新しい${id}` });
+  await waitForPaint();
+  expect(readTitles()).toStrictEqual(["新しい一", "新しい二", "新しい三"]);
+  await sendMouse("mouseReleased", point);
+});
+
+it("follows the new order again after a row is dragged", async () => {
+  const point = findCenter(findRow("二"));
+  await sendMouse("mousePressed", point);
+  findRow("二").dispatchEvent(
     new DragEvent("dragstart", { bubbles: true, dataTransfer: new DataTransfer() }),
   );
   show(["三", "一", "二"]);
