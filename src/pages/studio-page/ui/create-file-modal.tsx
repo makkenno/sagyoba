@@ -85,6 +85,7 @@ function CreateFileForm({
     <form
       ref={formRef}
       className="create-diagram-form"
+      data-tall-field={templateId === explanationOptionId ? "" : undefined}
       onSubmit={(event) => {
         event.preventDefault();
         if (request.isReady) onCreate({ ...request.input, templateId, title });

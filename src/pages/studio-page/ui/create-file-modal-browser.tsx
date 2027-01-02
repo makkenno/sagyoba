@@ -35,6 +35,13 @@ function renderModal(isConnected: boolean) {
   return onCreateFile;
 }
 
+/** 「作成」が、ダイアログの下の端からはみ出した高さ。 */
+function readHiddenHeight() {
+  const dialog = document.querySelector(".mantine-Modal-content");
+  const bottom = dialog?.getBoundingClientRect().bottom ?? 0;
+  return create().element().getBoundingClientRect().bottom - bottom;
+}
+
 const option = () => page.getByRole("radio", { name: "説明ページ（HTML）", exact: true });
 const field = () => page.getByRole("textbox", { name: "何を説明してほしいですか" });
 const create = () => page.getByRole("button", { name: "作成", exact: true });
@@ -87,4 +94,13 @@ it("needs a connection to ask AI for the page", async () => {
   await field().fill("注文の流れ");
   await expect.element(page.getByText("つながっていないため、AI に頼めません。")).toBeVisible();
   await expect.element(create()).toBeDisabled();
+});
+
+it("keeps the create button in view on a low screen while a long text is written", async () => {
+  await page.viewport(1280, 720);
+  renderModal(true);
+  await option().click();
+  await field().fill("1\n2\n3\n4\n5\n6");
+  await expect.element(field()).toHaveValue("1\n2\n3\n4\n5\n6");
+  await expect.poll(readHiddenHeight).toBeLessThanOrEqual(0);
 });

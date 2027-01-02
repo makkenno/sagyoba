@@ -7,6 +7,7 @@
   display: grid;
   font-size: 14px;
   gap: 8px;
+  grid-auto-rows: max-content;
   height: 100%;
   line-height: 1.5;
   overflow: hidden;

@@ -1223,6 +1223,11 @@ div.diagram-list-item {
   white-space: pre-wrap;
 }
 
+/* 説明してほしいことの欄は高いので、その分だけ見本を低くし、「作成」をいつも見せる。 */
+.create-diagram-form[data-tall-field] {
+  --create-diagram-rest: 350px;
+}
+
 /* 「新規作成」の画面。左に見本を並べ、右に選んだ見本を大きく出す。ダイアログは .app-shell の外に出るので、Mantine の色を使う。 */
 .create-diagram {
   display: grid;
@@ -1235,7 +1240,7 @@ div.diagram-list-item {
   gap: 10px;
   grid-auto-rows: min-content;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  height: min(560px, calc(100dvh - 240px));
+  height: min(560px, calc(100dvh - var(--create-diagram-rest, 240px)));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 3px;
@@ -1269,7 +1274,7 @@ div.diagram-list-item {
   background: var(--mantine-color-body);
   border: 1px solid var(--mantine-color-default-border);
   border-radius: 6px;
-  height: min(560px, calc(100dvh - 240px));
+  height: min(560px, calc(100dvh - var(--create-diagram-rest, 240px)));
   padding: 16px;
 }
 
