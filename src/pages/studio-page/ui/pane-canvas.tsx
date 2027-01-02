@@ -6,6 +6,7 @@ import { MermaidCodeContext } from "./pane-chrome/mermaid-code-context";
 import { DiagramCanvasByType } from "./diagram-canvas-by-type";
 import { ElementEditorFields } from "./element-editor-fields";
 import { FileChangeStyle } from "./file-change-style";
+import { RequestedLineContext } from "./requested-line/requested-line-context";
 import { SourceView } from "./source-view/source-view";
 import { openThread } from "./open-thread";
 
@@ -72,7 +73,9 @@ export function PaneCanvas({
             view={selected.commentView}
             onChangeView={selected.changeCommentView}
           >
-            <MermaidCodeContext value={mermaidCode}>{canvas}</MermaidCodeContext>
+            <MermaidCodeContext value={mermaidCode}>
+              <RequestedLineContext value={selected.line.requested}>{canvas}</RequestedLineContext>
+            </MermaidCodeContext>
           </CommentedDiagram>
         </KeepInScrapProvider>
       )}

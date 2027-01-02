@@ -1,6 +1,7 @@
 export {
   addScrapPost,
   changeScrapPost,
+  findScrapPostId,
   readScrap,
   removeScrapPost,
   type ScrapEdit,

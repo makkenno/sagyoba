@@ -5,14 +5,15 @@ import type { Passage } from "../../model/file-search/passages";
 import type { FoundFile } from "../../model/file-search/search-files";
 import { toSnippet } from "../../model/file-search/snippet";
 import { toFileName } from "../../model/file-sync/file-identity";
+import type { RequestedLine } from "../../model/studio-tools/use-line-request";
 import { toPlaceLabel } from "../comments/place-label";
 
 export type FoundPassageActions = {
+  readonly onOpenLine: (line: RequestedLine) => void;
   readonly onOpenThread: (place: {
     readonly fileName: SyncedFileName;
     readonly threadId: CommentId;
   }) => void;
-  readonly onSelectFile: (id: string) => void;
 };
 
 type FoundPassagesProps = FoundPassageActions & {
@@ -20,18 +21,17 @@ type FoundPassagesProps = FoundPassageActions & {
   readonly words: readonly string[];
 };
 
-/** ファイルの行の下に出す、探した言葉のある所。押すと、そのファイルか会話を開く。 */
+/** ファイルの行の下に出す、探した言葉のある所。押すと、ファイルのその行か、会話を開く。 */
 export function FoundPassages({
   found: { file, hiddenCount, passages },
+  onOpenLine,
   onOpenThread,
-  onSelectFile,
   words,
 }: FoundPassagesProps) {
   const fileName = toFileName(file.id);
   const open = (passage: Passage) => {
-    if (passage.kind === "comment" && fileName !== undefined)
-      onOpenThread({ fileName, threadId: passage.threadId });
-    else onSelectFile(file.id);
+    if (passage.kind === "text") onOpenLine({ diagramId: file.id, lineNumber: passage.lineNumber });
+    else if (fileName !== undefined) onOpenThread({ fileName, threadId: passage.threadId });
   };
   return (
     passages.length > 0 && (

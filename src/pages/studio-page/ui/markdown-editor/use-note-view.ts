@@ -5,9 +5,9 @@ import { toTextChanges } from "../../../../entities/flowchart";
 import { completeFileLinks } from "./note-file-links";
 import { findInNote, type FoundCount, readFoundCount } from "./note-find";
 import type { SaveNoteImages } from "./note-images";
-import { useNoteWidth } from "../../model/note-width";
 import type { LinkedFile } from "../../model/comments/linked-files";
 import { toNoteExtensions } from "./note-extensions";
+import { useNoteLayout } from "./use-note-layout";
 import { createRenderedBlocks } from "./rendered-blocks";
 
 type NoteViewInput = {
@@ -33,7 +33,6 @@ export function useNoteView(input: NoteViewInput) {
   const [isWriting, setIsWriting] = useState(false);
   const [found, setFound] = useState<FoundCount>({ at: 0, count: 0 });
   const hostRef = useRef<HTMLDivElement>(null);
-  const width = useNoteWidth();
   const viewRef = useRef<EditorView>(undefined);
   /** 保存に渡した、いちばん新しい文。 */
   const sharedRef = useRef(text);
@@ -106,13 +105,8 @@ export function useNoteView(input: NoteViewInput) {
     sharedRef.current = text;
   });
 
-  // 文の幅だけが変わっても、エディタは行の高さを測り直さない。
-  useEffect(() => {
-    if (hostRef.current !== null) hostRef.current.dataset.width = width;
-    viewRef.current?.requestMeasure();
-  }, [width]);
-
   const readView = () => viewRef.current;
+  useNoteLayout(hostRef, readView);
 
   return { blocks, found, hostRef, isWriting, readView };
 }

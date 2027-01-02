@@ -9,6 +9,7 @@ type SearchableFileListProps = Omit<ComponentProps<typeof FoundFileList>, "words
 
 /** 検索の欄が空ならいつもの一覧、文字があれば見つかったファイルを出す。 */
 export function SearchableFileList({
+  onOpenLine,
   onOpenThread,
   query,
   receivedFiles,
@@ -23,6 +24,7 @@ export function SearchableFileList({
       {...list}
       receivedFiles={receivedFiles}
       words={words}
+      onOpenLine={onOpenLine}
       onOpenThread={onOpenThread}
     />
   );

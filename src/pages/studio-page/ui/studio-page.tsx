@@ -2,7 +2,7 @@ import { useStudioFiles } from "../model/flowchart-editor/use-studio-files";
 import { useActivePane } from "../model/studio-tools/use-active-pane";
 import { usePanelLayout } from "../model/studio-tools/use-panel-layout";
 import { useFileTrail } from "../model/use-file-trail";
-import { toSideFilesState, useStudioPane } from "../model/studio-tools/use-studio-pane";
+import { openLine, toSideFilesState, useStudioPane } from "../model/studio-tools/use-studio-pane";
 import { FilesPanel } from "./files-panel";
 import { DiagramCanvas } from "./diagram-canvas";
 import { MenuHeader } from "./menu-header";
@@ -16,6 +16,7 @@ export function StudioPage() {
   const { fileSync, selectedStudioFile, side } = filesState;
   const mainPane = useStudioPane(filesState);
   const sidePane = useStudioPane(toSideFilesState(filesState));
+  const panes = { main: mainPane, side: sidePane };
   const selectFile = (id: string) => {
     mainPane.history.clearSelection();
     void filesState.selectFile(id);
@@ -29,7 +30,7 @@ export function StudioPage() {
     onOpen: openFile,
     openedId: selectedStudioFile?.id,
   });
-  const notifications = useNotifications({ main: mainPane, side: sidePane }, selectFile);
+  const notifications = useNotifications(panes, selectFile);
   const { schedules } = notifications;
   const openThread = (place: Parameters<typeof notifications.open>[0]) => {
     notifications.open(place);
@@ -72,20 +73,17 @@ export function StudioPage() {
           }}
           onImportFile={filesState.importMermaidDiagram}
           onDeleteFile={(id) => void filesState.deleteFile(id)}
+          onOpenLine={(line) => {
+            openLine(panes, line, selectFile);
+            panels.closeOverlay();
+          }}
           onOpenThread={openThread}
           onRenameFile={(id, title) => void filesState.renameDiagram(id, title)}
           onSelectFile={openFile}
         />
       }
-      canvas={<DiagramCanvas main={mainPane} side={sidePane} trail={trail} />}
-      notice={
-        <StudioNotices
-          main={mainPane}
-          schedules={schedules}
-          side={sidePane}
-          onSelectFile={openFile}
-        />
-      }
+      canvas={<DiagramCanvas {...panes} trail={trail} />}
+      notice={<StudioNotices {...panes} schedules={schedules} onSelectFile={openFile} />}
     />
   );
 }

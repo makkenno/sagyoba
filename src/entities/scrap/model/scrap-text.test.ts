@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import { addScrapPost, changeScrapPost, readScrap, removeScrapPost } from "./scrap-text";
+import {
+  addScrapPost,
+  changeScrapPost,
+  findScrapPostId,
+  readScrap,
+  removeScrapPost,
+} from "./scrap-text";
 
 const head = "# ぬか漬け\n\n<!-- sagyoba-mode: scrap -->\n";
 const now = new Date(2026, 11, 31, 8, 5);
@@ -25,6 +31,17 @@ describe("scrap text", () => {
       },
     ]);
     expect(addScrapPost(" \n", now)(head)).toBe(head);
+  });
+
+  it("finds the post that has a line", () => {
+    const text = "# 記録\n\nはじめに\n\n## 2026-01-10 19:20\n\n一\n\n## 2026-01-10 19:20\n\n二\n";
+    expect([3, 5, 7, 9, 11].map((line) => findScrapPostId(text, line))).toEqual([
+      undefined,
+      "2026-01-10 19:20#0",
+      "2026-01-10 19:20#0",
+      "2026-01-10 19:20#1",
+      "2026-01-10 19:20#1",
+    ]);
   });
 
   it("keeps headings and unclosed code inside a post", () => {

@@ -3,6 +3,7 @@ import {
   addKanbanCard,
   addKanbanColumn,
   changeKanbanCard,
+  findKanbanPlace,
   checkKanbanCard,
   moveKanbanCard,
   moveKanbanColumn,
@@ -35,6 +36,19 @@ const board = `# 開発
 /** 列ごとのカードの名前。 */
 const toTitles = (text: string) =>
   readKanban(text).map(({ cards, title }) => [title].concat(cards.map((card) => card.title)));
+
+it("finds the card or the column that has a line", () => {
+  const text = "# 開発\n\n## 未着手\n\n- [ ] 検索\n\n  速くする\n\n## 完了\n\n- 検索\n";
+  const places = [1, 3, 5, 7, 9, 11].map((line) => findKanbanPlace(text, line));
+  expect(places).toEqual([
+    undefined,
+    { cardId: undefined, columnIndex: 0 },
+    { cardId: "検索#0", columnIndex: 0 },
+    { cardId: "検索#0", columnIndex: 0 },
+    { cardId: undefined, columnIndex: 1 },
+    { cardId: "検索#1", columnIndex: 1 },
+  ]);
+});
 
 describe("kanban text", () => {
   it("reads headings as columns and top-level items as cards", () => {

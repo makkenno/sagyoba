@@ -3,6 +3,7 @@ export {
   addKanbanColumn,
   changeKanbanCard,
   checkKanbanCard,
+  findKanbanPlace,
   moveKanbanCard,
   moveKanbanColumn,
   readKanban,

@@ -3,6 +3,7 @@ import type { CommentId } from "#shared/values.ts";
 import type { SelectedElement } from "../../../../entities/flowchart";
 import { closedCommentView, type CommentView } from "../comments/comment-view";
 import type { ElementSelection } from "./element-selection";
+import { useLineRequest } from "./use-line-request";
 import type { SequenceSelection } from "./sequence-selection";
 
 const noNodeIds: readonly string[] = [];
@@ -19,6 +20,10 @@ export function usePaneSelection(diagramId: string | undefined) {
   const [sourceId, setSourceId] = useState<string>();
   /** どの図のものかも持ち、これから開く図の会話も、先に決めておけるようにする。 */
   const [comment, setComment] = useState({ diagramId, view: closedCommentView });
+  /** 元のファイルの中身を見ていたら、ふつうの表示に戻してから見せる。 */
+  const line = useLineRequest(diagramId, () => {
+    setSourceId(undefined);
+  });
   if (shownId !== diagramId) {
     setShownId(diagramId);
     setSelectedElement(undefined);
@@ -44,6 +49,7 @@ export function usePaneSelection(diagramId: string | undefined) {
     },
     commentView: comment.diagramId === diagramId ? comment.view : closedCommentView,
     elementSelection,
+    line,
     isSourceShown: sourceId !== undefined && sourceId === diagramId,
     /** 図の会話を開く。まだ出ていない図なら、出たときに開く。 */
     requestThread: (requestedId: string, id: CommentId, isFocusKept: boolean) => {
@@ -83,6 +89,7 @@ export function usePaneSelection(diagramId: string | undefined) {
       setSelectedGroupId(undefined);
       setSelectedNodeIds(noNodeIds);
       setComment({ diagramId, view: closedCommentView });
+      line.clear();
     },
     setSelectedElement: (element?: SelectedElement) => {
       setSelectedElement(element);

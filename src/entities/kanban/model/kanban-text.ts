@@ -67,6 +67,18 @@ export function readKanban(text: string): readonly KanbanColumn[] {
   }));
 }
 
+/** その行（1から）のあるカードか、列。カードがあれば cardId を、列の見出しや画面に出ない文なら列だけを返す。 */
+export function findKanbanPlace(
+  text: string,
+  lineNumber: number,
+): { readonly cardId: string | undefined; readonly columnIndex: number } | undefined {
+  const line = lineNumber - 1;
+  const columns = readColumns(text.split("\n"));
+  const columnIndex = columns.findIndex(({ lastLine, start }) => start <= line && line <= lastLine);
+  const card = columns.at(columnIndex)?.cards.find(({ end, start }) => start <= line && line < end);
+  return columnIndex === -1 ? undefined : { cardId: card?.id, columnIndex };
+}
+
 export function addKanbanCard(columnIndex: number, cardText: string): KanbanEdit {
   return editLines((lines) => {
     const column = readColumns(lines).at(columnIndex);

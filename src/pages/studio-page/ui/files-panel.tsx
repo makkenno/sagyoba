@@ -22,6 +22,8 @@ type FilesPanelProps = Pick<ComponentProps<typeof FileDialogs>, "onCreateFile" |
   readonly studioFiles: readonly StudioFileSummary[];
   readonly onDeleteFile: (id: string) => void;
   readonly onDuplicateFile: (id: string) => void;
+  /** 検索で見つかった行を見せる。 */
+  readonly onOpenLine: ComponentProps<typeof SearchableFileList>["onOpenLine"];
   /** 検索で見つかったコメントの会話を開く。 */
   readonly onOpenThread: ComponentProps<typeof SearchableFileList>["onOpenThread"];
   readonly onRenameFile: (id: string, title: string) => void;

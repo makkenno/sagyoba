@@ -43,6 +43,11 @@ export function readScrap(text: string): Scrap {
   };
 }
 
+/** その行（1から）のある投稿の ID。最初の投稿より前の行なら undefined。 */
+export function findScrapPostId(text: string, lineNumber: number): string | undefined {
+  return readPosts(text.split("\n")).findLast(({ start }) => start < lineNumber)?.id;
+}
+
 /** 終わりに投稿を足す。同じ分に2つ書いたら、コメントの付く先を見分けられるよう、見出しに番号を付ける。 */
 export function addScrapPost(postText: string, now: Date): ScrapEdit {
   return (text) => {

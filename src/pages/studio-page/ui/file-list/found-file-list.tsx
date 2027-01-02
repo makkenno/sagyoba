@@ -9,20 +9,21 @@ import { FoundPassages, type FoundPassageActions } from "./found-passages";
 import { useFileList, type FileListProps } from "./use-file-list";
 
 type FoundFileListProps = FileListProps &
-  Pick<FoundPassageActions, "onOpenThread"> & {
+  Pick<FoundPassageActions, "onOpenLine" | "onOpenThread"> & {
     readonly receivedFiles: ReceivedFiles;
     readonly words: readonly string[];
   };
 
 /** 探した言葉を含むファイルと、その言葉のある所。フォルダに分けず、見つかったものだけを並べる。 */
 export function FoundFileList({
+  onOpenLine,
   onOpenThread,
   receivedFiles,
   words,
   ...props
 }: FoundFileListProps) {
   const actions = useFileList(props);
-  const { commentLogs, onSelectFile, studioFiles } = props;
+  const { commentLogs, studioFiles } = props;
   const files = toPinnedFirst(studioFiles, actions.pinnedIds);
   const found = searchFiles({ commentLogs, files, receivedFiles, words });
   if (found.length === 0)
@@ -39,8 +40,8 @@ export function FoundFileList({
           <FoundPassages
             found={item}
             words={words}
+            onOpenLine={onOpenLine}
             onOpenThread={onOpenThread}
-            onSelectFile={onSelectFile}
           />
         </div>
       ))}

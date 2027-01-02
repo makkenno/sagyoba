@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   addKanbanCard,
   addKanbanColumn,
+  findKanbanPlace,
   moveKanbanColumn,
   readKanban,
   type KanbanEdit,
@@ -9,6 +10,7 @@ import {
 import { HistoryButtons } from "../pane-chrome/history-buttons";
 import { PaneTools } from "../pane-chrome/pane-tools";
 import { CardMotion } from "./card-motion";
+import { showElement, useRequestedLine } from "../requested-line/use-requested-line";
 import { KanbanColumnView } from "./kanban-column";
 import { findNextCardId, matchesQuery, toShownColumns } from "./kanban-filter";
 import { KanbanToolbar } from "./kanban-toolbar";
@@ -43,6 +45,20 @@ export function KanbanBoard({ document, onEdit, onOpenFile }: KanbanBoardProps) 
     if (moved === undefined || moved.from === document.text) return;
     movedRef.current = undefined;
     boardRef.current?.querySelector<HTMLElement>(moved.menu)?.focus();
+  });
+
+  useRequestedLine((lineNumber) => {
+    const place = findKanbanPlace(shownText, lineNumber);
+    if (place === undefined) return () => {};
+    // 絞り込みで隠れているカードも見せる。描き直した後に探す。
+    if (query !== "") setQuery("");
+    const frame = requestAnimationFrame(() => {
+      const shown = boardRef.current?.querySelector<HTMLElement>(toPlaceSelector(place));
+      if (shown) showElement(shown);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   });
 
   return (
@@ -94,6 +110,15 @@ export function KanbanBoard({ document, onEdit, onOpenFile }: KanbanBoardProps) 
       </div>
     </section>
   );
+}
+
+function toPlaceSelector({
+  cardId,
+  columnIndex,
+}: NonNullable<ReturnType<typeof findKanbanPlace>>): string {
+  return cardId === undefined
+    ? `[data-column-index="${columnIndex}"] > .kanban-column-header`
+    : `[data-card-id="${CSS.escape(cardId)}"]`;
 }
 
 function toUnixLines(text: string): string {

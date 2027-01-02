@@ -2,6 +2,7 @@ import { toSelectedElementActions } from "../flowchart-editor/selected-element-a
 import type { useStudioFiles } from "../flowchart-editor/use-studio-files";
 import { closedCommentView } from "../comments/comment-view";
 import { toEditedElementId } from "./edited-element";
+import type { RequestedLine } from "./use-line-request";
 import { usePaneSelection } from "./use-pane-selection";
 
 export type StudioFilesState = ReturnType<typeof useStudioFiles>;
@@ -71,4 +72,16 @@ export function toSideFilesState(filesState: StudioFilesState): StudioFilesState
     openFile: openFileInSide,
     selectedStudioFile: side.document,
   };
+}
+
+/** ファイルの行を見せる。もう右で開いていれば、そこで見せる。なければ、左で開いたときに見せる。 */
+export function openLine(
+  { main, side }: { readonly main: StudioPane; readonly side: StudioPane },
+  line: RequestedLine,
+  onSelectFile: (id: string) => void,
+): void {
+  const { diagramId } = line;
+  const isInSide = diagramId === side.filesState.selectedStudioFile?.id;
+  (isInSide ? side : main).selected.line.request(line);
+  if (!isInSide && diagramId !== main.filesState.selectedStudioFile?.id) onSelectFile(diagramId);
 }
