@@ -1,7 +1,7 @@
 import type { FlowPoint } from "../../../../entities/flowchart";
 
 /** React Flow のノードのうち、つなぐ相手を探すのに使う所。 */
-type CanvasBox = {
+export type CanvasBox = {
   readonly id: string;
   readonly measured?: { readonly height?: number; readonly width?: number };
   readonly position: FlowPoint;
@@ -29,7 +29,7 @@ export function findConnectionTarget(
     .toSorted((left, right) => toArea(left) - toArea(right))[0]?.id;
 }
 
-function toArea({ measured }: CanvasBox): number {
+export function toArea({ measured }: CanvasBox): number {
   return (measured?.width ?? 0) * (measured?.height ?? 0);
 }
 

@@ -1,8 +1,9 @@
-import type { Connection, FinalConnectionState, ReactFlowInstance } from "@xyflow/react";
+import type { ReactFlowInstance } from "@xyflow/react";
 import { useRef, useState, type MouseEvent, type RefObject } from "react";
 import {
   addNode,
   toFlowchartNodeSize,
+  type ConnectedNodeInput,
   type FlowchartDiagram,
   type FlowchartEdgeEndpoint,
   type FlowchartPosition,
@@ -10,30 +11,34 @@ import {
 } from "../../../../entities/flowchart";
 import type { FlowCanvasElement } from "./flow-canvas-types";
 import type { FlowCanvasEdge } from "./flow-edge";
-import { toFlowchartEndpointFromCanvasId } from "./flow-group-anchor-id";
 import { fitCanvas } from "../diagram-canvas/canvas-fit";
-import { toEventPoint } from "../diagram-canvas/canvas-pointer";
 import { useNewBoxPlace } from "../diagram-canvas/use-new-box-place";
-import { findConnectionTarget } from "./flow-connection-target";
+import { useConnectionDrop } from "./use-connection-drop";
 import { useTapConnection } from "./use-tap-connection";
 
 const doubleClickDelayMs = 280;
 
 type UseCanvasActionsInput = {
-  readonly clearEditingNode: () => void;
+  /** 図の上で、箱の名前を書き始める操作とやめる操作。 */
+  readonly nodeEditing: {
+    readonly beginEditingNode: (nodeId: string) => void;
+    readonly clearEditingNode: () => void;
+  };
   readonly diagram: FlowchartDiagram;
   readonly onClearSelection: () => void;
   readonly onConnectElements: (from: FlowchartEdgeEndpoint, to: FlowchartEdgeEndpoint) => void;
+  readonly onCreateConnectedNode?: (input: ConnectedNodeInput) => Promise<string | undefined>;
   readonly onCreateNode: (position?: FlowchartPosition) => void;
   readonly onSelectElement: (element: SelectedElement) => void;
   readonly selectedElement: SelectedElement | undefined;
 };
 
 export function useCanvasActions({
-  clearEditingNode,
+  nodeEditing,
   diagram,
   onClearSelection,
   onConnectElements,
+  onCreateConnectedNode,
   onCreateNode,
   onSelectElement,
   selectedElement,
@@ -46,7 +51,17 @@ export function useCanvasActions({
   >();
   const findNewBoxPlace = useNewBoxPlace(reactFlowInstance, canvasRef, isGroupFrame);
 
+  const connectionDrop = useConnectionDrop({
+    beginEditingNode: nodeEditing.beginEditingNode,
+    canvasRef,
+    onConnectElements,
+    onCreateConnectedNode,
+    reactFlowInstance,
+    toNewNodeSize: () => toNewNodeSize(diagram),
+  });
+
   return {
+    ...connectionDrop,
     canvasRef,
     connection: tapConnection,
     fitView: () => {
@@ -55,23 +70,6 @@ export function useCanvasActions({
     /** 見えている範囲の真ん中に近い、空いた場所に足す。 */
     handleAddNode: () => {
       onCreateNode(findNewBoxPlace(toNewNodeSize(diagram)));
-    },
-    handleConnect: (connection: Connection) => {
-      connectElements(connection, onConnectElements);
-    },
-    /** つなぐ点でなく、箱の上やグループの枠の中で離しても、それにつなぐ。 */
-    handleConnectEnd: (event: globalThis.MouseEvent | TouchEvent, state: FinalConnectionState) => {
-      const point = toEventPoint(event);
-      if (state.isValid === true || state.fromNode === null) return;
-      if (reactFlowInstance === undefined || point === undefined) return;
-      const target = findConnectionTarget(
-        reactFlowInstance.getNodes(),
-        reactFlowInstance.screenToFlowPosition(point),
-        state.fromNode,
-      );
-      if (target !== undefined) {
-        connectElements({ source: state.fromNode.id, target }, onConnectElements);
-      }
     },
     handleEdgeClick: (_: unknown, edge: FlowCanvasEdge) => {
       tapConnection.selectElement({ id: edge.id, type: "edge" });
@@ -88,7 +86,7 @@ export function useCanvasActions({
         return;
       }
 
-      clearEditingNode();
+      nodeEditing.clearEditingNode();
       onClearSelection();
     },
     setReactFlowInstance,
@@ -118,18 +116,4 @@ function handleDoublePaneClick(
   }
 
   return isDoubleClick;
-}
-
-function connectElements(
-  connection: Pick<Connection, "source" | "target">,
-  onConnectElements: (from: FlowchartEdgeEndpoint, to: FlowchartEdgeEndpoint) => void,
-): void {
-  if (connection.source === null || connection.target === null) {
-    return;
-  }
-
-  onConnectElements(
-    toFlowchartEndpointFromCanvasId(connection.source),
-    toFlowchartEndpointFromCanvasId(connection.target),
-  );
 }

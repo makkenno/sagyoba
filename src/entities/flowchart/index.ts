@@ -32,6 +32,7 @@ export {
   updateEdge,
   updateNodeDetails,
 } from "./model/flowchart-diagram";
+export { addConnectedNode, type ConnectedNodeInput } from "./model/flowchart-connected-node";
 export { byOrder } from "./model/ordered-items";
 export {
   addSequenceParticipant,

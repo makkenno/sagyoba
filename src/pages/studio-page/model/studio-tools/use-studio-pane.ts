@@ -9,8 +9,16 @@ export type StudioPane = ReturnType<typeof useStudioPane>;
 
 /** 左右の画面の1つ。開いている図と、その編集・履歴・選んでいるものをまとめて持つ。 */
 export function useStudioPane(filesState: StudioFilesState) {
-  const { addNode, connectElements, redo, removeEdge, removeElements, removeNode, undo } =
-    filesState;
+  const {
+    addConnectedNode,
+    addNode,
+    connectElements,
+    redo,
+    removeEdge,
+    removeElements,
+    removeNode,
+    undo,
+  } = filesState;
   const selected = usePaneSelection(filesState.selectedStudioFile?.id);
   const editedId = toEditedElementId(filesState.selectedStudioFile, selected);
   // 選択を外したら編集を閉じ、次に選んだときは、またボタンから始める。
@@ -34,6 +42,7 @@ export function useStudioPane(filesState: StudioFilesState) {
     },
     selected,
     selection: toSelectedElementActions({
+      addConnectedNode,
       addNode,
       connectElements,
       onSelectElement: selected.setSelectedElement,

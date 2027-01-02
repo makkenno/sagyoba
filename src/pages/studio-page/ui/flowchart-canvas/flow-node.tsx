@@ -72,6 +72,7 @@ export function FlowNode({ data, dragging, height, id, selected }: NodeProps<Flo
       <ConnectionHandles />
       {data.isEditing ? (
         <NodeLabelEditor
+          isMeasured={height !== undefined && height > 0}
           label={data.label}
           nodeId={id}
           onClose={data.onCancelEdit}
@@ -119,23 +120,30 @@ function ConnectionHandles() {
 }
 
 function NodeLabelEditor({
+  isMeasured,
   label,
   nodeId,
   onClose,
   onCommit,
 }: {
+  /** 箱の大きさを測ったか。測るまで箱は隠れていて、欄に移れない。 */
+  readonly isMeasured: boolean;
   readonly label: string;
   readonly nodeId: string;
   readonly onClose: () => void;
   readonly onCommit: (label: string) => void;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const hasFocusedRef = useRef(false);
   const { commit, onChange, text } = useCommitDraft({ onCommit, syncKey: nodeId, value: label });
 
   useEffect(() => {
+    // 移るのは、初めて測ったときの1回だけ。後で測り直しても、選び直さない。
+    if (!isMeasured || hasFocusedRef.current) return;
+    hasFocusedRef.current = true;
     textareaRef.current?.focus();
     textareaRef.current?.select();
-  }, []);
+  }, [isMeasured]);
 
   return (
     <LabelTextarea

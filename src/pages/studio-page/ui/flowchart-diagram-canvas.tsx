@@ -49,6 +49,7 @@ export function FlowchartDiagramCanvas({
         onClearSelection={selection.clearSelection}
         onCommitNodePositions={(updates) => void filesState.commitNodePositions(updates)}
         onConnectElements={selection.connectElementsAndSelectEdge}
+        onCreateConnectedNode={selection.createConnectedNodeAndSelect}
         onCreateNode={selection.createNodeAndSelect}
         onAutoLayout={filesState.autoLayout}
         onPasteNodes={filesState.pasteNodes}

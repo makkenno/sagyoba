@@ -1,4 +1,5 @@
 import type {
+  ConnectedNodeInput,
   EdgeType,
   FlowchartDiagram,
   FlowchartDirection,
@@ -13,6 +14,7 @@ import type {
   NodeShape,
 } from "../../../../entities/flowchart";
 import {
+  addConnectedNode,
   addEdge,
   bendEdge,
   pasteFlowchartNodes,
@@ -177,6 +179,16 @@ function createGroupActions(updateSelectedDiagram: UpdateSelectedDiagram) {
 
 function createNodeActions(updateSelectedDiagram: UpdateSelectedDiagram) {
   return {
+    /** 箱を足して、線でつなぐ。1回の編集として残す。足した箱の ID を返す。 */
+    addConnectedNode: async (input: ConnectedNodeInput): Promise<string | undefined> => {
+      const added: { nodeId?: string } = {};
+      await updateSelectedDiagram((diagram) => {
+        const next = addConnectedNode(diagram, input);
+        if (next !== diagram) added.nodeId = next.nodes.at(-1)?.id;
+        return next;
+      });
+      return added.nodeId;
+    },
     autoLayout: () => updateSelectedDiagram(layoutFlowchart),
     addNode: (position?: FlowchartPosition) =>
       updateSelectedDiagram((diagram) => addNode(diagram, { position })),

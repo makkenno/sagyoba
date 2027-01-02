@@ -27,6 +27,7 @@ export function useFlowchartCanvas({
   onClearSelection,
   onCommitNodePositions,
   onConnectElements,
+  onCreateConnectedNode,
   onCreateNode,
   onPasteNodes,
   onAutoLayout,
@@ -45,17 +46,17 @@ export function useFlowchartCanvas({
     selectedElement,
     onSelectElement,
   });
-  const { canvasNodes, clearEditingNode, clearElementSelection, selectNodes } = nodeState;
+  const { canvasNodes, clearElementSelection, selectNodes } = nodeState;
   const actions = useCanvasActions({
-    clearEditingNode,
+    nodeEditing: nodeState,
     diagram,
     onClearSelection,
     onConnectElements,
+    onCreateConnectedNode,
     onCreateNode,
     onSelectElement,
     selectedElement,
   });
-  const { fitView } = actions;
   const groups = useCanvasGroups({
     ...groupActions,
     canvasNodes,
@@ -64,9 +65,8 @@ export function useFlowchartCanvas({
     selectedElement,
     selectedGroupId,
   });
-  const autoLayout = useAutoLayout(onAutoLayout, fitView);
-  const clipboardInput = { canvasNodes, diagram, onPasteNodes, selectNodes };
-  const clipboard = useCanvasClipboard(clipboardInput);
+  const autoLayout = useAutoLayout(onAutoLayout, actions.fitView);
+  const clipboard = useCanvasClipboard({ canvasNodes, diagram, onPasteNodes, selectNodes });
   const edgeInput = {
     diagram,
     onChangeEdgeBend,

@@ -1,4 +1,5 @@
 import type {
+  ConnectedNodeInput,
   FlowchartDiagram,
   FlowchartEdgeBend,
   FlowchartEdgeEndpoint,
@@ -31,6 +32,8 @@ export type FlowchartCanvasProps = {
   readonly onClearSelection: () => void;
   readonly onCommitNodePositions: (updates: readonly NodePositionUpdate[]) => void;
   readonly onConnectElements: (from: FlowchartEdgeEndpoint, to: FlowchartEdgeEndpoint) => void;
+  /** 線を空いた所で離したとき。つないだ新しい箱の ID を返す。省略すると、箱を足さない。 */
+  readonly onCreateConnectedNode?: (input: ConnectedNodeInput) => Promise<string | undefined>;
   readonly onCreateNode: (position?: FlowchartPosition) => void;
   readonly onAutoLayout?: () => Promise<FlowchartDiagram | undefined>;
   readonly onPasteNodes?: PasteCanvasNodes;

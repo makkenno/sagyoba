@@ -1,5 +1,6 @@
 import {
   byOrder,
+  type ConnectedNodeInput,
   type FlowchartDiagram,
   type FlowchartEdgeEndpoint,
   type FlowchartPosition,
@@ -7,6 +8,7 @@ import {
 } from "../../../../entities/flowchart";
 
 type SelectionActionInput = {
+  readonly addConnectedNode: (input: ConnectedNodeInput) => Promise<string | undefined>;
   readonly addNode: (position?: FlowchartPosition) => Promise<FlowchartDiagram | undefined>;
   readonly connectElements: (
     from: FlowchartEdgeEndpoint,
@@ -24,6 +26,7 @@ type SelectionActionInput = {
 
 /** フローチャートの編集と、選んでいるものの変更をまとめる。 */
 export function toSelectedElementActions({
+  addConnectedNode,
   addNode,
   connectElements,
   onSelectElement,
@@ -44,6 +47,12 @@ export function toSelectedElementActions({
       void connectElements(from, to).then((diagram) => {
         selectNewestEdge(diagram, onSelectElement);
       });
+    },
+    /** つないだ新しい箱の ID を返す。足せなければ undefined。 */
+    createConnectedNodeAndSelect: async (input: ConnectedNodeInput) => {
+      const nodeId = await addConnectedNode(input);
+      if (nodeId !== undefined) onSelectElement({ id: nodeId, type: "node" });
+      return nodeId;
     },
     createNodeAndSelect: (position?: FlowchartPosition) => {
       void addNode(position).then((diagram) => {
