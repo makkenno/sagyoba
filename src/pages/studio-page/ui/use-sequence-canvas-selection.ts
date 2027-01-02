@@ -69,13 +69,15 @@ export function useSequenceCanvasSelection({
     );
 
   const removeSelected = () => {
-    if (selectedItems.length > 0 && editing === undefined) {
-      actions.onRemoveItems(selectedItems);
-      select();
-    }
+    actions.onRemoveItems(selectedItems);
+    select();
   };
 
-  useDeleteSelectionShortcut({ onDeleteSelection: removeSelected });
+  useDeleteSelectionShortcut({
+    onDeleteSelection: () => {
+      if (selectedItems.length > 0 && editing === undefined) removeSelected();
+    },
+  });
   useEscapeToClearSelection(() => {
     select();
   });

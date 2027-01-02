@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { removeSequenceItems } from "./sequence-items-removal";
+import { canRemoveSequenceItems, removeSequenceItems } from "./sequence-items-removal";
 import type { SequenceDiagram } from "./types";
 
 const message = (id: string, order: number, from: string, to: string, parentId?: string) =>
@@ -91,5 +91,15 @@ describe("removing several items of a sequence diagram", () => {
     const two = removeSequenceItems(baseDiagram, toParticipants("c", "d"));
 
     expect(removeSequenceItems(two, toParticipants("a", "b"))).toBe(two);
+  });
+
+  it("tells whether anything can be removed", () => {
+    const two = removeSequenceItems(baseDiagram, toParticipants("c", "d"));
+
+    expect(canRemoveSequenceItems(baseDiagram, toParticipants("a", "b", "c", "d"))).toBe(true);
+    expect(canRemoveSequenceItems(two, toParticipants("a", "b"))).toBe(false);
+    expect(
+      canRemoveSequenceItems(two, [...toParticipants("a"), { id: "first", kind: "message" }]),
+    ).toBe(true);
   });
 });
