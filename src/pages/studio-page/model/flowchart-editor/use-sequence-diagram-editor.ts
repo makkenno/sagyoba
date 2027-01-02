@@ -7,6 +7,7 @@ import type {
   SequenceExtensionKind,
   SequenceNotePosition,
   SequenceParticipantKind,
+  SequenceRemovalItem,
 } from "../../../../entities/flowchart";
 import {
   addSequenceExtension,
@@ -28,6 +29,7 @@ import {
   moveSequenceParticipant,
   placeSequenceNote,
   removeSequenceExtension,
+  removeSequenceItems,
   removeSequenceMessage,
   removeSequenceParticipant,
   renameSequenceParticipant,
@@ -60,6 +62,8 @@ export function createSequenceDiagramEditor(updateSelectedDiagram: UpdateSelecte
       ),
     removeSequenceExtension: (extensionId: string) =>
       updateSelectedDiagram((diagram) => removeSequenceExtension(diagram, { extensionId })),
+    removeSequenceItems: (items: readonly SequenceRemovalItem[]) =>
+      updateSelectedDiagram((diagram) => removeSequenceItems(diagram, items)),
     removeSequenceMessage: (messageId: string) =>
       updateSelectedDiagram((diagram) => removeSequenceMessage(diagram, { messageId })),
     removeSequenceParticipant: (participantId: string) =>

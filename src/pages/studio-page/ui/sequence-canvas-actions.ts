@@ -7,6 +7,7 @@ import {
   type SequenceFragmentKind,
   type SequenceNotePosition,
   type SequenceParticipantKind,
+  type SequenceRemovalItem,
   toSequenceFragmentBranches,
 } from "../../../entities/flowchart";
 import type { MessageChangeInput, SequenceCanvasSelection } from "./sequence-message-types";
@@ -49,6 +50,8 @@ export type SequenceCanvasActions = {
   readonly onMoveParticipant: (participantId: string, direction: "left" | "right") => void;
   readonly onRemoveFragment: (fragmentId: string) => void;
   readonly onRemoveFragmentBranch: (fragmentId: string, branchId: string) => void;
+  /** 選んだものを、1回の編集でまとめて消す。枠は外すだけで、選んでいない中身は残す。 */
+  readonly onRemoveItems: (items: readonly SequenceRemovalItem[]) => void;
   readonly onRemoveMessage: (messageId: string) => void;
   readonly onRemoveNote: (noteId: string) => void;
   readonly onRemoveParticipant: (participantId: string) => void;
@@ -111,22 +114,6 @@ export function commitSelectionLabel(
 
   if (message !== undefined) {
     actions.onChangeMessage(message.id, { ...message, label });
-  }
-}
-
-export function removeSelection(
-  selection: SequenceCanvasSelection,
-  actions: SequenceCanvasActions,
-): void {
-  if (selection.kind === "participant") {
-    actions.onRemoveParticipant(selection.id);
-  } else if (selection.kind === "message") {
-    actions.onRemoveMessage(selection.id);
-  } else if (selection.kind === "fragment") {
-    // 元に戻せないので、Delete キーでは枠だけを外し、中身は残す。
-    actions.onUnwrapFragment(selection.id);
-  } else {
-    actions.onRemoveNote(selection.id);
   }
 }
 

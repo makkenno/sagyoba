@@ -7,11 +7,7 @@ import {
   toSequenceSelectionItems,
 } from "../model/studio-tools/sequence-selection";
 import { useSelectAllShortcut } from "./diagram-canvas/use-select-all-shortcut";
-import {
-  removeSelection,
-  type SequenceCanvasActions,
-  toSelectableIds,
-} from "./sequence-canvas-actions";
+import { type SequenceCanvasActions, toSelectableIds } from "./sequence-canvas-actions";
 import { isSameSelection, type SequenceCanvasSelection } from "./sequence-message-types";
 import { useEscapeToClearSelection, useWrapShortcut } from "./use-sequence-canvas-shortcuts";
 
@@ -59,9 +55,7 @@ export function useSequenceCanvasSelection({
       startEditing({ id, kind });
     }
   };
-  const wrappableIds = selectedItems
-    .filter((item) => item.kind !== "participant")
-    .map((item) => item.id);
+  const wrappableIds = toWrappableIds(selectedItems);
   const wrapSelection = () => {
     if (wrappableIds.length > 0) {
       void addAndEdit("fragment", () => actions.onWrapInFragment(wrappableIds));
@@ -74,15 +68,14 @@ export function useSequenceCanvasSelection({
       actions.onAddMessage(selection?.kind === "participant" ? undefined : selection?.id),
     );
 
-  useDeleteSelectionShortcut({
-    onDeleteSelection: () => {
-      // まとめては消せないので、複数を選んでいるときに先頭の1つだけを消さない。
-      if (selection !== undefined && selectedItems.length === 1 && editing === undefined) {
-        removeSelection(selection, actions);
-        select();
-      }
-    },
-  });
+  const removeSelected = () => {
+    if (selectedItems.length > 0 && editing === undefined) {
+      actions.onRemoveItems(selectedItems);
+      select();
+    }
+  };
+
+  useDeleteSelectionShortcut({ onDeleteSelection: removeSelected });
   useEscapeToClearSelection(() => {
     select();
   });
@@ -99,6 +92,7 @@ export function useSequenceCanvasSelection({
     addMessage,
     canWrapSelection: wrappableIds.length > 0,
     editing,
+    removeSelected,
     select,
     selectedItems,
     selection,
@@ -108,6 +102,11 @@ export function useSequenceCanvasSelection({
     },
     wrapSelection,
   };
+}
+
+/** 参加者は、枠で囲めない。 */
+function toWrappableIds(items: readonly SequenceSelectionItem[]): readonly string[] {
+  return items.filter((item) => item.kind !== "participant").map((item) => item.id);
 }
 
 function toNextSelection(

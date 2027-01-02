@@ -18,6 +18,7 @@ import {
 import { type ReactNode, use } from "react";
 import {
   byOrder,
+  canRemoveSequenceItems,
   type SequenceDiagram,
   toSequenceSiblingPosition,
 } from "../../../entities/flowchart";
@@ -25,7 +26,7 @@ import { t } from "../../../shared/lib/i18n";
 import { EditElementContext } from "./comments/edit-element-context";
 import { CommentOnElementContext } from "./comments/start-comment-context";
 import { PhoneBarButton } from "./flowchart-canvas/phone-bar-button";
-import { removeSelection, type SequenceCanvasActions } from "./sequence-canvas-actions";
+import type { SequenceCanvasActions } from "./sequence-canvas-actions";
 import type { SequenceCanvasSelection } from "./sequence-message-types";
 import { toPhoneExtraItems, toPhoneKindChoice, type PhoneKindChoice } from "./sequence-phone-items";
 
@@ -34,8 +35,11 @@ export type SequencePhoneSelectionBarProps = {
   readonly diagram: SequenceDiagram;
   readonly onAddMessage: () => void;
   readonly onConnect: () => void;
+  /** 選んだものを、すべて消す。 */
+  readonly onRemove: () => void;
   readonly onStartEditing: (selection: SequenceCanvasSelection) => void;
   readonly onWrap: () => void;
+  readonly selectedItems: readonly SequenceCanvasSelection[];
   readonly selection: SequenceCanvasSelection;
 };
 
@@ -70,19 +74,17 @@ export function SequencePhoneSelectionBar(props: SequencePhoneSelectionBarProps)
   );
 }
 
-/** 枠は、中身を残して枠だけを外す。 */
-function RemoveButton({ actions, diagram, selection }: SequencePhoneSelectionBarProps) {
-  const isFragment = selection.kind === "fragment";
+/** 枠だけを選んでいれば、中身を残して枠だけを外す。 */
+function RemoveButton({ diagram, onRemove, selectedItems }: SequencePhoneSelectionBarProps) {
+  const isFragment = selectedItems.every((item) => item.kind === "fragment");
 
   return (
     <PhoneBarButton
-      disabled={selection.kind === "participant" && diagram.participants.length <= 2}
+      disabled={!canRemoveSequenceItems(diagram, selectedItems)}
       icon={isFragment ? <Ungroup size={20} /> : <Trash2 size={20} />}
       isDanger={!isFragment}
       label={isFragment ? t("外す") : t("削除")}
-      onClick={() => {
-        removeSelection(selection, actions);
-      }}
+      onClick={onRemove}
     />
   );
 }

@@ -33,6 +33,7 @@ export function toSequenceCanvasActions(filesState: StudioFilesState): SequenceC
       void filesState.moveSequenceParticipant(participantId, direction),
     onPlaceNote: (noteId, position, target) =>
       void filesState.placeSequenceNote(noteId, position, target),
+    onRemoveItems: (items) => void filesState.removeSequenceItems(items),
     onRemoveMessage: (messageId) => void filesState.removeSequenceMessage(messageId),
     onRemoveNote: (noteId) => void filesState.removeSequenceExtension(noteId),
     onRemoveParticipant: (participantId) =>

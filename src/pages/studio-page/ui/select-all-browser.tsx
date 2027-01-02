@@ -144,6 +144,7 @@ it("copies every state right after selecting them", async () => {
 describe("sequence diagram", () => {
   const participants = ".sequence-participant-node-top";
   const parts = [participants, ".sequence-message", ".sequence-note", ".sequence-fragment"];
+  const countParts = () => parts.map((part) => document.querySelectorAll(part).length);
   const readSelectedCounts = () => parts.map((part) => countSelected(part));
 
   it.each(["Control", "Meta"])(
@@ -161,17 +162,23 @@ describe("sequence diagram", () => {
     },
   );
 
-  it("keeps everything on Delete, instead of removing only one of the selected things", async () => {
-    // 3人いれば、先頭の参加者だけを消せてしまう。
+  it("removes everything selected with one Delete, and brings it back with one undo", async () => {
+    // 参加者は2人より少なくできないので、左の2人が残る。
     const source = sequenceSource.replace("  A->>B", "  participant C as 保存先\n  A->>B");
     await importDiagram(source, participants, 3);
     await pressSelectAll();
     await expect.poll(readSelectedCounts).toEqual([3, 3, 1, 1]);
+
     await userEvent.keyboard("{Delete}");
-    await new Promise((resolve) => {
-      setTimeout(resolve, 300);
-    });
-    expect(readSelectedCounts()).toEqual([3, 3, 1, 1]);
+    await expect.poll(countParts).toEqual([2, 0, 0, 0]);
+    expect(readSelectedCounts()).toEqual([0, 0, 0, 0]);
+    expect([...document.querySelectorAll(participants)].map((node) => node.textContent)).toEqual([
+      "利用者",
+      "画面",
+    ]);
+
+    await userEvent.keyboard("{Meta>}z{/Meta}");
+    await expect.poll(countParts).toEqual([3, 3, 1, 1]);
   });
 
   it("selects the text, not the diagram, while writing the name of a participant", async () => {

@@ -52,6 +52,11 @@ export {
   updateSequenceExtension,
   type SequenceExtensionInput,
 } from "./model/sequence-diagram-extension";
+export {
+  canRemoveSequenceItems,
+  removeSequenceItems,
+  type SequenceRemovalItem,
+} from "./model/sequence-items-removal";
 export { addSequenceMessage, insertSequenceMessage } from "./model/sequence-message-insert";
 export {
   isSameSequenceNotePosition,

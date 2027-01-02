@@ -33,9 +33,11 @@ export function SequenceCanvasControls({
       <SequencePhoneSelectionBar
         actions={actions}
         diagram={diagram}
+        selectedItems={interaction.selectedItems}
         selection={selection}
         onAddMessage={interaction.addMessage}
         onConnect={connection.start}
+        onRemove={interaction.removeSelected}
         onStartEditing={interaction.startEditing}
         onWrap={wrapSelection}
       />

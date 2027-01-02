@@ -84,6 +84,19 @@ function press(selector: string) {
   element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 }
 
+async function countItems() {
+  const { extensions = [], messages } = await readSavedDiagram();
+  return [messages.length, extensions.length];
+}
+
+/** Shift を押しながら押して選んだものに足し、選んだ数が画面に出るのを待つ。 */
+async function pressToAdd(selector: string, count: number) {
+  const element = document.querySelector(selector);
+  if (element === null) throw new Error(`${selector} was not found.`);
+  element.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
+  await expect.element(page.getByText(`${count} 個を選択中`, { exact: true })).toBeVisible();
+}
+
 const button = (name: string) => page.getByRole("button", { exact: true, name });
 const readPairs = async () =>
   (await readSavedDiagram()).messages.map(
@@ -170,6 +183,18 @@ it("changes the arrow, and deletes from the bar", async () => {
   await expect.element(page.getByRole("toolbar", { name: "シーケンス図操作" })).toBeVisible();
   await button("元に戻す").click();
   await expect.poll(async () => (await readSavedDiagram()).messages.length).toBe(3);
+});
+
+it("deletes everything selected from the bar, and brings it back with one undo", async () => {
+  press(".sequence-message");
+  await expect.element(button("削除")).toBeVisible();
+  await pressToAdd(".sequence-note", 2);
+  // 最後に枠を足しても、枠だけを外すボタンにはしない。
+  await pressToAdd(".sequence-fragment-tab", 3);
+  await button("削除").click();
+  await expect.poll(countItems).toEqual([2, 0]);
+  await button("元に戻す").click();
+  await expect.poll(countItems).toEqual([3, 2]);
 });
 
 it("adds a message right below the selected one from the bar", async () => {
