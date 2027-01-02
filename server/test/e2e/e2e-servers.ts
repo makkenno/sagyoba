@@ -95,6 +95,7 @@ export function launchBrowser(): Promise<Browser> {
     process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ??
     (existsSync(chromePath) ? chromePath : undefined);
   if (executablePath === undefined) return chromium.launch();
+  assert.ok(existsSync(executablePath), `Chrome がありません: ${executablePath}`);
   return chromium.launch(
     process.platform === "darwin" ? toQuietLaunch(executablePath) : { executablePath },
   );

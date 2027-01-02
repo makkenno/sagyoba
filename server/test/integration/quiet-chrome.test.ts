@@ -12,7 +12,8 @@ sleep 60 &
 printf '%s\\n' "$!" "$*" > "$(dirname "$0")/started"
 `;
 
-describe("確認に使う Chrome の起動", () => {
+// Mac の Chrome のための起動のしかたで、シェルのスクリプトを使う。
+describe.skipIf(process.platform === "win32")("確認に使う Chrome の起動", () => {
   it("Chrome が残したプログラムを待たずに、Chrome が終わったと分かる", async () => {
     const folder = await mkdtemp(path.join(tmpdir(), "quiet-chrome-"));
     const chromePath = path.join(folder, "Google Chrome");
