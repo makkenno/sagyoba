@@ -3,7 +3,7 @@ import { readTable } from "../../../../entities/table";
 import { findNextCell, toCellPlace } from "./next-cell";
 
 const text = "名前\t数\na\t1\nb\t2\nc\t3\n";
-const { rows } = readTable(text);
+const { rows } = readTable({ text });
 // 2行目を隠して、3行目、1行目の順に並べた画面。
 const shown = { canAdd: true, columnCount: 2, rows: [rows[2], rows[0]] };
 
@@ -28,14 +28,14 @@ describe("findNextCell", () => {
 
 describe("toCellPlace", () => {
   it("finds the cell in the edited table", () => {
-    expect(toCellPlace(text, { column: 1, row: 2 })).toStrictEqual({
+    expect(toCellPlace({ text }, { column: 1, row: 2 })).toStrictEqual({
       columnId: "数#0",
       rowId: "b#0",
     });
-    expect(toCellPlace(text, { column: 1, row: 0 })).toStrictEqual({
+    expect(toCellPlace({ text }, { column: 1, row: 0 })).toStrictEqual({
       columnId: "数#0",
       rowId: "header",
     });
-    expect(toCellPlace(text, { column: 0, row: 9 })).toBeUndefined();
+    expect(toCellPlace({ text }, { column: 0, row: 9 })).toBeUndefined();
   });
 });

@@ -5,7 +5,7 @@ import { connectFileSync } from "./file-sync-transport";
 import { toListedOrder, withoutFile, type ReceivedFiles } from "./listed-files";
 import { receiveServerVersion } from "./reload-for-update";
 import type { SessionController, UseFileSyncInput } from "./session-controller";
-import { readTableTitle } from "./table-title";
+import { hasSameNames, readTableNames } from "./table-title";
 
 /** つないだサーバーから届いたこと。切れても、最後のものを覚えておく。一度もつながっていなければ undefined。 */
 export type Connection = {
@@ -125,16 +125,16 @@ function createTaskQueue(): (task: () => Promise<void> | void) => void {
   };
 }
 
-/** 届いたものを残し、表の名前が変わっていれば、画面にも出す。同じなら、保存中の新しい名前を戻さないよう何もしない。 */
+/** 届いたものを残し、表の名前か、行の名前になる列が変わっていれば、画面にも出す。同じなら、保存中の新しい名前を戻さないよう何もしない。 */
 export function toAnswersReceiver(
   { answerStore, session }: Pick<SessionController, "answerStore" | "session">,
   enqueue: ReturnType<typeof createTaskQueue>,
 ) {
   return (answers: SyncedAnswers) => {
-    const before = readTableTitle(answerStore, answers.name);
+    const before = readTableNames(answerStore, answers.name);
     answerStore.receive(answers);
-    if (readTableTitle(answerStore, answers.name) === before) return;
-    enqueue(() => session.files.showTableTitle(answers.name));
+    if (hasSameNames(readTableNames(answerStore, answers.name), before)) return;
+    enqueue(() => session.files.showTableNames(answers.name));
   };
 }
 
@@ -148,7 +148,7 @@ async function receiveFiles(
   for (const { name } of files.files) {
     // 開いている表の編集と重ならないよう、順に合わせる。
     // oxlint-disable-next-line no-await-in-loop
-    await session.files.showTableTitle(name);
+    await session.files.showTableNames(name);
   }
 }
 

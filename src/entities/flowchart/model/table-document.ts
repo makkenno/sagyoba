@@ -35,16 +35,18 @@ export function importTableDocument(text: string): TableDocument {
 /** 表を変える。いつも今の文をもとに変えるので、届いた変更を消さない。改行の書き方は、元のファイルに合わせる。 */
 export function editTableDocument(
   document: TableDocument,
-  edit: (text: string) => string,
+  edit: (source: TableSource) => TableSource,
 ): TableDocument {
   const usesCrlf = document.text.includes("\r\n");
-  const text = toTableText(document);
-  const next = edit(text);
-  if (next === text) return document;
-  return { ...document, text: usesCrlf ? next.replaceAll("\n", "\r\n") : next };
+  const source = toTableSource(document);
+  const { nameColumn, text } = edit(source);
+  if (text === source.text && nameColumn === source.nameColumn) return document;
+  return { ...document, nameColumn, text: usesCrlf ? text.replaceAll("\n", "\r\n") : text };
 }
 
-/** 読むための文。改行を1つの書き方にそろえる。 */
-export function toTableText({ text }: Pick<TableDocument, "text">): string {
-  return text.replaceAll("\r\n", "\n");
+type TableSource = Pick<TableDocument, "nameColumn" | "text">;
+
+/** 読むための文と、行の名前になる列。改行を1つの書き方にそろえる。 */
+export function toTableSource({ nameColumn, text }: TableSource): TableSource {
+  return { nameColumn, text: text.replaceAll("\r\n", "\n") };
 }

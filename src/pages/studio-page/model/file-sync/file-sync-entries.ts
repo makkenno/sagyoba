@@ -14,7 +14,7 @@ import {
   type FileSyncHost,
   type FileSyncProblem,
 } from "./file-sync-entry";
-import { isTableFile, keepTableTitle, readTableTitle } from "./table-title";
+import { hasSameNames, isTableFile, keepTableNames, readTableNames } from "./table-title";
 
 type EntriesHost = Pick<FileSyncHost, "applyDiagram" | "onProblem" | "records" | "tableTitles">;
 
@@ -92,24 +92,24 @@ export class FileSyncEntries {
     return this.#entries.get(id);
   }
 
-  /** 保存された図を、これから書くものとして覚える。表の名前は、ファイルの外に残す。 */
+  /** 保存された図を、これから書くものとして覚える。表の名前と、行の名前になる列は、ファイルの外に残す。 */
   keepSaved(diagram: StudioFile): Entry | undefined {
     const entry = this.#entries.get(diagram.id);
     if (entry === undefined) return undefined;
-    keepTableTitle(this.#host.tableTitles, entry.name, diagram);
+    keepTableNames(this.#host.tableTitles, entry.name, diagram);
     entry.desired = diagram;
     return entry;
   }
 
-  /** 残してある名前を表に付ける。名前だけが変わってもファイルは同じままなので、中身とは別に合わせる。 */
-  async showTableTitle(name: SyncedFileName): Promise<void> {
+  /** 残してある名前と、行の名前になる列を、表に付ける。それだけが変わってもファイルは同じままなので、中身とは別に合わせる。 */
+  async showTableNames(name: SyncedFileName): Promise<void> {
     const id = this.toId(name);
     if (!isTableFile(name) || !this.#entries.has(id)) return;
     await this.#host.applyDiagram(id, (current): StudioFile | undefined => {
-      const title = readTableTitle(this.#host.tableTitles, name);
-      return current?.type === "table" && current.title !== title
-        ? { ...current, title }
-        : undefined;
+      const names = readTableNames(this.#host.tableTitles, name);
+      if (current?.type !== "table") return undefined;
+      const { nameColumn, title } = current;
+      return hasSameNames({ nameColumn, title }, names) ? undefined : { ...current, ...names };
     });
   }
 

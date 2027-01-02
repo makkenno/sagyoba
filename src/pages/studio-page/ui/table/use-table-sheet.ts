@@ -26,7 +26,7 @@ type TableSheetInput = {
 
 /** 表の画面の状態と操作。 */
 export function useTableSheet({ answers, isStarted, onEdit, table }: TableSheetInput) {
-  const { columns, rows } = table;
+  const { columns, nameIndex, rows } = table;
   const looks = useColumnLooks(answers);
   const checkboxes = toCheckboxColumns(table, looks.read);
   const state = useTableState(table, checkboxes);
@@ -52,14 +52,14 @@ export function useTableSheet({ answers, isStarted, onEdit, table }: TableSheetI
     selection.clear();
     const target = rows.find(({ id }) => id === place.rowId);
     state.showNewRow((target?.number ?? rows.length) + 1);
-    onEdit((text) => {
-      const next = edit(text);
-      if (next === text) return text;
-      const before = readTable(text).rows;
+    onEdit((source) => {
+      const next = edit(source);
+      if (next === source) return source;
+      const before = readTable(source).rows;
       const index = before.findIndex(({ id }) => id === place.rowId);
       const added = place.side === "above" ? index : index + 1;
       const row = readTable(next).rows.at(index === -1 ? -1 : added);
-      if (row !== undefined) setEditing({ columnId: columns[0].id, rowId: row.id });
+      if (row !== undefined) setEditing({ columnId: columns[nameIndex].id, rowId: row.id });
       return next;
     });
   };
@@ -68,9 +68,9 @@ export function useTableSheet({ answers, isStarted, onEdit, table }: TableSheetI
     addRow: () => {
       state.showNewRow(rows.length + 1);
       onEdit(addTableRow());
-      // 足した行は、1列目が空の行のうち最後のもの。届いたら、すぐ書けるようにする。
+      // 足した行は、名前が空の行のうち最後のもの。届いたら、すぐ書けるようにする。
       const emptyCount = rows.filter(({ writtenName }) => writtenName === "").length;
-      setEditing({ columnId: columns[0].id, rowId: `#${emptyCount}` });
+      setEditing({ columnId: columns[nameIndex].id, rowId: `#${emptyCount}` });
     },
     checkboxes,
     columnActions: toColumnActions({ columns, edit: onEdit, looks, onWrite: setEditing, state }),

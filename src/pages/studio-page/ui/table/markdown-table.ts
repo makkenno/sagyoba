@@ -1,7 +1,7 @@
 import type { Table } from "../../../../entities/table";
 
 /** 表を Markdown の表にする。1行目は列の名前。 */
-export function toMarkdownTable({ columns, rows }: Table): string {
+export function toMarkdownTable({ columns, rows }: Pick<Table, "columns" | "rows">): string {
   return [
     toLine(columns.map(({ name }) => toMarkdownCell(name))),
     toLine(columns.map(() => "---")),

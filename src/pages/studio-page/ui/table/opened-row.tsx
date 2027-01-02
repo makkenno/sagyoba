@@ -16,7 +16,7 @@ export function OpenedRow({
   return (
     row !== undefined && (
       <TableRowDetails
-        // 1列目を変えても作り直さず、フォーカスを残す。別の行を開いたら、書きかけを持ち越さない。
+        // 行の名前を変えても作り直さず、フォーカスを残す。別の行を開いたら、書きかけを持ち越さない。
         key={row.number}
         checkboxes={checkboxes}
         columns={columns}

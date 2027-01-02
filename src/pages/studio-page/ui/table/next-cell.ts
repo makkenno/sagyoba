@@ -1,4 +1,4 @@
-import { readTable, type TableRow } from "../../../../entities/table";
+import { readTable, type TableRow, type TableSource } from "../../../../entities/table";
 import type { NextCell } from "./cell-input";
 import { headerRowId, type CellPlace } from "./table-row-view";
 
@@ -32,9 +32,12 @@ export function findNextCell(
   return next === "next" && canAdd ? "added" : undefined;
 }
 
-/** text の表で、その場所にあるセル。 */
-export function toCellPlace(text: string, { column, row }: CellPosition): CellPlace | undefined {
-  const { columns, rows } = readTable(text);
+/** source の表で、その場所にあるセル。 */
+export function toCellPlace(
+  source: TableSource,
+  { column, row }: CellPosition,
+): CellPlace | undefined {
+  const { columns, rows } = readTable(source);
   const columnId = columns.at(column)?.id;
   const rowId = row === 0 ? headerRowId : rows.at(row - 1)?.id;
   return columnId === undefined || rowId === undefined ? undefined : { columnId, rowId };

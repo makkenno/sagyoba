@@ -5,8 +5,10 @@ import type { Table } from "../../../../entities/table";
 import { t } from "../../../../shared/lib/i18n";
 import { toMarkdownTable } from "./markdown-table";
 
+type CopiedTable = Pick<Table, "columns" | "rows">;
+
 /** 表を Markdown の表としてコピーするボタン。できたかどうかを、少しのあいだ文で知らせる。 */
-export function CopyMarkdownTable({ table }: { readonly table: Table }) {
+export function CopyMarkdownTable({ table }: { readonly table: CopiedTable }) {
   const { copied, copy, error } = useClipboard({ timeout: 1500 });
   const look = toLook(copied, error !== null);
   return (

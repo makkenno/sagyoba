@@ -44,8 +44,8 @@ export function toColumnActions({
 }: ColumnActionsInput): ColumnActions {
   /** 列を足し、column 番目の名前を書き始める。 */
   const addAt = (change: TableEdit, column: number, isNew: boolean) => {
-    edit((text) => {
-      const next = change(text);
+    edit((source) => {
+      const next = change(source);
       const place = toCellPlace(next, { column, row: 0 });
       onWrite(place && { ...place, isNew });
       return next;
@@ -54,7 +54,8 @@ export function toColumnActions({
   return {
     onAdd: (index = columns.length) => {
       addAt(
-        (text) => addTableColumn(t("列 {0}", readTable(text).columns.length + 1), index)(text),
+        (source) =>
+          addTableColumn(t("列 {0}", readTable(source).columns.length + 1), index)(source),
         index,
         true,
       );

@@ -12,21 +12,28 @@ export type TableColumn = {
 export type TableRow = {
   /** 列と同じ順の値。足りないセルは空にする。 */
   readonly cells: readonly string[];
-  /** 1列目の値から決まる ID。同じ値の行があっても見分けられる。 */
+  /** 行の名前から決まる ID。同じ値の行があっても見分けられる。 */
   readonly id: string;
+  /** 画面に出す、行の名前。 */
+  readonly name: string;
   /** ファイルでの、見出しを除いた行の番号。1から数える。 */
   readonly number: number;
-  /** ファイルに書いてある、1列目の値。コメントはこの文で行を指す。 */
+  /** ファイルに書いてある、行の名前。コメントはこの文で行を指す。 */
   readonly writtenName: string;
 };
 
 export type Table = {
   readonly columns: readonly TableColumn[];
+  /** 行の名前になる列の番号。0から数える。 */
+  readonly nameIndex: number;
   readonly rows: readonly TableRow[];
 };
 
-/** 表の tsv を書き換える。変えられないときは、渡された文をそのまま返す。 */
-export type TableEdit = (text: string) => string;
+/** ファイルの文と、TSV には書けない、行の名前になる列の名前。なければ1列目。 */
+export type TableSource = { readonly nameColumn?: string | undefined; readonly text: string };
+
+/** 表を書き換える。変えられないときは、渡されたものをそのまま返す。 */
+export type TableEdit = (source: TableSource) => TableSource;
 
 /** 貼り付けたセルを入れる所。 */
 export type PastePlace = {
@@ -39,21 +46,26 @@ export type PastePlace = {
 export type RowPlace = { readonly rowId: string; readonly side: "above" | "below" };
 
 /** 1行目を列の名前、2行目からを1件ずつの行として読む。 */
-export function readTable(text: string): Table {
+export function readTable({ nameColumn, text }: TableSource): Table {
   const [header = [], ...body] = toLines(text);
   const width = Math.max(header.length, ...body.map((cells) => cells.length));
   const toFull = (cells: readonly string[]) =>
     Array.from({ length: width }, (_, index) => decodeCell(cells[index] ?? ""));
   const names = toFull(header);
   const columnIds = toIds(names);
-  const rowIds = toIds(body.map(([name]) => name));
+  // その名前の列がなくなっていれば、1列目に戻す。
+  const nameIndex = Math.max(0, nameColumn === undefined ? 0 : names.indexOf(nameColumn));
+  const writtenNames = body.map((cells) => cells[nameIndex] ?? "");
+  const rowIds = toIds(writtenNames);
   return {
     columns: names.map((name, index) => ({ id: columnIds[index], name })),
+    nameIndex,
     rows: body.map((cells, index) => ({
       cells: toFull(cells),
       id: rowIds[index],
+      name: decodeCell(writtenNames[index]),
       number: index + 1,
-      writtenName: cells[0],
+      writtenName: writtenNames[index],
     })),
   };
 }
@@ -62,16 +74,18 @@ export function setTableCell(rowId: string, columnId: string, value: string): Ta
   return editLines((lines, table) => {
     const column = findIndex(table.columns, columnId);
     const row = findIndex(table.rows, rowId);
-    return column === -1 || row === -1 ? lines : writeCell(lines, row, column, value);
+    return column === -1 || row === -1
+      ? lines
+      : writeCell({ lines, nameIndex: table.nameIndex }, row, column, value);
   });
 }
 
 /** チェックボックスのセルに、印を付けるか外す。 */
 export function checkTableCell(rowId: string, columnId: string, isChecked: boolean): TableEdit {
-  return (text) => {
-    const { columns, rows } = readTable(text);
+  return (source) => {
+    const { columns, rows } = readTable(source);
     const values = rows.map(({ cells }) => cells[findIndex(columns, columnId)] ?? "");
-    return setTableCell(rowId, columnId, toCheckedText(isChecked, values))(text);
+    return setTableCell(rowId, columnId, toCheckedText(isChecked, values))(source);
   };
 }
 
@@ -84,14 +98,16 @@ export function addTableRow(place?: RowPlace): TableEdit {
   });
 }
 
-/** 行を写して、すぐ下に足す。1列目の値は、ほかの行と重ならないように番号を付ける。 */
+/** 行を写して、すぐ下に足す。行の名前は、ほかの行と重ならないように番号を付ける。 */
 export function duplicateTableRow(rowId: string): TableEdit {
-  return editLines((lines, { rows }) => {
+  return editLines((lines, { nameIndex, rows }) => {
     const row = findIndex(rows, rowId);
     if (row === -1) return lines;
-    const names = rows.map(({ cells }) => cells[0]);
-    const name = encodeCell(toUniqueCell(rows[row].cells[0], names));
-    return lines.toSpliced(row + 2, 0, lines[row + 1].with(0, name));
+    const names = rows.map(({ name }) => name);
+    const name = encodeCell(toUniqueCell(rows[row].name, names));
+    // 名前のない短い行は、書いてあるまま写す。
+    const copy = name === "" ? lines[row + 1] : lines[row + 1].with(nameIndex, name);
+    return lines.toSpliced(row + 2, 0, copy);
   });
 }
 
@@ -130,88 +146,31 @@ export function removeTableRows(rowIds: ReadonlySet<string>): TableEdit {
   });
 }
 
-/** 列を index 番目に足す。なければ最後に足す。1列目は行の名前なので、その前には入れない。 */
-export function addTableColumn(name: string, index?: number): TableEdit {
-  return editLines((lines, { columns }) => {
-    const unique = toUniqueCell(name, toNames(columns));
-    const at = Math.min(index ?? columns.length, columns.length);
-    if (unique === "" || (at === 0 && columns.length > 0)) return lines;
-    const [header = [], ...body] = lines;
-    return [
-      pad(header, columns.length).toSpliced(at, 0, encodeCell(unique)),
-      // 足す所より短い行は、値がないので、書いてあるまま残す。
-      ...body.map((cells) => (cells.length > at ? cells.toSpliced(at, 0, "") : cells)),
-    ];
-  });
-}
-
-/** 列を値ごと写して、すぐ右に足す。名前は、ほかの列と重ならないように番号を付ける。 */
-export function duplicateTableColumn(columnId: string): TableEdit {
-  return editLines((lines, { columns }) => {
-    const column = findIndex(columns, columnId);
-    if (column === -1) return lines;
-    const name = encodeCell(toUniqueCell(columns[column].name, toNames(columns)));
-    const [header = [], ...body] = lines;
-    return [
-      pad(header, columns.length).toSpliced(column + 1, 0, name),
-      ...body.map((cells) =>
-        cells.length > column ? cells.toSpliced(column + 1, 0, cells[column]) : cells,
-      ),
-    ];
-  });
-}
-
-export function renameTableColumn(columnId: string, name: string): TableEdit {
-  return editLines((lines, { columns }) => {
-    const column = findIndex(columns, columnId);
-    if (column === -1) return lines;
-    const unique = toUniqueCell(name, toNames(columns), columns[column].name);
-    if (unique === "") return lines;
-    return lines.with(0, pad(lines[0], column + 1).with(column, encodeCell(unique)));
-  });
-}
-
-/** 列を、中の値ごと toIndex 番目へ動かす。1列目は行の名前なので、動かさず、その前にも入れない。 */
-export function moveTableColumn(columnId: string, toIndex: number): TableEdit {
-  return editLines((lines, { columns }) => {
-    const from = findIndex(columns, columnId);
-    if (from < 1 || toIndex < 1 || toIndex >= columns.length || from === toIndex) return lines;
-    return lines.map((cells) => {
-      // 動かす所より短い行は、値がないので、書いてあるまま残す。
-      if (cells.length <= Math.min(from, toIndex)) return cells;
-      const full = pad(cells, Math.max(from, toIndex) + 1);
-      return full.toSpliced(from, 1).toSpliced(toIndex, 0, full[from]);
-    });
-  });
-}
-
-/** 列を、中の値ごと消す。最後の1列を消すと、行もなくなる。 */
-export function removeTableColumn(columnId: string): TableEdit {
-  return editLines((lines, { columns }) => {
-    const column = findIndex(columns, columnId);
-    if (column === -1) return lines;
-    return columns.length === 1 ? [] : lines.map((cells) => cells.toSpliced(column, 1));
-  });
-}
-
 /** 写したセルを、place から右下へ入れる。空の表では、1行目を列の名前にする。 */
 export function pasteTableCells(place: PastePlace | undefined, cells: Lines): TableEdit {
   return editLines((lines, table) => {
     if (table.columns.length === 0) {
       const [header = [], ...body] = cells;
       const width = Math.max(...cells.map((row) => row.length));
-      return writeRows(widen([[]], [], width, header), [], 0, body);
+      const wide = { lines: widen([[]], [], width, header), nameIndex: 0 };
+      return writeRows(wide, [], 0, body);
     }
     const column = findIndex(table.columns, place?.columnId);
     if (place === undefined || column === -1) return lines;
     const rows = place.rowIds.map((id) => findIndex(table.rows, id)).filter((row) => row !== -1);
     const width = Math.max(table.columns.length, ...cells.map((row) => column + row.length));
-    return writeRows(widen(lines, table.columns, width), rows, column, cells);
+    const wide = { lines: widen(lines, table.columns, width), nameIndex: table.nameIndex };
+    return writeRows(wide, rows, column, cells);
   });
 }
 
 /** cells を、rows の行へ順に書く。rows が足りなければ、最後に行を足す。 */
-function writeRows(lines: Lines, rows: readonly number[], column: number, cells: Lines): Lines {
+function writeRows(
+  { lines, nameIndex }: NamedLines,
+  rows: readonly number[],
+  column: number,
+  cells: Lines,
+): Lines {
   const addedCount = Math.max(0, cells.length - rows.length);
   const targets = [
     ...rows,
@@ -221,7 +180,7 @@ function writeRows(lines: Lines, rows: readonly number[], column: number, cells:
   let next: Lines = [...lines, ...added];
   for (const [index, values] of cells.entries()) {
     for (const [offset, value] of values.entries())
-      next = writeCell(next, targets[index], column + offset, value);
+      next = writeCell({ lines: next, nameIndex }, targets[index], column + offset, value);
   }
   return next;
 }
@@ -244,14 +203,19 @@ function widen(
   return [[...pad(header, columns.length), ...added], ...body];
 }
 
-function writeCell(lines: Lines, row: number, column: number, value: string): Lines {
+function writeCell(
+  { lines, nameIndex }: NamedLines,
+  row: number,
+  column: number,
+  value: string,
+): Lines {
   const cells = lines[row + 1];
   const current = decodeCell(cells[column] ?? "");
   const text =
-    column === 0
+    column === nameIndex
       ? toUniqueCell(
           value,
-          lines.slice(1).map(([name]) => decodeCell(name)),
+          lines.slice(1).map((others) => decodeCell(others[nameIndex] ?? "")),
           current,
         )
       : value;
@@ -260,12 +224,19 @@ function writeCell(lines: Lines, row: number, column: number, value: string): Li
   return lines.with(row + 1, pad(cells, column + 1).with(column, encodeCell(text)));
 }
 
+/** 行ごとのセルと、行の名前になる列の番号。 */
+export type NamedLines = { readonly lines: Lines; readonly nameIndex: number };
+
 function editLines(edit: (lines: Lines, table: Table) => Lines): TableEdit {
-  return (text) => {
-    const lines = toLines(text);
-    const next = edit(lines, readTable(text));
-    return next === lines ? text : next.map((cells) => `${cells.join("\t")}\n`).join("");
+  return (source) => {
+    const lines = toLines(source.text);
+    const next = edit(lines, readTable(source));
+    return next === lines ? source : { ...source, text: toText(next) };
   };
+}
+
+export function toText(lines: Lines): string {
+  return lines.map((cells) => `${cells.join("\t")}\n`).join("");
 }
 
 function toIds(names: readonly string[]): readonly string[] {
@@ -277,11 +248,14 @@ function toIds(names: readonly string[]): readonly string[] {
   });
 }
 
-function toNames(columns: readonly TableColumn[]): readonly string[] {
+export function toNames(columns: readonly TableColumn[]): readonly string[] {
   return columns.map(({ name }) => name);
 }
 
-function findIndex(items: readonly { readonly id: string }[], id: string | undefined): number {
+export function findIndex(
+  items: readonly { readonly id: string }[],
+  id: string | undefined,
+): number {
   return items.findIndex((item) => item.id === id);
 }
 

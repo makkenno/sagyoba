@@ -17,7 +17,11 @@ export type HtmlDocument = Omit<MarkdownDocument, "type"> & { readonly type: "ht
 export type DiffDocument = Omit<MarkdownDocument, "type"> & { readonly type: "diff" };
 
 /** 1行が1件の表（tsv）。1行目が列の名前になる。 */
-export type TableDocument = Omit<MarkdownDocument, "type"> & { readonly type: "table" };
+export type TableDocument = Omit<MarkdownDocument, "type"> & {
+  /** 行の名前になる列。コメントは、この列の値で行を指す。なければ1列目。 */
+  readonly nameColumn?: string | undefined;
+  readonly type: "table";
+};
 
 /** 箱や線ではなく、文でできているもの。 */
 export type WrittenDocument = DiffDocument | HtmlDocument | MarkdownDocument | TableDocument;

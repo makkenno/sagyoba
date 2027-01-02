@@ -1,5 +1,6 @@
 import { expect, it } from "vite-plus/test";
 import {
+  editTableDocument,
   importDiagramFile,
   retitleStudioFile,
   type StudioFile,
@@ -12,7 +13,7 @@ import { FileSyncSession } from "./file-sync-session";
 import { toFile, toFiles } from "./file-sync-test-session";
 import type { SyncRecord } from "./sync-record-storage";
 import { toAnswersReceiver } from "./use-connection";
-import { readTableTitle, toCopiedAnswers, withTableTitle } from "./table-title";
+import { readTableTitle, toCopiedAnswers, withTableNames } from "./table-title";
 
 const name = SyncedFileNameSchema.parse("読書.tsv");
 const toTitle = (title: string): SyncedAnswers => ({
@@ -59,10 +60,10 @@ function setup(saved: { records: Map<string, SyncRecord>; table: StudioFile | un
   });
   const open = async () => {
     await session.receiveFiles(toFiles("dir", [toFile("r1", "題名\n本\n", name)]), []);
-    await session.files.showTableTitle(name);
+    await session.files.showTableNames(name);
   };
   const read = () => {
-    if (saved.table === undefined) throw new Error("表がありません");
+    if (saved.table?.type !== "table") throw new Error("表がありません");
     return saved.table;
   };
   return { open, read, save, sent, session, store, writes };
@@ -90,7 +91,7 @@ it("follows a name given somewhere else, also while the page was closed", async 
   const first = setup(saved);
   await first.open();
   first.store.receive(toTitle("本棚"));
-  await first.session.files.showTableTitle(name);
+  await first.session.files.showTableNames(name);
   expect(first.read().title).toBe("本棚");
 
   const second = setup(saved);
@@ -135,9 +136,31 @@ it("reads the name only for a table, and leaves it out of a copy", async () => {
     { answers, name: page },
     { answers: AnswersSchema.parse({ title: " " }), name },
   ]);
-  const html = withTableTitle(store, await importDiagramFile("<title>申込</title>", page), page);
+  const html = withTableNames(store, await importDiagramFile("<title>申込</title>", page), page);
   expect(html.title).toBe("申込");
   expect(readTableTitle(store, name)).toBe("読書");
   expect(toCopiedAnswers(name, answers)).toEqual({ "tint:状態": true });
   expect(toCopiedAnswers(page, answers)).toEqual(answers);
+});
+
+it("keeps the column with the names of the rows outside the file, and follows it", async () => {
+  const saved = toEmpty();
+  const { open, read, save, sent, session, store, writes } = setup(saved);
+  await open();
+  const toColumn = (nameColumn: string): SyncedAnswers => ({
+    answers: AnswersSchema.parse({ nameColumn }),
+    name,
+  });
+  save(editTableDocument(read(), () => ({ nameColumn: "題名", text: "済み\t題名\n\t本\n" })));
+  expect(sent).toEqual([toColumn("題名")]);
+  await expect.poll(() => writes.length).toBe(1);
+
+  await session.receiveFile(toFile("r2", "済み\t題名\n\t別の本\n", name));
+  expect(read()).toMatchObject({ nameColumn: "題名" });
+
+  // ほかの画面で、1列目に戻した。
+  store.receive(toColumn(""));
+  store.receive(toColumn(""));
+  await session.files.showTableNames(name);
+  expect(read()).toMatchObject({ nameColumn: undefined });
 });

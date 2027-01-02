@@ -16,8 +16,10 @@ it("finds a column of booleans, but not an empty or a mixed one", () => {
 
 it("writes a boolean the way the column already does", () => {
   const check = checkTableCell("b#0", "済#0", true);
-  expect(check("名前\t済\na\tFALSE\nb\n")).toBe("名前\t済\na\tFALSE\nb\tTRUE\n");
-  expect(check("名前\t済\na\tFalse\nb\n")).toBe("名前\t済\na\tFalse\nb\tTrue\n");
-  expect(check("名前\t済\na\t\nb\n")).toBe("名前\t済\na\t\nb\ttrue\n");
-  expect(checkTableCell("a#0", "済#0", false)("名前\t済\na\ttrue\n")).toBe("名前\t済\na\tfalse\n");
+  expect(check({ text: "名前\t済\na\tFALSE\nb\n" }).text).toBe("名前\t済\na\tFALSE\nb\tTRUE\n");
+  expect(check({ text: "名前\t済\na\tFalse\nb\n" }).text).toBe("名前\t済\na\tFalse\nb\tTrue\n");
+  expect(check({ text: "名前\t済\na\t\nb\n" }).text).toBe("名前\t済\na\t\nb\ttrue\n");
+  expect(checkTableCell("a#0", "済#0", false)({ text: "名前\t済\na\ttrue\n" }).text).toBe(
+    "名前\t済\na\tfalse\n",
+  );
 });

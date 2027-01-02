@@ -2,7 +2,7 @@ import { expect, it } from "vite-plus/test";
 import { readTable } from "../../../../entities/table";
 import { readColumnValues, toCandidates, toShownRows, toTints } from "./table-rows";
 
-const table = readTable("名前\t数\t状態\n項目 10\t2\t済み\n項目 2\t10\t\nAbc\t\t済み\n");
+const table = readTable({ text: "名前\t数\t状態\n項目 10\t2\t済み\n項目 2\t10\t\nAbc\t\t済み\n" });
 const all = { checkboxes: new Set<string>(), filters: new Map(), query: "", sort: undefined };
 const toNames = (view: Partial<Parameters<typeof toShownRows>[1]>) =>
   toShownRows(table, { ...all, ...view }).map(({ cells }) => cells[0]);
@@ -34,8 +34,9 @@ it("combines the search with the filters", () => {
 });
 
 it("offers the values of a column, but not the names of the rows", () => {
-  expect(toCandidates(table.rows, 2)).toStrictEqual(["済み"]);
-  expect(toCandidates(table.rows, 0)).toStrictEqual([]);
+  expect(toCandidates(table, 2)).toStrictEqual(["済み"]);
+  expect(toCandidates(table, 0)).toStrictEqual([]);
+  expect(toCandidates({ ...table, nameIndex: 2 }, 2)).toStrictEqual([]);
 });
 
 it("gives different values different colors while colors are left", () => {
@@ -47,7 +48,7 @@ it("gives different values different colors while colors are left", () => {
 });
 
 it("treats an empty checkbox as an unchecked one", () => {
-  const tasks = readTable("名前\t済\na\tTRUE\nb\t\nc\tFALSE\n");
+  const tasks = readTable({ text: "名前\t済\na\tTRUE\nb\t\nc\tFALSE\n" });
   const view = { ...all, checkboxes: new Set(["済#0"]) };
   expect(readColumnValues(tasks.rows, 1, true)).toStrictEqual(["true", "false"]);
   const filters = new Map([["済#0", new Set(["false"])]]);

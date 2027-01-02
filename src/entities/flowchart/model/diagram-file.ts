@@ -31,4 +31,4 @@ export type {
   WrittenDocument,
 } from "./markdown-types";
 export { readDiffDocument } from "./diff-document";
-export { editTableDocument, tableTemplate, toTableText } from "./table-document";
+export { editTableDocument, tableTemplate, toTableSource } from "./table-document";

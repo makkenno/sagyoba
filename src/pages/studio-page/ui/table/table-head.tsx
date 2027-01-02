@@ -17,6 +17,8 @@ type TableHeadProps = {
   readonly editing: CellPlace | undefined;
   readonly headerActions: HeaderActions;
   readonly isTinted: (columnName: string) => boolean;
+  /** 行の名前になる列の番号。 */
+  readonly nameIndex: number;
   readonly selection: RowSelection;
   readonly state: TableState;
   /** 列ごとの、使っている値。 */
@@ -32,6 +34,7 @@ export function TableHead({
   editing,
   headerActions,
   isTinted,
+  nameIndex,
   selection,
   state,
   values,
@@ -58,6 +61,7 @@ export function TableHead({
             headerActions={headerActions}
             index={index}
             isCheckbox={checkboxes.has(column.id)}
+            isRowName={index === nameIndex}
             isTinted={isTinted(column.name)}
             sort={state.sort?.columnId === column.id ? state.sort : undefined}
             values={values[index]}

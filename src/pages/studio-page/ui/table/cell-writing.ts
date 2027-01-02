@@ -7,6 +7,7 @@ import {
   type Table,
   type TableEdit,
   type TableRow,
+  type TableSource,
 } from "../../../../entities/table";
 import type { NextCell } from "./cell-input";
 import type { toCellLookup } from "./cell-lookup";
@@ -46,22 +47,22 @@ export function toCellWriting(input: GridCellsInput, { focus, lookup }: CellWrit
     if (cell !== undefined) focus.move(cell);
     onChangeEditing();
   };
-  /** 編集した後の表 text で、position のセルを書き始める。チェックボックスは、書かずに選ぶ。 */
-  const enter = (text: string, position: CellPosition) => {
-    // 1列目や列の名前を変えると ID も変わるので、変えた後の表で探す。
-    const place = toCellPlace(text, position);
+  /** 編集した後の表で、position のセルを書き始める。チェックボックスは、書かずに選ぶ。 */
+  const enter = (source: TableSource, position: CellPosition) => {
+    // 行や列の名前を変えると ID も変わるので、変えた後の表で探す。
+    const place = toCellPlace(source, position);
     const isBox = position.row > 0 && place !== undefined && checkboxes.has(place.columnId);
     if (isBox) focus.move(position);
     onChangeEditing(isBox ? undefined : place);
   };
   /** 最後のセルの次。何も書いていない行からは、空の行が増え続けないよう、足さずに書き終える。 */
-  const addRow = (text: string, place: CellPlace): string => {
-    const isEmpty = readTable(text).rows.at(-1)?.cells.join("") === "";
+  const addRow = (source: TableSource, place: CellPlace): TableSource => {
+    const isEmpty = readTable(source).rows.at(-1)?.cells.join("") === "";
     if (isEmpty) {
       stay(place);
-      return text;
+      return source;
     }
-    const added = addTableRow()(text);
+    const added = addTableRow()(source);
     enter(added, { column: 0, row: readTable(added).rows.length });
     return added;
   };
@@ -74,8 +75,8 @@ export function toCellWriting(input: GridCellsInput, { focus, lookup }: CellWrit
       onEdit(edit);
       return;
     }
-    onEdit((text) => {
-      const edited = edit(text);
+    onEdit((source) => {
+      const edited = edit(source);
       if (target === "added") return addRow(edited, place);
       enter(edited, target);
       return edited;

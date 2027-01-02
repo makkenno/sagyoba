@@ -77,7 +77,7 @@ export function useGridCells(input: GridCellsInput) {
           focus.move(cell, to);
         },
         pass: (next) => {
-          finish(place, (text) => text, next);
+          finish(place, (source) => source, next);
         },
         write: () => {
           start(place);

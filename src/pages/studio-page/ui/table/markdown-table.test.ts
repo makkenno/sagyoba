@@ -4,7 +4,7 @@ import { toMarkdownTable } from "./markdown-table";
 
 describe("toMarkdownTable", () => {
   it("writes the column names, a divider, and the rows", () => {
-    expect(toMarkdownTable(readTable("名前\t状態\n検索\t未着手\n公開\n"))).toBe(
+    expect(toMarkdownTable(readTable({ text: "名前\t状態\n検索\t未着手\n公開\n" }))).toBe(
       "| 名前 | 状態 |\n| --- | --- |\n| 検索 | 未着手 |\n| 公開 |  |",
     );
   });
@@ -15,7 +15,7 @@ describe("toMarkdownTable", () => {
 x\\|y
 C:\work [a](b.md)
 `;
-    expect(toMarkdownTable(readTable(text)).split("\n")).toStrictEqual([
+    expect(toMarkdownTable(readTable({ text })).split("\n")).toStrictEqual([
       String.raw`| a\|b |`,
       "| --- |",
       "| 1<br>2 |",

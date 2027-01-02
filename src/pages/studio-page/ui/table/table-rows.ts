@@ -65,9 +65,12 @@ export function readColumnValues(
 const maxCandidateLength = 60;
 const maxCandidates = 50;
 
-/** 入力するときに出す、その列ですでに使った値。1列目は行の名前で、同じ値を使えないので出さない。 */
-export function toCandidates(rows: readonly TableRow[], index: number): readonly string[] {
-  if (index === 0) return [];
+/** 入力するときに出す、その列ですでに使った値。行の名前の列では、同じ値を使えないので出さない。 */
+export function toCandidates(
+  { nameIndex, rows }: Pick<Table, "nameIndex" | "rows">,
+  index: number,
+): readonly string[] {
+  if (index === nameIndex) return [];
   return readColumnValues(rows, index)
     .filter((value) => value !== "" && value.length <= maxCandidateLength && !value.includes("\n"))
     .slice(0, maxCandidates);
@@ -98,13 +101,13 @@ function toHash(text: string): number {
 const measuredRows = 200;
 
 /** 中身の長さに合わせた、列の幅。長い文は折り返す。 */
-function toColumnWidth({ columns, rows }: Table, index: number): number {
+function toColumnWidth({ columns, nameIndex, rows }: Table, index: number): number {
   const texts = [
     `${columns[index].name}　`,
     ...rows.slice(0, measuredRows).flatMap(({ cells }) => cells[index].split("\n")),
   ];
   const longest = Math.max(...texts.map((text) => toTextWidth(text)));
-  return Math.round(Math.min(Math.max(longest + 32, 120), index === 0 ? 360 : 300));
+  return Math.round(Math.min(Math.max(longest + 32, 120), index === nameIndex ? 360 : 300));
 }
 
 /** 日本語は1文字14px、英数字は8pxほど。 */
@@ -123,7 +126,7 @@ export function toColumnLooks(
   const { columns, rows } = table;
   const values = columns.map(({ id }, index) => readColumnValues(rows, index, checkboxes.has(id)));
   return {
-    candidates: columns.map((_, index) => toCandidates(rows, index)),
+    candidates: columns.map((_, index) => toCandidates(table, index)),
     tints: columns.map(({ name }, index) => (isTinted(name) ? toTints(values[index]) : undefined)),
     values,
     widths: columns.map((_, index) => `${toColumnWidth(table, index)}px`),

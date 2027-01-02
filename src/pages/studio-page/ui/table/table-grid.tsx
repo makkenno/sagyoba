@@ -50,8 +50,6 @@ export function TableGrid({
     rows: state.rows,
   });
   const columnDrag = useColumnDrag({
-    // 1列目は行の名前で、コメントがその値で行を指すので、動かさない。
-    fixedCount: 1,
     onMove: (from, to) => {
       columnActions.onMove(columns[from].id, to);
     },
@@ -78,6 +76,7 @@ export function TableGrid({
           editing={editing}
           headerActions={headerActions}
           isTinted={isTinted}
+          nameIndex={table.nameIndex}
           selection={menu.selection}
           state={state}
           values={values}

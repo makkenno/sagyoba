@@ -1,46 +1,50 @@
 import { useState } from "react";
-import type { TableEdit } from "../../../../entities/table";
+import type { TableEdit, TableSource } from "../../../../entities/table";
 
 /** 保存が終わってから、画面に届くまでの余裕。 */
 const settleMilliseconds = 1000;
 
 type Draft = {
-  /** まだ保存が届いていないときの、画面の前の文。 */
-  readonly stale: readonly string[];
-  readonly text: string;
+  readonly source: TableSource;
+  /** まだ保存が届いていないときの、画面の前の表。 */
+  readonly stale: readonly TableSource[];
 };
 
 /**
  * 編集の結果を、保存を待たずに出す。
  * 待つと、次のセルへ移った直後に打った文字が、作り直された欄と一緒に消える。
  */
-export function useShownText(saved: string, onEdit: (edit: TableEdit) => Promise<void>) {
+export function useShownText(saved: TableSource, onEdit: (edit: TableEdit) => Promise<void>) {
   const [draft, setDraft] = useState<Draft>();
-  const isWaiting = draft?.stale.includes(saved) === true;
-  // 保存が届くか、ほかの所で変わったら、ファイルの文に戻す。
+  const isWaiting = draft?.stale.some((stale) => isSame(stale, saved)) === true;
+  // 保存が届くか、ほかの所で変わったら、ファイルの表に戻す。
   if (draft !== undefined && !isWaiting) setDraft(undefined);
 
   return {
     edit: (change: TableEdit) => {
-      let edited: string | undefined;
-      const apply: TableEdit = (text) => {
-        const next = change(text);
+      let edited: TableSource | undefined;
+      const apply: TableEdit = (source) => {
+        const next = change(source);
         edited = next;
-        if (next !== text) {
+        if (!isSame(next, source)) {
           setDraft((current) => ({
-            stale: [...(current?.stale ?? []), current?.text ?? saved].filter(
-              (stale) => stale !== next,
+            source: next,
+            stale: [...(current?.stale ?? []), current?.source ?? saved].filter(
+              (stale) => !isSame(stale, next),
             ),
-            text: next,
           }));
         }
         return next;
       };
       onEdit(apply).then(
         () => {
-          // すぐに元に戻すと、届く文が前の文と同じになり、上の比べ方では終わりが分からない。
+          // すぐに元に戻すと、届く表が前の表と同じになり、上の比べ方では終わりが分からない。
           setTimeout(() => {
-            setDraft((current) => (current?.text === edited ? undefined : current));
+            setDraft((current) =>
+              current !== undefined && edited !== undefined && isSame(current.source, edited)
+                ? undefined
+                : current,
+            );
           }, settleMilliseconds);
         },
         () => {
@@ -48,6 +52,10 @@ export function useShownText(saved: string, onEdit: (edit: TableEdit) => Promise
         },
       );
     },
-    text: isWaiting ? draft.text : saved,
+    source: isWaiting ? draft.source : saved,
   };
+}
+
+function isSame(left: TableSource, right: TableSource): boolean {
+  return left.text === right.text && left.nameColumn === right.nameColumn;
 }

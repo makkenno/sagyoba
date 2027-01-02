@@ -3,7 +3,7 @@ import {
   readDiffDocument,
   toDiagramFileElements,
   toFileKind,
-  toTableText,
+  toTableSource,
   type StudioFile,
   type TableDocument,
   type WrittenDocument,
@@ -81,9 +81,9 @@ function toCards(document: WrittenDocument): readonly NamedElement[] {
     .map(({ id, title }) => ({ id, label: title, name: title }));
 }
 
-/** 表の行。ファイルに ID はないので、1列目の値で指す。値のない行は指せない。 */
+/** 表の行。ファイルに ID はないので、行の名前で指す。値のない行は指せない。 */
 function toRows(document: TableDocument): readonly NamedElement[] {
-  return readTable(toTableText(document)).rows.flatMap(({ cells, id, writtenName }) =>
-    writtenName === "" ? [] : [{ id, label: cells[0], name: writtenName }],
+  return readTable(toTableSource(document)).rows.flatMap(({ id, name, writtenName }) =>
+    writtenName === "" ? [] : [{ id, label: name, name: writtenName }],
   );
 }

@@ -17,10 +17,10 @@ type TableRowHeaderProps = {
 
 /** 行の左の見出し。「⋮⋮」を押すか、右クリックするとメニューが開き、ドラッグすると行が動く。 */
 export function TableRowHeader({ drag, menu, row }: TableRowHeaderProps) {
-  const { cells, id, number } = row;
+  const { id, number } = row;
   const [isOpen, setIsOpen] = useState(false);
   const handleRef = useRef<HTMLButtonElement>(null);
-  const name = cells[0] === "" ? t("{0}行目", number) : cells[0];
+  const name = row.name === "" ? t("{0}行目", number) : row.name;
   const { selection } = menu;
   const openMenu = () => {
     selection.selectForMenu(id);
@@ -107,7 +107,7 @@ function RowButtons({
         </ActionIcon>
       </Tooltip>
       {pins !== undefined && <span className="table-row-pins">{pins}</span>}
-      {/* コメントは1列目の値で行を指すので、値のない行には付けられない。 */}
+      {/* コメントは行の名前で行を指すので、名前のない行には付けられない。 */}
       {pins === undefined && startComment !== undefined && writtenName !== "" && (
         <Tooltip label={t("コメント")}>
           <ActionIcon

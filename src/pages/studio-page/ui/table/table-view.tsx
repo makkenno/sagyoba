@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toTableText, type TableDocument } from "../../../../entities/flowchart";
+import { toTableSource, type TableDocument } from "../../../../entities/flowchart";
 import { addTableColumn, readTable, type TableEdit } from "../../../../entities/table";
 import { t } from "../../../../shared/lib/i18n";
 import { HistoryButtons } from "../pane-chrome/history-buttons";
@@ -18,9 +18,9 @@ type TableViewProps = {
 
 /** TSV の表の画面。1行目を列の名前、2行目からを1件ずつの行として出す。 */
 export function TableView({ answers, document, onEdit }: TableViewProps) {
-  const { edit, text } = useShownText(toTableText(document), onEdit);
+  const { edit, source } = useShownText(toTableSource(document), onEdit);
   const [isStarted, setIsStarted] = useState(false);
-  const table = readTable(text);
+  const table = readTable(source);
 
   return (
     <section aria-label={document.title} className="app-panel table-document">

@@ -4,7 +4,7 @@ import "./table.css";
 
 /** 「新規作成」に出す、テーブルの見本。 */
 export function TableSample({ text }: { readonly text: string }) {
-  const { columns, rows } = readTable(text);
+  const { columns, rows } = readTable({ text });
   const tints = toTints(rows.map(({ cells }) => cells[1]));
   return (
     <div aria-hidden="true" className="table-sample">

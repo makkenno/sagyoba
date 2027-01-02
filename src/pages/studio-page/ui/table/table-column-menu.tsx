@@ -22,9 +22,11 @@ export type ColumnMenuProps = {
   readonly columnCount: number;
   /** 絞り込みに選んだ値。 */
   readonly filter: ReadonlySet<string> | undefined;
-  /** 左から数えた、0から始まる番号。1列目は行の名前になる。 */
+  /** 左から数えた、0から始まる番号。 */
   readonly index: number;
   readonly isCheckbox: boolean;
+  /** 行の名前になる列か。同じ値を使えないので、チェックボックスにはしない。 */
+  readonly isRowName: boolean;
   readonly isTinted: boolean;
   readonly onClose: () => void;
   /** この列で並べているときの向き。 */
@@ -69,6 +71,7 @@ export function ColumnMenu({
   filter,
   index,
   isCheckbox,
+  isRowName,
   isTinted,
   onClose,
   sort,
@@ -85,7 +88,7 @@ export function ColumnMenu({
       />
       <LookSwitches
         isCheckbox={isCheckbox}
-        isRowName={index === 0}
+        isRowName={isRowName}
         isTinted={isTinted}
         onLook={(kind, isOn) => {
           actions.onLook(kind, name, isOn);
@@ -99,16 +102,14 @@ export function ColumnMenu({
           actions.onFilter(id, next);
         }}
       />
-      {index > 0 && (
-        <MoveButtons
-          columnCount={columnCount}
-          index={index}
-          onMove={(toIndex) => {
-            onClose();
-            actions.onMove(id, toIndex);
-          }}
-        />
-      )}
+      <MoveButtons
+        columnCount={columnCount}
+        index={index}
+        onMove={(toIndex) => {
+          onClose();
+          actions.onMove(id, toIndex);
+        }}
+      />
       <EditButtons actions={actions} columnId={id} index={index} onClose={onClose} />
     </>
   );
@@ -127,19 +128,16 @@ function EditButtons({
   };
   return (
     <>
-      {/* 1列目は行の名前なので、その前には足せない。 */}
-      {index > 0 && (
-        <Button
-          {...look}
-          leftSection={<ArrowLeftToLine size={14} />}
-          variant="subtle"
-          onClick={press(() => {
-            actions.onAdd(index);
-          })}
-        >
-          {t("左に列を追加")}
-        </Button>
-      )}
+      <Button
+        {...look}
+        leftSection={<ArrowLeftToLine size={14} />}
+        variant="subtle"
+        onClick={press(() => {
+          actions.onAdd(index);
+        })}
+      >
+        {t("左に列を追加")}
+      </Button>
       <Button
         {...look}
         leftSection={<ArrowRightToLine size={14} />}
@@ -187,7 +185,7 @@ function MoveButtons({
     <div className="table-column-move">
       <Button
         {...look}
-        disabled={index === 1}
+        disabled={index === 0}
         leftSection={<ArrowLeft size={14} />}
         variant="subtle"
         onClick={() => {
@@ -216,8 +214,7 @@ function LookSwitches({
   isRowName,
   isTinted,
   onLook,
-}: Pick<ColumnMenuProps, "isCheckbox" | "isTinted"> & {
-  readonly isRowName: boolean;
+}: Pick<ColumnMenuProps, "isCheckbox" | "isRowName" | "isTinted"> & {
   readonly onLook: (look: ColumnLook, isOn: boolean) => void;
 }) {
   return (

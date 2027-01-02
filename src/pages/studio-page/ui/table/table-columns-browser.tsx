@@ -35,8 +35,6 @@ it("keeps the old name when a column name is cleared", async () => {
 it("adds columns on both sides of a column, and duplicates it", async () => {
   const { readSaved } = await renderTable(list);
   await openColumn("名前");
-  // 1列目は行の名前なので、その前には足せない。
-  expect(page.getByRole("button", { name: "左に列を追加" }).elements()).toHaveLength(0);
   await userEvent.click(page.getByRole("button", { name: "右に列を追加" }));
   await expect.element(findInput("2列目の名前")).toHaveFocus();
   await userEvent.keyboard("担当{Escape}");
@@ -57,25 +55,52 @@ it("moves a column with its cells by dragging its name", async () => {
     targetPosition: { x: 90, y: 15 },
   });
   await expect.poll(readSaved).toBe(moved);
-  // 1列目は行の名前なので、その前で離しても、すぐ後ろに入る。
   await userEvent.dragAndDrop(findHeader("状態"), findHeader("名前"), {
     targetPosition: { x: 5, y: 15 },
   });
-  await expect.poll(readSaved).toBe(list);
-  await userEvent.dragAndDrop(findHeader("名前"), findHeader("数"));
-  expect(readSaved()).toBe(list);
+  await expect.poll(readSaved).toContain("状態\t名前\t数\n未着手\t検索\t10\n");
   expect(document.querySelector("[data-drop-side], [data-dragged=true]")).toBeNull();
 });
 
 it("moves a column from its menu, and keeps the filter on it", async () => {
   const { readSaved } = await renderTable(list);
   await openColumn("状態");
-  await expect.element(page.getByRole("button", { exact: true, name: "左へ" })).toBeDisabled();
   await userEvent.click(page.getByRole("checkbox", { name: "未着手" }));
   await userEvent.click(page.getByRole("button", { exact: true, name: "右へ" }));
   await expect.poll(readSaved).toBe(moved);
   await expect.poll(readNames).toStrictEqual(["検索", "公開"]);
   await openColumn("名前");
-  await expect.element(page.getByRole("button", { name: "右に列を追加" })).toBeVisible();
-  expect(page.getByRole("button", { exact: true, name: "右へ" }).elements()).toHaveLength(0);
+  await expect.element(page.getByRole("button", { exact: true, name: "左へ" })).toBeDisabled();
+});
+
+const pins = () => document.querySelectorAll(".table-row-pins").length;
+
+it("puts a column of checkboxes first, and keeps the names and the comments of the rows", async () => {
+  const log = JSON.stringify({ by: "user", id: "c1", on: "画面", text: "急ぎ" });
+  const { readSaved, start } = await renderTable("名前\t済み\n検索\ttrue\n画面\tfalse\n", log);
+  await expect.poll(pins).toBe(1);
+  await userEvent.dragAndDrop(findHeader("名前"), findHeader("済み"), {
+    targetPosition: { x: 90, y: 15 },
+  });
+  await expect.poll(readSaved).toBe("済み\t名前\ntrue\t検索\nfalse\t画面\n");
+  expect(pins()).toBe(1);
+  const box = page.getByRole("checkbox", { name: "2行目の「済み」" });
+  await userEvent.click(box);
+  await expect.element(box).toBeChecked();
+  expect(pins()).toBe(1);
+  await userEvent.click(page.getByRole("button", { name: "「検索」にコメントする" }));
+  await userEvent.keyboard("これ{Enter}");
+  await expect.poll(() => start.mock.calls.length).toBeGreaterThan(0);
+  expect(JSON.stringify(start.mock.calls[0])).toContain("検索");
+  // 行の名前になる列の名前を変えても、行の名前のまま。
+  await userEvent.click(page.getByRole("button", { exact: true, name: "名前" }));
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}題名{Escape}");
+  await expect.poll(readSaved).toContain("済み\t題名\n");
+  expect(pins()).toBe(1);
+  // 前に列を足しても同じ。
+  await openColumn("済み");
+  await userEvent.click(page.getByRole("button", { name: "左に列を追加" }));
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(readSaved).toContain("列 3\t済み\t題名\n");
+  expect(pins()).toBe(1);
 });

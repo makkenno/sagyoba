@@ -43,9 +43,9 @@ export function useRowSelection({ onEdit, shown }: RowSelectionInput) {
     /** rowId が選んだ行の1つなら選んだ行をまとめて、そうでなければその行だけを動かす。 */
     move: (rowId: string, place: RowPlace) => {
       const moved = ids.has(rowId) ? ids : new Set([rowId]);
-      onEdit((text) => {
-        const before = readTable(text).rows;
-        const next = moveTableRows(moved, place)(text);
+      onEdit((source) => {
+        const before = readTable(source).rows;
+        const next = moveTableRows(moved, place)(source);
         // 同じ名前の行を越えると ID が入れ替わるので、動いた先の ID で選び直す。
         const order = toMovedRows(before, moved, place);
         const after = readTable(next).rows.filter((_, index) => moved.has(order[index].id));

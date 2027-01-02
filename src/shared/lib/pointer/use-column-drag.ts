@@ -3,8 +3,6 @@ import { useState, type DragEvent } from "react";
 export type ColumnDrag = ReturnType<typeof useColumnDrag>;
 
 type ColumnDragInput = {
-  /** 左から数えて、動かさない列の数。 */
-  readonly fixedCount?: number;
   readonly onMove: (fromIndex: number, toIndex: number) => void;
 };
 
@@ -12,7 +10,7 @@ type ColumnDragInput = {
  * 列の見出しをドラッグして、列を並べ替える。
  * 列か、その見出しに data-column-index を付けておく。
  */
-export function useColumnDrag({ fixedCount = 0, onMove }: ColumnDragInput) {
+export function useColumnDrag({ onMove }: ColumnDragInput) {
   const [draggedIndex, setDraggedIndex] = useState<number>();
   /** 離したときに、この列の前に入る。列の数と同じなら、最後に入る。 */
   const [dropIndex, setDropIndex] = useState<number>();
@@ -33,12 +31,12 @@ export function useColumnDrag({ fixedCount = 0, onMove }: ColumnDragInput) {
         // カードや、ほかから持ってきたものは、ここでは受け取らない。
         if (draggedIndex === undefined) return;
         event.preventDefault();
-        setDropIndex(Math.max(fixedCount, findDropIndex(event.currentTarget, event.clientX)));
+        setDropIndex(findDropIndex(event.currentTarget, event.clientX));
       },
       onDrop: (event: DragEvent<HTMLElement>) => {
         if (draggedIndex === undefined) return;
         event.preventDefault();
-        const to = Math.max(fixedCount, findDropIndex(event.currentTarget, event.clientX));
+        const to = findDropIndex(event.currentTarget, event.clientX);
         // 動かす列が抜ける分、右へ動かすときは1つ減らす。
         onMove(draggedIndex, to > draggedIndex ? to - 1 : to);
         end();
@@ -52,7 +50,7 @@ export function useColumnDrag({ fixedCount = 0, onMove }: ColumnDragInput) {
       return dropIndex === columnCount && index === columnCount - 1 ? "after" : undefined;
     },
     toHeaderProps: (index: number, title: string) => ({
-      draggable: index >= fixedCount,
+      draggable: true,
       onDragEnd: end,
       onDragStart: (event: DragEvent<HTMLElement>) => {
         // 見出しから開いたメニューの中で始まったドラッグも届くが、列は動かさない。
