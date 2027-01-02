@@ -78,6 +78,10 @@ function readSelected(): string | undefined {
   return document.querySelector(".mindmap-branch[data-selected='true']")?.textContent;
 }
 
+function readPrompt(): string | undefined {
+  return document.querySelector<HTMLElement>(".element-prompt")?.dataset.anchor;
+}
+
 const input = () => page.getByRole("textbox", { name: "枝の言葉" });
 
 it("Tab で子、Enter で隣を足し、待たずに続けて書ける", async () => {
@@ -91,6 +95,16 @@ it("Tab で子、Enter で隣を足し、待たずに続けて書ける", async 
     );
   await expect.poll(readSelected).toBe("奥");
   await expect.element(input()).not.toBeInTheDocument();
+});
+
+it("書いているあいだは、元の枝を選んだままにしない", async () => {
+  await renderImported();
+  await branchOf("お店").click();
+  await expect.poll(readSelected).toBe("お店");
+  await userEvent.keyboard("{Tab}");
+  await expect.element(input()).toHaveFocus();
+  await expect.poll(readSelected).toBeUndefined();
+  expect(document.querySelector(".element-prompt")).toBeNull();
 });
 
 it("変換を決める Enter では、書き終えない", async () => {
@@ -160,6 +174,7 @@ it("矢印キーで、つながった枝と、同じ深さの枝を選べる", a
   await expect.poll(readSelected).toBe("メニュー");
   await userEvent.keyboard("{ArrowDown}");
   await expect.poll(readSelected).toBe("お店");
+  await expect.poll(readPrompt).toBe(findBranch("お店").dataset.mindmapBranchId);
   await userEvent.keyboard("{ArrowLeft}");
   await expect.poll(readSelected).toBe("カフェ");
 });

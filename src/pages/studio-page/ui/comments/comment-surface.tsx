@@ -21,6 +21,8 @@ type CommentSurfaceProps = {
   /** 選んでいる要素の編集。選んでいなければ undefined。 */
   readonly editor?: ElementEditor | undefined;
   readonly onChangeView: (view: CommentView) => void;
+  /** マインドマップで選んでいる枝。キーでも選ぶので、押した枝とは別に受け取る。 */
+  readonly selectedBranchId?: string | undefined;
   /** 開いているコメントか編集。 */
   readonly view: CommentView;
 };
@@ -35,14 +37,13 @@ export function CommentSurface({
   diagram,
   editor,
   onChangeView,
+  selectedBranchId,
   view,
 }: CommentSurfaceProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const elements = toDiagramElements(diagram);
   const kind = toFileKind(diagram);
-  const hasCards = cardKinds.has(kind);
-  const hasPinsInCards = hasCards || kind === "diff";
-  const hasQuotes = kind !== "diagram" && !hasCards;
+  const { hasCards, hasPinsInCards, hasQuotes } = toPlaces(kind);
   const controls = useCommentView({
     elements,
     isEnabled: comments !== undefined,
@@ -50,6 +51,7 @@ export function CommentSurface({
     isQuoteNeeded: kind === "chat",
     onChangeView,
     readQuote: hasQuotes ? () => readQuote(surfaceRef.current) : undefined,
+    selection: diagram.type === "mindmap" ? { id: selectedBranchId } : undefined,
     surfaceRef,
     view,
   });
@@ -122,4 +124,14 @@ function isCommentUi(target: EventTarget): boolean {
     target instanceof Element &&
     target.closest(".comment-layer, .comment-pin, .canvas-pane-header") !== null
   );
+}
+
+/** コメントを付ける所と、印を置く所。 */
+function toPlaces(kind: FileKind) {
+  const hasCards = cardKinds.has(kind);
+  return {
+    hasCards,
+    hasPinsInCards: hasCards || kind === "diff",
+    hasQuotes: kind !== "diagram" && !hasCards,
+  };
 }

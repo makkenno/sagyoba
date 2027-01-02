@@ -63,3 +63,28 @@
 .mindmap-canvas .react-flow__edge-path {
   stroke: var(--app-text-muted);
 }
+
+/* ダイアログは .app-shell の外に出るので、Mantine の色を使う。 */
+.mindmap-sample path {
+  fill: none;
+  stroke: var(--mantine-color-dimmed);
+  stroke-width: 1.5;
+}
+
+.mindmap-sample rect {
+  fill: var(--mantine-color-body);
+  stroke: var(--mantine-color-text);
+  stroke-width: 1.2;
+}
+
+.mindmap-sample [data-root="true"] rect {
+  fill: var(--mantine-primary-color-light);
+  stroke: var(--mantine-primary-color-filled);
+}
+
+.mindmap-sample text {
+  dominant-baseline: central;
+  fill: var(--mantine-color-text);
+  font-size: 14px;
+  text-anchor: middle;
+}

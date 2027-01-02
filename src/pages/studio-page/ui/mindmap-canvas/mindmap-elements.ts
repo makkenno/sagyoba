@@ -6,10 +6,10 @@ export function toMindmapNodes(input: {
   readonly boxes: ReadonlyMap<string, MindmapBox>;
   readonly branches: readonly MindmapBranch[];
   readonly draftId: string | undefined;
-  readonly onRename: (id: string) => void;
   readonly selectedId: string | undefined;
   readonly writing: BranchWriting | undefined;
 }): readonly MindmapNode[] {
+  const hasSelection = input.selectedId !== undefined;
   return input.branches.flatMap(({ id, label, parentId }) => {
     const box = input.boxes.get(id);
     if (box === undefined) return [];
@@ -21,12 +21,11 @@ export function toMindmapNodes(input: {
         data: {
           isRoot: parentId === undefined,
           label,
-          onRename: () => {
-            input.onRename(id);
-          },
           size: { height, width },
           writing: isDraft ? input.writing : undefined,
         },
+        // Tab で図に入ったときは、選んでいる枝か、中心に止まる。
+        focusable: id === input.selectedId || (!hasSelection && parentId === undefined),
         id,
         // 測り終わるまで箱が隠れると、書く欄にフォーカスを移せない。大きさは分かっているので、先に渡す。
         measured: { height, width },

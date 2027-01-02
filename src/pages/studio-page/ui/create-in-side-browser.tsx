@@ -54,11 +54,14 @@ it("creates a file on the right of the open note, and offers it again only after
   await expect.element(createButton()).not.toBeInTheDocument();
   await createNote("読んでいるノート");
 
-  // PR の差分は URL を聞くので、選ぶだけで作るこのメニューには出さない。
+  // AI に頼んで作るものは、先に聞くことがあるので、選ぶだけで作るこのメニューには出さない。
   await createButton().click();
   await expect.element(page.getByRole("menuitem", { name: "カンバン", exact: true })).toBeVisible();
   await expect
     .element(page.getByRole("menuitem", { name: "PR の差分", exact: true }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("menuitem", { name: "説明ページ（HTML）", exact: true }))
     .not.toBeInTheDocument();
   await page.getByRole("menuitem", { name: "フローチャート", exact: true }).click();
   await expect.poll(readPaneTitles).toEqual(["読んでいるノート", "フローチャート"]);

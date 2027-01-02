@@ -64,6 +64,7 @@ export function PaneCanvas({
                     id: editedId,
                   }
             }
+            selectedBranchId={pane.selectedBranchId}
             fileName={fileSync.fileName}
             fileSync={fileSync}
             onOpenFile={filesState.openFile}

@@ -4,6 +4,7 @@ import {
   layoutMindmap,
   removeMindmapBranches,
   toRemovableMindmapIds,
+  type MindmapBranch,
 } from "../../../../entities/flowchart";
 import { useSelectAllShortcut } from "../diagram-canvas/use-select-all-shortcut";
 import { useTransientNodes } from "../diagram-canvas/use-transient-nodes";
@@ -21,14 +22,14 @@ export function useMindmapCanvas(props: MindmapCanvasProps) {
   const writing = useMindmapWriting(props, canvasRef);
   const { branches } = writing.shown.mindmapModel;
   const boxes = layoutMindmap(branches);
-  const selectedId = selection?.id;
+  // 選んでいた枝がファイルから消えたら、何も選んでいないことにする。
+  const selectedId = branches.find(({ id }) => id === selection?.id)?.id;
   const canvasNodes = useTransientNodes({
     diagramKey: `${diagram.id}:${diagram.updatedAt}`,
     nodes: toMindmapNodes({
       boxes,
       branches,
       draftId: writing.draftId,
-      onRename: writing.startRename,
       selectedId,
       writing: writing.writing,
     }),
@@ -37,11 +38,12 @@ export function useMindmapCanvas(props: MindmapCanvasProps) {
   const targetId = writing.draftId ?? selectedId;
   useBranchInView(instance, canvasRef, targetId === undefined ? undefined : boxes.get(targetId));
 
-  const addChild = () => {
-    const parentId = selectedId ?? branches.at(0)?.id;
-    if (parentId === undefined) writing.startRoot();
-    else writing.startChild(parentId);
+  // まとめて選んだ印も一緒に消す。残すと、次に何も選んでいないときに、前の枝が選ばれて見える。
+  const clearSelection = () => {
+    canvasNodes.deselectAllNodes();
+    onClearSelection();
   };
+  const actions = toWritingActions({ branches, clearSelection, selectedId, writing });
   const removableIds = toRemovableMindmapIds(diagram, canvasNodes.selectedIds);
   const deleteSelection = () => {
     if (removableIds.length === 0) return;
@@ -51,14 +53,10 @@ export function useMindmapCanvas(props: MindmapCanvasProps) {
     else onSelect({ id: parentId, type: "branch" });
     void onEdit((current) => removeMindmapBranches(current, removableIds));
   };
-  const withSelected = (action: (id: string) => void) => () => {
-    if (selectedId !== undefined) action(selectedId);
-  };
-
   useMindmapKeys(canvasRef, selectedId !== undefined, {
-    onAddChild: addChild,
-    onAddSibling: withSelected(writing.startSibling),
-    onClear: onClearSelection,
+    onAddChild: actions.addChild,
+    onAddSibling: actions.addSibling,
+    onClear: clearSelection,
     onDelete: deleteSelection,
     onMove: (move) => {
       const id = findMovedBranchId(branches, selectedId, move);
@@ -66,7 +64,7 @@ export function useMindmapCanvas(props: MindmapCanvasProps) {
       onSelect({ id, type: "branch" });
       canvasRef.current?.focus({ preventScroll: true });
     },
-    onRename: withSelected(writing.startRename),
+    onRename: actions.renameSelected,
   });
   useSelectAllShortcut({
     canvasRef,
@@ -77,7 +75,7 @@ export function useMindmapCanvas(props: MindmapCanvasProps) {
   });
 
   return {
-    addChild,
+    ...actions,
     canAddSibling: branches.some(({ id, parentId }) => id === targetId && parentId !== undefined),
     canvasNodes,
     canvasRef,
@@ -85,8 +83,51 @@ export function useMindmapCanvas(props: MindmapCanvasProps) {
     edges: toMindmapEdges(branches),
     isEmpty: branches.length === 0,
     setInstance,
-    startRename: withSelected(writing.startRename),
-    startSibling: withSelected(writing.startSibling),
+    selectedLabel: branches.find(({ id }) => id === selectedId)?.label,
     targetId,
+  };
+}
+
+/** 選んでいる枝から、書き始める操作。 */
+function toWritingActions({
+  branches,
+  clearSelection,
+  selectedId,
+  writing,
+}: {
+  readonly branches: readonly MindmapBranch[];
+  readonly clearSelection: () => void;
+  readonly selectedId: string | undefined;
+  readonly writing: ReturnType<typeof useMindmapWriting>;
+}) {
+  const start = (action: () => void) => {
+    clearSelection();
+    action();
+  };
+  const renameBranch = (id: string) => {
+    start(() => {
+      writing.startRename(id);
+    });
+  };
+  return {
+    /** 何も選んでいなければ、中心の子を足す。 */
+    addChild: () => {
+      const parentId = selectedId ?? branches.at(0)?.id;
+      start(() => {
+        if (parentId === undefined) writing.startRoot();
+        else writing.startChild(parentId);
+      });
+    },
+    addSibling: () => {
+      // 中心の隣には足せないので、選んだままにする。
+      if (branches.find(({ id }) => id === selectedId)?.parentId === undefined) return;
+      start(() => {
+        if (selectedId !== undefined) writing.startSibling(selectedId);
+      });
+    },
+    renameBranch,
+    renameSelected: () => {
+      if (selectedId !== undefined) renameBranch(selectedId);
+    },
   };
 }

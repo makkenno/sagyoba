@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
+import { toKeptDiagramLines } from "./diagram-file-kept-lines";
 import { addMindmapBranch, removeMindmapBranches, renameMindmapBranch } from "./mindmap-editing";
 import { layoutMindmap } from "./mindmap-layout";
-import { generateMindmapMermaid, toMindmapNames } from "./mindmap-mermaid";
+import { generateMindmapMermaid, toMindmapCommentNames, toMindmapNames } from "./mindmap-mermaid";
 import { mindmapTemplate } from "./mindmap-template";
 import type { MindmapBranch, MindmapDiagram } from "./types";
 
@@ -75,6 +76,33 @@ describe("マインドマップの編集", () => {
       "メニュー/お店:2",
     ]);
   });
+});
+
+describe("マインドマップの書き方", () => {
+  it("コメントの名前は、同じ文の枝が増えても変わらない", () => {
+    const before = toMindmapCommentNames(diagram.mindmapModel.branches).get("shop");
+    const next = addMindmapBranch(diagram, { id: "a", label: "お店", parentId: "menu" });
+    expect(before).toBe("カフェ/お店");
+    expect(toMindmapCommentNames(next.mindmapModel.branches).get("shop")).toBe(before);
+  });
+
+  it("形のあるかっこの端の「-」は、引用符で囲む", () => {
+    const shaped = toDiagram([
+      { id: "root", label: "-10度", parentId: undefined, shape: "rounded" },
+    ]);
+    expect(generateMindmapMermaid(shaped)).toBe('mindmap\n  ("-10度")');
+  });
+
+  it.each(["direction LR", "accTitle: 題", "accDescr: 説明"])(
+    "「%s」という枝を、図の設定の行と取り違えない",
+    (label) => {
+      const text = `mindmap\n  カフェ\n    ${label}`;
+      expect(toKeptDiagramLines(text, "mindmap", (name) => name)).toEqual({
+        footer: [],
+        header: [],
+      });
+    },
+  );
 });
 
 describe("マインドマップの配置", () => {

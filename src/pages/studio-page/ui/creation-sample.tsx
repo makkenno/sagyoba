@@ -2,8 +2,10 @@ import type { FileKind } from "../../../entities/flowchart";
 import { ChatSample } from "./chat-note/chat-sample";
 import { DiffSample } from "./diff-document/diff-sample";
 import { DiagramSample } from "./diagram-sample";
+import { HtmlSample } from "./html-document/html-sample";
 import { KanbanSample } from "./kanban/kanban-sample";
 import { MarkdownPreview } from "./markdown-editor/markdown-preview";
+import { MindmapSample } from "./mindmap-canvas/mindmap-sample";
 import { ScrapSample } from "./scrap/scrap-sample";
 import { TableSample } from "./table/table-sample";
 import "./markdown-editor/markdown-editor.css";
@@ -20,6 +22,7 @@ export function CreationSample({
 }) {
   if (kind === "diff") return <DiffSample text={sample} />;
   if (kind === "table") return <TableSample text={sample} />;
+  if (kind === "html") return <HtmlSample />;
   if (kind === "chat") return <ChatSample />;
   if (kind === "kanban") return <KanbanSample text={sample} />;
   if (kind === "scrap") return <ScrapSample text={sample} />;
@@ -28,6 +31,10 @@ export function CreationSample({
       <MarkdownPreview text={sample} onOpenFile={ignoreLink} />
     </div>
   ) : (
-    <DiagramSample code={sample} />
+    <DrawnSample code={sample} />
   );
+}
+
+function DrawnSample({ code }: { readonly code: string }) {
+  return code.startsWith("mindmap") ? <MindmapSample code={code} /> : <DiagramSample code={code} />;
 }

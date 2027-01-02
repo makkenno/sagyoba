@@ -1,15 +1,18 @@
 import { t } from "../../../shared/lib/i18n";
 import { Button, Group, Modal, Radio, TextInput } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { toFileKind } from "../../../entities/flowchart";
 import {
+  explanationOptionId,
   flowchartCreationOptions,
+  isAskedToAi,
   pullRequestOptionId,
   resolveFlowchartCreationOption,
   type FlowchartCreationInput,
 } from "../model/flowchart-editor/flowchart-creation-options";
 import { readPullRequest } from "../model/flowchart-editor/pull-request-url";
+import { ExplainField } from "./explain-field";
 import { PullRequestField } from "./pull-request-field";
 import { useKeyboardHeight } from "./comments/use-keyboard-height";
 import { CreationSample } from "./creation-sample";
@@ -19,7 +22,7 @@ const smallScreenQuery = "(max-width: 760px), (max-height: 500px)";
 const readAtOnce = { getInitialValueInEffect: false };
 
 type CreateFileModalProps = {
-  /** つながっていないあいだは、差分を AI に頼めない。 */
+  /** つながっていないあいだは、差分や説明ページを AI に頼めない。 */
   readonly isConnected: boolean;
   readonly onClose: () => void;
   readonly onCreateFile: (input: FlowchartCreationInput) => void;
@@ -73,10 +76,7 @@ function CreateFileForm({
   const [editedTitle, setEditedTitle] = useState<string>();
   const option = resolveFlowchartCreationOption(templateId);
   const title = editedTitle ?? option.defaultTitle;
-  const [url, setUrl] = useState("");
-  const asksUrl = templateId === pullRequestOptionId;
-  const pullRequest = asksUrl ? readPullRequest(url) : undefined;
-  const isReady = !asksUrl || (isConnected && pullRequest !== undefined);
+  const request = useAiRequest(templateId, isConnected);
   const formRef = useRef<HTMLFormElement>(null);
   useKeyboardHeight(formRef);
   const fieldStyle = { flex: isSmallScreen ? "1 1 0" : "1 1 220px" };
@@ -85,18 +85,18 @@ function CreateFileForm({
     <form
       ref={formRef}
       className="create-diagram-form"
+      data-tall-field={templateId === explanationOptionId ? "" : undefined}
       onSubmit={(event) => {
         event.preventDefault();
-        if (isReady) onCreate({ pullRequest, templateId, title });
+        if (request.isReady) onCreate({ ...request.input, templateId, title });
       }}
     >
       <Radio.Group aria-label={t("種類")} value={templateId} onChange={setTemplateId}>
         <div className="create-diagram">
           <CreationOptions
             onCreate={(id) => {
-              // URL を聞くものは、押しただけでは作れない。
-              if (id !== pullRequestOptionId)
-                onCreate({ templateId: id, title: editedTitle ?? "" });
+              // 先に聞くことがあるものは、押しただけでは作れない。
+              if (!isAskedToAi(id)) onCreate({ templateId: id, title: editedTitle ?? "" });
             }}
           />
           <div className="create-diagram-preview">
@@ -105,14 +105,13 @@ function CreateFileForm({
         </div>
       </Radio.Group>
       <Group align="end" gap="xs" mt="md">
-        {asksUrl ? (
-          <PullRequestField
-            isConnected={isConnected}
-            style={fieldStyle}
-            url={url}
-            onChange={setUrl}
-          />
-        ) : (
+        <AiRequestField
+          isConnected={isConnected}
+          request={request}
+          style={fieldStyle}
+          templateId={templateId}
+        />
+        {!isAskedToAi(templateId) && (
           <TextInput
             label={t("タイトル")}
             style={fieldStyle}
@@ -128,11 +127,64 @@ function CreateFileForm({
             {t("キャンセル")}
           </Button>
         )}
-        <Button disabled={!isReady} type="submit">
+        <Button disabled={!request.isReady} type="submit">
           {t("作成")}
         </Button>
       </Group>
     </form>
+  );
+}
+
+/** AI に頼んで作るもののために、先に聞くこと。種類を選び直しても、書いたものは残す。 */
+function useAiRequest(templateId: string, isConnected: boolean) {
+  const [url, setUrl] = useState("");
+  const [explanationText, setExplanationText] = useState("");
+  const pullRequest = templateId === pullRequestOptionId ? readPullRequest(url) : undefined;
+  const explanation =
+    templateId === explanationOptionId && explanationText.trim() !== ""
+      ? explanationText
+      : undefined;
+  const isAnswered = pullRequest !== undefined || explanation !== undefined;
+  return {
+    explanationText,
+    input: { explanation, pullRequest },
+    isReady: !isAskedToAi(templateId) || (isConnected && isAnswered),
+    setExplanationText,
+    setUrl,
+    url,
+  };
+}
+
+function AiRequestField({
+  isConnected,
+  request,
+  style,
+  templateId,
+}: {
+  readonly isConnected: boolean;
+  readonly request: ReturnType<typeof useAiRequest>;
+  readonly style: CSSProperties;
+  readonly templateId: string;
+}) {
+  if (templateId === pullRequestOptionId) {
+    return (
+      <PullRequestField
+        isConnected={isConnected}
+        style={style}
+        url={request.url}
+        onChange={request.setUrl}
+      />
+    );
+  }
+  return (
+    templateId === explanationOptionId && (
+      <ExplainField
+        isConnected={isConnected}
+        style={style}
+        text={request.explanationText}
+        onChange={request.setExplanationText}
+      />
+    )
   );
 }
 

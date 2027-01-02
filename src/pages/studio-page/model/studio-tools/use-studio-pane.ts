@@ -1,7 +1,7 @@
 import { toSelectedElementActions } from "../flowchart-editor/selected-element-actions";
 import type { useStudioFiles } from "../flowchart-editor/use-studio-files";
 import { closedCommentView } from "../comments/comment-view";
-import { toEditedElementId } from "./edited-element";
+import { toEditedElementId, toSelectedBranchId } from "./edited-element";
 import type { RequestedLine } from "./use-line-request";
 import { usePaneSelection } from "./use-pane-selection";
 
@@ -29,6 +29,7 @@ export function useStudioPane(filesState: StudioFilesState) {
   return {
     /** 図の上で編集できる、選んでいる要素。 */
     editedId,
+    selectedBranchId: toSelectedBranchId(filesState.selectedStudioFile, selected),
     filesState,
     history: {
       clearSelection: selected.clear,

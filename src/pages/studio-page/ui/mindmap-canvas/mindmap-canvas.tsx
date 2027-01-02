@@ -1,3 +1,4 @@
+import { VisuallyHidden } from "@mantine/core";
 import { Background, ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { t } from "../../../../shared/lib/i18n";
@@ -22,6 +23,7 @@ export function MindmapCanvas(props: MindmapCanvasProps) {
       className="canvas-panel mindmap-canvas"
       tabIndex={-1}
     >
+      <VisuallyHidden aria-live="polite">{canvas.selectedLabel}</VisuallyHidden>
       <ReactFlow<MindmapNode, MindmapEdge>
         edges={canvas.edges}
         {...canvasViewProps}
@@ -29,6 +31,8 @@ export function MindmapCanvas(props: MindmapCanvasProps) {
         nodes={canvasNodes.nodes}
         nodesConnectable={false}
         nodesDraggable={false}
+        // 枝は矢印キーで選ぶ。React Flow のキー操作も使うと、フォーカスのある枝と選んだ枝がずれる。
+        disableKeyboardA11y
         zoomOnDoubleClick={false}
         onInit={canvas.setInstance}
         onNodeClick={(event, node) => {
@@ -36,6 +40,9 @@ export function MindmapCanvas(props: MindmapCanvasProps) {
           if (event.shiftKey || event.metaKey || event.ctrlKey || node.data.writing !== undefined)
             return;
           props.onSelect({ id: node.id, type: "branch" });
+        }}
+        onNodeDoubleClick={(_event, node) => {
+          if (node.data.writing === undefined) canvas.renameBranch(node.id);
         }}
         onNodesChange={canvasNodes.handleNodesChange}
         onPaneClick={props.onClearSelection}
@@ -54,9 +61,9 @@ export function MindmapCanvas(props: MindmapCanvasProps) {
         selectedCount={canvasNodes.selectedIds.length}
         targetId={canvas.targetId}
         onAddChild={canvas.addChild}
-        onAddSibling={canvas.canAddSibling ? canvas.startSibling : undefined}
+        onAddSibling={canvas.canAddSibling ? canvas.addSibling : undefined}
         onDelete={canvas.deleteSelection}
-        onRename={canvas.startRename}
+        onRename={canvas.renameSelected}
       />
     </section>
   );

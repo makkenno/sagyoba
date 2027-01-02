@@ -67,7 +67,11 @@ function PhoneBranchBar({
 }: MindmapToolbarProps & { readonly targetId: string }) {
   const commentOn = use(CommentOnElementContext);
   return (
-    <div aria-label={t("選んだものの操作")} className="canvas-toolbar phone-bar" role="toolbar">
+    <div
+      aria-label={t("選んだものの操作")}
+      className="canvas-toolbar phone-bar phone-selection-bar"
+      role="toolbar"
+    >
       <PhoneBarButton icon={<Pencil size={20} />} label={t("書き直す")} onClick={onRename} />
       {commentOn !== undefined && (
         <PhoneBarButton

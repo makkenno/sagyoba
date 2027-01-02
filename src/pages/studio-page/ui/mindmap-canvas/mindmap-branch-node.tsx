@@ -4,9 +4,9 @@ import { t } from "../../../../shared/lib/i18n";
 import { isTypingKey } from "../../../../shared/lib/keyboard";
 import type { BranchWriting, MindmapNode, WritingFinish } from "./mindmap-types";
 
-/** 枝の箱。ダブルクリックすると、その場で文を書き直せる。 */
+/** 枝の箱。書いているあいだは、文の代わりに欄を出す。 */
 export function MindmapBranchNode({ data, id, selected }: NodeProps<MindmapNode>) {
-  const { isRoot, label, onRename, size, writing } = data;
+  const { isRoot, label, size, writing } = data;
   return (
     <div
       className="mindmap-branch"
@@ -15,7 +15,6 @@ export function MindmapBranchNode({ data, id, selected }: NodeProps<MindmapNode>
       data-selected={selected}
       data-writing={writing !== undefined}
       style={size}
-      onDoubleClick={writing === undefined ? onRename : undefined}
     >
       {!isRoot && <Handle isConnectable={false} position={Position.Left} type="target" />}
       {writing === undefined ? <span>{label}</span> : <BranchInput writing={writing} />}

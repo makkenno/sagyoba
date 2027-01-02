@@ -291,5 +291,6 @@ export {
 export { toFlowNodeLabelFit } from "./model/flowchart-label-fit";
 export * from "./model/mindmap-editing";
 export { layoutMindmap, type MindmapBox } from "./model/mindmap-layout";
+export { toMindmapCommentNames } from "./model/mindmap-mermaid";
 export { mindmapTemplate } from "./model/mindmap-template";
 export { layoutFlowchart } from "./model/flowchart-layout";

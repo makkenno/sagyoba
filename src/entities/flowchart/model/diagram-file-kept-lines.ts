@@ -63,14 +63,18 @@ export function toKeptDiagramLines(
 
   return {
     footer: [
-      ...(previousText.match(accessibilityPattern) ?? []),
+      // マインドマップでは、どの文も枝になるので、説明の行も向きの行もない。
+      ...(type === "mindmap" ? [] : (previousText.match(accessibilityPattern) ?? [])),
       ...lines.flatMap(({ text }) =>
         commentPattern.test(text) ? [text] : keepers.flatMap((keep) => keep(text, toKey)),
       ),
     ],
-    header: lines
-      .filter(({ depth, text }) => depth === 0 && directionPattern.test(text))
-      .map(({ text }) => text),
+    header:
+      type === "mindmap"
+        ? []
+        : lines
+            .filter(({ depth, text }) => depth === 0 && directionPattern.test(text))
+            .map(({ text }) => text),
   };
 }
 

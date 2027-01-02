@@ -23,6 +23,8 @@ import {
 } from "../../../../entities/flowchart";
 
 export type FlowchartCreationInput = {
+  /** AI に説明してほしいこと。「説明ページ（HTML）」を選んだときだけ渡す。 */
+  readonly explanation?: string | undefined;
   /** 差分を見たい PR。「PR の差分」を選んだときだけ渡す。 */
   readonly pullRequest?: PullRequest | undefined;
   readonly templateId: string;
@@ -76,8 +78,16 @@ const diffSample = `diff --git a/order.ts b/order.ts
  }
 `;
 
-/** 「PR の差分」の ID。差分は AI が作るので、これだけは PR の URL を聞く。 */
+/** 「PR の差分」の ID。差分は AI が作るので、PR の URL を聞く。 */
 export const pullRequestOptionId = "pull-request-diff";
+
+/** 「説明ページ（HTML）」の ID。ページは AI が作るので、説明してほしいことを聞く。 */
+export const explanationOptionId = "explanation-page";
+
+/** AI に頼んで作るもの。作る前に聞くことがあるので、選んだだけでは作れない。 */
+export function isAskedToAi(optionId: string): boolean {
+  return optionId === pullRequestOptionId || optionId === explanationOptionId;
+}
 
 /** 「新規作成」に並べる順。先頭のものが、はじめから選ばれている。C4 の図の名前は、公式（c4model.com）の図の名前に合わせる。 */
 export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
@@ -123,6 +133,14 @@ export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
     sampleKind: "diff",
     template: chatTemplate,
     title: t("PR の差分"),
+  },
+  {
+    defaultTitle: chatTemplate.title,
+    id: explanationOptionId,
+    sample: "",
+    sampleKind: "html",
+    template: chatTemplate,
+    title: t("説明ページ（HTML）"),
   },
   {
     defaultTitle: mindmapTemplate.title,

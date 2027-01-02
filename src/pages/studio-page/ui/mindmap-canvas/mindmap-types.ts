@@ -18,7 +18,6 @@ export type WritingFinish = "blur" | "child" | "done";
 type BranchData = Record<string, unknown> & {
   readonly isRoot: boolean;
   readonly label: string;
-  readonly onRename: () => void;
   readonly size: { readonly height: number; readonly width: number };
   /** 書いているあいだだけある。 */
   readonly writing: BranchWriting | undefined;

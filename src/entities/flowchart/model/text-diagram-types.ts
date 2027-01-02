@@ -27,7 +27,7 @@ export type MindmapDiagram = TextDiagramBase & {
 
 export type TextDiagram = ClassDiagram | ErDiagram | MindmapDiagram | StateDiagram;
 
-export type MindmapModel = {
+type MindmapModel = {
   /** ファイルに書く順。親は、いつも子より前にある。まだ何も書いていなければ空。 */
   readonly branches: readonly MindmapBranch[];
 };
