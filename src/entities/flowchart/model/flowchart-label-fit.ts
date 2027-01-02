@@ -1,4 +1,4 @@
-import { countLabelLines, measureText } from "./flowchart-label-wrap";
+import { countLabelLines, measureLabelText, measureText } from "./flowchart-label-wrap";
 import type { NodeShape } from "./types";
 
 type LabelArea = {
@@ -75,7 +75,8 @@ export function toFlowNodeLabelFit(shape: NodeShape, label: string): FlowNodeLab
 
   const area: LabelArea = labelAreaByShape[shape] ?? defaultLabelArea;
   const maxTextWidth = area.maxTextWidth ?? nodeLabelMaxWidth;
-  const textWidth = Math.min(maxTextWidth, estimateLabelWidth(label));
+  const longestLine = Math.max(...label.split("\n").map((line) => measureLabelText(line.trim())));
+  const textWidth = Math.min(maxTextWidth, longestLine);
   const textHeight = countLabelLines(label, maxTextWidth) * nodeLineHeight;
   const height = Math.ceil(
     ((textHeight + textGap.height) * frame.height) / (area.bottom - area.top),

@@ -13,11 +13,11 @@ function countLines(line: string, maxWidth: number): number {
 
   for (const [word] of line.matchAll(wordPattern)) {
     if (word.trim() === "") {
-      used += spaceWidth;
+      used += labelSpaceWidth;
       continue;
     }
 
-    const width = measureText(word);
+    const width = measureLabelText(word);
     if (used > 0 && used + width > maxWidth) {
       lines += 1;
       used = 0;
@@ -30,9 +30,44 @@ function countLines(line: string, maxWidth: number): number {
   return lines;
 }
 
+const labelSpaceWidth = 3.4;
+/**
+ * 箱の文字（13px の太字）で測った、英数字と記号の幅。
+ * 折り返すかどうかが変わるので、大文字や細い字の違いまで見る。
+ */
+const labelCharacterWidths: readonly (readonly [characters: string, width: number])[] = [
+  ["Iijl|", 3.8],
+  ["!'(),-./:;[\\]`{}", 4.9],
+  ["frt", 5.2],
+  ["1", 6.4],
+  ['"*?s_z', 7.1],
+  ["aceknuvxyhFJL7", 7.7],
+  ["bdgopqEKPSTYZ02345689#$+<=>^~", 8.5],
+  ["ABCDRVX&", 9.3],
+  ["GHNOQU", 9.9],
+  ["w", 10.6],
+  ["Mm@", 11.9],
+  ["W%", 12.9],
+];
+const labelWidthByCharacter = new Map(
+  labelCharacterWidths.flatMap(([characters, width]) =>
+    Array.from(characters, (character) => [character, width] as const),
+  ),
+);
+
+/** 箱の中の文の幅。折り返しの位置を決めるときに使う。 */
+export function measureLabelText(text: string): number {
+  return Array.from(text).reduce((sum, character) => {
+    if (character === " ") return sum + labelSpaceWidth;
+    return (
+      sum + (labelWidthByCharacter.get(character) ?? (isNarrowCharacter(character) ? 7.6 : 13))
+    );
+  }, 0);
+}
+
 const spaceWidth = 4;
 
-/** 箱の文字（13px の太字）の、およその幅。 */
+/** 箱の文字（13px の太字）の、およその幅。自動整列で使う、箱と線のラベルの大きさを見積もる。 */
 export function measureText(text: string): number {
   return Array.from(text).reduce((sum, character) => {
     if (character === " ") return sum + spaceWidth;

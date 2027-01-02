@@ -104,6 +104,15 @@ describe("フローチャートの箱の長い文", () => {
     },
   );
 
+  it("画面で1行に収まる英語では、箱を広げる指定を付けない", async () => {
+    root = renderNode("Send a notification to the user", "hexagon");
+    const { box, text } = await readNode();
+
+    expect(text.lineCount).toBe(1);
+    expect(box.height).toBe(42);
+    expect(text.element.style.cssText).toBe("");
+  });
+
   it("短い名前の箱は、今までの大きさのまま変えない", async () => {
     root = renderNode("注文を確認する", "decision");
     const { box } = await readNode();
@@ -125,6 +134,9 @@ describe("折り返した文と、形の線", () => {
       { label: japanese, name: "日本語", shape },
       { label: english, name: "英語", shape },
       { label: japanese.repeat(5), name: "とても長い文", shape },
+      { label: "Warehouse Management System", name: "2行になる幅の広い英語", shape },
+      { label: english.toUpperCase(), name: "大文字の英語", shape },
+      { label: "在庫を\n確認する", name: "改行した短い文", shape },
     ]),
   )("$shape の箱では、折り返した文（$name）が形の線に重ならない", async ({ label, shape }) => {
     root = renderNode(label, shape);
@@ -188,6 +200,8 @@ function renderDiagram(diagram: FlowchartDiagram): Root {
   const container = document.createElement("div");
   container.className = "app-shell";
   container.style.cssText = "width:960px;height:720px;display:grid";
+  // アプリ全体の書体（app/styles.css）にそろえる。折り返しの位置は、書体の幅で変わる。
+  container.style.fontFamily = "Inter, ui-sans-serif, system-ui, sans-serif";
   document.body.append(container);
   const nextRoot = createRoot(container);
   nextRoot.render(
