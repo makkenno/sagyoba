@@ -42,7 +42,7 @@ async function render(text: string, words: string, toView: (text: string) => Rea
     root.render(
       <MantineProvider>
         <NoteTestContexts openFile={cannotOpen}>
-          <RequestedLineContext value={{ diagramId: "a", lineNumber }}>
+          <RequestedLineContext value={{ diagramId: "a", lineNumber, words: [wanted] }}>
             {toView(text)}
           </RequestedLineContext>
         </NoteTestContexts>

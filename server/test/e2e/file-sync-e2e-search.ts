@@ -45,6 +45,7 @@ export async function checkSearch(
 
   await checkHiddenCard(page, directory);
   await checkSide(page);
+  await checkOtherKinds(page, directory, shoot);
   await input.fill("麻婆豆腐");
 
   await writeFile(path.join(directory, "献立.md"), "# 献立\n\n- 金曜はカレーにする\n");
@@ -87,6 +88,38 @@ async function checkSide(page: Page) {
   assert.equal(await readOpenFile(page), "用事.md", "左は変わらない");
   await side.getByRole("button", { name: /を閉じる$/u }).click();
   await side.waitFor({ state: "detached" });
+}
+
+/** 表、差分、HTML でも、別のファイルから押したときに、見つけた所まで動く。 */
+async function checkOtherKinds(
+  page: Page,
+  directory: string,
+  shoot: (page: Page, name: string) => Promise<unknown>,
+) {
+  const input = page.getByRole("textbox", { name: "名前・本文・コメントを検索" });
+  const numbers = Array.from({ length: 400 }, (_, index) => index + 1);
+  const toLines = (line: (number: number) => string) =>
+    numbers.map((number) => line(number)).join("");
+  const files = {
+    "棚.tsv": `品物\t数\n${toLines((number) => `缶詰${number}\t1\n`)}寒天の粉\t2\n`,
+    "手順.diff": `--- a/a.txt\n+++ b/a.txt\n@@ -0,0 +1,401 @@\n${toLines((number) => `+手順${number}\n`)}+寒天を溶かす\n`,
+    "作り方.html": `<!doctype html><title>作り方</title>\n${toLines((number) => `<p>手順${number}</p>\n`)}<p>寒天を冷やす</p>\n`,
+  };
+  await Promise.all(
+    Object.entries(files).map(([name, text]) => writeFile(path.join(directory, name), text)),
+  );
+  await input.fill("寒天");
+  const found = page.locator(".found-passage", { hasText: "寒天" });
+  await until("3種類のファイルで見つかる", async () => (await found.count()) === 3);
+  const open = async (words: string, place: Locator, name: string) => {
+    await found.filter({ hasText: words }).click();
+    await until(`「${words}」が画面に入る`, () => isInViewport(place));
+    await shoot(page, name);
+  };
+  const html = page.frameLocator(".html-document iframe");
+  await open("寒天の粉", page.locator(".table-row", { hasText: "寒天の粉" }), "search-table");
+  await open("寒天を溶かす", page.locator(".diff-row", { hasText: "寒天を溶かす" }), "search-diff");
+  await open("寒天を冷やす", html.locator("p", { hasText: "寒天を冷やす" }), "search-html");
 }
 
 async function isInViewport(line: Locator): Promise<boolean> {

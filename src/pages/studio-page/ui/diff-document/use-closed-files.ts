@@ -21,6 +21,9 @@ export function useClosedFiles(files: readonly DiffFile[], marks: readonly DiffM
   return {
     closedPaths,
     isAllClosed,
+    open: (path: string) => {
+      setClosedPaths((paths) => new Set([...paths].filter((closed) => closed !== path)));
+    },
     toggle: (path: string) => {
       setClosedPaths((paths) => {
         const next = new Set(paths);

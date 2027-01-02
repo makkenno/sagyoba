@@ -3,6 +3,7 @@ import type { SyncedFile } from "#shared/synced-file.ts";
 import type { CommentId } from "#shared/values.ts";
 import { toReadableLine } from "../readable-line";
 import { toComparable } from "./comparable-text";
+import { toHtmlText } from "./html-text";
 
 /** ファイルの文の1行か、コメントの1行。 */
 type PassagePlace =
@@ -82,23 +83,4 @@ function toWrittenText({ name, text }: SyncedFile): string {
     /^[ \t]*(?:%%[ \t]*(?:layout[ \t]|sagyoba-mode:)|<!-- sagyoba-mode:).*$/gmu,
     "",
   );
-}
-
-const entities: Readonly<Record<string, string>> = {
-  "&amp;": "&",
-  "&gt;": ">",
-  "&lt;": "<",
-  "&nbsp;": " ",
-  "&quot;": '"',
-};
-
-function toHtmlText(html: string): string {
-  return html
-    .replaceAll(/<(?<tag>style|script)\b[\s\S]*?<\/\k<tag>\s*>|<!--[\s\S]*?-->/giu, keepLineBreaks)
-    .replaceAll(/<\/?[a-z!][^>]*>/giu, keepLineBreaks)
-    .replaceAll(/&(?:amp|gt|lt|nbsp|quot);/gu, (entity) => entities[entity] ?? entity);
-}
-
-function keepLineBreaks(removed: string): string {
-  return removed.replaceAll(/[^\n]+/gu, "");
 }

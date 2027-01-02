@@ -7,13 +7,17 @@ import { DiffMarksContext } from "../comments/start-comment-context";
 import { DiffFileView } from "./diff-file-view";
 import { DiffSourceLine } from "./diff-source-line";
 import { useClosedFiles } from "./use-closed-files";
+import { useRequestedDiffLine } from "./use-requested-diff-line";
 import "./diff-document.css";
 
 /** 差分を、ファイルごとに折りたためる形で出す。見るだけで、書き換えない。 */
 export function DiffDocumentView({ document }: { readonly document: DiffDocument }) {
   const files = readDiffDocument(document);
   const marks = use(DiffMarksContext);
-  const { closedPaths, isAllClosed, toggle, toggleAll } = useClosedFiles(files, marks);
+  const { closedPaths, isAllClosed, open, toggle, toggleAll } = useClosedFiles(files, marks);
+  const filesRef = useRequestedDiffLine(document.text, (index) => {
+    open(files[index].path);
+  });
 
   return (
     <section aria-label={document.title} className="app-panel diff-document">
@@ -26,7 +30,7 @@ export function DiffDocumentView({ document }: { readonly document: DiffDocument
           </Button>
         )}
       </div>
-      <div className="diff-document-files">
+      <div ref={filesRef} className="diff-document-files">
         {files.length === 0 && <p>{t("差分として読める所がありません。")}</p>}
         {files.map((file, index) => (
           <DiffFileView

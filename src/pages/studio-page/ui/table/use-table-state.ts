@@ -12,6 +12,9 @@ export function useTableState(table: Table, checkboxes: ReadonlySet<string>) {
   const [sort, setSort] = useState<TableSort>();
   const [limit, setLimit] = useState(pageSize);
   const matched = toShownRows(table, { checkboxes, filters, query, sort });
+  const showRowCount = (count: number) => {
+    setLimit((current) => Math.max(current, count));
+  };
   const showAll = () => {
     setQuery("");
     setFilters(new Map());
@@ -40,7 +43,17 @@ export function useTableState(table: Table, checkboxes: ReadonlySet<string>) {
     /** 足した行が、絞り込みや行の数で隠れないようにする。number は、足した行の番号。 */
     showNewRow: (number: number) => {
       showAll();
-      setLimit((current) => Math.max(current, number));
+      showRowCount(number);
+    },
+    /** その番号の行を描く。検索と絞り込みで隠れているときだけ、それをやめる。 */
+    showRow: (number: number) => {
+      const isHidden = matched.every((row) => row.number !== number);
+      if (isHidden) showAll();
+      const shown = isHidden
+        ? toShownRows(table, { checkboxes, filters: new Map(), query: "", sort })
+        : matched;
+      const index = shown.findIndex((row) => row.number === number);
+      showRowCount(Math.ceil((index + 1) / pageSize) * pageSize);
     },
     showMore: () => {
       setLimit((current) => current + pageSize);

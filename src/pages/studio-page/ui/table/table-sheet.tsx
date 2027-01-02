@@ -7,6 +7,7 @@ import { SelectedRowsBar } from "./selected-rows-bar";
 import { AddRowBar } from "./table-add-buttons";
 import { TableGrid } from "./table-grid";
 import { TableToolbar } from "./table-toolbar";
+import { useRequestedRow } from "./use-requested-row";
 import { useTableSheet } from "./use-table-sheet";
 
 type TableSheetProps = {
@@ -24,12 +25,13 @@ export function TableSheet({ answers, isStarted, label, onEdit, table }: TableSh
   const sheet = useTableSheet({ answers, isStarted, onEdit, table });
   const { addRow, checkboxes, columnActions, editing, isTinted, menu } = sheet;
   const { opened, setEditing, state } = sheet;
+  const scrollRef = useRequestedRow(sheet);
 
   return (
     <>
       <TableToolbar columns={columns} rowCount={rows.length} state={state} />
       <div className="table-body">
-        <div className="table-scroll" data-selecting={menu.selection.ids.size > 0}>
+        <div ref={scrollRef} className="table-scroll" data-selecting={menu.selection.ids.size > 0}>
           <div className="table-extent">
             <TableGrid
               checkboxes={checkboxes}

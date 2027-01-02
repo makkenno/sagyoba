@@ -30,8 +30,9 @@ export function FoundPassages({
 }: FoundPassagesProps) {
   const fileName = toFileName(file.id);
   const open = (passage: Passage) => {
-    if (passage.kind === "text") onOpenLine({ diagramId: file.id, lineNumber: passage.lineNumber });
-    else if (fileName !== undefined) onOpenThread({ fileName, threadId: passage.threadId });
+    if (passage.kind === "text") {
+      onOpenLine({ diagramId: file.id, lineNumber: passage.lineNumber, words });
+    } else if (fileName !== undefined) onOpenThread({ fileName, threadId: passage.threadId });
   };
   return (
     passages.length > 0 && (

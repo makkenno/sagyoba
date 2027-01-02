@@ -1,4 +1,4 @@
-import { toComparable } from "./comparable-text";
+import { toComparable, toWordPattern } from "./comparable-text";
 import type { Passage } from "./passages";
 
 const lengthBefore = 16;
@@ -18,7 +18,7 @@ export function toSnippet(
   // リンクの行き先のように、読みやすくした文には出ない所で見つかることもある。
   const isReadable = words.some((word) => toComparable(readable).includes(word));
   const text = isReadable ? readable : raw;
-  const pattern = toPattern(words);
+  const pattern = toWordPattern(words);
   const first = Math.max(0, text.search(pattern));
   const start = first > lengthBefore * 2 ? first - lengthBefore : 0;
   const end = start + maxLength;
@@ -36,12 +36,4 @@ function splitByPattern(text: string, pattern: RegExp): readonly SnippetPart[] {
     start += part.length;
     return part === "" ? [] : [place];
   });
-}
-
-/** 長い言葉を先に比べて、短い言葉の所で切れないようにする。 */
-function toPattern(words: readonly string[]): RegExp {
-  const parts = words
-    .toSorted((left, right) => right.length - left.length)
-    .map((word) => word.replaceAll(/[\\^$.*+?()[\]{}|/]/gu, String.raw`\$&`));
-  return new RegExp(`(${parts.join("|")})`, "iu");
 }

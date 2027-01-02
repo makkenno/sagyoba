@@ -8,7 +8,7 @@ import { readDiffTokens } from "./diff-code-tokens";
 import { useLineSelection } from "./use-line-selection";
 
 /** 一度に描く行の数。 */
-const chunkSize = 100;
+export const chunkSize = 100;
 
 type DiffLinesProps = {
   readonly file: DiffFile;

@@ -215,7 +215,9 @@ it("opens the pressed search result, but not when its file is gone", async () =>
     await expect.poll(readTitles).toStrictEqual(changed);
   };
   await press(["三", "一", "二"]);
-  expect(onOpenLine.mock.calls).toStrictEqual([[{ diagramId: toId("二"), lineNumber: 1 }]]);
+  expect(onOpenLine.mock.calls).toStrictEqual([
+    [{ diagramId: toId("二"), lineNumber: 1, words: ["りんご"] }],
+  ]);
   await press(["三", "一"]);
   expect(onOpenLine).toHaveBeenCalledOnce();
 });
