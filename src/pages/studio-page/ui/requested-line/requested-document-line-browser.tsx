@@ -10,6 +10,7 @@ import {
   findColored,
   isShown,
   renderRequested,
+  waitForPaint,
 } from "./requested-line-harness";
 
 const ignore = async () => {};
@@ -73,4 +74,15 @@ it("shows a line far down a diff, also in a folded file", async () => {
   show("+++ b/a.txt");
   await expect.poll(() => isShown(container, "a.txt")).toBe(true);
   expect(findColored(container).map(({ tagName }) => tagName)).toStrictEqual(["BUTTON"]);
+});
+
+it("does not point at a line of a diff for the words between commits", async () => {
+  const text = `${big("a.txt")}コミットの説明\n\n${big("b.txt")}`;
+  const { container, show } = await renderRequested(text, "a.txtの3番", toDiff);
+  await expect.poll(() => isShown(container, "a.txtの3番")).toBe(true);
+  const readTop = () => container.querySelector(".diff-document-files")?.scrollTop;
+  const before = readTop();
+  show("コミットの説明");
+  await waitForPaint();
+  expect(readTop()).toBe(before);
 });

@@ -8,6 +8,7 @@ import {
   findColored,
   isShown,
   renderRequested,
+  waitForPaint,
 } from "./requested-line-harness";
 
 const toHtml = (text: string) => {
@@ -15,23 +16,32 @@ const toHtml = (text: string) => {
   return <HtmlDocumentView answers={answers} document={document} onOpenFile={() => false} />;
 };
 
-/** 長いコードの中の words が、枠の中で見えているか。 */
-function isLetterShown(container: HTMLElement, words: string): boolean {
-  const view = container.querySelector("iframe")?.contentWindow;
-  const code = view?.document.querySelector("pre")?.firstChild;
-  if (!view || !code) return false;
-  const range = view.document.createRange();
-  range.setStart(code, String(code.nodeValue).indexOf(words));
-  const [{ bottom, top }] = range.getClientRects();
-  return top >= 0 && bottom <= view.innerHeight;
+/** コードの中の words の1文字目の、枠の中での場所。 */
+function readLetter(container: HTMLElement, words: string): DOMRect | undefined {
+  const page = container.querySelector("iframe")?.contentDocument;
+  const code = page?.querySelector("pre")?.firstChild;
+  if (!page || !code) return undefined;
+  const range = page.createRange();
+  const start = String(code.nodeValue).indexOf(words);
+  range.setStart(code, start);
+  range.setEnd(code, start + 1);
+  return range.getBoundingClientRect();
 }
 
-async function waitForPaint(): Promise<void> {
-  await new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(resolve);
-    });
-  });
+/** 長いコードの中の words が、枠の中で見えているか。 */
+function isLetterShown(container: HTMLElement, words: string): boolean {
+  const { bottom = -1, top = -1 } = readLetter(container, words) ?? {};
+  return top >= 0 && bottom <= (container.querySelector("iframe")?.clientHeight ?? 0);
+}
+
+/** words が、中だけスクロールする枠の中で見えているか。 */
+function isInBox(container: HTMLElement, words: string): boolean {
+  const box = container.querySelector("iframe")?.contentDocument?.querySelector("pre");
+  const place = readLetter(container, words);
+  if (!box || !place) return false;
+  const { bottom, left, right, top } = box.getBoundingClientRect();
+  const isInside = place.top >= top && place.bottom <= bottom;
+  return isInside && place.left >= left && place.right <= right;
 }
 
 const filler = countTo(100)
@@ -74,4 +84,30 @@ it("stays where the person reads when the page is written again", async () => {
   receive(htmlText.replace("りんご", "ぶどう"));
   await expect.poll(() => view()?.document.body.textContent.includes("ぶどう")).toBe(true);
   await expect.poll(() => view()?.scrollY).toBe(50);
+});
+
+it("scrolls inside a box of the page too", async () => {
+  const lines = countTo(300).map((number) => `コード${number}番`);
+  const style = "height: 200px; width: 300px; overflow: auto";
+  const text = `${filler}<pre style="${style}">${lines.join("\n")}${"　".repeat(100)}右端</pre>\n${filler}`;
+  const { container, show } = await renderRequested(text, "コード250番", toHtml);
+  await expect.poll(() => isInBox(container, "コード250番")).toBe(true);
+  expect(isLetterShown(container, "コード250番")).toBe(true);
+  show("右端");
+  await expect.poll(() => isInBox(container, "右端")).toBe(true);
+});
+
+it("leaves details closed for the words of its summary", async () => {
+  const text = `${filler}<details><summary>見出しの桃</summary>\n<p>中身</p></details>`;
+  const { container } = await renderRequested(text, "見出しの桃", toHtml);
+  await expect.poll(() => isShown(container, "見出しの桃")).toBe(true);
+  expect(container.querySelector("iframe")?.contentDocument?.querySelector("[open]")).toBeNull();
+});
+
+it("shows words right after the title, without any tag around them", async () => {
+  const text = `<title>記録</title>\nはじめの文\n${filler}`;
+  const { container } = await renderRequested(text, "はじめの文", toHtml);
+  await expect
+    .poll(() => findColored(container).map(({ tagName }) => tagName))
+    .toStrictEqual(["BODY"]);
 });

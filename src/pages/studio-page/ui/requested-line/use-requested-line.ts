@@ -44,7 +44,7 @@ export function showElement(element: Element, colored: readonly Element[] = [ele
 
 const maxFrames = 60;
 
-/** 要素がまだなければ、描かれるまで onMissing を繰り返し呼び、描かれてから見せる。途中でやめる関数を返す。 */
+/** 要素がまだなければ、onMissing で描き直してもらい、描かれてから見せる。途中でやめる関数を返す。 */
 export function showWhenDrawn(
   find: () => HTMLElement | null | undefined,
   onMissing: () => void,
@@ -57,7 +57,7 @@ export function showWhenDrawn(
       showElement(element);
       return;
     }
-    onMissing();
+    if (count === 0) onMissing();
     count += 1;
     if (count < maxFrames) frame = requestAnimationFrame(show);
   };

@@ -79,3 +79,11 @@ export function isShown(container: HTMLElement, words: string): boolean {
   ).getBoundingClientRect();
   return top >= area.top && bottom <= area.bottom;
 }
+
+export async function waitForPaint(): Promise<void> {
+  await new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve);
+    });
+  });
+}
