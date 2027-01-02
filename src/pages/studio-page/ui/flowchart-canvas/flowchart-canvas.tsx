@@ -1,6 +1,7 @@
 import { t } from "../../../../shared/lib/i18n";
 import { Background, ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { useSelectAllShortcut } from "../diagram-canvas/use-select-all-shortcut";
 import type { FlowCanvasEdge, FlowCanvasElement } from "./flow-canvas-types";
 import {
   canvasViewProps,
@@ -16,7 +17,6 @@ import { FlowchartCanvasControls } from "./flowchart-canvas-controls";
 import type { FlowchartCanvasProps } from "./flowchart-canvas-props";
 import { useCanvasKeyboardScope } from "./use-canvas-keyboard-scope";
 import { useFlowchartCanvas } from "./use-flowchart-canvas";
-import { useSelectAllShortcut } from "./use-select-all-shortcut";
 
 export function FlowchartCanvas(props: FlowchartCanvasProps) {
   const { diagram, editable = true, onSelectNodes, selectedElement } = props;

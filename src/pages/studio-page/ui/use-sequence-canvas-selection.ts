@@ -6,6 +6,7 @@ import {
   type SequenceSelectionItem,
   toSequenceSelectionItems,
 } from "../model/studio-tools/sequence-selection";
+import { useSelectAllShortcut } from "./diagram-canvas/use-select-all-shortcut";
 import {
   removeSelection,
   type SequenceCanvasActions,
@@ -85,6 +86,12 @@ export function useSequenceCanvasSelection({
     select();
   });
   useWrapShortcut(wrapSelection);
+  useSelectAllShortcut({
+    onSelectAll: () => {
+      setEditing(undefined);
+      onSelectItems(toAllItems(diagram));
+    },
+  });
 
   return {
     addAndEdit,
@@ -118,6 +125,14 @@ function toNextSelection(
   return isSameSelection(current, next.kind, next.id)
     ? current.filter((item) => !(item.kind === next.kind && item.id === next.id))
     : [next, ...current];
+}
+
+const selectableKinds = ["participant", "message", "note", "fragment"] as const;
+
+function toAllItems(diagram: SequenceDiagram): readonly SequenceSelectionItem[] {
+  return selectableKinds.flatMap((kind) =>
+    toSelectableIds(diagram, kind).map((id) => ({ id, kind })),
+  );
 }
 
 function toAddedId(

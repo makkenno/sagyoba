@@ -21,6 +21,7 @@ export function ErDiagramCanvas(props: ErDiagramCanvasProps) {
       ref={canvasRef}
       aria-label={t("ER 図キャンバス")}
       className="canvas-panel er-canvas-panel"
+      tabIndex={-1}
       {...keyboard.sectionProps}
     >
       <ReactFlow<ErCanvasNode, ErRelationshipEdge>

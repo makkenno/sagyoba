@@ -5,17 +5,17 @@ import { isEditableTarget } from "../../model/flowchart-editor/keyboard-target";
 const noCleanup = () => {};
 
 /**
- * ⌘/Ctrl+A で、ページの文字の代わりに、図のすべてのノードを選ぶ。
+ * ⌘/Ctrl+A で、ページの文字の代わりに、図のすべてのものを選ぶ。
  * 空いた所を押してもフォーカスは図に移らないので、Delete キーと同じく window で受け取る。
  */
 export function useSelectAllShortcut({
   canvasRef,
-  enabled,
+  enabled = true,
   onSelectAll,
 }: {
   /** 続けて ⌘/Ctrl+C などを押せるように、選んだ後にフォーカスを移す要素。 */
-  readonly canvasRef: RefObject<HTMLElement | null>;
-  readonly enabled: boolean;
+  readonly canvasRef?: RefObject<HTMLElement | null>;
+  readonly enabled?: boolean;
   readonly onSelectAll: () => void;
 }): void {
   const isActive = use(ActivePaneContext);
@@ -26,7 +26,7 @@ export function useSelectAllShortcut({
       event.preventDefault();
       if (event.repeat) return;
       onSelectAll();
-      canvasRef.current?.focus({ preventScroll: true });
+      canvasRef?.current?.focus({ preventScroll: true });
     };
 
     window.addEventListener("keydown", handleKeyDown);

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { updateStateDiagramState, type StateDiagramModel } from "../../../../entities/flowchart";
+import { useSelectAllShortcut } from "../diagram-canvas/use-select-all-shortcut";
 import type { StateDiagramCanvasProps } from "./state-canvas-types";
 import { toDraggedStateCanvasEdges } from "./state-canvas-edges";
 import { useStateCanvasCommands } from "./use-state-canvas-commands";
@@ -47,6 +48,14 @@ export function useStateDiagramCanvas(props: StateDiagramCanvasProps) {
       props.onSelect({ id: stateId, type: "state" });
     },
     selection: props.selection,
+  });
+  useSelectAllShortcut({
+    canvasRef,
+    onSelectAll: () => {
+      canvasNodes.selectAllNodes();
+      canvasNodes.setEditingStateId(undefined);
+      props.onClearSelection();
+    },
   });
   const { clipboard, handleKeyDown, selectionActions } = useStateCanvasSelection({
     canvasNodes,

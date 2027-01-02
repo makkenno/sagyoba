@@ -8,6 +8,11 @@
   position: relative;
 }
 
+/* 図そのものはキーを受け取るためだけにフォーカスを持つので、ブラウザの枠線は出さない。 */
+.canvas-panel:focus {
+  outline: none;
+}
+
 .canvas-empty {
   align-items: center;
   color: var(--app-text-muted);

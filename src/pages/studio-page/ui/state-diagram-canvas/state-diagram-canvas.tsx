@@ -47,6 +47,7 @@ export function StateDiagramCanvas(props: StateDiagramCanvasProps) {
       className="canvas-panel state-canvas-panel"
       data-connecting={connection.isConnecting ? "" : undefined}
       onKeyDown={handleKeyDown}
+      tabIndex={-1}
     >
       <ReactFlow<StateCanvasElement, StateTransitionEdge>
         edgeTypes={stateEdgeTypes}

@@ -28,6 +28,7 @@ export function ClassDiagramCanvas(props: ClassDiagramCanvasProps) {
       ref={canvasRef}
       aria-label={t("クラス図キャンバス")}
       className="canvas-panel class-canvas-panel"
+      tabIndex={-1}
       {...keyboard.sectionProps}
     >
       <ReactFlow<ClassCanvasNode, ClassCanvasEdge>

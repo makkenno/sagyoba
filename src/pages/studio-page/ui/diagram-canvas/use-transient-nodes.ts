@@ -60,6 +60,14 @@ export function useTransientNodes<TNode extends Node>(input: {
       );
     },
     nodes,
+    /** 範囲選択と同じく、どれか1つを主に選んだ状態にはしない。 */
+    selectAllNodes: () => {
+      const nextSelection = undefined;
+      selectNodes(
+        input.nodes.map((node) => node.id),
+        nextSelection,
+      );
+    },
     selectNodes,
     selectedIds: nodes.flatMap((node) => (node.selected === true ? [node.id] : [])),
   };

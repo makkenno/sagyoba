@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { removeErDiagramElements } from "../../../../entities/flowchart";
 import { useDeleteSelectionShortcut } from "../../model/flowchart-editor/use-delete-selection-shortcut";
+import { useSelectAllShortcut } from "../diagram-canvas/use-select-all-shortcut";
 import { useTransientNodes } from "../diagram-canvas/use-transient-nodes";
 import { useCanvasKeyboardScope } from "../flowchart-canvas/use-canvas-keyboard-scope";
 import { toErCanvasNodes, toErRelationshipEdges } from "./er-canvas-elements";
@@ -18,6 +19,14 @@ export function useErDiagramCanvas(props: ErDiagramCanvasProps) {
     diagramKey: `${diagram.id}:${diagram.updatedAt}`,
     nodes: toErCanvasNodes({ actions: toErDiagramActions(onEdit), model, selection }),
     selection,
+  });
+  useSelectAllShortcut({
+    canvasRef,
+    enabled: keyboard.isActive,
+    onSelectAll: () => {
+      canvasNodes.selectAllNodes();
+      props.onClearSelection();
+    },
   });
   const selectRelationship = (id: string) => {
     props.onSelect({ id, type: "relationship" });

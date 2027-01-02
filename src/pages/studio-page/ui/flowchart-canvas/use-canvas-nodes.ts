@@ -42,7 +42,7 @@ export function useCanvasNodes({
     },
     selectedElement,
   });
-  const { deselectAllNodes, handleNodesChange, nodes, selectNodes } =
+  const { deselectAllNodes, handleNodesChange, nodes, selectAllNodes, selectNodes } =
     useTransientNodes<FlowCanvasElement>({
       diagramKey: toUnsavedPositionResetKey(diagram, editingNodeId, selectedElement),
       nodes: [...toGroupAnchorNodes(groupLayoutDiagram), ...sourceNodes],
@@ -60,13 +60,8 @@ export function useCanvasNodes({
       onClearSelection();
     },
     handleNodesChange,
-    /** 範囲選択と同じく、どれか1つを主に選んだ状態にはしない。 */
     selectAllNodes: () => {
-      const nextSelection = undefined;
-      selectNodes(
-        diagram.nodes.map((node) => node.id),
-        nextSelection,
-      );
+      selectAllNodes();
       setEditingNodeId(undefined);
       onClearSelection();
     },
