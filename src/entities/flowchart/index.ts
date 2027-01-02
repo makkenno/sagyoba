@@ -281,4 +281,5 @@ export {
   toFlowNodeSize,
   type FlowPoint,
 } from "./model/flowchart-node-geometry";
+export { toFlowNodeLabelFit } from "./model/flowchart-label-fit";
 export { layoutFlowchart } from "./model/flowchart-layout";

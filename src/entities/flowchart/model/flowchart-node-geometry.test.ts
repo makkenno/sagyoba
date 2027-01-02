@@ -76,4 +76,13 @@ describe("flowchart node geometry", () => {
     expect(size.width).toBeLessThan(300);
     expect(160 / (size.width * 0.95) + (2 * 16.25) / (size.height * 0.9)).toBeLessThanOrEqual(1);
   });
+
+  it("六角形は、折り返した文が斜めの線に重ならないように広げ、1行の文では広げない", () => {
+    const long = "注文の内容を確認して、在庫が足りないときは倉庫の担当者に連絡する";
+
+    expect(toFlowNodeSize("hexagon", long).width).toBeGreaterThan(
+      toFlowNodeSize("process", long).width,
+    );
+    expect(toFlowNodeSize("hexagon", "注文の内容を確認する")).toEqual({ height: 42, width: 182 });
+  });
 });

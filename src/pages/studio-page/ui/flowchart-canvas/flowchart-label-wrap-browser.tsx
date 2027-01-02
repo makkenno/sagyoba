@@ -2,6 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
+  flowchartNodeShapes,
   layoutFlowchart,
   toFlowchartNodeSize,
   type FlowchartDiagram,
@@ -20,6 +21,11 @@ const lineHeight = 16.25;
 /** 改行した長い文。1行目は短く、2行目だけを折り返す。 */
 const multiline = `確認する\n${japanese}`;
 
+/** 結合点とフォークは、大きさを変えず、長い文を出す形ではない。 */
+const wrappingShapes = flowchartNodeShapes
+  .map(({ id }) => id)
+  .filter((shape) => shape !== "junction" && shape !== "fork");
+
 describe("フローチャートの箱の長い文", () => {
   let root: Root | undefined;
 
@@ -33,7 +39,7 @@ describe("フローチャートの箱の長い文", () => {
     { label: english, name: "英語", maxWidth: 230, shape: "process" },
     { label: url, name: "空白のない長い語", maxWidth: 230, shape: "process" },
     { label: multiline, name: "改行のある文", maxWidth: 230, shape: "process" },
-    { label: japanese, name: "角の丸い箱", maxWidth: 230, shape: "terminal" },
+    { label: japanese, name: "角の丸い箱", maxWidth: 280, shape: "terminal" },
     { label: japanese, name: "ひし形", maxWidth: 300, shape: "decision" },
     { label: english, name: "ひし形の英語", maxWidth: 300, shape: "decision" },
   ] as const)(
@@ -83,6 +89,21 @@ describe("フローチャートの箱の長い文", () => {
     ).toEqual([]);
   });
 
+  it.each([
+    { expected: { height: 42, width: 140 }, shape: "hexagon" },
+    { expected: { height: 58, width: 140 }, shape: "extract" },
+    { expected: { height: 56, width: 140 }, shape: "document" },
+  ] as const)(
+    "1行の名前では、$shape の箱の大きさも文の位置も変えない",
+    async ({ expected, shape }) => {
+      root = renderNode("注文を見る", shape);
+      const { box, text } = await readNode();
+
+      expect(box).toEqual(expected);
+      expect(text.element.style.cssText).toBe("");
+    },
+  );
+
   it("短い名前の箱は、今までの大きさのまま変えない", async () => {
     root = renderNode("注文を確認する", "decision");
     const { box } = await readNode();
@@ -90,6 +111,70 @@ describe("フローチャートの箱の長い文", () => {
     expect(box).toEqual({ height: 88, width: 140 });
   });
 });
+
+describe("折り返した文と、形の線", () => {
+  let root: Root | undefined;
+
+  afterEach(() => {
+    root?.unmount();
+    document.body.innerHTML = "";
+  });
+
+  it.each(
+    wrappingShapes.flatMap((shape) => [
+      { label: japanese, name: "日本語", shape },
+      { label: english, name: "英語", shape },
+      { label: japanese.repeat(5), name: "とても長い文", shape },
+    ]),
+  )("$shape の箱では、折り返した文（$name）が形の線に重ならない", async ({ label, shape }) => {
+    root = renderNode(label, shape);
+    await readNode();
+
+    expect(readLinesOverText()).toEqual([]);
+  });
+});
+
+/** 1行の文でも重なる、真ん中を横切る飾りの線は確かめない。 */
+function readShapeLines(): readonly SVGPathElement[] {
+  const isCrossedByDetails =
+    document.querySelector(".flow-node-shape-divided-process, .flow-node-shape-lined-document") !==
+    null;
+  return [
+    ...document.querySelectorAll<SVGPathElement>(
+      isCrossedByDetails ? ".flow-node-frame-outline" : ".flow-node-frame path",
+    ),
+  ];
+}
+
+/** 画面に出た文の行の中を通る、形の線の点。 */
+function readLinesOverText(): readonly { readonly x: number; readonly y: number }[] {
+  const text = document.querySelector(".flow-node > span");
+  if (text === null) throw new Error("箱の文が見つかりません。");
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const lines = [...range.getClientRects()];
+  const sampleCount = 600;
+
+  return readShapeLines().flatMap((path) => {
+    const matrix = path.getScreenCTM();
+    if (matrix === null) throw new Error("形の線の位置が分かりません。");
+    const length = path.getTotalLength();
+
+    return Array.from({ length: sampleCount }, (_, index) =>
+      path.getPointAtLength((length * index) / sampleCount).matrixTransform(matrix),
+    )
+      .filter((point) =>
+        lines.some(
+          (line) =>
+            point.x > line.left &&
+            point.x < line.right &&
+            point.y > line.top &&
+            point.y < line.bottom,
+        ),
+      )
+      .map(({ x, y }) => ({ x, y }));
+  });
+}
 
 function overlaps(a: DOMRect, b: DOMRect): boolean {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;

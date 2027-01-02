@@ -22,8 +22,9 @@
   font-weight: 600;
   justify-content: center;
   line-height: 1.25;
-  min-height: var(--flow-node-min-height);
-  min-width: 140px;
+  /* --flow-node-fit- の値は、折り返した文が形の線に重ならない大きさ（flowchart-label-fit.ts）。 */
+  min-height: max(var(--flow-node-min-height), var(--flow-node-fit-height, 0px));
+  min-width: max(140px, var(--flow-node-fit-width, 0px));
   padding: var(--flow-node-block-padding) 12px;
   position: relative;
   text-align: center;
@@ -253,7 +254,7 @@
 }
 
 .flow-node > span {
-  max-width: var(--flow-node-label-max-width);
+  max-width: var(--flow-node-fit-label-width, var(--flow-node-label-max-width));
   padding-block: calc(
     (
         var(--flow-node-min-height) - 2 *

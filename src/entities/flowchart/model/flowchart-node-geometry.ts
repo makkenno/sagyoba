@@ -1,5 +1,12 @@
 import { toC4NodeText, type EdgeDisplayLine } from "./c4-labels";
-import { countLabelLines, isNarrowCharacter, measureText } from "./flowchart-label-wrap";
+import {
+  estimateLabelWidth,
+  estimateLineWidth,
+  nodeLabelMaxWidth,
+  nodeLineHeight,
+  toFlowNodeLabelFit,
+} from "./flowchart-label-fit";
+import { countLabelLines, isNarrowCharacter } from "./flowchart-label-wrap";
 import type { FlowchartNode, FlowchartPosition, NodeShape } from "./types";
 
 export type FlowPoint = {
@@ -22,8 +29,6 @@ const flowNodeSizes: Partial<Record<NodeShape, FlowSize>> = {
 
 const defaultFlowNodeSize = { height: 42, width: 140 } as const satisfies FlowSize;
 const fixedSizeNodeShapes = new Set<NodeShape>(["fork", "junction"]);
-const nodeFontSize = 13;
-const nodeLineHeight = nodeFontSize * 1.25;
 const nodeInlinePaddingByShape = new Map<NodeShape, number>([
   ["bang", 40],
   ["bolt", 60],
@@ -163,24 +168,33 @@ function withLabelSize(size: FlowSize, shape: NodeShape, label: string): FlowSiz
   }
   if (shape === "circle") return toCircleSize(size.width, label);
 
-  const maxTextWidth = shape === "decision" ? decisionLabelMaxWidth : nodeLabelMaxWidth;
-  const textWidth = Math.min(maxTextWidth, estimateLabelWidth(label));
-  const lineCount = countLabelLines(label, maxTextWidth);
-  const labelSize = {
-    height: size.height + (lineCount - 1) * nodeLineHeight,
-    width: Math.max(size.width, textWidth + toNodeInlinePadding(shape)),
-  };
+  if (shape === "decision") return toDecisionSize(size, label);
 
-  return shape === "decision" && lineCount > 1
-    ? toDecisionSize(labelSize, { height: lineCount * nodeLineHeight, width: textWidth })
-    : labelSize;
+  const fit = toFlowNodeLabelFit(shape, label);
+  const labelSize = toNaturalSize(size, shape, label, fit?.maxTextWidth ?? nodeLabelMaxWidth);
+  return fit === undefined ? labelSize : toLargerSize(labelSize, fit);
 }
 
-/**
- * 箱の文字の最大の幅。これより長い行は折り返し、箱を縦に伸ばす。Mermaid の折り返しの幅（200px）に合わせる。
- * キャンバスの .flow-node の --flow-node-label-max-width と同じ値にする。
- */
-const nodeLabelMaxWidth = 200;
+function toLargerSize(a: FlowSize, b: FlowSize): FlowSize {
+  return { height: Math.max(a.height, b.height), width: Math.max(a.width, b.width) };
+}
+
+/** 形の線を考えずに、折り返した文に余白を足した大きさ。 */
+function toNaturalSize(
+  size: FlowSize,
+  shape: NodeShape,
+  label: string,
+  maxTextWidth: number,
+): FlowSize {
+  return {
+    height: size.height + (countLabelLines(label, maxTextWidth) - 1) * nodeLineHeight,
+    width: Math.max(
+      size.width,
+      Math.min(maxTextWidth, estimateLabelWidth(label)) + toNodeInlinePadding(shape),
+    ),
+  };
+}
+
 /** ひし形は、文字の幅の2倍近い幅が要るので、文字の幅を狭くする。 */
 const decisionLabelMaxWidth = 160;
 /** ひし形の線が、箱の幅と高さに占める割合（flow-node-shape-frame.tsx の decision の線）。 */
@@ -189,23 +203,27 @@ const decisionOutline = { height: 0.9, width: 0.95 } as const;
 const decisionTextWidthRatio = 0.6;
 
 /** 折り返した文字の四隅が収まるひし形。今までの大きさに収まれば、そのままにする。 */
-function toDecisionSize(size: FlowSize, text: FlowSize): FlowSize {
+function toDecisionSize(minimum: FlowSize, label: string): FlowSize {
+  const size = toNaturalSize(minimum, "decision", label, decisionLabelMaxWidth);
+  const lineCount = countLabelLines(label, decisionLabelMaxWidth);
+  if (lineCount === 1) return size;
+
+  const text = {
+    height: lineCount * nodeLineHeight,
+    width: Math.min(decisionLabelMaxWidth, estimateLabelWidth(label)),
+  };
   const widthRatio = text.width / (size.width * decisionOutline.width);
   const heightRatio = text.height / (size.height * decisionOutline.height);
   if (widthRatio + heightRatio <= 1) return size;
 
-  return {
-    height: Math.max(
-      size.height,
-      Math.ceil(text.height / (decisionOutline.height * (1 - decisionTextWidthRatio))),
-    ),
-    width: Math.max(
-      size.width,
-      Math.ceil(text.width / (decisionOutline.width * decisionTextWidthRatio)),
-    ),
-  };
+  return toLargerSize(size, {
+    height: Math.ceil(text.height / (decisionOutline.height * (1 - decisionTextWidthRatio))),
+    width: Math.ceil(text.width / (decisionOutline.width * decisionTextWidthRatio)),
+  });
 }
 
+/** 丸の線が、箱の大きさに占める割合（flow-node-shape-frame.tsx の circle の線）。 */
+const circleOutline = 0.95;
 /** 丸の線と文字のあいだの余白。キャンバスの .flow-node-shape-circle の padding と線の太さに合わせる。 */
 const circleInlinePadding = 28;
 const circleFramePadding = 4;
@@ -229,23 +247,19 @@ function toCircleSize(minimum: number, label: string): FlowSize {
 
   function fitsInCircle(size: number): boolean {
     const textWidth = size - circleInlinePadding;
-    const textHeight = countWrappedLines(label, textWidth) * nodeLineHeight;
+    const lineCount = Math.max(
+      countWrappedLines(label, textWidth),
+      countLabelLines(label, textWidth),
+    );
+    const textHeight = lineCount * nodeLineHeight;
+    // 1行で収まる名前では、今までの大きさを変えない。
+    const innerSize = lineCount > 1 ? size * circleOutline : size;
 
     return (
       longestWord <= textWidth &&
-      Math.hypot(Math.min(textWidth, labelWidth), textHeight) <= size - circleFramePadding
+      Math.hypot(Math.min(textWidth, labelWidth), textHeight) <= innerSize - circleFramePadding
     );
   }
-}
-
-function estimateLabelWidth(label: string): number {
-  return Math.max(...label.split("\n").map((line) => estimateLineWidth(line)));
-}
-
-function estimateLineWidth(line: string): number {
-  const normalizedLabel = line.replaceAll(/\s+/gu, " ").trim();
-
-  return Math.ceil(measureText(normalizedLabel) + 4);
 }
 
 function toNodeInlinePadding(shape: NodeShape): number {
