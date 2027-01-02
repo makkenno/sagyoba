@@ -76,7 +76,8 @@ export function useSequenceCanvasSelection({
 
   useDeleteSelectionShortcut({
     onDeleteSelection: () => {
-      if (selection !== undefined && editing === undefined) {
+      // まとめては消せないので、複数を選んでいるときに先頭の1つだけを消さない。
+      if (selection !== undefined && selectedItems.length === 1 && editing === undefined) {
         removeSelection(selection, actions);
         select();
       }

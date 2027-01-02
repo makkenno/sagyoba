@@ -161,6 +161,19 @@ describe("sequence diagram", () => {
     },
   );
 
+  it("keeps everything on Delete, instead of removing only one of the selected things", async () => {
+    // 3人いれば、先頭の参加者だけを消せてしまう。
+    const source = sequenceSource.replace("  A->>B", "  participant C as 保存先\n  A->>B");
+    await importDiagram(source, participants, 3);
+    await pressSelectAll();
+    await expect.poll(readSelectedCounts).toEqual([3, 3, 1, 1]);
+    await userEvent.keyboard("{Delete}");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 300);
+    });
+    expect(readSelectedCounts()).toEqual([3, 3, 1, 1]);
+  });
+
   it("selects the text, not the diagram, while writing the name of a participant", async () => {
     await importDiagram(sequenceSource, participants, 2);
     await userEvent.dblClick(find(participants));
