@@ -205,13 +205,15 @@ it("opens the pressed search result, but not when its file is gone", async () =>
   expect(onOpenLine).toHaveBeenCalledOnce();
 });
 
-it("shows a new name at once, without moving the pressed row", async () => {
+it("keeps the pressed row in place even when a name above it gets longer", async () => {
   const point = findCenter(findRow("二"));
   await sendMouse("mousePressed", point);
-  show(["三", "一", "二"], { title: (id) => `新しい${id}` });
+  show(["一", "二", "三"], { title: (id) => `${"とても長い名前の".repeat(8)}${id}` });
   await waitForPaint();
-  expect(readTitles()).toStrictEqual(["新しい一", "新しい二", "新しい三"]);
+  expect(findCenter(findRow("二"))).toStrictEqual(point);
   await sendMouse("mouseReleased", point);
+  await expect.poll(() => onSelectFile.mock.calls).toStrictEqual([[toId("二")]]);
+  await expect.poll(() => findCenter(findRow("二")).y).toBeGreaterThan(point.y);
 });
 
 it("follows the new order again after a row is dragged", async () => {

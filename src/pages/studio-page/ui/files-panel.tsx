@@ -62,7 +62,7 @@ export function FilesPanel({
     receivedFiles: fileSync.receivedFiles,
     studioFiles,
   });
-  const latestFiles = new Map(studioFiles.map((file) => [file.id, file]));
+  const latestIds = new Set(studioFiles.map(({ id }) => id));
 
   return (
     <section className="app-panel diagrams-panel" aria-label={t("ファイル")}>
@@ -89,18 +89,13 @@ export function FilesPanel({
           query={query}
           receivedFiles={shown.receivedFiles}
           sideDocumentId={side.document?.id}
-          // 変えた名前はすぐに出す。検索中は、名前が変わると並びも変わるので、名前も止める。
-          studioFiles={
-            query === ""
-              ? shown.studioFiles.map((file) => latestFiles.get(file.id) ?? file)
-              : shown.studioFiles
-          }
+          studioFiles={shown.studioFiles}
           // 押しているあいだに消えたファイルは開けない。今開いているものを閉じないよう、何もしない。
           onOpenLine={(line) => {
-            if (latestFiles.has(line.diagramId)) onOpenLine(line);
+            if (latestIds.has(line.diagramId)) onOpenLine(line);
           }}
           onSelectFile={(id) => {
-            if (latestFiles.has(id)) onSelectFile(id);
+            if (latestIds.has(id)) onSelectFile(id);
           }}
           onToggleSide={side.toggle}
         />
