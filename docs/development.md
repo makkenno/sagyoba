@@ -526,9 +526,18 @@ GitHub Actions（`.github/workflows/release.yml`）が、npm の「承認待ち�
 2. 同じ版のタグを付けて上げる: `git tag v0.1.2 && git push origin v0.1.2`
 3. GitHub Actions の Release が検査して、npm の承認待ちに置く。
 4. [npmjs.com](https://www.npmjs.com/) にログインし、アカウントの設定にある「Staged Packages」タブを開いて、上げた版があることを確かめる（[npm の説明](https://docs.npmjs.com/staged-publishing)）。sagyoba のページには、このタブは出ない。npm の自動の確認が終わるまでは承認できない（0.1.2 では約10分）。
-5. 中身を見て「Approve」を押し、2段階認証をする。
+5. 同じタブに、上げた版より古い版が残っていれば、先に「Reject」で取り下げる。取り下げにも2段階認証が要る。
+   古い版を後から承認すると、npm の `latest` がその版に戻り、`npx sagyoba` で古い版が入る（0.1.58 の後に 0.1.53 を承認したときに起きた）。
+6. 上げた版の中身を見て「Approve」を押し、2段階認証をする。
 
-承認はブラウザだけで済むので、リモートの開発環境で `npm login` をする必要はない。ターミナルで承認するときは、`npm login` をしてから `npm stage list sagyoba` で受付番号を調べ、`npm stage approve <受付番号>` を打つ。
+承認はブラウザだけで済むので、リモートの開発環境で `npm login` をする必要はない。ターミナルで承認するときは、`npm login` をしてから `npm stage list sagyoba` で受付番号を調べ、`npm stage approve <受付番号>` を打つ。古い版は、その前に `npm stage reject <受付番号>` で取り下げる。
+
+古い版の確認と取り下げは、GitHub Actions では自動にできない。信頼できる公開元の証明では、`npm stage list` と `npm stage reject` を使えないため（[npm の説明](https://docs.npmjs.com/trusted-publishers)）。
+npm にログインしていないときは、次のコマンドで、タグがあるのに公開されていない版を調べる。承認待ちに残っている版のほかに、取り下げた版も出る。
+
+```sh
+comm -23 <(git ls-remote --tags --refs origin 'v*' | sed 's|.*/v||' | sort) <(npm view sagyoba versions --json | tr -d ' ",[]' | sort)
+```
 
 npm には、信頼できる公開元として、このリポジトリ（makkenno/sagyoba）と `release.yml` を登録しておく。npm のトークンは GitHub に置かない。
 
