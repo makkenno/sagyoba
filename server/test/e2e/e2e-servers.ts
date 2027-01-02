@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
 import { until } from "./file-sync-e2e-until.ts";
+import { toQuietLaunch } from "./quiet-chrome.ts";
 
 type TestServer = { readonly stop: () => Promise<void>; readonly url: string };
 
@@ -93,7 +94,10 @@ export function launchBrowser(): Promise<Browser> {
   const executablePath =
     process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ??
     (existsSync(chromePath) ? chromePath : undefined);
-  return chromium.launch(executablePath === undefined ? {} : { executablePath });
+  if (executablePath === undefined) return chromium.launch();
+  return chromium.launch(
+    process.platform === "darwin" ? toQuietLaunch(executablePath) : { executablePath },
+  );
 }
 
 /** SCREENSHOT_DIR があれば、途中の画面を残す。 */

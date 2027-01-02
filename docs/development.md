@@ -426,6 +426,7 @@ Windows では、PATH、公式のインストーラー・npm・WinGet の標準�
 ### 通しの確認
 
 本物のサーバーと Chrome で確かめます。図は一時フォルダに作り、終わっても消しません。
+Mac では、Chrome の端末への出力を捨てます。Chrome が動かす自動更新のプログラムが出力先を引き継いで残り、確認が終わらなくなるためです（`quiet-chrome.ts`）。
 
 ```sh
 pnpm test:file-sync                             # 開発サーバー
