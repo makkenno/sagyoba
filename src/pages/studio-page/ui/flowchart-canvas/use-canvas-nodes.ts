@@ -3,6 +3,7 @@ import {
   byOrder,
   toC4NodeText,
   toFlowchartNodeSize,
+  toFlowNodeSize,
   type FlowchartDiagram,
   type SelectedElement,
 } from "../../../../entities/flowchart";
@@ -127,11 +128,17 @@ function toCanvasFlowNodes({
   }));
 }
 
-/** C4 の要素は、グループの枠や自動整列で見積もる大きさと同じ大きさで描く。 */
+/**
+ * C4 の要素、丸、行の多いひし形は、グループの枠や自動整列で見積もる大きさと同じ大きさで描く。
+ * ほかの形は、CSS が文字に合わせて伸ばす。
+ */
 function toCanvasNodeStyle(
   node: FlowchartDiagram["nodes"][number],
 ): { readonly height: number; readonly width: number } | undefined {
-  return toC4NodeText(node) === undefined && node.shape !== "circle"
-    ? undefined
-    : toFlowchartNodeSize(node);
+  const size = toFlowchartNodeSize(node);
+  if (toC4NodeText(node) !== undefined || node.shape === "circle") return size;
+
+  return node.shape === "decision" && size.height > toFlowNodeSize("decision").height
+    ? size
+    : undefined;
 }

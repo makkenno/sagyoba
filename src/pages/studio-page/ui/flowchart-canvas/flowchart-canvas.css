@@ -6,6 +6,8 @@
   --flow-node-frame-outline-opacity: 1;
   --flow-node-fill: var(--app-panel-bg);
   --flow-node-label-halo: var(--flow-node-fill);
+  /* 長い文は、ファイルを変えずにこの幅で折り返す。見積もり（flowchart-node-geometry.ts）と同じ値にする。 */
+  --flow-node-label-max-width: 200px;
   --flow-node-min-height: 42px;
   --flow-node-stroke: var(--app-text);
   align-items: center;
@@ -251,6 +253,7 @@
 }
 
 .flow-node > span {
+  max-width: var(--flow-node-label-max-width);
   padding-block: calc(
     (
         var(--flow-node-min-height) - 2 *
@@ -270,6 +273,7 @@
 
 .flow-node-shape-circle > span,
 .flow-node-shape-junction > span {
+  max-width: 100%;
   padding-block: 0;
 }
 
@@ -364,7 +368,10 @@
 }
 
 .flow-node-shape-decision {
+  --flow-node-label-max-width: 160px;
   --flow-node-min-height: 88px;
+  /* 行が多いときは、四隅が収まるように見積もった大きさに合わせる。 */
+  height: 100%;
   padding: 10px 22px;
 }
 

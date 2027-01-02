@@ -49,4 +49,31 @@ describe("flowchart node geometry", () => {
     expect(large.height).toBe(large.width);
     expect(toFlowNodeSize("circle", "Authentication").width).toBeGreaterThan(105);
   });
+
+  it("長い文は決めた幅で折り返し、幅を止めて高さを伸ばす", () => {
+    const long = "注文の内容を確認して、在庫が足りないときは倉庫の担当者に連絡する";
+    const one = toFlowNodeSize("process", long);
+    const two = toFlowNodeSize("process", long.repeat(2));
+
+    expect(one.width).toBe(224);
+    expect(two.width).toBe(one.width);
+    expect(one.height).toBeGreaterThan(toFlowNodeSize("process").height);
+    expect(two.height).toBeGreaterThan(one.height);
+  });
+
+  it("英語は語の切れ目で折り返し、幅を超える語だけを途中で折る", () => {
+    const line = 16.25;
+    const word = "a".repeat(20);
+
+    expect(toFlowNodeSize("process", `${word} ${word}`).height).toBe(42 + line);
+    expect(toFlowNodeSize("process", word.repeat(3)).height).toBe(42 + line * 2);
+  });
+
+  it("ひし形は、折り返した文の四隅が収まるように、幅と高さの両方を広げる", () => {
+    const size = toFlowNodeSize("decision", "在庫が足りないときは倉庫の担当者に連絡するか");
+
+    expect(size.width).toBeGreaterThan(200);
+    expect(size.width).toBeLessThan(300);
+    expect(160 / size.width + (2 * 16.25) / size.height).toBeLessThanOrEqual(1);
+  });
 });

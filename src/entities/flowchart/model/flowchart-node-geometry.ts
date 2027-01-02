@@ -1,4 +1,5 @@
 import { toC4NodeText, type EdgeDisplayLine } from "./c4-labels";
+import { countLabelLines, isNarrowCharacter, measureText } from "./flowchart-label-wrap";
 import type { FlowchartNode, FlowchartPosition, NodeShape } from "./types";
 
 export type FlowPoint = {
@@ -162,9 +163,46 @@ function withLabelSize(size: FlowSize, shape: NodeShape, label: string): FlowSiz
   }
   if (shape === "circle") return toCircleSize(size.width, label);
 
+  const maxTextWidth = shape === "decision" ? decisionLabelMaxWidth : nodeLabelMaxWidth;
+  const textWidth = Math.min(maxTextWidth, estimateLabelWidth(label));
+  const lineCount = countLabelLines(label, maxTextWidth);
+  const labelSize = {
+    height: size.height + (lineCount - 1) * nodeLineHeight,
+    width: Math.max(size.width, textWidth + toNodeInlinePadding(shape)),
+  };
+
+  return shape === "decision" && lineCount > 1
+    ? toDecisionSize(labelSize, { height: lineCount * nodeLineHeight, width: textWidth })
+    : labelSize;
+}
+
+/**
+ * 箱の文字の最大の幅。これより長い行は折り返し、箱を縦に伸ばす。Mermaid の折り返しの幅（200px）に合わせる。
+ * キャンバスの .flow-node の --flow-node-label-max-width と同じ値にする。
+ */
+const nodeLabelMaxWidth = 200;
+/** ひし形は、文字の幅の2倍近い幅が要るので、文字の幅を狭くする。 */
+const decisionLabelMaxWidth = 160;
+/** ひし形の線が、箱の幅と高さに占める割合（flow-node-shape-frame.tsx の decision の線）。 */
+const decisionOutline = { height: 0.9, width: 0.95 } as const;
+/** ひし形の幅のうち、文字に使う割合。残りを高さに使い、四隅がちょうど線の内側に収まるようにする。 */
+const decisionTextWidthRatio = 0.6;
+
+/** 折り返した文字の四隅が収まるひし形。今までの大きさに収まれば、そのままにする。 */
+function toDecisionSize(size: FlowSize, text: FlowSize): FlowSize {
+  const widthRatio = text.width / (size.width * decisionOutline.width);
+  const heightRatio = text.height / (size.height * decisionOutline.height);
+  if (widthRatio + heightRatio <= 1) return size;
+
   return {
-    height: size.height + (label.split("\n").length - 1) * nodeLineHeight,
-    width: Math.max(size.width, estimateLabelWidth(label) + toNodeInlinePadding(shape)),
+    height: Math.max(
+      size.height,
+      Math.ceil(text.height / (decisionOutline.height * (1 - decisionTextWidthRatio))),
+    ),
+    width: Math.max(
+      size.width,
+      Math.ceil(text.width / (decisionOutline.width * decisionTextWidthRatio)),
+    ),
   };
 }
 
@@ -206,21 +244,8 @@ function estimateLabelWidth(label: string): number {
 
 function estimateLineWidth(line: string): number {
   const normalizedLabel = line.replaceAll(/\s+/gu, " ").trim();
-  const width = Array.from(normalizedLabel).reduce((sum, character) => {
-    if (character === " ") {
-      return sum + 4;
-    }
 
-    return sum + (isNarrowCharacter(character) ? 7.5 : 13);
-  }, 0);
-
-  return Math.ceil(width + 4);
-}
-
-function isNarrowCharacter(character: string): boolean {
-  const codePoint = character.codePointAt(0) ?? 0;
-
-  return codePoint <= 0xff || (codePoint >= 0xff61 && codePoint <= 0xff9f);
+  return Math.ceil(measureText(normalizedLabel) + 4);
 }
 
 function toNodeInlinePadding(shape: NodeShape): number {

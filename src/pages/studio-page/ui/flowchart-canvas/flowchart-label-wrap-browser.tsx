@@ -1,0 +1,132 @@
+import { MantineProvider } from "@mantine/core";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, describe, expect, it } from "vite-plus/test";
+import {
+  toFlowchartNodeSize,
+  type FlowchartDiagram,
+  type NodeShape,
+} from "../../../../entities/flowchart";
+import { FlowchartCanvas } from "./flowchart-canvas";
+import { noopGroupActions } from "./flow-canvas-test-actions";
+import "@mantine/core/styles.css";
+import "../studio-page.css";
+
+const japanese =
+  "注文の内容を確認して、在庫が足りないときは倉庫の担当者に連絡し、入荷の予定日を聞いてから返事をする";
+const english = "Check the order, then ask the warehouse team when the missing items will arrive";
+const url = "https://example.com/orders/2027/01/02/details/very-long-path-without-any-space";
+const lineHeight = 16.25;
+/** 改行した長い文。1行目は短く、2行目だけを折り返す。 */
+const multiline = `確認する\n${japanese}`;
+
+describe("フローチャートの箱の長い文", () => {
+  let root: Root | undefined;
+
+  afterEach(() => {
+    root?.unmount();
+    document.body.innerHTML = "";
+  });
+
+  it.each([
+    { label: japanese, name: "日本語", maxWidth: 230, shape: "process" },
+    { label: english, name: "英語", maxWidth: 230, shape: "process" },
+    { label: url, name: "空白のない長い語", maxWidth: 230, shape: "process" },
+    { label: multiline, name: "改行のある文", maxWidth: 230, shape: "process" },
+    { label: japanese, name: "角の丸い箱", maxWidth: 230, shape: "terminal" },
+    { label: japanese, name: "ひし形", maxWidth: 300, shape: "decision" },
+    { label: english, name: "ひし形の英語", maxWidth: 300, shape: "decision" },
+  ] as const)(
+    "$name は決めた幅で折り返し、見積もりと同じ高さに伸ばす",
+    async ({ label, maxWidth, shape }) => {
+      root = renderNode(label, shape);
+      const { box, text } = await readNode();
+      const estimated = toFlowchartNodeSize({ label, shape });
+
+      expect(text.element.textContent).toBe(label);
+      expect(box.width).toBeLessThanOrEqual(maxWidth);
+      expect(Math.abs(box.width - estimated.width)).toBeLessThanOrEqual(8);
+      // 折り返しの位置は文字の幅で変わるので、1行分までの違いは許す。
+      expect(Math.abs(box.height - estimated.height)).toBeLessThanOrEqual(17);
+      expect(text.lineCount).toBeGreaterThan(2);
+      expect(text.lineCount * lineHeight).toBeLessThanOrEqual(box.height);
+    },
+  );
+
+  it("ひし形は、折り返した文の四隅が線からはみ出さない大きさにする", async () => {
+    root = renderNode(japanese, "decision");
+    const { box, text } = await readNode();
+
+    expect(text.width / box.width + (text.lineCount * lineHeight) / box.height).toBeLessThanOrEqual(
+      1,
+    );
+  });
+
+  it("短い名前の箱は、今までの大きさのまま変えない", async () => {
+    root = renderNode("注文を確認する", "decision");
+    const { box } = await readNode();
+
+    expect(box).toEqual({ height: 88, width: 140 });
+  });
+});
+
+function renderNode(label: string, shape: NodeShape): Root {
+  const container = document.createElement("div");
+  container.className = "app-shell";
+  container.style.cssText = "width:960px;height:720px;display:grid";
+  document.body.append(container);
+  const nextRoot = createRoot(container);
+  nextRoot.render(
+    <MantineProvider>
+      <FlowchartCanvas
+        diagram={toDiagram(label, shape)}
+        groupActions={noopGroupActions}
+        selectedElement={undefined}
+        selectedGroupId={undefined}
+        onBeginNodeMove={() => {}}
+        onChangeEdgeLabel={() => {}}
+        onChangeNodeLabel={() => {}}
+        onClearSelection={() => {}}
+        onCommitNodePositions={() => {}}
+        onConnectElements={() => {}}
+        onCreateNode={() => {}}
+        onRemoveEdge={() => {}}
+        onRemoveElements={() => {}}
+        onSelectElement={() => {}}
+      />
+    </MantineProvider>,
+  );
+  return nextRoot;
+}
+
+/** 画面の倍率に左右されない、箱と文の大きさ。 */
+async function readNode() {
+  await expect.poll(() => document.querySelector(".flow-node > span") !== null).toBe(true);
+  const box = document.querySelector<HTMLElement>(".flow-node");
+  const text = document.querySelector<HTMLElement>(".flow-node > span");
+  if (box === null || text === null) throw new Error("箱が見つかりません。");
+
+  return {
+    box: { height: box.offsetHeight, width: box.offsetWidth },
+    text: { element: text, lineCount: countRenderedLines(text), width: text.offsetWidth },
+  };
+}
+
+function countRenderedLines(element: HTMLElement): number {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+}
+
+function toDiagram(label: string, shape: NodeShape): FlowchartDiagram {
+  return {
+    createdAt: "2027-01-02T00:00:00.000Z",
+    direction: "LR",
+    edges: [],
+    groups: [],
+    id: "label-wrap-diagram",
+    nodes: [{ id: "a", label, order: 1, position: { x: 0, y: 0 }, shape }],
+    title: "長い文",
+    type: "flowchart",
+    updatedAt: "2027-01-02T00:00:00.000Z",
+  };
+}
