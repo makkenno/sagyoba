@@ -162,7 +162,7 @@ it("keeps the table while text is selected, so that it can be commented on", asy
     page.getByRole("cell", { name: "みかん" }).element(),
     2,
   );
-  await expect.poll(() => readQuote(container)).toMatchObject({ quote: "んご | 1 |\n| みか" });
+  await expect.poll(() => readQuote(container)).toMatchObject({ quote: "りんご | 1 |\n| みかん" });
   expect(readShownSelection(container)).not.toBeUndefined();
   expect(container.querySelector(".note-table-source")).toBeNull();
 });

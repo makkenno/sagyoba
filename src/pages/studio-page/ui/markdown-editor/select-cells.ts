@@ -1,11 +1,12 @@
 import type { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
+import { selectCellRange } from "./cell-range";
 import { type CellPlace, editCell } from "./edited-cell";
 import { findTable, readRows } from "./find-table";
 import type { DraggedCells } from "./pressed-cell";
 import { escapePipes, readCellText, readRowCells } from "./table-row";
 
-/** ドラッグで選んだ文を、ノートの選択に写す。1つのセルの中なら、そのセルを選んだまま書き始める。 */
+/** ドラッグで選んだ文を、ノートの選択に写す。1つのセルの中なら、文を選んだまま書き始める。 */
 export function selectCells(view: EditorView, position: number, dragged: DraggedCells): void {
   const { end, start, text } = dragged;
   const first = findSource(view.state, position, start);
@@ -15,13 +16,7 @@ export function selectCells(view: EditorView, position: number, dragged: Dragged
     editCell(view, position, { ...start, ...findText(first.text, dragged, text) });
     return;
   }
-  view.dispatch({
-    selection: {
-      anchor: first.from + toSourceOffset(first.text, start.offset ?? 0),
-      head: last.from + toSourceOffset(last.text, end.offset ?? last.text.length),
-    },
-  });
-  view.focus();
+  selectCellRange(view, position, { anchor: start, head: end });
 }
 
 /** 太字などの記号があるセルでは、画面の位置が元の文とずれるので、同じ文を探す。なければセルの全部。 */

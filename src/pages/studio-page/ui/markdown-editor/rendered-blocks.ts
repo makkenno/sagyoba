@@ -11,6 +11,9 @@ export type CellDraft = {
   readonly text: string;
 };
 
+/** まとめて選んだセルの、選び始めと、選び終わり。 */
+export type PlaceRange = Record<"anchor" | "head", Pick<CellDraft, "column" | "row">>;
+
 /** ノートの中に React で描く部品。読む形で出す塊（図と表）、画像（text は場所）、コードをコピーするボタン。置く場所と文だけを渡す。 */
 export type RenderedBlock = {
   /** 画像の説明。 */
@@ -21,6 +24,7 @@ export type RenderedBlock = {
   readonly isSelected: boolean;
   readonly key: string;
   readonly kind: "copy" | "image" | "preview" | "table";
+  readonly range: PlaceRange | undefined;
   readonly text: string;
 };
 
@@ -49,23 +53,25 @@ export function createRenderedBlocks() {
         alt,
         cell,
         isSelected = false,
+        range,
       }: {
         readonly alt?: string;
         readonly cell?: CellDraft | undefined;
         readonly isSelected?: boolean;
+        readonly range?: PlaceRange | undefined;
       } = {},
     ) => {
       const shown = blocks.find((block) => block.dom === dom);
       if (shown !== undefined) {
         change(
           blocks.map((block) =>
-            block === shown ? { ...shown, alt, cell, isSelected, text } : block,
+            block === shown ? { ...shown, alt, cell, isSelected, range, text } : block,
           ),
         );
         return;
       }
       count += 1;
-      change([...blocks, { alt, cell, dom, isSelected, key: `block-${count}`, kind, text }]);
+      change([...blocks, { alt, cell, dom, isSelected, key: `block-${count}`, kind, range, text }]);
     },
     subscribe: (listener: () => void) => {
       listeners.add(listener);

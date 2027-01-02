@@ -4,9 +4,10 @@ import { Code } from "lucide-react";
 import { t } from "../../../../shared/lib/i18n";
 import { TableControls } from "../table-controls/table-controls";
 import { MarkdownPreview } from "./markdown-preview";
+import { useMarkedCells } from "./use-marked-cells";
 import { toTableActions } from "./note-table-actions";
 import { NoteColumnMenu, NoteRowMenu } from "./note-table-menus";
-import type { CellDraft } from "./rendered-blocks";
+import type { CellDraft, PlaceRange } from "./rendered-blocks";
 import { TableCellInput } from "./table-cell-input";
 
 type NoteTableProps = {
@@ -15,12 +16,22 @@ type NoteTableProps = {
   /** 表をまたいで文を選んでいるか。 */
   readonly isSelected: boolean;
   readonly onOpenFile: (name: string) => boolean;
+  readonly range: PlaceRange | undefined;
   readonly readView: () => EditorView | undefined;
   readonly text: string;
 };
 
 /** ノートの表。押したセルを、表のまま書き換えられる。端の「＋」と「⋮⋮」で、行と列を変えられる。 */
-export function NoteTable({ cell, dom, isSelected, onOpenFile, readView, text }: NoteTableProps) {
+export function NoteTable({
+  cell,
+  dom,
+  isSelected,
+  onOpenFile,
+  range,
+  readView,
+  text,
+}: NoteTableProps) {
+  useMarkedCells(dom, range);
   const { editSource, ...actions } = toTableActions({ dom, readView });
   return (
     <div className="note-table" data-selected={isSelected}>

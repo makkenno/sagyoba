@@ -25,7 +25,9 @@ export function readNoteSelection(editor: HTMLElement): QuoteSelection | undefin
     (found) => isAt({ ...found, quote }),
   );
   const { bottom, right, top } =
-    findCellInput(editor)?.getBoundingClientRect() ?? view.coordsAtPos(to, -1) ?? outside;
+    (findCellInput(editor) ?? findLastCell(editor))?.getBoundingClientRect() ??
+    view.coordsAtPos(to, -1) ??
+    outside;
   return { ...surroundings, bottom, isAt, quote, top, x: right };
 }
 
@@ -36,6 +38,11 @@ export function isNoteFocused(editor: HTMLElement): boolean {
 /** 書いている表のセル。選んだ所は、ノートの選択に写してある。 */
 function findCellInput(editor: HTMLElement): Element | undefined {
   return editor.querySelector(".note-cell-input > textarea:focus") ?? undefined;
+}
+
+/** まとめて選んだ表のセルの、右下のセル。 */
+function findLastCell(editor: HTMLElement): Element | undefined {
+  return [...editor.querySelectorAll(".note-table [data-in-range]")].at(-1);
 }
 
 export function selectNoteQuote(editor: HTMLElement, quoted: QuotedText): void {

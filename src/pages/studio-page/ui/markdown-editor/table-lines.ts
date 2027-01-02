@@ -1,4 +1,4 @@
-import { fillCell, readRowCells, toCellSource, toMissingCells } from "./table-row";
+import { fillCell, readCellText, readRowCells, toCellSource, toMissingCells } from "./table-row";
 
 /** 列の寄せ方。 */
 export type ColumnAlign = "center" | "left" | "right";
@@ -102,6 +102,26 @@ export function writeCells(row: string, column: number, values: readonly string[
     }
   }
   return next;
+}
+
+/** first 番目から last 番目までのセルの、画面に出す文。足りないセルは、空の文にする。 */
+export function readCellTexts(row: string, first: number, last: number): readonly string[] {
+  const cells = readRowCells(row);
+  return Array.from({ length: last - first + 1 }, (_, offset) => {
+    const cell = cells[first + offset];
+    return cell === undefined ? "" : readCellText(row.slice(cell.from, cell.to));
+  });
+}
+
+/** first 番目から last 番目までのセルを、空にする。もう空のセルは変えない。 */
+export function clearCells(row: string, first: number, last: number): readonly LineEdit[] {
+  return readRowCells(row)
+    .slice(first, last + 1)
+    .flatMap((cell) =>
+      cell.from === cell.to
+        ? []
+        : [{ from: cell.start, insert: fillCell(row, cell, "").insert, to: cell.end }],
+    );
 }
 
 /** 見出しの下の行を、count 列の分まで伸ばす。 */

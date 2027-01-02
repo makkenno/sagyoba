@@ -1,5 +1,7 @@
+import type { EditorState } from "@codemirror/state";
 import { Decoration } from "@codemirror/view";
 import type { SyntaxNodeRef } from "@lezer/common";
+import { readCellRange } from "./cell-range";
 import { readEditedCell } from "./edited-cell";
 import type { MarkdownPainter } from "./markdown-painter";
 import { isAtFound } from "./note-find";
@@ -21,8 +23,17 @@ export function paintTable(painter: MarkdownPainter, { from, to }: SyntaxNodeRef
       : `${state.sliceDoc(start, cell.start)} ${editedCellMark} ${state.sliceDoc(cell.end, end)}`;
   const widget = createTable(blocks, text, {
     cell: cell && { column: cell.column, key: cell.key, row: cell.row, text: cell.text },
-    isSelected: isChosen && !state.selection.main.empty && !isAtFound(state),
+    ...readSelected(state, isChosen),
   });
   add(Decoration.replace({ block: true, widget }), start, end);
   return true;
+}
+
+/** 表で選んでいる所。セルをまとめて選んでいればその範囲、ほかの文と続けて選んでいれば表の全部。 */
+function readSelected(state: EditorState, isChosen: boolean) {
+  const range = isChosen ? readCellRange(state) : undefined;
+  return {
+    isSelected: isChosen && range === undefined && !state.selection.main.empty && !isAtFound(state),
+    range: range && { anchor: range.anchor, head: range.head },
+  };
 }

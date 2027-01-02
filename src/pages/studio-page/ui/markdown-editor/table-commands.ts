@@ -1,7 +1,7 @@
 import type { ChangeSpec, EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
-import { type CellPlace, editCell, finishCell, readEditedPlace } from "./edited-cell";
+import { type CellPlace, editCell, finishCell, readEditedPlace, tableEdit } from "./edited-cell";
 import { findTable, readDelimiter, readRows, type TableRow } from "./find-table";
 import {
   alignCell,
@@ -38,11 +38,11 @@ export function change(
   view: EditorView,
   { table }: TableLines,
   changes: ChangeSpec,
-  place: CellPlace | undefined,
+  place?: CellPlace,
 ): void {
   const { from } = table;
   finishCell(view);
-  view.dispatch({ changes, userEvent: "input" });
+  view.dispatch({ annotations: tableEdit.of(true), changes, userEvent: "input" });
   if (place !== undefined) editCell(view, from, place);
 }
 

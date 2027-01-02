@@ -7,7 +7,7 @@ import type { RenderedBlock } from "./rendered-blocks";
 
 /** ノートの中に React で描く部品の中身。 */
 export function NoteBlock({
-  block: { alt, cell, dom, isSelected, kind, text },
+  block: { alt, cell, dom, isSelected, kind, range, text },
   onOpenFile,
   readView,
 }: {
@@ -28,6 +28,7 @@ export function NoteBlock({
           cell={cell}
           dom={dom}
           isSelected={isSelected}
+          range={range}
           readView={readView}
           text={text}
           onOpenFile={onOpenFile}

@@ -8,12 +8,11 @@ import {
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import { editedCell } from "./edited-cell";
-import { enterTable } from "./enter-table";
 import { paintNode, readFrontmatterEnd } from "./markdown-nodes";
 import type { MarkdownPainter } from "./markdown-painter";
 import { isAtFound } from "./note-find";
-import { pasteTable } from "./paste-table";
 import type { RenderedBlocks } from "./rendered-blocks";
+import { tableExtensions } from "./table-extensions";
 import { tableSource } from "./table-source-mode";
 
 type Mode = { readonly isFocused: boolean; readonly isPressing: boolean };
@@ -55,8 +54,7 @@ export function liveMarkdown(blocks: RenderedBlocks) {
     editedCell,
     tableSource,
     field,
-    enterTable,
-    pasteTable,
+    tableExtensions,
     EditorView.focusChangeEffect.of((_state, isFocused) => modeChanged.of({ isFocused })),
     EditorView.updateListener.of(({ view }) => {
       const isStale = () => view.state.field(field).mode.isFocused !== view.hasFocus;

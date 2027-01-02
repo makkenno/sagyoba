@@ -10,13 +10,18 @@ export function findPressedCell(event: MouseEvent, dom: HTMLElement): CellPlace 
   if (pressed instanceof HTMLTableCellElement) {
     return toPlace(pressed, readPressedOffset(event, pressed));
   }
-  const nearest = findNearestCell(event, dom);
-  return nearest && toPlace(nearest);
+  return findNearestPlace(event, dom);
 }
 
 function toPlace(cell: HTMLTableCellElement, offset?: number): CellPlace | undefined {
   const row = cell.closest("tr");
   return row === null ? undefined : { column: cell.cellIndex, offset, row: row.rowIndex };
+}
+
+/** 画面のその点に、いちばん近いセル。 */
+export function findNearestPlace(event: MouseEvent, dom: HTMLElement): CellPlace | undefined {
+  const nearest = findNearestCell(event, dom);
+  return nearest && toPlace(nearest);
 }
 
 function findNearestCell({ clientX, clientY }: MouseEvent, dom: HTMLElement) {

@@ -1,4 +1,10 @@
-import { type EditorState, StateEffect, StateField, type Transaction } from "@codemirror/state";
+import {
+  Annotation,
+  type EditorState,
+  StateEffect,
+  StateField,
+  type Transaction,
+} from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 import { findTable, readRows, type TableRow } from "./find-table";
@@ -23,6 +29,9 @@ type FoundCell = {
 
 /** 書いているセルの、中身の先頭の位置と、その行の文。 */
 type EditedCell = { readonly position: number; readonly rowText: string };
+
+/** 表の操作での書き換え。セルをまとめて選んでいるあいだも、止めない。 */
+export const tableEdit = Annotation.define<boolean>();
 
 /** 書くセルの中身の位置。書き終えたら、なし。 */
 const cellChosen = StateEffect.define<{ readonly position?: number }>();
@@ -63,7 +72,7 @@ function followCell(
   return toEditedCell(state, isFound ? row.from + before.cell.from : mapped);
 }
 
-function findCell(state: EditorState, position: number): FoundCell | undefined {
+export function findCell(state: EditorState, position: number): FoundCell | undefined {
   const table = findTable(state, position);
   if (table === undefined) return undefined;
   const rows = readRows(state, table);
@@ -141,6 +150,7 @@ export function editCell(view: EditorView, position: number, place: CellPlace): 
   const toPosition = (count: number) => target.from + Math.min(cell.to, cell.from + count);
   const anchor = toPosition(offset ?? cell.to);
   view.dispatch({
+    annotations: tableEdit.of(true),
     changes: { from: target.to, insert },
     effects: cellChosen.of({ position: target.from + cell.from }),
     selection: { anchor, head: end === undefined ? anchor : toPosition(end) },
