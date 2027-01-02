@@ -36,7 +36,7 @@ import {
   repository,
   waitForSettledDiagram,
 } from "./flowchart-editing-ui-driver";
-import { selectAllWithRectangle } from "./diagram-canvas/canvas-ui-driver";
+import { findEnabledButton, selectAllWithRectangle } from "./diagram-canvas/canvas-ui-driver";
 import {
   isSameDiagram,
   recordEdit,
@@ -273,6 +273,7 @@ it("presses a button of a group whose editor is already open", async () => {
   const { container } = real;
   try {
     await clickNode(container, 0, false);
+    await expect.poll(() => findEnabledButton("グループにする") !== undefined).toBe(true);
     await groupSelection();
     await waitForSettledDiagram(container);
     // グループには「ノードを削除」がないので、吹き出しは開いたまま残る。
