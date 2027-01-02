@@ -20,7 +20,34 @@ export type StateDiagram = TextDiagramBase & {
   readonly stateModel: StateDiagramModel;
 };
 
-export type TextDiagram = ClassDiagram | ErDiagram | StateDiagram;
+export type MindmapDiagram = TextDiagramBase & {
+  readonly type: "mindmap";
+  readonly mindmapModel: MindmapModel;
+};
+
+export type TextDiagram = ClassDiagram | ErDiagram | MindmapDiagram | StateDiagram;
+
+type MindmapModel = {
+  /** ファイルに書く順。親は、いつも子より前にある。まだ何も書いていなければ空。 */
+  readonly branches: readonly MindmapBranch[];
+};
+
+/** Mermaid の箱の形。画面では使わないが、ファイルに残す。 */
+export type MindmapShape = "bang" | "circle" | "cloud" | "hexagon" | "rect" | "rounded";
+
+export type MindmapBranch = {
+  /** `:::` で付けた class。画面では使わないが、ファイルに残す。 */
+  readonly className?: string;
+  /** `::icon()` の中身。画面では使わないが、ファイルに残す。 */
+  readonly icon?: string;
+  readonly id: string;
+  readonly label: string;
+  /** 中心の言葉だけが undefined。 */
+  readonly parentId: string | undefined;
+  readonly shape?: MindmapShape;
+  /** ファイルに文と別に書いた ID（`root((中心))` の `root`）。 */
+  readonly textId?: string;
+};
 
 export type ClassDiagramModel = {
   readonly classes: readonly ClassDiagramClass[];

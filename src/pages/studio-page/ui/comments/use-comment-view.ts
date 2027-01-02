@@ -22,6 +22,8 @@ type UseCommentViewInput = {
   readonly onChangeView: (view: CommentView) => void;
   /** ノートで選んでいる文。図では undefined。 */
   readonly readQuote: (() => CommentTarget) | undefined;
+  /** キーでも選べる図で、選んでいる要素。ほかの図では undefined で、最後に押した要素を使う。 */
+  readonly selection: { readonly id: string | undefined } | undefined;
   readonly surfaceRef: RefObject<HTMLElement | null>;
   readonly view: CommentView;
 };
@@ -33,10 +35,12 @@ export function useCommentView({
   isQuoteNeeded,
   onChangeView: setView,
   readQuote,
+  selection,
   surfaceRef,
   view,
 }: UseCommentViewInput) {
-  const [pressedId, setPressedId] = useState<string>();
+  const [lastPressedId, setPressedId] = useState<string>();
+  const pressedId = selection === undefined ? lastPressedId : selection.id;
 
   const isKnown = (id: string) => toCommentTarget(elements, id) !== undefined;
   const draftOn = (id: string | undefined) => {
@@ -57,7 +61,7 @@ export function useCommentView({
 
   /** キーボードで要素まで移動していれば、その要素に付ける。 */
   const startFromKeyboard = () => {
-    const id = findFocusedId(surfaceRef.current);
+    const id = selection?.id ?? findFocusedId(surfaceRef.current);
     if (id !== undefined && isKnown(id)) draftOn(id);
     else start();
   };
@@ -98,7 +102,7 @@ export function useCommentView({
       const id = findElementId(target);
       setPressedId(id !== undefined && isKnown(id) ? id : undefined);
     },
-    /** 最後に押した要素。消えた要素なら undefined。 */
+    /** 選んでいる要素か、最後に押した要素。消えた要素なら undefined。 */
     pressedId: pressedId !== undefined && isKnown(pressedId) ? pressedId : undefined,
     start,
     startEditing: () => {

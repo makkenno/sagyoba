@@ -3,6 +3,7 @@ import {
   readDiffDocument,
   toDiagramFileElements,
   toFileKind,
+  toMindmapCommentNames,
   toTableSource,
   type StudioFile,
   type TableDocument,
@@ -53,6 +54,15 @@ export function toDiagramElements(diagram: StudioFile): DiagramElements {
         label,
         to: to.id,
       })),
+    };
+  }
+  if (diagram.type === "mindmap") {
+    const { branches } = diagram.mindmapModel;
+    const names = toMindmapCommentNames(branches);
+    return {
+      boxes: branches.map(({ id, label }) => ({ id, label, name: names.get(id) ?? label })),
+      groups: [],
+      links: [],
     };
   }
   const { boxes, links } = toDiagramFileElements(diagram);

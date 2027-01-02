@@ -15,6 +15,7 @@ import {
   generateDiagramMermaid,
   kanbanTemplate,
   markdownTemplate,
+  mindmapTemplate,
   scrapTemplate,
   sequenceDiagramTemplate,
   stateDiagramTemplate,
@@ -44,6 +45,10 @@ type FlowchartCreationOption = {
 /** 空のフローチャートから始めるので、見本だけを別に持つ。 */
 const flowchartSample = t(
   "flowchart TB\n  start([開始]) --> check{在庫はある？}\n  check -->|はい| ship[発送する]\n  check -->|いいえ| order[取り寄せる]\n  order --> ship",
+);
+
+const mindmapSample = t(
+  "mindmap\n  カフェ\n    メニュー\n      ゆず茶\n      桜ラテ\n    お店\n      席を増やす\n    お知らせ",
 );
 
 const markdownSample = t(
@@ -136,6 +141,13 @@ export const flowchartCreationOptions: readonly FlowchartCreationOption[] = [
     sampleKind: "html",
     template: chatTemplate,
     title: t("説明ページ（HTML）"),
+  },
+  {
+    defaultTitle: mindmapTemplate.title,
+    id: "mindmap",
+    sample: mindmapSample,
+    template: mindmapTemplate,
+    title: mindmapTemplate.title,
   },
   {
     defaultTitle: t("フローチャート"),

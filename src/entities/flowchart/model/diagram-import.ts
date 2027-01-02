@@ -3,6 +3,7 @@ import { importStateDatabase } from "./state-diagram-import";
 import { importFlowchartDatabase } from "./flowchart-import";
 import { importErDatabase } from "./er-diagram-import";
 import { importClassDatabase } from "./class-diagram-import";
+import { importMindmapDatabase } from "./mindmap-import";
 import { importSequenceDatabase } from "./sequence-diagram-import";
 import { parseMermaidImport } from "./mermaid-import-parser";
 import type { ClassDiagram, StudioFile } from "./types";
@@ -17,16 +18,26 @@ export async function importClassMermaid(source: string): Promise<ClassDiagram> 
 
 export async function importDiagramMermaid(source: string): Promise<StudioFile> {
   const { parsed, code } = await parseMermaidImport(source);
-  if (parsed.type === "er") return importErDatabase(parsed.db);
-  if (parsed.type === "state" || parsed.type === "stateDiagram")
-    return importStateDatabase(parsed.db);
-  if (parsed.type === "class" || parsed.type === "classDiagram")
-    return importClassDatabase(parsed.db, code);
-  if (parsed.type === "sequence") return importSequenceDatabase(parsed.db);
   if (parsed.type.startsWith("flowchart")) return importFlowchartDatabase(parsed, code);
+  const importer = importers.get(parsed.type);
+  if (importer !== undefined) return importer(parsed.db, code);
   throw new Error(
     t(
-      "flowchart / graph / sequenceDiagram / erDiagram / stateDiagram-v2 / classDiagram のコードを入力してください。",
+      "flowchart / graph / sequenceDiagram / erDiagram / stateDiagram-v2 / classDiagram / mindmap のコードを入力してください。",
     ),
   );
 }
+
+/** Mermaid が返す図の種類の名前ごとの、読み込み方。 */
+const importers: ReadonlyMap<string, (db: object, code: string) => StudioFile> = new Map<
+  string,
+  (db: object, code: string) => StudioFile
+>([
+  ["class", importClassDatabase],
+  ["classDiagram", importClassDatabase],
+  ["er", importErDatabase],
+  ["mindmap", importMindmapDatabase],
+  ["sequence", importSequenceDatabase],
+  ["state", importStateDatabase],
+  ["stateDiagram", importStateDatabase],
+]);

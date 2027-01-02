@@ -11,7 +11,7 @@ import { CommentSurface } from "./comments/comment-surface";
 
 type CommentedDiagramProps = Pick<
   ComponentProps<typeof CommentSurface>,
-  "children" | "diagram" | "editor" | "onChangeView" | "view"
+  "children" | "diagram" | "editor" | "onChangeView" | "selectedBranchId" | "view"
 > & {
   readonly fileName: SyncedFileName | undefined;
   readonly fileSync: ReturnType<typeof useFileSync>;

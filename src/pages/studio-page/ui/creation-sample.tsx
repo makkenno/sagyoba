@@ -5,6 +5,7 @@ import { DiagramSample } from "./diagram-sample";
 import { HtmlSample } from "./html-document/html-sample";
 import { KanbanSample } from "./kanban/kanban-sample";
 import { MarkdownPreview } from "./markdown-editor/markdown-preview";
+import { MindmapSample } from "./mindmap-canvas/mindmap-sample";
 import { ScrapSample } from "./scrap/scrap-sample";
 import { TableSample } from "./table/table-sample";
 import "./markdown-editor/markdown-editor.css";
@@ -30,6 +31,10 @@ export function CreationSample({
       <MarkdownPreview text={sample} onOpenFile={ignoreLink} />
     </div>
   ) : (
-    <DiagramSample code={sample} />
+    <DrawnSample code={sample} />
   );
+}
+
+function DrawnSample({ code }: { readonly code: string }) {
+  return code.startsWith("mindmap") ? <MindmapSample code={code} /> : <DiagramSample code={code} />;
 }

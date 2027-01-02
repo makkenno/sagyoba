@@ -22,6 +22,14 @@ export function toEditedElementId(
   return toItems(diagram).find((item) => item.id === id)?.id;
 }
 
+/** マインドマップで選んでいる枝の ID。 */
+export function toSelectedBranchId(
+  diagram: StudioFile | undefined,
+  selected: EditableSelection,
+): string | undefined {
+  return diagram?.type === "mindmap" ? selected.elementSelection?.id : undefined;
+}
+
 function toSelectedId(diagram: StudioFile, selected: EditableSelection): string | undefined {
   if (diagram.type === "flowchart") return selected.selectedElement?.id ?? selected.selectedGroupId;
   return diagram.type === "sequence"
@@ -30,7 +38,8 @@ function toSelectedId(diagram: StudioFile, selected: EditableSelection): string 
 }
 
 function toItems(diagram: StudioFile): readonly { readonly id: string }[] {
-  if (isWrittenDocument(diagram)) return [];
+  // マインドマップの枝は、箱の上で書き直すので、編集の欄はない。
+  if (isWrittenDocument(diagram) || diagram.type === "mindmap") return [];
   if (diagram.type === "flowchart") {
     return [...diagram.nodes, ...diagram.edges, ...(diagram.groups ?? [])];
   }

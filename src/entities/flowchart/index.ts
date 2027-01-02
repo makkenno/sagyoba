@@ -245,6 +245,8 @@ export type {
   ErDiagramEntity,
   ErDiagramModel,
   ErDiagramRelationship,
+  MindmapBranch,
+  MindmapDiagram,
   FileKind,
   FlowchartDiagram,
   FlowchartDirection,
@@ -287,4 +289,8 @@ export {
   type FlowPoint,
 } from "./model/flowchart-node-geometry";
 export { toFlowNodeLabelFit } from "./model/flowchart-label-fit";
+export * from "./model/mindmap-editing";
+export { layoutMindmap, type MindmapBox } from "./model/mindmap-layout";
+export { toMindmapCommentNames } from "./model/mindmap-mermaid";
+export { mindmapTemplate } from "./model/mindmap-template";
 export { layoutFlowchart } from "./model/flowchart-layout";
