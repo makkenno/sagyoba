@@ -5,7 +5,7 @@ import { toFileKind } from "../../../entities/flowchart";
 import { t } from "../../../shared/lib/i18n";
 import {
   flowchartCreationOptions,
-  pullRequestOptionId,
+  isAskedToAi,
 } from "../model/flowchart-editor/flowchart-creation-options";
 import type { useStudioFiles } from "../model/flowchart-editor/use-studio-files";
 import { useIsOverlay } from "../model/studio-tools/use-panel-layout";
@@ -70,7 +70,7 @@ function KindDropdown({ onCreate }: { readonly onCreate: (templateId: string) =>
   );
 }
 
-/** PR の差分は URL を聞くので、選ぶだけで作るこのメニューには出さない。 */
-const sideOptions = flowchartCreationOptions.filter(({ id }) => id !== pullRequestOptionId);
+/** AI に頼んで作るものは、先に聞くことがあるので、選ぶだけで作るこのメニューには出さない。 */
+const sideOptions = flowchartCreationOptions.filter(({ id }) => !isAskedToAi(id));
 
 const firstC4Id = flowchartCreationOptions.find(({ id }) => id.startsWith("c4-"))?.id;

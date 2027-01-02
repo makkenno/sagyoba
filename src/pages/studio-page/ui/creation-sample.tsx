@@ -2,6 +2,7 @@ import type { FileKind } from "../../../entities/flowchart";
 import { ChatSample } from "./chat-note/chat-sample";
 import { DiffSample } from "./diff-document/diff-sample";
 import { DiagramSample } from "./diagram-sample";
+import { HtmlSample } from "./html-document/html-sample";
 import { KanbanSample } from "./kanban/kanban-sample";
 import { MarkdownPreview } from "./markdown-editor/markdown-preview";
 import { ScrapSample } from "./scrap/scrap-sample";
@@ -20,6 +21,7 @@ export function CreationSample({
 }) {
   if (kind === "diff") return <DiffSample text={sample} />;
   if (kind === "table") return <TableSample text={sample} />;
+  if (kind === "html") return <HtmlSample />;
   if (kind === "chat") return <ChatSample />;
   if (kind === "kanban") return <KanbanSample text={sample} />;
   if (kind === "scrap") return <ScrapSample text={sample} />;

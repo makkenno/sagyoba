@@ -180,3 +180,36 @@ export async function checkDiffRequest(page: Page, directory: string) {
   await appendFile(log, `${JSON.stringify({ by: "ai", reply, text: "差分を作りました。" })}\n`);
   await page.getByText("差分を作りました。").first().waitFor();
 }
+
+/** 「新規作成」の「説明ページ（HTML）」に書いたことを、新しい会話で AI に頼む。 */
+export async function checkExplanationRequest(page: Page, directory: string) {
+  await page.getByRole("button", { exact: true, name: "新規作成" }).click();
+  await page.getByRole("radio", { exact: true, name: "説明ページ（HTML）" }).click();
+  const create = page.getByRole("button", { exact: true, name: "作成" });
+  assert.ok(await create.isDisabled(), "説明してほしいことを書くまで作れない");
+  await page
+    .getByRole("textbox", { name: "何を説明してほしいですか" })
+    .fill("注文の流れを説明したい。\n在庫がないときも入れて。");
+  await create.click();
+  await page.getByText("在庫がないときも入れて。").first().waitFor();
+
+  // AI が名前を付けられるよう、はじめの名前のままにする。
+  const pattern = /^会話(?:-\d+)?\.md$/u;
+  await until("頼んだ会話を開く", async () => pattern.test((await readOpenFile(page)) ?? ""));
+  const name = await readOpenFile(page);
+  const log = path.join(directory, `.sagyoba/comments/${name}.jsonl`);
+  await until("説明してほしいことが、AI への頼みとして残る", async () => {
+    return (
+      existsSync(log) &&
+      (await readFile(log, "utf8")).includes(
+        "HTML のページを作って、ここで見られるようにしてください。\\n\\n注文の流れを説明したい。\\n在庫がないときも入れて。",
+      )
+    );
+  });
+
+  // 返事を待つ会話を残すと、後の確認で呼ぶ AI が、先にこれに応える。
+  const reply = /"id":"(?<id>[^"]+)"/u.exec(await readFile(log, "utf8"))?.groups?.id;
+  assert.ok(reply !== undefined, "頼みに ID が付く");
+  await appendFile(log, `${JSON.stringify({ by: "ai", reply, text: "ページを作りました。" })}\n`);
+  await page.getByText("ページを作りました。").first().waitFor();
+}

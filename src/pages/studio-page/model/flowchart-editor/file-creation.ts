@@ -15,7 +15,6 @@ import {
   resolveFlowchartCreationOption,
   type FlowchartCreationInput,
 } from "./flowchart-creation-options";
-import type { PullRequest } from "./pull-request-url";
 
 /** 図を、ひな型か Mermaid のテキストか、今あるファイルから作る。 */
 export function createFileCreation(
@@ -48,25 +47,14 @@ export function createFileCreation(
     show(diagram);
     return file?.name;
   };
-  /** 差分は AI が作る。頼んだことと返事が残るよう、新しい会話で頼む。 */
-  const requestDiff = async (
-    { number, repository: name, url }: PullRequest,
-    template: StudioFile,
-    folder?: Subfolder,
-  ) => {
-    const title = t("{0} PR {1} の差分", name, number);
-    const fileName = await createDiagram(template, title, { folder });
-    if (fileName === undefined) return;
-    const request = t(
-      "この PR の差分のファイルを作って、ここで見られるようにしてください。\n{0}",
-      url,
-    );
-    sendCommentLines(fileName, toThreadLine(createThreadId(), undefined, request));
-  };
   const createFlowchartDiagram = async (choice: FlowchartCreationInput, folder?: Subfolder) => {
     const { defaultTitle, template } = resolveFlowchartCreationOption(choice.templateId);
-    if (choice.pullRequest !== undefined) {
-      await requestDiff(choice.pullRequest, template, folder);
+    const ask = toAiRequest(choice);
+    if (ask !== undefined) {
+      // 頼んだことと返事が残るよう、新しい会話で頼む。
+      const fileName = await createDiagram(template, ask.title ?? defaultTitle, { folder });
+      if (fileName === undefined) return;
+      sendCommentLines(fileName, toThreadLine(createThreadId(), undefined, ask.text));
       return;
     }
     await createDiagram(template, choice.title.trim() === "" ? defaultTitle : choice.title, {
@@ -94,5 +82,31 @@ export function createFileCreation(
     createFlowchartDiagram,
     duplicateFile: createFileDuplication(input),
     importMermaidDiagram,
+  };
+}
+
+type AiRequest = {
+  readonly text: string;
+  /** 会話の名前。なければ、はじめの名前のままにして、AI に付けてもらう。 */
+  readonly title?: string;
+};
+
+const noRequest: AiRequest | undefined = undefined;
+
+/** AI が作るもの（PR の差分と説明ページ）なら、会話で頼む文。 */
+function toAiRequest({ explanation, pullRequest }: FlowchartCreationInput): AiRequest | undefined {
+  if (pullRequest !== undefined) {
+    const { number, repository, url } = pullRequest;
+    return {
+      text: t("この PR の差分のファイルを作って、ここで見られるようにしてください。\n{0}", url),
+      title: t("{0} PR {1} の差分", repository, number),
+    };
+  }
+  if (explanation === undefined) return noRequest;
+  return {
+    text: t(
+      "次のことを説明する HTML のページを作って、ここで見られるようにしてください。\n\n{0}",
+      explanation.trim(),
+    ),
   };
 }
