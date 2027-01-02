@@ -1128,5 +1128,10 @@
   "新しい版 {0} があります": "Version {0} is available",
   "{0} に更新できませんでした。理由はターミナルに出ています": "Could not update to {0}. The terminal shows why",
   "{0} を入れています…": "Installing {0}…",
-  "AI の作業が終わったら、{0} に更新します": "Updates to {0} when the AI finishes its work"
+  "AI の作業が終わったら、{0} に更新します": "Updates to {0} when the AI finishes its work",
+  "ノートの中を検索": "Find in this note",
+  "見つかりません": "No matches",
+  "前の一致": "Previous match",
+  "次の一致": "Next match",
+  "検索を閉じる": "Close search"
 }

@@ -133,7 +133,9 @@ export function editCell(view: EditorView, position: number, place: CellPlace): 
   const [header] = rows;
   const target = rows[row];
   if (header === undefined || target === undefined) return;
-  const insert = toMissingCells(target.text, readRowCells(header.text).length);
+  // あるセルに入るだけなら、ファイルを変えない。
+  const isMissing = readRowCells(target.text)[column] === undefined;
+  const insert = isMissing ? toMissingCells(target.text, readRowCells(header.text).length) : "";
   const cell = readRowCells(target.text + insert)[column];
   if (cell === undefined) return;
   const toPosition = (count: number) => target.from + Math.min(cell.to, cell.from + count);

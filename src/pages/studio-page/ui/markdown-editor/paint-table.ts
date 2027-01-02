@@ -2,6 +2,7 @@ import { Decoration } from "@codemirror/view";
 import type { SyntaxNodeRef } from "@lezer/common";
 import { readEditedCell } from "./edited-cell";
 import type { MarkdownPainter } from "./markdown-painter";
+import { isAtFound } from "./note-find";
 import { createTable } from "./note-widgets";
 import { editedCellMark } from "./rendered-blocks";
 import { isSourceOpen } from "./table-source-mode";
@@ -20,7 +21,7 @@ export function paintTable(painter: MarkdownPainter, { from, to }: SyntaxNodeRef
       : `${state.sliceDoc(start, cell.start)} ${editedCellMark} ${state.sliceDoc(cell.end, end)}`;
   const widget = createTable(blocks, text, {
     cell: cell && { column: cell.column, key: cell.key, row: cell.row, text: cell.text },
-    isSelected: isChosen && !state.selection.main.empty,
+    isSelected: isChosen && !state.selection.main.empty && !isAtFound(state),
   });
   add(Decoration.replace({ block: true, widget }), start, end);
   return true;

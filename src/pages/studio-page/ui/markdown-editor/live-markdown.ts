@@ -11,6 +11,7 @@ import { editedCell } from "./edited-cell";
 import { enterTable } from "./enter-table";
 import { paintNode, readFrontmatterEnd } from "./markdown-nodes";
 import type { MarkdownPainter } from "./markdown-painter";
+import { isAtFound } from "./note-find";
 import type { RenderedBlocks } from "./rendered-blocks";
 import { tableSource } from "./table-source-mode";
 
@@ -43,7 +44,7 @@ export function liveMarkdown(blocks: RenderedBlocks) {
         !docChanged &&
         selection === undefined &&
         mode === value.mode &&
-        isSameTable(startState, state) &&
+        isSamePlace(startState, state) &&
         syntaxTree(state) === syntaxTree(startState);
       return isSame ? value : paint(state, blocks, mode);
     },
@@ -67,11 +68,12 @@ export function liveMarkdown(blocks: RenderedBlocks) {
   ];
 }
 
-/** 書いているセルも、元の文を出す表も、変わっていないか。 */
-function isSameTable(before: EditorState, after: EditorState): boolean {
+/** 書いているセルも、元の文を出す表も、見つけた所にいるかも、変わっていないか。 */
+function isSamePlace(before: EditorState, after: EditorState): boolean {
   return (
     before.field(editedCell) === after.field(editedCell) &&
-    before.field(tableSource) === after.field(tableSource)
+    before.field(tableSource) === after.field(tableSource) &&
+    isAtFound(before) === isAtFound(after)
   );
 }
 
@@ -99,6 +101,7 @@ function readMode(mode: Mode, { effects }: Transaction): Mode {
 function paint(state: EditorState, blocks: RenderedBlocks, mode: Mode): LiveMarkdown {
   const atomic: Range<Decoration>[] = [];
   const decorations: Range<Decoration>[] = [];
+  const isShowingCaret = mode.isFocused || isAtFound(state);
   const painter: MarkdownPainter = {
     add: (decoration, from, to = from) => {
       decorations.push(decoration.range(from, to));
@@ -109,7 +112,7 @@ function paint(state: EditorState, blocks: RenderedBlocks, mode: Mode): LiveMark
     },
     blocks,
     isEditing: (from, to) =>
-      mode.isFocused &&
+      isShowingCaret &&
       state.selection.ranges.some((range) => range.from <= to && range.to >= from),
     state,
   };

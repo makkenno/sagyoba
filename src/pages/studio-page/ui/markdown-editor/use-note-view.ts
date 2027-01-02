@@ -3,6 +3,7 @@ import { EditorView } from "@codemirror/view";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { toTextChanges } from "../../../../entities/flowchart";
 import { completeFileLinks } from "./note-file-links";
+import { findInNote, type FoundCount, readFoundCount } from "./note-find";
 import type { SaveNoteImages } from "./note-images";
 import { useNoteWidth } from "../../model/note-width";
 import type { LinkedFile } from "../../model/comments/linked-files";
@@ -30,6 +31,7 @@ export function useNoteView(input: NoteViewInput) {
   const [blocks] = useState(createRenderedBlocks);
   const [, setSavedCount] = useState(0);
   const [isWriting, setIsWriting] = useState(false);
+  const [found, setFound] = useState<FoundCount>({ at: 0, count: 0 });
   const hostRef = useRef<HTMLDivElement>(null);
   const width = useNoteWidth();
   const viewRef = useRef<EditorView>(undefined);
@@ -57,6 +59,7 @@ export function useNoteView(input: NoteViewInput) {
     const view = new EditorView({
       extensions: [
         completeFileLinks(() => readFiles()),
+        findInNote,
         toNoteExtensions(blocks, {
           onOpenLink: (href) => {
             openLink(href);
@@ -65,6 +68,8 @@ export function useNoteView(input: NoteViewInput) {
         }),
         EditorView.updateListener.of((update) => {
           setIsWriting(update.view.hasFocus);
+          const next = readFoundCount(update.state);
+          setFound((shown) => (shown.at === next.at && shown.count === next.count ? shown : next));
           const isTyped = update.transactions.some(
             (transaction) => transaction.docChanged && transaction.annotation(fromFile) !== true,
           );
@@ -109,7 +114,7 @@ export function useNoteView(input: NoteViewInput) {
 
   const readView = () => viewRef.current;
 
-  return { blocks, hostRef, isWriting, readView };
+  return { blocks, found, hostRef, isWriting, readView };
 }
 
 function showSavedText(view: EditorView, text: string) {

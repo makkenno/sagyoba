@@ -22,7 +22,7 @@ type MarkdownEditorProps = {
 export function MarkdownEditor({ document, onChangeText, onOpenFile }: MarkdownEditorProps) {
   const { clearProblem, problem, saveImages } = useNoteImages();
   const { linkable } = use(CommentFilesContext);
-  const { blocks, hostRef, isWriting, readView } = useNoteView({
+  const { blocks, found, hostRef, isWriting, readView } = useNoteView({
     files: linkable,
     onChangeText,
     onOpenLink: (href) => {
@@ -37,7 +37,7 @@ export function MarkdownEditor({ document, onChangeText, onOpenFile }: MarkdownE
 
   return (
     <section ref={editorRef} aria-label={document.title} className="app-panel markdown-editor">
-      <NoteTools isWriting={isWriting} readView={readView} />
+      <NoteTools found={found} isWriting={isWriting} readView={readView} />
       <div ref={hostRef} className="note" />
       {problem !== undefined && <NoteProblem text={problem} onClose={clearProblem} />}
       {rendered.map((block) =>
