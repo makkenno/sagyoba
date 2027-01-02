@@ -30,7 +30,8 @@ function toSelectedId(diagram: StudioFile, selected: EditableSelection): string 
 }
 
 function toItems(diagram: StudioFile): readonly { readonly id: string }[] {
-  if (isWrittenDocument(diagram)) return [];
+  // マインドマップの枝は、箱の上で書き直すので、編集の欄はない。
+  if (isWrittenDocument(diagram) || diagram.type === "mindmap") return [];
   if (diagram.type === "flowchart") {
     return [...diagram.nodes, ...diagram.edges, ...(diagram.groups ?? [])];
   }

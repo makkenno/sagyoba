@@ -1,12 +1,12 @@
+import { handWrittenMindmap, trickyMindmap, unnamedMindmap } from "./mindmap-fixtures";
 import { sequenceDiagramTemplate } from "./sequence-template";
 import {
   classDiagramTemplate,
   erDiagramTemplate,
   stateDiagramTemplate,
 } from "./text-diagram-template";
+import { trickyText } from "./tricky-text-fixture";
 import type { StudioFile } from "./types";
-
-const trickyText = 'a:b; #1 "q" <T> {x} 100% ＆ 日本語';
 
 function toClass(id: string, name: string, order: number) {
   return { attributes: [], id, methods: [], name, order };
@@ -23,6 +23,7 @@ function toEntity(id: string, name: string, order: number) {
 
 /** 記号を含む文字、重なった名前、予約語の名前を入れた図。 */
 export const trickyDiagrams: readonly StudioFile[] = [
+  trickyMindmap,
   {
     ...classDiagramTemplate,
     classModel: {
@@ -115,6 +116,7 @@ export const trickyDiagrams: readonly StudioFile[] = [
 
 /** 名前をすべて消した図。 */
 export const unnamedDiagrams: readonly StudioFile[] = [
+  unnamedMindmap,
   {
     ...classDiagramTemplate,
     classModel: {
@@ -195,6 +197,7 @@ classDiagram
   classDef hot fill:#f00
   style ORDER fill:#0f0
 `,
+  mindmap: handWrittenMindmap,
   sequence: `sequenceDiagram
   title: 注文の流れ
   autonumber 10 5
@@ -250,6 +253,7 @@ export const keptLines: Readonly<Record<keyof typeof handWrittenFiles, readonly 
     "classDef hot fill:#f00",
     "style ORDER fill:#0f0",
   ],
+  mindmap: ["%% 説明", "root((カフェ))", "::icon(fa fa-mug-hot)", ":::hot", 'a["お店 (本店)"]'],
   sequence: [
     "autonumber 10 5",
     "%% 説明",

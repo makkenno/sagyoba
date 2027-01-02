@@ -3,10 +3,15 @@ export type ClassDiagramSelection = {
   readonly type: "class" | "namespace" | "note" | "relation";
 };
 export type ErDiagramSelection = { readonly id: string; readonly type: "entity" | "relationship" };
+export type MindmapSelection = { readonly id: string; readonly type: "branch" };
 export type StateDiagramSelection = { readonly id: string; readonly type: "state" | "transition" };
 
-/** クラス図・ER 図・状態遷移図で、主に選んでいるもの（編集の吹き出しに出すもの）。 */
-export type ElementSelection = ClassDiagramSelection | ErDiagramSelection | StateDiagramSelection;
+/** クラス図・ER 図・状態遷移図・マインドマップで、主に選んでいるもの。 */
+export type ElementSelection =
+  | ClassDiagramSelection
+  | ErDiagramSelection
+  | MindmapSelection
+  | StateDiagramSelection;
 
 const classSelectionTypes = ["class", "namespace", "note", "relation"] as const;
 
@@ -23,6 +28,12 @@ export function toErSelection(
   return selection?.type === "entity" || selection?.type === "relationship"
     ? { id: selection.id, type: selection.type }
     : undefined;
+}
+
+export function toMindmapSelection(
+  selection: ElementSelection | undefined,
+): MindmapSelection | undefined {
+  return selection?.type === "branch" ? { id: selection.id, type: "branch" } : undefined;
 }
 
 export function toStateSelection(

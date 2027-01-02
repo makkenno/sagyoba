@@ -66,6 +66,15 @@ function choosePlace(input: {
   );
 }
 
+/** もう場所の決まっている箱を、見えている範囲に入れる。 */
+export function bringIntoCanvas<TNode extends Node, TEdge extends Edge>(
+  instance: ReactFlowInstance<TNode, TEdge>,
+  canvas: HTMLElement,
+  rect: PlaceRect,
+): void {
+  bringIntoView(instance, rect, toVisibleArea(instance, canvas));
+}
+
 /** 箱が見えている範囲からはみ出すときだけ、拡大率を変えずに、全部が見える所まで動かす。 */
 function bringIntoView<TNode extends Node, TEdge extends Edge>(
   instance: ReactFlowInstance<TNode, TEdge>,

@@ -84,7 +84,10 @@ function toSequenceInspectorActions(
   };
 }
 
-function isTextDiagram(diagram: StudioFile): diagram is TextDiagram {
+/** 編集の欄がある図。マインドマップの枝は、箱の上で書き直す。 */
+type InspectedDiagram = Exclude<TextDiagram, { readonly type: "mindmap" }>;
+
+function isTextDiagram(diagram: StudioFile): diagram is InspectedDiagram {
   return diagram.type === "class" || diagram.type === "er" || diagram.type === "state";
 }
 
@@ -95,7 +98,7 @@ function TextDiagramInspector({
   selection,
   ...common
 }: {
-  readonly diagram: TextDiagram;
+  readonly diagram: InspectedDiagram;
   readonly filesState: StudioFilesState;
   readonly onClearSelection: () => void;
   readonly selection: ElementSelection | undefined;

@@ -48,6 +48,7 @@ export function useDiagramEditors(
     applyClassDiagramEdit: otherHistory.applyClassDiagramEdit,
     applyDiagramUpdate,
     applyErDiagramEdit: otherHistory.applyErDiagramEdit,
+    applyMindmapEdit: otherHistory.applyMindmapEdit,
     applyNoteEdit: otherHistory.applyNoteEdit,
     applyMarkdownText: otherHistory.applyMarkdownText,
     applyTableEdit: otherHistory.applyTableEdit,

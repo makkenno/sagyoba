@@ -25,6 +25,7 @@ const targetPatterns: Readonly<Record<DiagramType, readonly RegExp[]>> = {
     /^(\s*cssClass\s+")([^"]+)(".*)$/u,
     /^(\s*(?:callback|click|link)\s+)(\S+)(\s.*)$/u,
   ],
+  mindmap: [],
   er: [/^(\s*(?:class|style)\s+)(\S+)(\s.*)$/u],
   sequence: [/^(\s*(?:details|links?|properties)\s+)([^:]+)(:.*)$/u],
   state: [/^(\s*(?:class|click|style)\s+)(\S+)(\s.*)$/u],
@@ -32,6 +33,7 @@ const targetPatterns: Readonly<Record<DiagramType, readonly RegExp[]>> = {
 const otherPatterns: Readonly<Record<DiagramType, readonly RegExp[]>> = {
   class: [classDefPattern],
   er: [classDefPattern],
+  mindmap: [],
   sequence: [/^\s*title(?:\s|:)/u],
   state: [classDefPattern, /^\s*(?:hide\s+empty\s+description|scale\s+\d+\s+width)\s*$/u],
 };
@@ -56,7 +58,7 @@ export function toKeptDiagramLines(
         (line, resolve) =>
           keepTargets(pattern.exec(line), (rawName) => toWritableKey(resolve(rawName), type, line)),
     ),
-    ...(type === "sequence" ? [] : [toInlineClassKeeper(type)]),
+    ...(type === "sequence" || type === "mindmap" ? [] : [toInlineClassKeeper(type)]),
   ];
 
   return {

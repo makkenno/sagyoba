@@ -5,6 +5,7 @@ import { diffGuide } from "./diff-guide.ts";
 import { folderGuide } from "./folder-guide.ts";
 import { dfdGuide } from "./dfd-guide.ts";
 import { kanbanGuide } from "./kanban-guide.ts";
+import { mindmapGuide } from "./mindmap-guide.ts";
 import { scrapGuide } from "./scrap-guide.ts";
 import type { ShellCommand } from "./shell-command.ts";
 import { suggestionGuide } from "./suggestion-guide.ts";
@@ -51,7 +52,7 @@ You can also put .html files in the parent folder to explain something visually.
   - Do not add a button to send the form. The page shows its own button, and the answers reach you as a comment on the file.
   - The answers so far, by the \`id\` of the control, are in \`answers/<file name>.json\`. Only read it.
 
-${[dfdGuide, chatGuide, diffGuide, kanbanGuide, scrapGuide, tableGuide, folderGuide].join("\n\n")}
+${[dfdGuide, mindmapGuide, chatGuide, diffGuide, kanbanGuide, scrapGuide, tableGuide, folderGuide].join("\n\n")}
 
 ## What the person is looking at: state.json
 

@@ -1,0 +1,65 @@
+/* 大きさは mindmap-layout.ts が文から見積もる。文字の大きさ、行の高さ、余白は、そちらと合わせる。 */
+.mindmap-branch {
+  align-items: center;
+  background: var(--app-panel-bg);
+  border: 1.5px solid var(--app-text);
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: var(--app-text);
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  justify-content: center;
+  line-height: 20px;
+  padding: 0 14px;
+  text-align: center;
+}
+
+.mindmap-branch > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.mindmap-branch[data-root="true"] {
+  background: color-mix(in srgb, var(--app-accent), var(--app-panel-bg) 86%);
+  border-color: var(--app-accent);
+  font-weight: 600;
+}
+
+.mindmap-branch:hover {
+  border-color: var(--app-accent);
+}
+
+.mindmap-branch[data-selected="true"],
+.mindmap-branch[data-writing="true"] {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent), transparent 55%);
+}
+
+.mindmap-branch > textarea {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  height: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding: 5px 0;
+  resize: none;
+  text-align: center;
+  width: 100%;
+}
+
+.mindmap-branch > textarea:focus {
+  outline: none;
+}
+
+.mindmap-branch .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mindmap-canvas .react-flow__edge-path {
+  stroke: var(--app-text-muted);
+}

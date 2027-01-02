@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page } from "playwright";
+import { checkMindmap } from "./file-sync-e2e-mindmap.ts";
 import { openNewFile } from "./file-sync-e2e-open.ts";
 import { chooseFileAction, until } from "./file-sync-e2e-until.ts";
 
@@ -67,6 +68,7 @@ export async function checkComments(page: Page, directory: string) {
   });
 
   await checkDeletedComments(page, { file, log, readLog });
+  await checkMindmap(page, directory);
 }
 
 /** 返信と会話を消して、それぞれ元に戻す。前の行は書き換えない。 */

@@ -72,6 +72,7 @@ it("lists every kind at one level with a sample of each diagram", async () => {
       "カンバン",
       "テーブル",
       "PR の差分",
+      "マインドマップ",
       "フローチャート",
       "シーケンス図",
       "クラス図",
