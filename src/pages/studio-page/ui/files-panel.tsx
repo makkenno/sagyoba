@@ -6,6 +6,7 @@ import { UnreadableFileList } from "./unreadable-file-list";
 import { FileDialogs, type OpenedDialog } from "./file-list/file-dialogs";
 import { FileListTools } from "./file-list/file-list-tools";
 import { SearchableFileList } from "./file-list/searchable-file-list";
+import { useHeldWhilePressed } from "./file-list/use-held-while-pressed";
 import { usePanelFolders } from "./file-list/use-panel-folders";
 
 type FilesPanelProps = Pick<ComponentProps<typeof FileDialogs>, "onCreateFile" | "onImportFile"> & {
@@ -43,6 +44,7 @@ export function FilesPanel({
   header,
   onCreateFile,
   onImportFile,
+  onSelectFile,
   side,
   ...list
 }: FilesPanelProps) {
@@ -51,6 +53,13 @@ export function FilesPanel({
   const { folders } = fileSync;
   const panelFolders = usePanelFolders(folders, () => {
     setDialog("create");
+  });
+  // 押しているあいだに行が動くと、押したファイルが開かない。行の並びと高さを決めるものを、まとめて止める。
+  const { onPointerDown, value: shown } = useHeldWhilePressed({
+    commentLogs: fileSync.commentLogs,
+    layout: folders.layout,
+    receivedFiles: fileSync.receivedFiles,
+    studioFiles,
   });
 
   return (
@@ -70,15 +79,19 @@ export function FilesPanel({
         />
       </div>
 
-      <div className="diagrams-panel-list">
+      <div className="diagrams-panel-list" onPointerDown={onPointerDown}>
         <SearchableFileList
           {...list}
-          commentLogs={fileSync.commentLogs}
-          folders={panelFolders.list}
+          commentLogs={shown.commentLogs}
+          folders={{ ...panelFolders.list, layout: shown.layout }}
           query={query}
-          receivedFiles={fileSync.receivedFiles}
+          receivedFiles={shown.receivedFiles}
           sideDocumentId={side.document?.id}
-          studioFiles={studioFiles}
+          studioFiles={shown.studioFiles}
+          onSelectFile={(id) => {
+            // 押しているあいだに消えたファイルは開けない。今開いているものを閉じないよう、何もしない。
+            if (studioFiles.some((file) => file.id === id)) onSelectFile(id);
+          }}
           onToggleSide={side.toggle}
         />
         <UnreadableFileList files={fileSync.unreadableFiles} />
