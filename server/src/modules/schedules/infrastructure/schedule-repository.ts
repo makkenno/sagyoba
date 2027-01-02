@@ -2,7 +2,7 @@ import { mkdir, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { ScheduleRunSchema, ScheduleSchema } from "#shared/schedules.ts";
-import type { ScheduleRun } from "#shared/schedules.ts";
+import type { ScheduleId, ScheduleRun } from "#shared/schedules.ts";
 import { FolderPathSchema, orMissing, parseJson } from "#shared/values.ts";
 import {
   hasErrorCode,
@@ -12,6 +12,7 @@ import {
 import { isAlive } from "../../../adapters/is-alive.ts";
 import { readText } from "../../../adapters/read-text.ts";
 import { createRunInOrder } from "../../../shared/run-in-order.ts";
+import type { Instant } from "../../../shared/values.ts";
 import type { ScheduleRepository } from "../application/ports.ts";
 
 const maxRuns = 50;
@@ -26,6 +27,8 @@ const SchedulesFileSchema = z.object({
 const RunsFileSchema = z.array(
   orMissing(z.object({ pid: z.int().positive(), run: ScheduleRunSchema }).readonly()),
 );
+
+const toMark = (id: ScheduleId, due: Instant) => `${id}.${String(due)}`;
 
 const isDefined = <T>(value: T | undefined): value is T => value !== undefined;
 
@@ -68,7 +71,7 @@ export const createScheduleRepository = (directory: string): ScheduleRepository 
     claim: async (id, due) => {
       const folder = await toFile("-claims");
       await mkdir(folder, { mode: 0o700, recursive: true });
-      const mark = `${id}.${String(due)}`;
+      const mark = toMark(id, due);
       if (!(await createMark(path.join(folder, mark)))) {
         return false;
       }
@@ -81,6 +84,8 @@ export const createScheduleRepository = (directory: string): ScheduleRepository 
       );
       return true;
     },
+    isClaimed: async (id, due) =>
+      (await readText(path.join(await toFile("-claims"), toMark(id, due)))) !== undefined,
     readRuns: async () => {
       const stored = await readStoredRuns();
       return stored.map((line) => toShownRun(line));

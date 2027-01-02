@@ -8,6 +8,8 @@ export interface ScheduleRepository {
    * 同じフォルダを開いた Sagyoba がいくつあっても、1回だけ動かすために使う。
    */
   readonly claim: (id: ScheduleId, due: Instant) => Promise<boolean>;
+  /** この時刻の分を、もうだれかが引き受けたか。 */
+  readonly isClaimed: (id: ScheduleId, due: Instant) => Promise<boolean>;
   /** 新しい順。 */
   readonly readRuns: () => Promise<readonly ScheduleRun[]>;
   readonly readSchedules: () => Promise<readonly Schedule[]>;

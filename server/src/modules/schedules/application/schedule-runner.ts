@@ -19,6 +19,8 @@ export const createScheduleRunner = (options: RunScheduleOptions) => {
   const runInOrder = createRunInOrder();
   const lifetime = new AbortController();
   const requested = new Set<ScheduleId>();
+  /** 順番を待っているもの。同じ予定が2つ並ぶことがあるので、ID ではなく1件ずつ覚える。 */
+  const queue = new Set<Pick<Schedule, "id">>();
   let running: RunningSchedule | undefined;
 
   /** 終わるまで待つ。順番を待つことがあるので、きっかけは動かすときに決める。 */
@@ -26,7 +28,10 @@ export const createScheduleRunner = (options: RunScheduleOptions) => {
     schedule: Schedule,
     toTrigger: () => ScheduleRun["trigger"],
   ): Promise<void> => {
+    const queued = { id: schedule.id };
+    queue.add(queued);
     await runInOrder(async () => {
+      queue.delete(queued);
       if (lifetime.signal.aborted) {
         return;
       }
@@ -44,6 +49,8 @@ export const createScheduleRunner = (options: RunScheduleOptions) => {
 
   return {
     isRunning: (): boolean => running !== undefined,
+    /** 引き受けたが、前のものが終わるのを待っている予定。 */
+    readQueue: (): readonly ScheduleId[] => [...queue].map(({ id }) => id),
     run,
     /** 人が押したら動かす。続けて押されても、1回だけ動かす。 */
     runNow: async (id: ScheduleId): Promise<void> => {

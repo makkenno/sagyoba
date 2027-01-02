@@ -130,6 +130,8 @@ export const ScheduleBoardSchema = z
   .object({
     runs: z.array(ScheduleRunSchema).readonly(),
     schedules: z.array(ScheduleSchema).readonly(),
+    /** 時刻が来たか人が押したが、前の実行が終わるのを待っている予定。 */
+    waiting: z.array(ScheduleIdSchema).readonly(),
   })
   .readonly();
 export type ScheduleBoard = z.infer<typeof ScheduleBoardSchema>;

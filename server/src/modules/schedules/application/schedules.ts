@@ -1,6 +1,13 @@
-import type { ScheduleBoard, ScheduleChange, ScheduleDraft } from "#shared/schedules.ts";
+import type {
+  Schedule,
+  ScheduleBoard,
+  ScheduleChange,
+  ScheduleDraft,
+  ScheduleId,
+} from "#shared/schedules.ts";
 import { runInBackground } from "../../../shared/run-in-background.ts";
 import { MillisecondsSchema, toWrittenAt } from "../../../shared/values.ts";
+import { findDueSchedules } from "../domain/due-schedules.ts";
 import { putSchedule } from "../domain/saved-schedules.ts";
 import { createDueCheck } from "./due-check.ts";
 import type { RunScheduleOptions } from "./run-schedule.ts";
@@ -23,6 +30,20 @@ export const createSchedules = ({ onError, ...options }: SchedulesOptions) => {
   const save = async (draft: ScheduleDraft) => {
     const now = toWrittenAt(clock.now());
     await repository.updateSchedules((schedules) => putSchedule(schedules, draft, now));
+  };
+
+  /** 前の実行が終わるのを待っている予定。時刻が来た分は、前のものが終わるまで引き受けないので、印も見る。 */
+  const findWaiting = async (schedules: readonly Schedule[]): Promise<readonly ScheduleId[]> => {
+    if (!runner.isRunning()) {
+      return [];
+    }
+    const queued = runner.readQueue();
+    const due = await Promise.all(
+      findDueSchedules(schedules, clock.now()).map(async ({ due: time, schedule: { id } }) =>
+        (await repository.isClaimed(id, time)) ? [] : [id],
+      ),
+    );
+    return [...new Set([...queued, ...due.flat()])];
   };
 
   return {
@@ -55,7 +76,7 @@ export const createSchedules = ({ onError, ...options }: SchedulesOptions) => {
         repository.readRuns(),
         repository.readSchedules(),
       ]);
-      return { runs, schedules };
+      return { runs, schedules, waiting: await findWaiting(schedules) };
     },
     /** 時刻を確かめ始める。返した関数で、動いている AI も一緒に止める。 */
     start: (): (() => void) => {

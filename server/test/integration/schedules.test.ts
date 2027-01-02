@@ -4,7 +4,7 @@ import path from "node:path";
 import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { maxSchedules, ScheduleDraftSchema } from "#shared/schedules.ts";
+import { maxSchedules, ScheduleChangeSchema, ScheduleDraftSchema } from "#shared/schedules.ts";
 import type { ScheduleChange } from "#shared/schedules.ts";
 import {
   CommentTextSchema,
@@ -348,6 +348,7 @@ describe("schedules that must wait", () => {
       ]);
     });
     expect(app.ran).toHaveBeenCalledOnce();
+    await expect(app.schedules.read()).resolves.toMatchObject({ waiting: ["evening"] });
     first.resolve("進む");
     await eventually(async () => {
       await expect(readRuns(app)).resolves.toMatchObject([
@@ -355,8 +356,46 @@ describe("schedules that must wait", () => {
         { outcome: { kind: "finished" }, title: "朝のカンバン" },
       ]);
     });
+    await expect(app.schedules.read()).resolves.toMatchObject({ waiting: [] });
+  });
+
+  it("says that a schedule waits when the person runs it, or when its own next time comes", async () => {
+    const first = Promise.withResolvers<string>();
+    const app = open(async (...given) => {
+      await first.promise;
+      return await finish(...given);
+    });
+    await app.schedules.change(toSave({ interval: { minutes: 30, until: "18:00" } }));
+    await app.schedules.change(toSave({ id: "evening", time: "18:00", title: "夕方" }));
+    now = at(9);
+    app.tick();
+    await eventually(async () => {
+      await expect(readRuns(app)).resolves.toMatchObject([{ outcome: { kind: "running" } }]);
+    });
+    await expect(app.schedules.read()).resolves.toMatchObject({ waiting: [] });
+
+    const { schedules } = await app.schedules.read();
+    const evening = schedules.find(({ title }) => title === "夕方");
+    const ran = app.schedules.change(
+      ScheduleChangeSchema.parse({ action: "run", id: evening?.id }),
+    );
+    now = at(9, 40);
+    await eventually(async () => {
+      await expect(app.schedules.read()).resolves.toMatchObject({
+        waiting: ["evening", "morning"],
+      });
+    });
+    first.resolve("進む");
+    await ran;
+    await eventually(async () => {
+      const runs = await readRuns(app);
+      expect(runs.filter(({ outcome }) => outcome.kind === "finished")).toHaveLength(3);
+    });
+    await expect(app.schedules.read()).resolves.toMatchObject({ waiting: [] });
   });
 });
+
+const emptyBoard = { runs: [], schedules: [], waiting: [] };
 
 const waitForStop: Run = async (_kind, { signal }) => {
   await once(signal, "abort");
@@ -443,6 +482,6 @@ describe("schedules moved by the person", () => {
     await settle();
     expect(app.ran).not.toHaveBeenCalled();
     await app.schedules.change({ action: "delete", id: after.id });
-    await expect(app.schedules.read()).resolves.toStrictEqual({ runs: [], schedules: [] });
+    await expect(app.schedules.read()).resolves.toStrictEqual(emptyBoard);
   });
 });

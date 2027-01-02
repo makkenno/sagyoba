@@ -27,6 +27,7 @@ it("lists the schedules in the order of the day, with how the last run ended", a
         },
       ],
       schedules: [{ ...morning, id: "evening", time: "18:00", title: "夕方の振り返り" }, morning],
+      waiting: ["evening"],
     }),
   );
   const first = page.getByRole("listitem").nth(0);
@@ -34,6 +35,9 @@ it("lists the schedules in the order of the day, with how the last run ended", a
   await expect.element(first.getByText("朝のカンバン")).toBeVisible();
   await expect.element(first.getByText("前回")).toBeVisible();
   await expect.element(second.getByText("夕方の振り返り")).toBeVisible();
+  const waiting = "前の実行が終わるのを待っています";
+  await expect.element(second.getByText(waiting)).toBeVisible();
+  await expect.element(first.getByText(waiting)).not.toBeInTheDocument();
   await expect.element(second.getByText("前回")).not.toBeInTheDocument();
 });
 
@@ -64,7 +68,7 @@ it("makes a schedule from a template, on the chosen days and until the last day"
 
 it("turns a schedule off, runs it now, edits it, and deletes it after asking", async () => {
   const { onChange } = renderSchedules(
-    ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }),
+    ScheduleBoardSchema.parse({ runs: [], schedules: [morning], waiting: [] }),
   );
   await expect.element(page.getByText("平日", { exact: true })).toBeInTheDocument();
   await expect.element(page.getByText("09:00", { exact: true })).toBeVisible();
@@ -93,7 +97,7 @@ it("turns a schedule off, runs it now, edits it, and deletes it after asking", a
 
 it("duplicates a schedule into a new one, after the copy is checked and saved", async () => {
   const { onChange } = renderSchedules(
-    ScheduleBoardSchema.parse({ runs: [], schedules: [morning] }),
+    ScheduleBoardSchema.parse({ runs: [], schedules: [morning], waiting: [] }),
   );
   await openMenu("朝のカンバン");
   await page.getByRole("menuitem", { name: "複製" }).click();
@@ -119,6 +123,7 @@ it("duplicates a schedule into a new one, after the copy is checked and saved", 
 const withSchedules = (count: number) =>
   ScheduleBoardSchema.parse({
     runs: [],
+    waiting: [],
     schedules: Array.from({ length: count }, (_, index) => ({
       ...morning,
       id: `s-${index}`,
@@ -175,6 +180,7 @@ it("shows when each run started and how it ended, and opens a file it changed", 
       },
     ],
     schedules: [morning],
+    waiting: [],
   });
   const { onChange, onOpenFile } = renderSchedules(board);
   // 予定のタブを見ているだけでは、結果を見たことにしない。

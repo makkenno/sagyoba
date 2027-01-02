@@ -885,6 +885,7 @@
   "失敗": "Failed",
   "途中で終了": "Interrupted",
   "実行中": "Running",
+  "前の実行が終わるのを待っています": "Waiting for the run before it to end",
   "中止": "Stopped",
   "遅れて実行": "ran late",
   "手動で実行": "run by hand",

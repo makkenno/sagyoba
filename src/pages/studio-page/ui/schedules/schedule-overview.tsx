@@ -79,7 +79,7 @@ export function ScheduleOverview(props: ScheduleOverviewProps) {
 }
 
 function SchedulesTabContent({
-  board: { runs, schedules },
+  board: { runs, schedules, waiting },
   calls,
   delayedComments,
   files,
@@ -99,6 +99,7 @@ function SchedulesTabContent({
         isFull={isFull}
         runs={runs}
         schedules={schedules}
+        waiting={waiting}
         onChange={onChange}
         onDuplicate={onDuplicate}
         onEdit={onEdit}

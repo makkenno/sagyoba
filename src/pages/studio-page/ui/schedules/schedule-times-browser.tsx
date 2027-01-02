@@ -62,6 +62,7 @@ it("makes a schedule that runs only once, and refuses a time in the past", async
 it("tells the three kinds apart in the list, and opens each one as it was", async () => {
   const board = ScheduleBoardSchema.parse({
     runs: [],
+    waiting: [],
     schedules: [
       { ...morning, date: "2099-01-31", id: "once", title: "単発" },
       { ...morning, date: "2020-01-31", id: "done", title: "済んだ単発" },

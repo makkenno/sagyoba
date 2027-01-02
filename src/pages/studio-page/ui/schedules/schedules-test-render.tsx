@@ -31,7 +31,7 @@ export const morning = {
   title: "朝のカンバン",
 };
 const today = SyncedFileNameSchema.parse("today.md");
-export const empty = ScheduleBoardSchema.parse({ runs: [], schedules: [] });
+export const empty = ScheduleBoardSchema.parse({ runs: [], schedules: [], waiting: [] });
 
 /** 予定の画面を出す。タブは、画面の外で覚える。 */
 export function renderSchedules(

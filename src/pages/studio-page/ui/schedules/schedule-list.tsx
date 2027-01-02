@@ -1,5 +1,6 @@
+import { Hourglass } from "lucide-react";
 import { useState } from "react";
-import type { Schedule, ScheduleChange, ScheduleRun } from "#shared/schedules.ts";
+import type { Schedule, ScheduleChange, ScheduleId, ScheduleRun } from "#shared/schedules.ts";
 import { t } from "../../../../shared/lib/i18n";
 import { EmptyMessage } from "../../../../shared/ui/app-character";
 import { ConfirmButton, ConfirmQuestion } from "../confirm-button";
@@ -17,6 +18,8 @@ type ScheduleListProps = {
   readonly onEdit: (schedule: Schedule) => void;
   readonly runs: readonly ScheduleRun[];
   readonly schedules: readonly Schedule[];
+  /** 前の実行が終わるのを待っている予定。 */
+  readonly waiting: readonly ScheduleId[];
 };
 
 /** 予定の一覧。1日の流れとして読めるよう、時刻の早い順に並べる。 */
@@ -27,6 +30,7 @@ export function ScheduleList({
   onEdit,
   runs,
   schedules,
+  waiting,
 }: ScheduleListProps) {
   if (schedules.length === 0) {
     return <EmptyMessage>{t("決めた時刻に、AI が作業します")}</EmptyMessage>;
@@ -41,6 +45,7 @@ export function ScheduleList({
             <ScheduleItem
               key={schedule.id}
               isFull={isFull}
+              isWaiting={waiting.includes(schedule.id)}
               runs={runs.filter((run) => run.schedule === schedule.id)}
               schedule={schedule}
               onChange={onChange}
@@ -55,12 +60,16 @@ export function ScheduleList({
 
 function ScheduleItem({
   isFull,
+  isWaiting,
   onChange,
   onDuplicate,
   onEdit,
   runs,
   schedule,
-}: Omit<ScheduleListProps, "schedules"> & { readonly schedule: Schedule }) {
+}: Omit<ScheduleListProps, "schedules" | "waiting"> & {
+  readonly isWaiting: boolean;
+  readonly schedule: Schedule;
+}) {
   const { id, state, time, title } = schedule;
   const [isDeleting, setIsDeleting] = useState(false);
   const isRunning = runs.some(({ outcome }) => outcome.kind === "running");
@@ -68,7 +77,7 @@ function ScheduleItem({
   return (
     <li className="schedule" data-state={state}>
       <time className="schedule-time">{time}</time>
-      <ScheduleText lastRun={lastRun} schedule={schedule} />
+      <ScheduleText isWaiting={isWaiting} lastRun={lastRun} schedule={schedule} />
       <ScheduleActions
         isFull={isFull}
         isRunning={isRunning}
@@ -114,9 +123,11 @@ function ScheduleItem({
 }
 
 function ScheduleText({
+  isWaiting,
   lastRun,
   schedule,
 }: {
+  readonly isWaiting: boolean;
   readonly lastRun: ScheduleRun | undefined;
   readonly schedule: Schedule;
 }) {
@@ -126,6 +137,12 @@ function ScheduleText({
       <div className="schedule-facts">
         {schedule.date === undefined && <ScheduleDays days={schedule.days} />}
         <span>{toNextLabel(schedule)}</span>
+        {isWaiting && (
+          <span className="schedule-outcome" data-outcome="waiting">
+            <Hourglass aria-hidden="true" size={12} />
+            {t("前の実行が終わるのを待っています")}
+          </span>
+        )}
         {lastRun !== undefined && <ScheduleOutcome isLast run={lastRun} />}
       </div>
       <span>{toScheduleLabel(schedule)}</span>
