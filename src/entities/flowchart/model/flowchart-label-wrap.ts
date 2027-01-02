@@ -32,7 +32,7 @@ function countLines(line: string, maxWidth: number): number {
 
 const labelSpaceWidth = 3.4;
 /**
- * 箱の文字（13px の太字）で測った、英数字と記号の幅。
+ * 箱の文字（13px の太字、macOS の Chrome の Inter）で測った、英数字と記号の幅。
  * 折り返すかどうかが変わるので、大文字や細い字の違いまで見る。
  */
 const labelCharacterWidths: readonly (readonly [characters: string, width: number])[] = [
