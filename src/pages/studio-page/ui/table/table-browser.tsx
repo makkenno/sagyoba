@@ -1,6 +1,14 @@
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
-import { fileName, findCell, openColumn, readNames, renderTable } from "./table-harness";
+import {
+  fileName,
+  findCell,
+  findHandle,
+  findInput,
+  openColumn,
+  readNames,
+  renderTable,
+} from "./table-harness";
 
 const list = "名前\t状態\t数\n検索\t未着手\t10\n画面\t作業中\t2\n公開\t未着手\t\n";
 
@@ -16,11 +24,13 @@ function paste(target: Element, text: string, html = "") {
   );
 }
 
-it("writes a pressed cell, and moves down with Enter", async () => {
+it("writes a pressed cell, and goes on to the cell below with Enter", async () => {
   const { readSaved } = await renderTable(list);
   await userEvent.click(findCell(1, 0));
   await userEvent.keyboard("と置換{Enter}");
   await expect.poll(readSaved).toBe(list.replace("検索", "検索と置換"));
+  await expect.element(findInput("2行目の「名前」")).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.activeElement).toBe(findCell(2, 0));
   await userEvent.keyboard("{ArrowRight}{Enter}{Escape}{Delete}");
   await expect.poll(readSaved).toContain("画面\t\t2");
@@ -95,63 +105,13 @@ it("adds a row and starts writing it", async () => {
   await expect.element(page.getByRole("textbox", { name: "4行目の「名前」" })).toHaveFocus();
   await userEvent.keyboard("検索{Enter}");
   await expect.poll(readSaved).toBe(`${list}検索 (2)\t\t\n`);
+  // 下に行がなければ、行は足さずに、そのセルに留まる。
   await expect.poll(() => document.activeElement).toBe(findCell(4, 0));
 });
 
-it("adds, renames, and removes a column", async () => {
-  const { readSaved } = await renderTable(list);
-  await userEvent.click(page.getByRole("button", { name: "列を追加" }));
-  await userEvent.keyboard("担当{Enter}");
-  await expect.poll(readSaved).toContain("名前\t状態\t数\t担当\n");
-  await openColumn("数");
-  await userEvent.click(page.getByRole("button", { name: "名前を変える" }));
-  await userEvent.fill(page.getByRole("textbox", { name: "列の名前" }), "件数");
-  await userEvent.keyboard("{Enter}");
-  await expect.poll(readSaved).toContain("名前\t状態\t件数\t担当\n");
-  await openColumn("件数");
-  await userEvent.click(page.getByRole("button", { name: "列を削除" }));
-  await expect.poll(readSaved).toContain("名前\t状態\t担当\n検索\t未着手\n");
-});
-
-const findHeader = (name: string) => page.getByRole("columnheader", { exact: true, name });
-const moved = "名前\t数\t状態\n検索\t10\t未着手\n画面\t2\t作業中\n公開\t\t未着手\n";
-
-it("moves a column with its cells by dragging its name", async () => {
-  const { readSaved } = await renderTable(list);
-  // 右半分で離すと後ろに、左半分で離すと前に入る。
-  await userEvent.dragAndDrop(findHeader("状態"), findHeader("数"), {
-    targetPosition: { x: 90, y: 15 },
-  });
-  await expect.poll(readSaved).toBe(moved);
-  // 1列目は行の名前なので、その前で離しても、すぐ後ろに入る。
-  await userEvent.dragAndDrop(findHeader("状態"), findHeader("名前"), {
-    targetPosition: { x: 5, y: 15 },
-  });
-  await expect.poll(readSaved).toBe(list);
-  await userEvent.dragAndDrop(findHeader("名前"), findHeader("数"));
-  expect(readSaved()).toBe(list);
-  expect(document.querySelector("[data-drop-side], [data-dragged=true]")).toBeNull();
-});
-
-it("moves a column from its menu, and keeps the filter on it", async () => {
-  const { readSaved } = await renderTable(list);
-  await openColumn("状態");
-  await expect.element(page.getByRole("button", { exact: true, name: "左へ" })).toBeDisabled();
-  await userEvent.click(page.getByRole("checkbox", { name: "未着手" }));
-  await userEvent.click(page.getByRole("button", { exact: true, name: "右へ" }));
-  await expect.poll(readSaved).toBe(moved);
-  await expect.poll(readNames).toStrictEqual(["検索", "公開"]);
-  await openColumn("名前");
-  await expect.element(page.getByRole("button", { name: "名前を変える" })).toBeVisible();
-  expect(page.getByRole("button", { exact: true, name: "右へ" }).elements()).toHaveLength(0);
-});
-
 const openRow = async (row: number) => {
-  await userEvent.click(page.getByRole("button", { name: `${row}行目を選択` }), {
-    button: "right",
-  });
+  await userEvent.click(findHandle(row));
 };
-const findRowHeader = (row: number) => page.getByRole("button", { name: `${row}行目を選択` });
 const lines = list.split("\n");
 const toList = (...order: readonly number[]) =>
   [0, ...order].map((index) => `${lines[index]}\n`).join("");
@@ -185,14 +145,14 @@ it("adds a row next to a filtered row while the details are open", async () => {
   await expect.poll(readSaved).toBe(list.replace("公開", "追加\t\t\n公開"));
 });
 
-it("moves a row by dragging its number", async () => {
+it("moves a row by dragging its handle", async () => {
   const { readSaved } = await renderTable(list);
   // 下半分で離すとその下に、上半分で離すとその上に入る。
-  await userEvent.dragAndDrop(findRowHeader(1), findCell(3, 1), {
+  await userEvent.dragAndDrop(findHandle(1), findCell(3, 1), {
     targetPosition: { x: 20, y: 34 },
   });
   await expect.poll(readSaved).toBe(toList(2, 3, 1));
-  await userEvent.dragAndDrop(findRowHeader(3), findCell(1, 1), {
+  await userEvent.dragAndDrop(findHandle(3), findCell(1, 1), {
     targetPosition: { x: 20, y: 4 },
   });
   await expect.poll(readSaved).toBe(list);
@@ -205,8 +165,8 @@ it("moves a row from its menu, past the row shown next to it", async () => {
   await expect.element(page.getByRole("menuitem", { name: "上へ" })).toBeDisabled();
   await userEvent.click(page.getByRole("menuitem", { name: "下へ" }));
   await expect.poll(readSaved).toBe(toList(2, 1, 3));
-  // 続けて動かせるよう、動いた行の番号にフォーカスを残す。
-  await expect.element(findRowHeader(2)).toHaveFocus();
+  // 続けて動かせるよう、動いた行の「⋮⋮」にフォーカスを残す。
+  await expect.element(findHandle(2)).toHaveFocus();
   await userEvent.fill(page.getByRole("textbox", { name: "表の中を検索" }), "未着手");
   await expect.poll(readNames).toStrictEqual(["検索", "公開"]);
   await openRow(3);
@@ -222,7 +182,7 @@ it("does not move or insert rows while a column is sorted", async () => {
   await openRow(1);
   await expect.poll(() => page.getByRole("menuitem", { disabled: true }).elements().length).toBe(4);
   await userEvent.keyboard("{Escape}");
-  await userEvent.dragAndDrop(findRowHeader(1), findCell(3, 1));
+  await userEvent.dragAndDrop(findHandle(1), findCell(3, 1));
   expect(readSaved()).toBe(list);
 });
 

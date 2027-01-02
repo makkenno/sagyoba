@@ -1,7 +1,18 @@
 import { Menu } from "@mantine/core";
-import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, CopyPlus, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowDownToLine,
+  ArrowUp,
+  ArrowUpToLine,
+  CopyPlus,
+  MessageSquarePlus,
+  PanelRightOpen,
+  Trash2,
+} from "lucide-react";
+import { use } from "react";
 import type { RowPlace, TableRow } from "../../../../entities/table";
 import { t } from "../../../../shared/lib/i18n";
+import { CommentOnElementContext } from "../comments/start-comment-context";
 import type { RowSelection } from "./use-row-selection";
 
 /** 選んだ行への操作。 */
@@ -12,17 +23,20 @@ export type RowMenuActions = {
   readonly onAdd: (place: RowPlace) => void;
   /** 行を写してすぐ下に足し、名前を書き始める。 */
   readonly onDuplicate: (rowId: string) => void;
+  /** 行の詳細を開く。 */
+  readonly onOpen: (rowId: string) => void;
   readonly onRemove: () => void;
   readonly selection: RowSelection;
   /** 検索と絞り込みに合う行を、画面の順に並べたもの。 */
   readonly shown: readonly TableRow[];
 };
 
-/** 選んだ行のメニューの中身。行の番号の右クリックと、下に出る帯で使う。 */
+/** 選んだ行のメニューの中身。行の「⋮⋮」と、下に出る帯で使う。 */
 export function TableRowMenuItems({
   isOrdered,
   onAdd,
   onDuplicate,
+  onOpen,
   onRemove,
   selection: { ids, move, rows },
   shown,
@@ -65,14 +79,7 @@ export function TableRowMenuItems({
         {t("下に行を追加")}
       </Menu.Item>
       {first !== undefined && ids.size === 1 && (
-        <Menu.Item
-          leftSection={<CopyPlus size={14} />}
-          onClick={() => {
-            onDuplicate(first.id);
-          }}
-        >
-          {t("行を複製")}
-        </Menu.Item>
+        <OneRowItems row={first} onDuplicate={onDuplicate} onOpen={onOpen} />
       )}
       <Menu.Divider />
       <Menu.Item
@@ -97,6 +104,46 @@ export function TableRowMenuItems({
       <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onRemove}>
         {ids.size === 1 ? t("行を削除") : t("{0}行を削除", ids.size)}
       </Menu.Item>
+    </>
+  );
+}
+
+/** 1行だけ選んでいるときの操作。 */
+function OneRowItems({
+  onDuplicate,
+  onOpen,
+  row: { id, writtenName },
+}: Pick<RowMenuActions, "onDuplicate" | "onOpen"> & { readonly row: TableRow }) {
+  const startComment = use(CommentOnElementContext);
+  return (
+    <>
+      <Menu.Item
+        leftSection={<CopyPlus size={14} />}
+        onClick={() => {
+          onDuplicate(id);
+        }}
+      >
+        {t("行を複製")}
+      </Menu.Item>
+      <Menu.Divider />
+      <Menu.Item
+        leftSection={<PanelRightOpen size={14} />}
+        onClick={() => {
+          onOpen(id);
+        }}
+      >
+        {t("行を開く")}
+      </Menu.Item>
+      {startComment !== undefined && writtenName !== "" && (
+        <Menu.Item
+          leftSection={<MessageSquarePlus size={14} />}
+          onClick={() => {
+            startComment(id);
+          }}
+        >
+          {t("コメント")}
+        </Menu.Item>
+      )}
     </>
   );
 }

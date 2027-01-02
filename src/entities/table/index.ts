@@ -4,6 +4,7 @@ export {
   addTableColumn,
   addTableRow,
   checkTableCell,
+  duplicateTableColumn,
   duplicateTableRow,
   moveTableColumn,
   moveTableRows,

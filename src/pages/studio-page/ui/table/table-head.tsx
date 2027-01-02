@@ -2,8 +2,8 @@ import type { Table } from "../../../../entities/table";
 import { t } from "../../../../shared/lib/i18n";
 import type { ColumnDrag } from "../../../../shared/lib/pointer";
 import type { ColumnActions } from "./column-actions";
-import { AddColumnCell } from "./table-add-buttons";
-import { TableColumnHeader } from "./table-column-header";
+import { TableColumnHeader, type HeaderActions } from "./table-column-header";
+import { headerRowId, type CellPlace } from "./table-row-view";
 import type { RowSelection } from "./use-row-selection";
 import type { TableState } from "./use-table-state";
 
@@ -13,8 +13,10 @@ type TableHeadProps = {
   readonly columnActions: ColumnActions;
   readonly columns: Table["columns"];
   readonly drag: ColumnDrag;
+  /** 書いているセルか、列の名前。 */
+  readonly editing: CellPlace | undefined;
+  readonly headerActions: HeaderActions;
   readonly isTinted: (columnName: string) => boolean;
-  readonly onAddColumn: ((name: string) => void) | undefined;
   readonly selection: RowSelection;
   readonly state: TableState;
   /** 列ごとの、使っている値。 */
@@ -27,8 +29,9 @@ export function TableHead({
   columnActions,
   columns,
   drag,
+  editing,
+  headerActions,
   isTinted,
-  onAddColumn,
   selection,
   state,
   values,
@@ -36,7 +39,7 @@ export function TableHead({
   return (
     <thead className="table-head-group">
       <tr className="table-head">
-        <th aria-label={t("行の番号")} className="table-corner" scope="col">
+        <th aria-label={t("行の操作")} className="table-corner" scope="col">
           <button
             aria-label={t("すべての行を選択")}
             aria-pressed={selection.isAll}
@@ -52,17 +55,22 @@ export function TableHead({
             columnCount={columns.length}
             drag={drag}
             filter={state.filters.get(column.id)}
+            headerActions={headerActions}
             index={index}
             isCheckbox={checkboxes.has(column.id)}
             isTinted={isTinted(column.name)}
             sort={state.sort?.columnId === column.id ? state.sort : undefined}
             values={values[index]}
+            writing={toWriting(editing, column.id)}
           />
         ))}
-        {onAddColumn !== undefined && (
-          <AddColumnCell columnCount={columns.length} onAdd={onAddColumn} />
-        )}
       </tr>
     </thead>
   );
+}
+
+function toWriting(editing: CellPlace | undefined, columnId: string) {
+  const isWriting = editing?.rowId === headerRowId && editing.columnId === columnId;
+  const age = editing?.isNew === true ? "new" : "old";
+  return isWriting ? age : undefined;
 }

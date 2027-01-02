@@ -11,7 +11,7 @@ import { useDeleteSelectionShortcut } from "../../model/flowchart-editor/use-del
 import type { HtmlAnswers } from "../html-document/use-html-answers";
 import { toCheckboxColumns } from "./checkbox-columns";
 import { toColumnActions } from "./column-actions";
-import type { CellPlace } from "./table-row-view";
+import { headerRowId, type CellPlace } from "./table-row-view";
 import { useColumnLooks } from "./use-column-looks";
 import { useRowSelection } from "./use-row-selection";
 import { useOpenRow } from "./use-open-row";
@@ -19,17 +19,20 @@ import { useTableState } from "./use-table-state";
 
 type TableSheetInput = {
   readonly answers: HtmlAnswers;
+  readonly isStarted: boolean;
   readonly onEdit: (edit: TableEdit) => void;
   readonly table: Table;
 };
 
 /** 表の画面の状態と操作。 */
-export function useTableSheet({ answers, onEdit, table }: TableSheetInput) {
+export function useTableSheet({ answers, isStarted, onEdit, table }: TableSheetInput) {
   const { columns, rows } = table;
   const looks = useColumnLooks(answers);
   const checkboxes = toCheckboxColumns(table, looks.read);
   const state = useTableState(table, checkboxes);
-  const [editing, setEditing] = useState<CellPlace>();
+  const [editing, setEditing] = useState<CellPlace | undefined>(() =>
+    isStarted ? { columnId: columns[0].id, isNew: true, rowId: headerRowId } : undefined,
+  );
   const opened = useOpenRow(table, onEdit);
   const selection = useRowSelection({ onEdit, shown: state.matched });
   const removeRows = () => {
@@ -70,7 +73,7 @@ export function useTableSheet({ answers, onEdit, table }: TableSheetInput) {
       setEditing({ columnId: columns[0].id, rowId: `#${emptyCount}` });
     },
     checkboxes,
-    columnActions: toColumnActions({ columns, edit: onEdit, looks, state }),
+    columnActions: toColumnActions({ columns, edit: onEdit, looks, onWrite: setEditing, state }),
     editing,
     isTinted: (columnName: string) => looks.read("tint", columnName) === true,
     menu: {
@@ -81,6 +84,7 @@ export function useTableSheet({ answers, onEdit, table }: TableSheetInput) {
       onDuplicate: (rowId: string) => {
         addRowAt({ rowId, side: "below" }, duplicateTableRow(rowId));
       },
+      onOpen: opened.open,
       onRemove: removeRows,
       selection,
       shown: state.matched,

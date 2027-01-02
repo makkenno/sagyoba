@@ -98,7 +98,7 @@ function toHash(text: string): number {
 const measuredRows = 200;
 
 /** 中身の長さに合わせた、列の幅。長い文は折り返す。 */
-export function toColumnWidth({ columns, rows }: Table, index: number): number {
+function toColumnWidth({ columns, rows }: Table, index: number): number {
   const texts = [
     `${columns[index].name}　`,
     ...rows.slice(0, measuredRows).flatMap(({ cells }) => cells[index].split("\n")),
@@ -112,4 +112,20 @@ function toTextWidth(text: string): number {
   let width = 0;
   for (const character of text.slice(0, 60)) width += /[ -~]/u.test(character) ? 8 : 14;
   return width;
+}
+
+/** 列ごとの、幅、入力の候補、使っている値、値の色。 */
+export function toColumnLooks(
+  table: Table,
+  checkboxes: ReadonlySet<string>,
+  isTinted: (columnName: string) => boolean,
+) {
+  const { columns, rows } = table;
+  const values = columns.map(({ id }, index) => readColumnValues(rows, index, checkboxes.has(id)));
+  return {
+    candidates: columns.map((_, index) => toCandidates(rows, index)),
+    tints: columns.map(({ name }, index) => (isTinted(name) ? toTints(values[index]) : undefined)),
+    values,
+    widths: columns.map((_, index) => `${toColumnWidth(table, index)}px`),
+  };
 }

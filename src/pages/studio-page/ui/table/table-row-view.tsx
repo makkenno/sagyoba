@@ -9,13 +9,19 @@ import type { RowMenuActions } from "./table-row-menu";
 import type { RowDrag } from "./use-row-drag";
 
 /** 1つのセルを指す。 */
-export type CellPlace = { readonly columnId: string; readonly rowId: string };
+export type CellPlace = {
+  readonly columnId: string;
+  /** 足したばかりの列の、仮の名前か。すぐ書き換えられるよう、全部を選ぶ。 */
+  readonly isNew?: boolean;
+  readonly rowId: string;
+};
+
+/** 列の名前を指すときの、行の ID。行の ID には必ず # が入るので、重ならない。 */
+export const headerRowId = "header";
 
 export type RowActions = {
   readonly onCheck: (place: CellPlace, isChecked: boolean) => void;
-  readonly onCancel: () => void;
   readonly onCommit: (place: CellPlace, text: string, next: NextCell | undefined) => void;
-  readonly onOpen: (rowId: string) => void;
   readonly onPasteCells: (place: CellPlace, cells: readonly (readonly string[])[]) => void;
 };
 
@@ -38,7 +44,7 @@ type TableRowViewProps = {
   readonly tints: readonly (ReadonlyMap<string, number> | undefined)[];
 };
 
-/** 表の1行。左に、ファイルでの番号とコメントの印を置く。 */
+/** 表の1行。左に、メニューを開く「⋮⋮」とコメントの印を置く。 */
 export function TableRowView({
   actions,
   candidates,
@@ -62,7 +68,7 @@ export function TableRowView({
       data-drop-side={drag.toDropSide(id)}
       data-open={isOpen}
     >
-      <TableRowHeader drag={drag} menu={menu} row={row} onOpen={actions.onOpen} />
+      <TableRowHeader drag={drag} menu={menu} row={row} />
       {columns.map(({ id: columnId, name }, index) => {
         const place = { columnId, rowId: id };
         const isEditing = editingColumnId === columnId;
@@ -83,7 +89,6 @@ export function TableRowView({
                 candidates={candidates[index]}
                 label={label}
                 text={cells[index]}
-                onCancel={actions.onCancel}
                 onCommit={(text, next) => {
                   actions.onCommit(place, text, next);
                 }}

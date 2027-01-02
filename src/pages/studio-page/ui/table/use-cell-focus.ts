@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FocusEvent, type RefObject } from "react";
-import type { NextCell } from "./cell-input";
 
 /** 画面のセルの場所。row はファイルでの行の番号。 */
 export type FocusedCell = { readonly column: number; readonly row: number };
@@ -16,10 +15,10 @@ export function useCellFocus(gridRef: RefObject<HTMLElement | null>) {
   });
 
   return {
-    /** target のセルから、その向きの隣へ移る。端なら、そのまま。 */
-    move: (from: FocusedCell, to: NextCell | "up") => {
+    /** その向きの隣へ移る。向きがなければそのセルに、端なら今のセルに留まる。 */
+    move: (from: FocusedCell, to?: FocusMove) => {
       const grid = gridRef.current;
-      const next = findNext(grid, from, to) ?? findCell(grid, from);
+      const next = (to && findNext(grid, from, to)) ?? findCell(grid, from);
       next?.focus();
       next?.scrollIntoView({ block: "nearest", inline: "nearest" });
     },
@@ -49,21 +48,23 @@ function findCell(grid: HTMLElement | null, { column, row }: FocusedCell): HTMLE
   return grid?.querySelector<HTMLElement>(selector) ?? undefined;
 }
 
+/** 矢印キーの向き。 */
+export type FocusMove = "down" | "left" | "right" | "up";
+
 const columnSteps = { down: 0, left: -1, right: 1, up: 0 } as const;
 
 /** 上下は、並べ替えや絞り込みをした後の、画面での隣。動かないときと、端では undefined。 */
 function findNext(
   grid: HTMLElement | null,
   from: FocusedCell,
-  to: NextCell | "up",
+  to: FocusMove,
 ): HTMLElement | undefined {
-  if (to === "stay") return undefined;
   const column = from.column + columnSteps[to];
   if (column !== from.column) return findCell(grid, { ...from, column });
   const row = findSibling(findCell(grid, from)?.closest(".table-row") ?? undefined, to);
   return row?.querySelector<HTMLElement>(`[data-cell-column="${column}"]`) ?? undefined;
 }
 
-function findSibling(row: Element | undefined, to: NextCell | "up"): Element | undefined {
+function findSibling(row: Element | undefined, to: FocusMove): Element | undefined {
   return (to === "up" ? row?.previousElementSibling : row?.nextElementSibling) ?? undefined;
 }

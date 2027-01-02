@@ -2,29 +2,32 @@ import { Combobox, Textarea, useCombobox } from "@mantine/core";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { t } from "../../../../shared/lib/i18n";
 import { isPhone } from "../comments/is-phone";
+import { findArrowMove } from "../table-controls/arrow-move";
 import { MentionOptions } from "../comments/mention-options";
 import { useFileLinks } from "../comments/use-file-links";
 import { readCopiedTable } from "./copied-table";
 import { isTypingKey } from "../../../../shared/lib/keyboard";
 
-/** 決めた後に、フォーカスを移す向き。 */
-export type NextCell = "down" | "left" | "right" | "stay";
+/** 決めた後に、移る向き。next は Tab で進むときで、最後のセルから行を足す。 */
+export type NextCell = "down" | "left" | "next" | "right" | "stay" | "up";
 
 type CellInputProps = {
   /** その列ですでに使った値。 */
   readonly candidates: readonly string[];
+  /** はじめに、中の文を全部選ぶか。 */
+  readonly isAllSelected?: boolean;
   readonly label: string;
-  readonly onCancel: () => void;
   readonly onCommit: (text: string, next: NextCell | undefined) => void;
-  readonly onPasteCells: (cells: readonly (readonly string[])[]) => void;
+  /** 渡さなければ、写した表も、ふつうの文として貼り付ける。 */
+  readonly onPasteCells?: (cells: readonly (readonly string[])[]) => void;
   readonly text: string;
 };
 
-/** セルの入力欄。Enter、Tab、外を押すと決まり、Escape でやめる。Shift+Enter で改行する。 */
+/** セルの入力欄。Enter、Tab、Escape、外を押すと決まる。Shift+Enter で改行する。文の端では、矢印キーでも隣へ移る。 */
 export function CellInput({
   candidates,
+  isAllSelected = false,
   label,
-  onCancel,
   onCommit,
   onPasteCells,
   text,
@@ -51,12 +54,11 @@ export function CellInput({
     // 変換を確定する Enter や、やめる Escape では閉じない。
     if (isTypingKey(event.nativeEvent) || links.handleKey(event)) return;
     if (event.key === "Enter" && isChoosing()) return;
-    const next = toNextCell(event);
-    if (next === undefined && event.key !== "Escape") return;
+    const next = toNextCell(event) ?? toArrowMove(event, options.length > 0);
+    if (next === undefined) return;
     event.preventDefault();
     event.stopPropagation();
-    if (next === undefined) close(onCancel);
-    else commit(draft, next);
+    commit(draft, next);
   };
   return (
     <Combobox
@@ -69,7 +71,7 @@ export function CellInput({
     >
       <Combobox.Target withKeyboardNavigation={!isLinking && options.length > 0}>
         <Textarea
-          ref={focusWhenShown}
+          ref={isAllSelected ? selectWhenShown : focusWhenShown}
           autosize
           aria-label={label}
           className="table-cell-input"
@@ -88,7 +90,7 @@ export function CellInput({
           onKeyDown={onKeyDown}
           onPaste={(event) => {
             const cells = readCopiedTable(event.clipboardData);
-            if (cells === undefined) return;
+            if (cells === undefined || onPasteCells === undefined) return;
             event.preventDefault();
             close(() => {
               onPasteCells(cells);
@@ -138,7 +140,8 @@ function Candidates({ values }: { readonly values: readonly string[] }) {
 }
 
 function toNextCell({ key, shiftKey }: KeyboardEvent): NextCell | undefined {
-  if (key === "Tab") return shiftKey ? "left" : "right";
+  if (key === "Escape") return "stay";
+  if (key === "Tab") return shiftKey ? "left" : "next";
   // スマホのキーボードには Shift+Enter がないので、Enter は改行にし、外を押して決める。
   return key === "Enter" && !shiftKey && !isPhone() ? "down" : undefined;
 }
@@ -146,4 +149,19 @@ function toNextCell({ key, shiftKey }: KeyboardEvent): NextCell | undefined {
 function focusWhenShown(input: HTMLTextAreaElement | null): void {
   input?.focus();
   input?.setSelectionRange(input.value.length, input.value.length);
+}
+
+function selectWhenShown(input: HTMLTextAreaElement | null): void {
+  input?.focus();
+  input?.select();
+}
+
+/** 候補が出ているあいだの上下の矢印キーは、候補を選ぶのに使う。 */
+function toArrowMove(
+  event: KeyboardEvent<HTMLTextAreaElement>,
+  hasOptions: boolean,
+): NextCell | undefined {
+  const move = findArrowMove(event);
+  const isVertical = move === "down" || move === "up";
+  return hasOptions && isVertical ? undefined : move;
 }

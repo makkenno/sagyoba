@@ -1,36 +1,20 @@
-import type { ClipboardEvent, FocusEvent, KeyboardEvent, MouseEvent, RefObject } from "react";
+import type { ClipboardEvent, FocusEvent, KeyboardEvent, MouseEvent } from "react";
 import {
-  checkTableCell,
   pasteTableCells,
   setTableCell,
-  type Table,
   type TableEdit,
   type TableRow,
 } from "../../../../entities/table";
 import type { NextCell } from "./cell-input";
 import { toCellLookup } from "./cell-lookup";
+import { toCellWriting, type GridCellsInput } from "./cell-writing";
 import { readCopiedTable } from "./copied-table";
 import type { CellPlace, RowActions } from "./table-row-view";
-import { readCell, useCellFocus } from "./use-cell-focus";
-
-type GridCellsInput = {
-  /** チェックボックスで出す列の ID。 */
-  readonly checkboxes: ReadonlySet<string>;
-  readonly columns: Table["columns"];
-  readonly editing: CellPlace | undefined;
-  readonly gridRef: RefObject<HTMLElement | null>;
-  readonly onChangeEditing: (place?: CellPlace) => void;
-  readonly onEdit: (edit: TableEdit) => void;
-  /** セルに移ったとき。 */
-  readonly onEnterCell: () => void;
-  readonly onOpenRow: (rowId: string) => void;
-  /** 画面に出ている行。 */
-  readonly rows: readonly TableRow[];
-};
+import { readCell, useCellFocus, type FocusMove } from "./use-cell-focus";
 
 type CopiedCells = readonly (readonly string[])[];
 
-const arrows: Readonly<Record<string, NextCell | "up" | undefined>> = {
+const arrows: Readonly<Record<string, FocusMove | undefined>> = {
   ArrowDown: "down",
   ArrowLeft: "left",
   ArrowRight: "right",
@@ -42,15 +26,7 @@ export function useGridCells(input: GridCellsInput) {
   const { gridRef, onChangeEditing, onEdit, onEnterCell, rows } = input;
   const focus = useCellFocus(gridRef);
   const lookup = toCellLookup(input);
-  const finish = (place: CellPlace, next: NextCell) => {
-    const cell = lookup.findCell(place);
-    if (cell !== undefined) focus.move(cell, next);
-    onChangeEditing();
-  };
-  const check = (place: CellPlace, isChecked: boolean) => {
-    onEdit(checkTableCell(place.rowId, place.columnId, isChecked));
-    finish(place, "stay");
-  };
+  const { check, finish, headerActions, stay } = toCellWriting(input, { focus, lookup });
   /** セルを書き始める。チェックボックスなら、印を切り替える。 */
   const start = (place: CellPlace) => {
     const isChecked = lookup.readBox(place);
@@ -60,7 +36,7 @@ export function useGridCells(input: GridCellsInput) {
   const paste = (place: CellPlace, cells: CopiedCells) => {
     onEdit(pasteTableCells(toPastePlace(place, rows), cells));
   };
-  const rowActions = toRowActions(input, { check, finish, paste });
+  const rowActions = toRowActions(input, { check, finish, paste, stay });
 
   const gridProps = {
     // 矢印キーで移れる表であることを、読み上げに伝える。
@@ -92,12 +68,16 @@ export function useGridCells(input: GridCellsInput) {
       const cell = readCell(event.target);
       const place = lookup.findPlace(event.target);
       if (cell === undefined || place === undefined) return;
-      const action = toKeyAction(event.key, lookup.readBox(place) !== undefined, {
+      const isBox = lookup.readBox(place) !== undefined;
+      const action = toKeyAction(event, isBox, {
         clear: () => {
           onEdit(setTableCell(place.rowId, place.columnId, ""));
         },
         move: (to) => {
           focus.move(cell, to);
+        },
+        pass: (next) => {
+          finish(place, (text) => text, next);
         },
         write: () => {
           start(place);
@@ -116,32 +96,33 @@ export function useGridCells(input: GridCellsInput) {
     },
   };
 
-  return { gridProps, rowActions, tabCell: toTabCell(focus.tabCell, rows) };
+  return { gridProps, headerActions, rowActions, tabCell: toTabCell(focus.tabCell, rows) };
 }
 
 /** 行の中の、入力欄、チェックボックス、ボタンの操作。 */
 function toRowActions(
-  { editing, onChangeEditing, onEdit, onOpenRow }: GridCellsInput,
+  { onChangeEditing, onEdit }: GridCellsInput,
   actions: {
     readonly check: (place: CellPlace, isChecked: boolean) => void;
-    readonly finish: (place: CellPlace, next: NextCell) => void;
+    readonly finish: (place: CellPlace, edit: TableEdit, next: NextCell) => void;
     readonly paste: (place: CellPlace, cells: CopiedCells) => void;
+    readonly stay: (place: CellPlace) => void;
   },
 ): RowActions {
   return {
-    onCancel: () => {
-      if (editing !== undefined) actions.finish(editing, "stay");
-    },
     onCheck: actions.check,
     onCommit: (place, text, next) => {
-      onEdit(setTableCell(place.rowId, place.columnId, text));
-      if (next === undefined) onChangeEditing();
-      else actions.finish(place, next);
+      const edit = setTableCell(place.rowId, place.columnId, text);
+      if (next !== undefined) {
+        actions.finish(place, edit, next);
+        return;
+      }
+      onEdit(edit);
+      onChangeEditing();
     },
-    onOpen: onOpenRow,
     onPasteCells: (place, cells) => {
       actions.paste(place, cells);
-      actions.finish(place, "stay");
+      actions.stay(place);
     },
   };
 }
@@ -153,11 +134,13 @@ function toPastePlace({ columnId, rowId }: CellPlace, rows: readonly TableRow[])
 }
 
 function toKeyAction(
-  key: string,
+  { key, shiftKey }: Pick<KeyboardEvent, "key" | "shiftKey">,
   isCheckbox: boolean,
   actions: {
     readonly clear: () => void;
-    readonly move: (to: NextCell | "up") => void;
+    readonly move: (to: FocusMove) => void;
+    /** 何も書かずに、Tab で隣のセルへ移る。 */
+    readonly pass: (next: NextCell) => void;
     readonly write: () => void;
   },
 ): (() => void) | undefined {
@@ -167,8 +150,20 @@ function toKeyAction(
       actions.move(to);
     };
   }
-  if (key === "Enter" || key === "F2" || (key === " " && isCheckbox)) return actions.write;
-  return key === "Backspace" || key === "Delete" ? actions.clear : undefined;
+  const keyActions: Readonly<Partial<Record<string, () => void>>> = {
+    Backspace: actions.clear,
+    Delete: actions.clear,
+    Enter: actions.write,
+    F2: actions.write,
+  };
+  const boxActions: Readonly<Partial<Record<string, () => void>>> = {
+    " ": actions.write,
+    // 文のセルから Tab で来たときに、そのまま次の文のセルへ進めるようにする。
+    Tab: () => {
+      actions.pass(shiftKey ? "left" : "next");
+    },
+  };
+  return keyActions[key] ?? (isCheckbox ? boxActions[key] : undefined);
 }
 
 /** Tab キーで表に入ったときのセル。前にいたセルが隠れていれば、左上のセル。 */

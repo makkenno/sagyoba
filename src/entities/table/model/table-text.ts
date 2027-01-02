@@ -1,6 +1,7 @@
 import { t } from "../../../shared/lib/i18n";
 import { decodeCell, encodeCell, toUniqueCell } from "./table-cells";
 import { toCheckedText } from "./table-checkbox";
+import { pad, toLines, type Lines } from "./table-lines";
 
 export type TableColumn = {
   /** 同じ名前の列があっても見分けられる ID。 */
@@ -36,8 +37,6 @@ export type PastePlace = {
 
 /** ある行のすぐ上か、すぐ下。 */
 export type RowPlace = { readonly rowId: string; readonly side: "above" | "below" };
-
-type Lines = readonly (readonly string[])[];
 
 /** 1行目を列の名前、2行目からを1件ずつの行として読む。 */
 export function readTable(text: string): Table {
@@ -131,13 +130,34 @@ export function removeTableRows(rowIds: ReadonlySet<string>): TableEdit {
   });
 }
 
-/** 列を、最後に足す。 */
-export function addTableColumn(name: string): TableEdit {
+/** 列を index 番目に足す。なければ最後に足す。1列目は行の名前なので、その前には入れない。 */
+export function addTableColumn(name: string, index?: number): TableEdit {
   return editLines((lines, { columns }) => {
     const unique = toUniqueCell(name, toNames(columns));
-    if (unique === "") return lines;
+    const at = Math.min(index ?? columns.length, columns.length);
+    if (unique === "" || (at === 0 && columns.length > 0)) return lines;
     const [header = [], ...body] = lines;
-    return [[...pad(header, columns.length), encodeCell(unique)], ...body];
+    return [
+      pad(header, columns.length).toSpliced(at, 0, encodeCell(unique)),
+      // 足す所より短い行は、値がないので、書いてあるまま残す。
+      ...body.map((cells) => (cells.length > at ? cells.toSpliced(at, 0, "") : cells)),
+    ];
+  });
+}
+
+/** 列を値ごと写して、すぐ右に足す。名前は、ほかの列と重ならないように番号を付ける。 */
+export function duplicateTableColumn(columnId: string): TableEdit {
+  return editLines((lines, { columns }) => {
+    const column = findIndex(columns, columnId);
+    if (column === -1) return lines;
+    const name = encodeCell(toUniqueCell(columns[column].name, toNames(columns)));
+    const [header = [], ...body] = lines;
+    return [
+      pad(header, columns.length).toSpliced(column + 1, 0, name),
+      ...body.map((cells) =>
+        cells.length > column ? cells.toSpliced(column + 1, 0, cells[column]) : cells,
+      ),
+    ];
   });
 }
 
@@ -248,15 +268,6 @@ function editLines(edit: (lines: Lines, table: Table) => Lines): TableEdit {
   };
 }
 
-/** 最後の改行は、行の終わり。その後ろに空の行があるとは数えない。 */
-function toLines(text: string): Lines {
-  if (text === "") return [];
-  return text
-    .replace(/\n$/u, "")
-    .split("\n")
-    .map((line) => line.split("\t"));
-}
-
 function toIds(names: readonly string[]): readonly string[] {
   const counts = new Map<string, number>();
   return names.map((name) => {
@@ -279,8 +290,4 @@ function findPlaceIndex(rows: readonly TableRow[], place?: RowPlace): number | u
   const index = findIndex(rows, place?.rowId);
   if (index === -1) return undefined;
   return place?.side === "below" ? index + 1 : index;
-}
-
-function pad(cells: readonly string[], length: number): readonly string[] {
-  return Array.from({ length: Math.max(length, cells.length) }, (_, index) => cells[index] ?? "");
 }

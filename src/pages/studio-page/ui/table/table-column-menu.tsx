@@ -1,9 +1,16 @@
 import { Button, Switch } from "@mantine/core";
-import { ArrowDownAZ, ArrowDownZA, ArrowLeft, ArrowRight, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowDownAZ,
+  ArrowDownZA,
+  ArrowLeft,
+  ArrowLeftToLine,
+  ArrowRight,
+  ArrowRightToLine,
+  CopyPlus,
+  Trash2,
+} from "lucide-react";
 import type { TableColumn } from "../../../../entities/table";
 import { t } from "../../../../shared/lib/i18n";
-import { TitleInput } from "../../../../shared/ui/editable-title";
 import type { ColumnActions } from "./column-actions";
 import { ColumnFilter } from "./column-filter";
 import type { TableSort } from "./table-rows";
@@ -54,33 +61,8 @@ function SortButtons({
   });
 }
 
-/** 列の名前から開くメニューの中身。 */
-export function ColumnMenu(props: ColumnMenuProps) {
-  const { actions, column, onClose } = props;
-  const [isRenaming, setIsRenaming] = useState(false);
-  if (isRenaming) {
-    return (
-      <TitleInput
-        label={t("列の名前")}
-        title={column.name}
-        onClose={onClose}
-        onRename={(next) => {
-          actions.onRename(column.id, next);
-        }}
-      />
-    );
-  }
-  return (
-    <ColumnMenuItems
-      {...props}
-      onRename={() => {
-        setIsRenaming(true);
-      }}
-    />
-  );
-}
-
-function ColumnMenuItems({
+/** 列の「⋮⋮」から開くメニューの中身。 */
+export function ColumnMenu({
   actions,
   column: { id, name },
   columnCount,
@@ -89,10 +71,9 @@ function ColumnMenuItems({
   isCheckbox,
   isTinted,
   onClose,
-  onRename,
   sort,
   values,
-}: ColumnMenuProps & { readonly onRename: () => void }) {
+}: ColumnMenuProps) {
   return (
     <>
       <SortButtons
@@ -128,18 +109,65 @@ function ColumnMenuItems({
           }}
         />
       )}
-      <Button {...look} leftSection={<Pencil size={14} />} variant="subtle" onClick={onRename}>
-        {t("名前を変える")}
+      <EditButtons actions={actions} columnId={id} index={index} onClose={onClose} />
+    </>
+  );
+}
+
+/** 列の追加、複製、削除。 */
+function EditButtons({
+  actions,
+  columnId,
+  index,
+  onClose,
+}: Pick<ColumnMenuProps, "actions" | "index" | "onClose"> & { readonly columnId: string }) {
+  const press = (action: () => void) => () => {
+    onClose();
+    action();
+  };
+  return (
+    <>
+      {/* 1列目は行の名前なので、その前には足せない。 */}
+      {index > 0 && (
+        <Button
+          {...look}
+          leftSection={<ArrowLeftToLine size={14} />}
+          variant="subtle"
+          onClick={press(() => {
+            actions.onAdd(index);
+          })}
+        >
+          {t("左に列を追加")}
+        </Button>
+      )}
+      <Button
+        {...look}
+        leftSection={<ArrowRightToLine size={14} />}
+        variant="subtle"
+        onClick={press(() => {
+          actions.onAdd(index + 1);
+        })}
+      >
+        {t("右に列を追加")}
+      </Button>
+      <Button
+        {...look}
+        leftSection={<CopyPlus size={14} />}
+        variant="subtle"
+        onClick={press(() => {
+          actions.onDuplicate(columnId, index);
+        })}
+      >
+        {t("列を複製")}
       </Button>
       <Button
         {...look}
         color="red"
         leftSection={<Trash2 size={14} />}
         variant="subtle"
-        onClick={() => {
-          onClose();
-          actions.onRemove(id);
-        }}
+        onClick={press(() => {
+          actions.onRemove(columnId);
+        })}
       >
         {t("列を削除")}
       </Button>

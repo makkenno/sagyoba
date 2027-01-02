@@ -58,7 +58,7 @@ export function useColumnDrag({ fixedCount = 0, onMove }: ColumnDragInput) {
         // 見出しから開いたメニューの中で始まったドラッグも届くが、列は動かさない。
         if (event.target instanceof Node && !event.currentTarget.contains(event.target)) return;
         // 名前の入力欄で文を選んでいるときは、列を動かさない。
-        if (event.currentTarget.querySelector("input") !== null) {
+        if (event.currentTarget.querySelector("input, textarea") !== null) {
           event.preventDefault();
           return;
         }

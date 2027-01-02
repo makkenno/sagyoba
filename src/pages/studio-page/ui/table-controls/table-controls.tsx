@@ -1,8 +1,8 @@
 import { Menu } from "@mantine/core";
-import { GripHorizontal, GripVertical, Plus } from "lucide-react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { t } from "../../../../shared/lib/i18n";
 import type { TableLayout, TablePlace } from "./table-layout";
+import { Grip, PlusBar } from "./table-pills";
 import { useTableLayout } from "./use-table-layout";
 import "./table-controls.css";
 
@@ -86,7 +86,6 @@ type HandleProps = {
 function Handle({ kind, layout, menu, onPin }: HandleProps) {
   const { cell, column, row, table } = layout;
   const isRow = kind === "row";
-  const Icon = isRow ? GripVertical : GripHorizontal;
   const style = isRow
     ? { height: cell.height, left: table.left, top: cell.top }
     : { left: cell.left, top: table.top, width: cell.width };
@@ -109,9 +108,7 @@ function Handle({ kind, layout, menu, onPin }: HandleProps) {
           type="button"
           onMouseDown={keepFocus}
         >
-          <span>
-            <Icon aria-hidden="true" size={12} />
-          </span>
+          <Grip kind={kind} />
         </button>
       </Menu.Target>
       <Menu.Dropdown>{menu}</Menu.Dropdown>
@@ -146,9 +143,7 @@ function AddButton({ isNear, kind, label, onAdd, style }: AddButtonProps) {
       onClick={onAdd}
       onMouseDown={keepFocus}
     >
-      <span>
-        <Plus aria-hidden="true" size={12} />
-      </span>
+      <PlusBar kind={kind} />
     </button>
   );
 }

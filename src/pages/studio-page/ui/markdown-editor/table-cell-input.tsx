@@ -2,6 +2,7 @@ import { redo, undo } from "@codemirror/commands";
 import type { EditorView } from "@codemirror/view";
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
 import { t } from "../../../../shared/lib/i18n";
+import { findArrowMove } from "../table-controls/arrow-move";
 import { FileLinkList } from "../comments/file-link-list";
 import { useFileLinks } from "../comments/use-file-links";
 import { isComposingInput, isTypingKey } from "../../../../shared/lib/keyboard";
@@ -147,32 +148,10 @@ function findCommand(event: KeyboardEvent): ((view: EditorView) => unknown) | un
   ];
 }
 
-const arrowMoves: Readonly<Partial<Record<string, CellMove>>> = {
-  ArrowDown: "below",
-  ArrowLeft: "previous",
-  ArrowRight: "next",
-  ArrowUp: "above",
-};
+const arrowMoves = { down: "below", left: "previous", right: "right", up: "above" } as const;
 
 /** 文の端で矢印キーを押すと、隣のセルへ移る。上下の端のセルからは、表の外へ出る。 */
-function findArrowCommand(
-  event: KeyboardEvent<HTMLTextAreaElement>,
-): ((view: EditorView) => void) | undefined {
-  const { altKey, ctrlKey, currentTarget, key, metaKey, shiftKey } = event;
-  const move = arrowMoves[key];
-  if (move === undefined || altKey || ctrlKey || metaKey || shiftKey) return undefined;
-  return isAtEdge(currentTarget, move) ? moveTo(move) : undefined;
-}
-
-function isAtEdge(input: HTMLTextAreaElement, move: CellMove): boolean {
-  const { selectionEnd, selectionStart, value } = input;
-  if (selectionStart !== selectionEnd) return false;
-  // 折り返していなければ、上下のキーは、行の途中からでもセルを移る。
-  if ((move === "above" || move === "below") && !isWrapped(input)) return true;
-  return selectionStart === (move === "above" || move === "previous" ? 0 : value.length);
-}
-
-function isWrapped(input: HTMLTextAreaElement): boolean {
-  const lineHeight = Number(getComputedStyle(input).lineHeight.replace("px", ""));
-  return input.clientHeight > lineHeight * 1.5;
+function findArrowCommand(event: KeyboardEvent<HTMLTextAreaElement>) {
+  const move = findArrowMove(event);
+  return move === undefined ? undefined : moveTo(arrowMoves[move]);
 }

@@ -1,0 +1,35 @@
+.table-pill {
+  align-items: center;
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: var(--app-text-muted);
+  display: flex;
+  justify-content: center;
+}
+
+button:is(:hover, :focus-visible, [aria-expanded="true"]) > .table-pill {
+  background: var(--app-border-muted);
+  color: var(--app-text);
+}
+
+.table-pill[data-pill="grip"][data-kind="row"] {
+  height: 22px;
+  width: 14px;
+}
+
+.table-pill[data-pill="grip"][data-kind="column"] {
+  height: 14px;
+  width: 22px;
+}
+
+.table-pill[data-pill="plus"][data-kind="row"] {
+  height: 14px;
+  width: 100%;
+}
+
+.table-pill[data-pill="plus"][data-kind="column"] {
+  height: 100%;
+  width: 14px;
+}

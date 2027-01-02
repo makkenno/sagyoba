@@ -154,7 +154,8 @@ export function readColumn(view: EditorView, position: number, column: number) {
   };
 }
 
-export type CellMove = "above" | "below" | "next" | "previous";
+/** next は Tab で進むときで、最後のセルから行を足す。right は矢印キーで、足さない。 */
+export type CellMove = "above" | "below" | "next" | "previous" | "right";
 
 /** 隣のセルへ移る。最後のセルから次へ進むと、行を足す。上下の端からは、表の外へ出る。 */
 export function moveCell(view: EditorView, move: CellMove): void {
@@ -162,7 +163,7 @@ export function moveCell(view: EditorView, move: CellMove): void {
   if (found === undefined) return;
   const { column, row, rows, table } = found;
   const columns = readTable(view.state, table.from)?.columnCount ?? 1;
-  const step = { above: -columns, below: columns, next: 1, previous: -1 }[move];
+  const step = { above: -columns, below: columns, next: 1, previous: -1, right: 1 }[move];
   const index = row * columns + column + step;
   if (index >= rows.length * columns) passLastCell(view, found, move);
   else if (index >= 0) {

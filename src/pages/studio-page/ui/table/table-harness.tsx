@@ -105,3 +105,10 @@ export const readNames = () =>
 export const openColumn = async (name: string) => {
   await userEvent.click(page.getByRole("button", { name: `列「${name}」の操作` }));
 };
+export const findHandle = (row: number) =>
+  page.getByRole("button", { exact: true, name: `${row}行目の操作` });
+/** メニューを開かずに、行を選ぶ。 */
+export const selectRow = async (row: number) => {
+  await userEvent.click(findHandle(row), { modifiers: ["ControlOrMeta"] });
+};
+export const findInput = (name: string) => page.getByRole("textbox", { exact: true, name });

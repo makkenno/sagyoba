@@ -33,6 +33,14 @@ it("adds rows and columns at the edges, and writes in the new cell", async () =>
   expect(container.querySelector(".note-table-source")).toBeNull();
 });
 
+it("leaves the table, without adding a row, with the right arrow key in the last cell", async () => {
+  const { readSaved } = await render(table);
+  await page.getByRole("cell", { exact: true, name: "2" }).click();
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("{ArrowRight}0");
+  await expect.poll(readSaved).toContain("| みかん | 2 |\n0\n後");
+});
+
 it("takes back an added row with one undo", async () => {
   const { container, readSaved } = await render(table);
   await page.getByRole("cell", { name: "みかん" }).click();

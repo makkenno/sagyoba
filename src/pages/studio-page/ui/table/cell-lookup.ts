@@ -1,5 +1,5 @@
 import { readChecked, type Table, type TableRow } from "../../../../entities/table";
-import type { CellPlace } from "./table-row-view";
+import { headerRowId, type CellPlace } from "./table-row-view";
 import { readCell, type FocusedCell } from "./use-cell-focus";
 
 type CellLookupInput = {
@@ -15,6 +15,7 @@ export function toCellLookup({ checkboxes, columns, rows }: CellLookupInput) {
   const findCell = ({ columnId, rowId }: CellPlace): FocusedCell | undefined => {
     const row = rows.find(({ id }) => id === rowId);
     const column = columns.findIndex(({ id }) => id === columnId);
+    if (rowId === headerRowId) return { column, row: 0 };
     return row === undefined ? undefined : { column, row: row.number };
   };
   const readText = ({ columnId, rowId }: CellPlace): string => {

@@ -4,6 +4,7 @@ import { decodeCell, encodeCell, readCopiedCells } from "./table-cells";
 import {
   addTableColumn,
   addTableRow,
+  duplicateTableColumn,
   duplicateTableRow,
   moveTableColumn,
   moveTableRows,
@@ -84,6 +85,19 @@ describe("table", () => {
     expect(removeTableColumn("名前#0")(text)).toBe("状態\n済み\n\n");
     expect(removeTableColumn("a#0")("a\nx\n")).toBe("");
     expect(addTableColumn("a")("")).toBe("a\n");
+  });
+
+  it("adds a column between columns, but not before the names of the rows", () => {
+    expect(addTableColumn("数", 1)(text)).toBe("名前\t数\t状態\nりんご\t\t済み\nみかん\n");
+    expect(addTableColumn("数", 0)(text)).toBe(text);
+    expect(addTableColumn("数", 9)(text)).toBe("名前\t状態\t数\nりんご\t済み\nみかん\n");
+  });
+
+  it("duplicates a column next to it with a name of its own", () => {
+    expect(duplicateTableColumn("状態#0")(text)).toBe(
+      "名前\t状態\t状態 (2)\nりんご\t済み\t済み\nみかん\n",
+    );
+    expect(duplicateTableColumn("ない#0")(text)).toBe(text);
   });
 
   it("moves a column with its cells, but not the names of the rows", () => {
