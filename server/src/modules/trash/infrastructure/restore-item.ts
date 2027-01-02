@@ -4,7 +4,7 @@ import path from "node:path";
 import { toComparableName } from "#shared/folders.ts";
 import type { FileLayout } from "#shared/folders.ts";
 import { toAnswerPath, toCommentPath } from "#shared/sync-protocol.ts";
-import { SyncedFileNameSchema } from "#shared/values.ts";
+import { maxFileNameLength, SyncedFileNameSchema } from "#shared/values.ts";
 import type { SyncedFileName } from "#shared/values.ts";
 import { moveFile } from "../../../adapters/move-file.ts";
 
@@ -27,7 +27,10 @@ export const findFreeName = (
   const { ext, name: base } = path.parse(name);
   let candidate = name;
   for (let index = 2; isUsed(candidate); index += 1) {
-    candidate = SyncedFileNameSchema.parse(`${base}-${String(index)}${ext}`);
+    const suffix = `-${String(index)}${ext}`;
+    // 長い名前は、番号が入るように短くする。絵文字などの途中で切れたら、残った半分も除く。
+    const short = base.slice(0, maxFileNameLength - suffix.length).replace(/\p{Surrogate}$/u, "");
+    candidate = SyncedFileNameSchema.parse(`${short}${suffix}`);
   }
   return candidate;
 };

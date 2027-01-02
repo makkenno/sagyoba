@@ -307,6 +307,16 @@ describe("restoring from the trash", () => {
     ).resolves.toStrictEqual(["new", "old", "old comment\n", "left comment\n"]);
   });
 
+  it("shortens a long name to add a number", async () => {
+    const { files, trash } = await openWorkspace();
+    const long = `${"a".repeat(117)}.md`;
+    await writeFile(path.join(directory, long), "old");
+    await files.moveToTrash(SyncedFileNameSchema.parse(long));
+    await writeFile(path.join(directory, long), "new");
+    const id = toId(await trash.listFiles(), long);
+    await expect(trash.restore(id)).resolves.toBe(`${"a".repeat(115)}-2.md`);
+  });
+
   it("does not read or move anything that is not a deleted file", async () => {
     const { trash } = await openWorkspace();
     await writeFile(path.join(directory, "a.md"), "# A");

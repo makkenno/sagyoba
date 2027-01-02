@@ -48,7 +48,8 @@ export function receiveTrashFiles(reply: TrashFileReply): void {
   change({
     ...current,
     files: reply.files,
-    restored: file && { file, name: reply.name },
+    // 続けて2回押すと、2回目は一覧にもうないので、1回目の結果を出したままにする。
+    restored: file === undefined ? current.restored : { file, name: reply.name },
   });
 }
 

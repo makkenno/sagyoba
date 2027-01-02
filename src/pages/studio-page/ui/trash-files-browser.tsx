@@ -20,7 +20,7 @@ import {
 import { receiveTrashFiles } from "../model/file-sync/trash-files";
 import { receiveTrashStatus } from "../model/file-sync/trash-status";
 import { toDateTimeLabel } from "../model/updated-at-label";
-import { SettingsMenu } from "./settings-menu";
+import { SettingsMenu, type AiSettingProps } from "./settings-menu";
 import "@mantine/core/styles.css";
 import "./panel.css";
 import "./studio-page.css";
@@ -49,32 +49,35 @@ async function openTrash(files: readonly TrashedFile[]) {
     root.unmount();
     container.remove();
   });
-  root.render(
-    <MantineProvider>
-      <SettingsMenu
-        ai={{
-          calls: {
-            allowedFolders: [],
-            folder: work,
-            kinds: [],
-            limit: defaultAiCallLimit,
-            models: { claude: [], codex: [], gemini: [] },
-            names: [],
-            settings: [],
-          },
-          instructions: AiInstructionsSchema.parse(""),
-          onChangeFolder: () => {},
-          onChangeInstructions: () => {},
-          onChangeLimit: () => {},
-          onChangeTrash: () => {},
-          onCheckUpdate: () => {},
-          onRequestTrashFile: onRequest,
-          onUpdate: () => {},
-          update: undefined,
-        }}
-      />
-    </MantineProvider>,
-  );
+  const ai: AiSettingProps = {
+    calls: {
+      allowedFolders: [],
+      folder: work,
+      kinds: [],
+      limit: defaultAiCallLimit,
+      models: { claude: [], codex: [], gemini: [] },
+      names: [],
+      settings: [],
+    },
+    instructions: AiInstructionsSchema.parse(""),
+    onChangeFolder: () => {},
+    onChangeInstructions: () => {},
+    onChangeLimit: () => {},
+    onChangeTrash: () => {},
+    onCheckUpdate: () => {},
+    onRequestTrashFile: onRequest,
+    onUpdate: () => {},
+    update: undefined,
+  };
+  /** つながっていなければ、AI の設定とごみ箱は出ない。 */
+  const show = (isConnected: boolean) => {
+    root.render(
+      <MantineProvider>
+        <SettingsMenu ai={isConnected ? ai : undefined} />
+      </MantineProvider>,
+    );
+  };
+  show(true);
   receiveTrashStatus({
     files: { bytes: ByteCountSchema.parse(10), count: ItemCountSchema.parse(files.length) },
     keep: "30",
@@ -85,11 +88,11 @@ async function openTrash(files: readonly TrashedFile[]) {
   expect(onRequest.mock.calls).toEqual([[{ action: "list" }]]);
   await expect.element(dialog.getByText("読み込んでいます")).toBeVisible();
   receiveTrashFiles({ files, kind: "list" });
-  return onRequest;
+  return { onRequest, show };
 }
 
 it("shows the contents of a deleted file, and restores it", async () => {
-  const onRequest = await openTrash([note, page1]);
+  const { onRequest } = await openTrash([note, page1]);
   await expect
     .element(page.getByRole("button", { name: "ごみ箱を空にする" }))
     .not.toBeInTheDocument();
@@ -109,10 +112,12 @@ it("shows the contents of a deleted file, and restores it", async () => {
   await restore.click();
   expect(onRequest).toHaveBeenLastCalledWith({ action: "restore", id: page1.id });
   receiveTrashFiles({ files: [note], id: page1.id, kind: "restored", name: page1.name });
-  await expect
-    .element(dialog.getByRole("alert").getByText("「説明.html」を元に戻しました", { exact: false }))
-    .toBeVisible();
+  const result = dialog.getByText("「説明.html」を元に戻しました", { exact: false });
+  await expect.element(result).toBeVisible();
   await expect.element(rows.getByText("ノート.md")).toBeVisible();
+  // 続けて2回押したときの、もうごみ箱にないという返事。
+  receiveTrashFiles({ files: [note], id: page1.id, kind: "restored" });
+  await expect.element(result).toBeVisible();
 });
 
 it("goes back to the same row of the list", async () => {
@@ -121,6 +126,17 @@ it("goes back to the same row of the list", async () => {
   await dialog.getByRole("button", { name: "一覧に戻る" }).click();
   await expect.element(rows.nth(1)).toHaveFocus();
   await userEvent.keyboard("{Escape}");
+  await expect.element(dialog).not.toBeInTheDocument();
+});
+
+it("stays closed when the connection comes back", async () => {
+  const { show } = await openTrash([note]);
+  await expect.element(rows).toBeVisible();
+  show(false);
+  await expect.element(dialog).not.toBeInTheDocument();
+  show(true);
+  await page.getByRole("button", { name: "設定" }).click();
+  await expect.element(page.getByRole("button", { name: "削除したファイルを見る" })).toBeVisible();
   await expect.element(dialog).not.toBeInTheDocument();
 });
 

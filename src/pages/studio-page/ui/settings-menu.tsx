@@ -21,6 +21,8 @@ type SettingsMenuProps = { readonly ai: AiSettingProps | undefined };
 /** 画面の設定。消したファイルの一覧は、設定を閉じて広く出す。 */
 export function SettingsMenu({ ai }: SettingsMenuProps) {
   const [isTrashOpen, setIsTrashOpen] = useState(false);
+  // 接続が切れたら閉じる。つながり直したときに、古い一覧で開き直さない。
+  if (ai === undefined && isTrashOpen) setIsTrashOpen(false);
   return (
     <>
       <SettingsPopover

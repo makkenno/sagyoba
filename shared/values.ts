@@ -9,10 +9,13 @@ import { z } from "zod";
 // 配布するコマンドのページは、文字からコードを作ること（eval）を禁じている。zod にも、試させない。
 z.config({ jitless: true });
 
+/** 同期するファイルの名前の、拡張子も入れた長さの上限。 */
+export const maxFileNameLength = 120;
+
 /** 同期するファイルの名前。フォルダの外を指す名前や、隠しファイルは受け付けない。 */
 export const SyncedFileNameSchema = z
   .string()
-  .max(120)
+  .max(maxFileNameLength)
   .regex(/^[^./\\\0][^/\\\0]*\.(?:diff|html|md|mmd|tsv)$/u)
   .brand<"SyncedFileName">();
 export type SyncedFileName = z.infer<typeof SyncedFileNameSchema>;
