@@ -1,9 +1,10 @@
 /** 名前だけでなく、中身とコメントも検索できることの確認。 */
+import assert from "node:assert/strict";
 import { appendFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page } from "playwright";
 import { openNewFile, readOpenFile } from "./file-sync-e2e-open.ts";
-import { until } from "./file-sync-e2e-until.ts";
+import { chooseFileAction, until } from "./file-sync-e2e-until.ts";
 
 /** 見つける行を、開いただけでは見えない所に置くための文。 */
 const filler = "いつもの献立\n\n".repeat(100);
@@ -42,10 +43,50 @@ export async function checkSearch(
   );
   await page.locator(".comment-card", { hasText: "材料を足しました" }).waitFor();
 
+  await checkHiddenCard(page, directory);
+  await checkSide(page);
+  await input.fill("麻婆豆腐");
+
   await writeFile(path.join(directory, "献立.md"), "# 献立\n\n- 金曜はカレーにする\n");
   await until("書き換えると、検索の結果も変わる", async () => (await found.count()) === 1);
   await input.fill("");
   await found.first().waitFor({ state: "detached" });
+}
+
+/** 絞り込みで隠れているカードも、結果を押すと見える。 */
+async function checkHiddenCard(page: Page, directory: string) {
+  const input = page.getByRole("textbox", { name: "名前・本文・コメントを検索" });
+  await input.fill("");
+  const cards = Array.from({ length: 40 }, (_, index) => `- [ ] 用事${index + 1}\n`).join("");
+  const board = `# 用事\n\n<!-- sagyoba-mode: kanban -->\n\n## 未着手\n\n${cards}- [ ] 炊飯器を買う\n`;
+  await writeFile(path.join(directory, "用事.md"), board);
+  await openNewFile(page, "用事.md");
+  const filter = page.getByRole("textbox", { name: "カードを絞り込む" });
+  const card = page.locator(".kanban-card", { hasText: "炊飯器を買う" });
+  await filter.fill("用事1");
+  await card.waitFor({ state: "detached" });
+  await input.fill("炊飯器");
+  await page.locator(".found-passage", { hasText: "炊飯器" }).click();
+  await until("隠れていたカードが画面に入る", () => isInViewport(card));
+  assert.equal(await filter.inputValue(), "", "絞り込みをやめる");
+}
+
+/** 右に並べて開いているファイルなら、左を変えずに、右で見せる。 */
+async function checkSide(page: Page) {
+  const input = page.getByRole("textbox", { name: "名前・本文・コメントを検索" });
+  await input.fill("");
+  const row = page.locator(".diagram-list-row", { has: page.locator('[data-file="献立.md"]') });
+  await chooseFileAction(row, "右に並べて開く");
+  const side = page.locator('.canvas-pane[data-pane="side"]');
+  await side.getByRole("textbox", { name: "Markdown" }).waitFor();
+  await input.fill("麻婆豆腐");
+  await page.locator(".found-passage", { hasText: "203行目" }).click();
+  const line = side.locator(".cm-line", { hasText: "麻婆豆腐" });
+  await until("右のファイルの行が画面に入る", () => isInViewport(line));
+  await input.fill("");
+  assert.equal(await readOpenFile(page), "用事.md", "左は変わらない");
+  await side.getByRole("button", { name: /を閉じる$/u }).click();
+  await side.waitFor({ state: "detached" });
 }
 
 async function isInViewport(line: Locator): Promise<boolean> {

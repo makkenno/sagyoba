@@ -112,6 +112,10 @@ it("shows a card far down a column on the right, also when the filter hides it",
   const filter = page.getByRole("textbox", { name: "カードを絞り込む" });
   await filter.fill("みかん");
   await expect.element(page.getByText("一の30")).not.toBeInTheDocument();
+  // 見えているカードなら、絞り込みは残す。
+  show("甘い");
+  await expect.poll(() => isShown(container, "みかん")).toBe(true);
+  await expect.element(filter).toHaveValue("みかん");
   show("一の30");
   await expect.poll(() => isShown(container, "一の30")).toBe(true);
   await expect.element(filter).toHaveValue("");

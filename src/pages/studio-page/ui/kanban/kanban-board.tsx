@@ -10,7 +10,7 @@ import {
 import { HistoryButtons } from "../pane-chrome/history-buttons";
 import { PaneTools } from "../pane-chrome/pane-tools";
 import { CardMotion } from "./card-motion";
-import { showElement, useRequestedLine } from "../requested-line/use-requested-line";
+import { showWhenDrawn, useRequestedLine } from "../requested-line/use-requested-line";
 import { KanbanColumnView } from "./kanban-column";
 import { findNextCardId, matchesQuery, toShownColumns } from "./kanban-filter";
 import { KanbanToolbar } from "./kanban-toolbar";
@@ -50,15 +50,14 @@ export function KanbanBoard({ document, onEdit, onOpenFile }: KanbanBoardProps) 
   useRequestedLine((lineNumber) => {
     const place = findKanbanPlace(shownText, lineNumber);
     if (place === undefined) return () => {};
-    // 絞り込みで隠れているカードも見せる。描き直した後に探す。
-    if (query !== "") setQuery("");
-    const frame = requestAnimationFrame(() => {
-      const shown = boardRef.current?.querySelector<HTMLElement>(toPlaceSelector(place));
-      if (shown) showElement(shown);
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
+    const selector = toPlaceSelector(place);
+    return showWhenDrawn(
+      () => boardRef.current?.querySelector<HTMLElement>(selector),
+      // カードが絞り込みで隠れている。
+      () => {
+        setQuery("");
+      },
+    );
   });
 
   return (

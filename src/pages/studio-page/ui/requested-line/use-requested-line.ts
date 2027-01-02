@@ -31,6 +31,31 @@ export function showElement(element: HTMLElement): void {
   );
 }
 
+const maxFrames = 60;
+
+/** 要素がまだなければ、onMissing で描き直してもらい、描かれてから見せる。途中でやめる関数を返す。 */
+export function showWhenDrawn(
+  find: () => HTMLElement | null | undefined,
+  onMissing: () => void,
+): () => void {
+  let frame = 0;
+  let count = 0;
+  const show = () => {
+    const element = find();
+    if (element) {
+      showElement(element);
+      return;
+    }
+    if (count === 0) onMissing();
+    count += 1;
+    if (count < maxFrames) frame = requestAnimationFrame(show);
+  };
+  show();
+  return () => {
+    cancelAnimationFrame(frame);
+  };
+}
+
 /** 画面より長いものは、真ん中ではなく、始まりから見せる。 */
 function toBlock(element: HTMLElement): "center" | "start" {
   return element.offsetHeight > window.innerHeight / 2 ? "start" : "center";
