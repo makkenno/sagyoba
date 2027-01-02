@@ -28,6 +28,8 @@ export type DiagramElements = {
   /** 差分の中のファイル。差分でなければ undefined。 */
   readonly diffFiles?: readonly DiffFile[];
   readonly groups: readonly NamedElement[];
+  /** 箱が、カンバンのカードか。 */
+  readonly isKanban?: boolean;
   readonly links: readonly NamedLink[];
 };
 
@@ -37,7 +39,10 @@ export function toDiagramElements(diagram: StudioFile): DiagramElements {
     return { boxes: [], diffFiles: readDiffDocument(diagram), groups: [], links: [] };
   }
   if (diagram.type === "table") return { boxes: toRows(diagram), groups: [], links: [] };
-  if (isWrittenDocument(diagram)) return { boxes: toCards(diagram), groups: [], links: [] };
+  if (isWrittenDocument(diagram)) {
+    const isKanban = toFileKind(diagram) === "kanban";
+    return { boxes: toCards(diagram), groups: [], isKanban, links: [] };
+  }
   if (diagram.type === "flowchart") {
     return {
       boxes: diagram.nodes.map(({ id, label }) => ({ id, label, name: id })),

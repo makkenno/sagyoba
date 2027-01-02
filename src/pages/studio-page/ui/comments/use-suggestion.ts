@@ -1,5 +1,4 @@
 import { useState, type KeyboardEvent } from "react";
-import type { CommentId } from "#shared/values.ts";
 import type { SuggestedMessage } from "../../model/comments/suggested-message";
 
 export type { SuggestedMessage };
@@ -27,7 +26,7 @@ export function useSuggestion({
   suggestion,
   value,
 }: UseSuggestionInput): SuggestionControls {
-  const [dismissedId, setDismissedId] = useState<CommentId>();
+  const [dismissedId, setDismissedId] = useState<string>();
   const isShown = value === "" && suggestion?.id !== dismissedId;
   const shown = isShown ? suggestion?.text : undefined;
   const dismiss = () => {

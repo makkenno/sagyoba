@@ -192,7 +192,11 @@ it("comments on a card, and shows the comment of AI on it", async () => {
   await expect.element(pin).toBeVisible();
   await pin.click();
   await expect.element(page.getByRole("region", { name: /^コメント: /u })).toBeVisible();
+  // もうコメントのあるカードでは、「対応して」の候補を出さない。
+  await page.getByRole("button", { name: "「画面」にコメントする" }).click();
+  await expect.element(page.getByPlaceholder("コメントを書く")).toBeVisible();
   await page.getByRole("button", { name: "「検索」にコメントする" }).click();
+  await page.getByPlaceholder("対応して").click();
   await userEvent.keyboard("お願い{Enter}");
   await expect.poll(() => start.mock.calls).toEqual([["検索", "お願い"]]);
 });
@@ -206,6 +210,32 @@ const countGlows = (id: string) =>
     .querySelector(`[data-card-id="${id}"]`)
     ?.getAnimations()
     .filter(({ effect }) => effect?.getTiming().iterations === 4).length;
+
+it("suggests asking AI for a card without comments, and sends it only with Enter", async () => {
+  const { start } = await render(board);
+  await page.getByRole("button", { name: "「検索」にコメントする" }).click();
+  await page.getByRole("button", { name: "候補「対応して」を入れる" }).click();
+  await expect
+    .element(page.getByRole("textbox", { name: "コメントを書く" }))
+    .toHaveValue("対応して");
+  expect(start).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Enter}");
+  expect(start).toHaveBeenCalledWith("検索", "対応して");
+});
+
+it("puts in the suggestion for a card with Tab, and hides it for that card with Escape", async () => {
+  await render(board);
+  const input = page.getByRole("textbox", { name: "コメントを書く" });
+  await page.getByRole("button", { name: "「検索」にコメントする" }).click();
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(input).toHaveAttribute("placeholder", "コメントを書く");
+  await page.getByRole("button", { name: "「画面」にコメントする" }).click();
+  await expect.element(input).toHaveAttribute("placeholder", "対応して");
+  await input.click();
+  await userEvent.keyboard("{Tab}");
+  await expect.element(input).toHaveValue("対応して");
+});
 
 it("shows where a card goes when the file changes, and highlights only that card", async () => {
   const { change } = await render(board);

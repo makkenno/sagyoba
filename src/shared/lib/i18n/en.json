@@ -995,6 +995,7 @@
   "マージの差分は表示できません。": "Merge diffs cannot be shown.",
   "この行は長いため、残りの{0}文字を省いています。": "This line is long. {0|character is|characters are} left out.",
   "差分として読める所がありません。": "There is nothing here that can be read as a diff.",
+  "対応して": "Please do this",
   "候補「{0}」を入れる": "Use the suggestion “{0}”",
   "{0} の{1}行目": "{0}, line {1}",
   "{0} の変更前の{1}行目": "{0}, line {1} before the change",
