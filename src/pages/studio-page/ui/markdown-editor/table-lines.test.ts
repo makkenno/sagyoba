@@ -4,9 +4,11 @@ import {
   duplicateCell,
   insertCell,
   isEmptyRow,
+  moveCell,
   readAlign,
   removeCell,
   toEmptyRow,
+  toTableSource,
 } from "./table-lines";
 
 function apply(row: string, edit: ReturnType<typeof insertCell>) {
@@ -60,4 +62,24 @@ it("knows an empty row", () => {
   expect(toEmptyRow(2)).toBe("|  |  |");
   expect(isEmptyRow(toEmptyRow(2))).toBe(true);
   expect(isEmptyRow("|  | a |")).toBe(false);
+});
+
+it.each([
+  ["| a | b | c |", 0, 2, "| b | c | a |"],
+  ["| a | b | c |", 2, 0, "| c | a | b |"],
+  ["| a | b |", 0, 2, "| b |  | a |"],
+  ["| a |", 1, 2, "| a |"],
+  ["|a|  b  |", 0, 1, "|  b  |a|"],
+  ["a | b", 0, 1, "| b | a |"],
+  ["| a |  |", 1, 0, "|  | a |"],
+  [String.raw`| a \| b | c |`, 1, 0, String.raw`| c | a \| b |`],
+  ["| --- | --: |", 1, 0, "| --: | --- |"],
+])("moves a cell and leaves the others as written: %j from %i to %i", (row, from, to, after) => {
+  expect(apply(row, moveCell(row, from, to))).toBe(after);
+});
+
+it("writes copied cells as a table with the first row as its header", () => {
+  expect(toTableSource([["a", "b|c"], ["1\n2"]])).toBe(
+    String.raw`| a | b\|c |` + "\n| --- | --- |\n| 1 2 |  |",
+  );
 });

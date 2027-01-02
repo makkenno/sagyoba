@@ -15,7 +15,7 @@ import {
 } from "./table-lines";
 import { readRowCells } from "./table-row";
 
-type TableLines = {
+export type TableLines = {
   readonly columnCount: number;
   readonly delimiter: TableRow;
   /** 見出しの行と、中身の行。 */
@@ -23,7 +23,7 @@ type TableLines = {
   readonly table: SyntaxNode;
 };
 
-function readTable(state: EditorState, position: number): TableLines | undefined {
+export function readTable(state: EditorState, position: number): TableLines | undefined {
   const table = findTable(state, position);
   if (table === undefined) return undefined;
   const rows = readRows(state, table);
@@ -33,21 +33,21 @@ function readTable(state: EditorState, position: number): TableLines | undefined
   return { columnCount: readRowCells(header.text).length, delimiter, rows, table };
 }
 
-/** 表を書き換え、place のセルを書き始める。1回で元に戻せる。 */
-function change(
+/** 表を書き換え、place のセルを書き始める。place がなければ、書くのをやめる。1回で元に戻せる。 */
+export function change(
   view: EditorView,
   { table }: TableLines,
   changes: ChangeSpec,
-  place: CellPlace,
+  place: CellPlace | undefined,
 ): void {
   const { from } = table;
   finishCell(view);
   view.dispatch({ changes, userEvent: "input" });
-  editCell(view, from, place);
+  if (place !== undefined) editCell(view, from, place);
 }
 
 /** 行の前に置く、字下げや引用の印。見出しの行には項目の印が付くことがあるので、次の行で見る。 */
-function readPrefix({ doc }: EditorState, { from }: TableRow): string {
+export function readPrefix({ doc }: EditorState, { from }: TableRow): string {
   return doc.sliceString(doc.lineAt(from).from, from);
 }
 
@@ -87,11 +87,11 @@ export function removeRow(view: EditorView, position: number, row: number): void
 
 type LineEdits = (row: string, isDelimiter: boolean) => ReturnType<typeof insertCell>;
 
-function changeColumns(
+export function changeColumns(
   view: EditorView,
   lines: TableLines,
   edit: LineEdits,
-  place: CellPlace,
+  place: CellPlace | undefined,
 ): void {
   const { delimiter, rows } = lines;
   const changes = [delimiter, ...rows].flatMap((row) => {
@@ -143,6 +143,11 @@ export function alignColumn(
     (row, isDelimiter) => (isDelimiter ? alignCell(row, column, align) : undefined),
     { column, row: 0 },
   );
+}
+
+/** メニューに出すための、行の数。見出しの行も数える。 */
+export function readRowCount(view: EditorView, position: number): number {
+  return readTable(view.state, position)?.rows.length ?? 0;
 }
 
 /** メニューに出すための、列の数と寄せ方。 */

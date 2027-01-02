@@ -1,4 +1,4 @@
-import { readRowCells, toMissingCells } from "./table-row";
+import { fillCell, readRowCells, toCellSource, toMissingCells } from "./table-row";
 
 /** 列の寄せ方。 */
 export type ColumnAlign = "center" | "left" | "right";
@@ -68,4 +68,52 @@ export function readAlign(row: string, index: number): ColumnAlign | undefined {
   const mark = cell === undefined ? "" : row.slice(cell.from, cell.to);
   if (mark.endsWith(":")) return mark.startsWith(":") ? "center" : "right";
   return mark.startsWith(":") ? "left" : undefined;
+}
+
+/** from 番目のセルを、to 番目へ動かす。足りないセルは足す。そこまでセルのない短い行は変えない。 */
+export function moveCell(row: string, from: number, to: number): LineEdit | undefined {
+  const full = row + toMissingCells(row, Math.max(from, to) + 1);
+  const cells = readRowCells(full);
+  const [first] = cells;
+  const isShort = readRowCells(row).length <= Math.min(from, to);
+  if (first === undefined || isShort) return undefined;
+  // 端に | のない行でも、動かしたセルが区切りとつながらないようにする。
+  const sources = cells.map(({ end, start }) => {
+    const isOpened = full.slice(0, start).endsWith("|");
+    return `${isOpened ? "" : " "}${full.slice(start, end)}${full[end] === "|" ? "" : " "}`;
+  });
+  const moved = sources.toSpliced(from, 1).toSpliced(to, 0, ...sources.slice(from, from + 1));
+  const hasOpening = full.slice(0, first.start).endsWith("|");
+  return {
+    from: hasOpening ? first.start - 1 : first.start,
+    insert: `|${moved.join("|")}|`,
+    to: row.length,
+  };
+}
+
+/** column 番目から右のセルを、values に書き換えた行。足りないセルは足す。 */
+export function writeCells(row: string, column: number, values: readonly string[]): string {
+  let next = row + toMissingCells(row, column + values.length);
+  for (const [offset, value] of values.entries()) {
+    const cell = readRowCells(next)[column + offset];
+    if (cell !== undefined) {
+      const { insert } = fillCell(next, cell, toCellSource(value));
+      next = next.slice(0, cell.start) + insert + next.slice(cell.end);
+    }
+  }
+  return next;
+}
+
+/** 見出しの下の行を、count 列の分まで伸ばす。 */
+export function widenDelimiter(row: string, count: number): string {
+  const missing = Math.max(0, count - readRowCells(row).length);
+  if (missing === 0) return row;
+  return `${row.trimEnd()}${row.trimEnd().endsWith("|") ? "" : " |"}${" --- |".repeat(missing)}`;
+}
+
+/** 写したセルから、表の文を作る。1行目を見出しにする。 */
+export function toTableSource(cells: readonly (readonly string[])[]): string {
+  const width = Math.max(...cells.map((row) => row.length));
+  const [header = "", ...body] = cells.map((row) => writeCells(toEmptyRow(width), 0, row));
+  return [header, widenDelimiter("| --- |", width), ...body].join("\n");
 }

@@ -4,15 +4,20 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  ArrowDown,
   ArrowDownToLine,
+  ArrowLeft,
   ArrowLeftToLine,
+  ArrowRight,
   ArrowRightToLine,
+  ArrowUp,
   ArrowUpToLine,
   Check,
   CopyPlus,
   Trash2,
 } from "lucide-react";
 import { t } from "../../../../shared/lib/i18n";
+import { type NoteTablePlace, toRun } from "./note-table-actions";
 import {
   addColumn,
   addRow,
@@ -20,14 +25,15 @@ import {
   duplicateColumn,
   duplicateRow,
   readColumn,
+  readRowCount,
   removeColumn,
   removeRow,
 } from "./table-commands";
+import { moveColumn, moveRow } from "./table-moves";
 
-type RunCommand = (command: (view: EditorView, position: number) => void) => void;
-
-/** 行の「⋮⋮」のメニュー。見出しの行は、表に必要なので、消せない。 */
-export function NoteRowMenu({ row, run }: { readonly row: number; readonly run: RunCommand }) {
+/** 行の「⋮⋮」のメニュー。見出しの行は、表に必要なので、動かすことも、消すこともできない。 */
+export function NoteRowMenu({ dom, readView, row }: NoteTablePlace & { readonly row: number }) {
+  const run = toRun({ dom, readView });
   const addAt = (place: number) => () => {
     run((view, position) => {
       addRow(view, position, { column: 0, row: place });
@@ -45,6 +51,7 @@ export function NoteRowMenu({ row, run }: { readonly row: number; readonly run: 
         {t("上に行を追加")}
       </Menu.Item>
       {addBelow}
+      <RowMoveItems dom={dom} readView={readView} row={row} />
       <Menu.Item
         leftSection={<CopyPlus size={14} />}
         onClick={() => {
@@ -71,24 +78,73 @@ export function NoteRowMenu({ row, run }: { readonly row: number; readonly run: 
   );
 }
 
+/** ドラッグを使いにくい長い表やキーボードでも、行を動かせるようにする。 */
+function RowMoveItems({ dom, readView, row }: NoteTablePlace & { readonly row: number }) {
+  const view = readView();
+  const count = view === undefined ? 0 : readRowCount(view, view.posAtDOM(dom));
+  const moveTo = (to: number) => () => {
+    toRun({ dom, readView })((shown, position) => {
+      moveRow(shown, position, { from: row, to }, { column: 0, row: to });
+    });
+  };
+  return (
+    <>
+      <Menu.Item disabled={row < 2} leftSection={<ArrowUp size={14} />} onClick={moveTo(row - 1)}>
+        {t("上へ")}
+      </Menu.Item>
+      <Menu.Item
+        disabled={row >= count - 1}
+        leftSection={<ArrowDown size={14} />}
+        onClick={moveTo(row + 1)}
+      >
+        {t("下へ")}
+      </Menu.Item>
+    </>
+  );
+}
+
+function ColumnMoveItems({
+  column,
+  columnCount,
+  dom,
+  readView,
+}: NoteTablePlace & { readonly column: number; readonly columnCount: number }) {
+  const moveTo = (to: number) => () => {
+    toRun({ dom, readView })((view, position) => {
+      moveColumn(view, position, { from: column, to }, { column: to, row: 0 });
+    });
+  };
+  return (
+    <>
+      <Menu.Item
+        disabled={column === 0}
+        leftSection={<ArrowLeft size={14} />}
+        onClick={moveTo(column - 1)}
+      >
+        {t("左へ")}
+      </Menu.Item>
+      <Menu.Item
+        disabled={column >= columnCount - 1}
+        leftSection={<ArrowRight size={14} />}
+        onClick={moveTo(column + 1)}
+      >
+        {t("右へ")}
+      </Menu.Item>
+    </>
+  );
+}
+
 const aligns = [
   { Icon: AlignLeft, align: "left", label: t("左寄せ") },
   { Icon: AlignCenter, align: "center", label: t("中央寄せ") },
   { Icon: AlignRight, align: "right", label: t("右寄せ") },
 ] as const;
 
-type NoteColumnMenuProps = {
-  readonly column: number;
-  readonly dom: HTMLElement;
-  readonly readView: () => EditorView | undefined;
-};
+type NoteColumnMenuProps = NoteTablePlace & { readonly column: number };
 
 /** 列の「⋮⋮」のメニュー。 */
 export function NoteColumnMenu({ column, dom, readView }: NoteColumnMenuProps) {
-  const run: RunCommand = (command) => {
-    const view = readView();
-    if (view !== undefined) command(view, view.posAtDOM(dom));
-  };
+  const run = toRun({ dom, readView });
   const { align: current, columnCount } = readShownColumn(readView(), dom, column);
   return (
     <>
@@ -112,6 +168,7 @@ export function NoteColumnMenu({ column, dom, readView }: NoteColumnMenuProps) {
       >
         {t("右に列を追加")}
       </Menu.Item>
+      <ColumnMoveItems column={column} columnCount={columnCount} dom={dom} readView={readView} />
       <Menu.Item
         leftSection={<CopyPlus size={14} />}
         onClick={() => {

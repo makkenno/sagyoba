@@ -36,6 +36,19 @@
   transform: translateY(-100%);
 }
 
+/* 指でドラッグしたときに、画面を送らない。 */
+.table-controls-handle {
+  touch-action: none;
+}
+
+/* 行か列を離したときに入る所の線。 */
+.table-controls-drop {
+  outline: 1.5px solid var(--app-accent);
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
 .table-controls-add {
   opacity: 0;
 }

@@ -1,34 +1,14 @@
-import { redo, undo } from "@codemirror/commands";
 import type { EditorView } from "@codemirror/view";
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
 import { t } from "../../../../shared/lib/i18n";
-import { findArrowMove } from "../table-controls/arrow-move";
 import { FileLinkList } from "../comments/file-link-list";
 import { useFileLinks } from "../comments/use-file-links";
 import { isComposingInput, isTypingKey } from "../../../../shared/lib/keyboard";
-import { editedCell, finishCell, readRangeInCell, selectInCell, writeCell } from "./edited-cell";
-import { type CellMove, leaveTable, moveCell } from "./table-commands";
+import { findCellCommand } from "./cell-commands";
+import { finishCell, readRangeInCell, selectInCell, writeCell } from "./edited-cell";
+import { readCopiedTable } from "../table/copied-table";
+import { pasteCells } from "./table-moves";
 import { readCellText, toCellSource } from "./table-row";
-
-const moveTo = (move: CellMove) => (view: EditorView) => {
-  moveCell(view, move);
-};
-
-/** 元に戻して、書いているセルがなくなったら、ノートで続きを書けるようにする。 */
-const moveInHistory = (command: (view: EditorView) => boolean) => (view: EditorView) => {
-  command(view);
-  if (view.state.field(editedCell) === undefined) view.focus();
-};
-
-const commands: Readonly<Partial<Record<string, (view: EditorView) => unknown>>> = {
-  Enter: moveTo("below"),
-  Escape: leaveTable,
-  "Mod-Shift-z": moveInHistory(redo),
-  "Mod-y": moveInHistory(redo),
-  "Mod-z": moveInHistory(undo),
-  "Shift-Tab": moveTo("previous"),
-  Tab: moveTo("next"),
-};
 
 type TableCellInputProps = {
   readonly readView: () => EditorView | undefined;
@@ -60,7 +40,7 @@ export function TableCellInput({ readView, text }: TableCellInputProps) {
   const pressKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const isTyping = isTypingKey(event.nativeEvent);
     if (!isTyping && links.handleKey(event)) return;
-    const command = isTyping ? undefined : (findCommand(event) ?? findArrowCommand(event));
+    const command = isTyping ? undefined : findCellCommand(event);
     if (command === undefined) return;
     event.preventDefault();
     event.stopPropagation();
@@ -101,6 +81,14 @@ export function TableCellInput({ readView, text }: TableCellInputProps) {
             setIsComposing(true);
           }}
           onKeyDown={pressKey}
+          onPaste={(event) => {
+            const cells = readCopiedTable(event.clipboardData);
+            if (cells === undefined) return;
+            event.preventDefault();
+            run((view) => {
+              pasteCells(view, cells);
+            });
+          }}
           onSelect={({ currentTarget: { selectionEnd, selectionStart, value } }) => {
             if (isComposing) return;
             run((view) => {
@@ -138,20 +126,4 @@ function useCaretInCell(
       window.visualViewport?.removeEventListener("resize", revealLater);
     };
   }, [inputRef, readView]);
-}
-
-function findCommand(event: KeyboardEvent): ((view: EditorView) => unknown) | undefined {
-  const { ctrlKey, key, metaKey, shiftKey } = event;
-  const modifier = ctrlKey || metaKey ? "Mod-" : "";
-  return commands[
-    `${modifier}${shiftKey ? "Shift-" : ""}${key.length === 1 ? key.toLowerCase() : key}`
-  ];
-}
-
-const arrowMoves = { down: "below", left: "previous", right: "right", up: "above" } as const;
-
-/** 文の端で矢印キーを押すと、隣のセルへ移る。上下の端のセルからは、表の外へ出る。 */
-function findArrowCommand(event: KeyboardEvent<HTMLTextAreaElement>) {
-  const move = findArrowMove(event);
-  return move === undefined ? undefined : moveTo(arrowMoves[move]);
 }

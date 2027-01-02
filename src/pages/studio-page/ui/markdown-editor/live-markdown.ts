@@ -12,6 +12,7 @@ import { enterTable } from "./enter-table";
 import { paintNode, readFrontmatterEnd } from "./markdown-nodes";
 import type { MarkdownPainter } from "./markdown-painter";
 import { isAtFound } from "./note-find";
+import { pasteTable } from "./paste-table";
 import type { RenderedBlocks } from "./rendered-blocks";
 import { tableSource } from "./table-source-mode";
 
@@ -55,6 +56,7 @@ export function liveMarkdown(blocks: RenderedBlocks) {
     tableSource,
     field,
     enterTable,
+    pasteTable,
     EditorView.focusChangeEffect.of((_state, isFocused) => modeChanged.of({ isFocused })),
     EditorView.updateListener.of(({ view }) => {
       const isStale = () => view.state.field(field).mode.isFocused !== view.hasFocus;

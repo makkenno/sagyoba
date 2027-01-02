@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { t } from "../../../../shared/lib/i18n";
 import type { TableLayout, TablePlace } from "./table-layout";
 import { Grip, PlusBar } from "./table-pills";
+import { useHandleDrag } from "./use-handle-drag";
 import { useTableLayout } from "./use-table-layout";
 import "./table-controls.css";
 
@@ -15,6 +16,9 @@ type TableControlsProps = {
   readonly editing: TablePlace | undefined;
   readonly onAddColumn: () => void;
   readonly onAddRow: () => void;
+  /** to は、動かした後の番号。 */
+  readonly onMoveColumn: (from: number, to: number) => void;
+  readonly onMoveRow: (from: number, to: number) => void;
   /** 行の「⋮⋮」のメニューの中身。見出しの行は 0。 */
   readonly renderRowMenu: (row: number) => ReactNode;
 };
@@ -26,9 +30,18 @@ export function TableControls({
   editing,
   onAddColumn,
   onAddRow,
+  onMoveColumn,
+  onMoveRow,
   renderRowMenu,
 }: TableControlsProps) {
   const { layout, rootProps, setPinned } = useTableLayout(editing);
+  const drag = useHandleDrag({
+    onMove: (axis, from, to) => {
+      if (axis === "row") onMoveRow(from, to);
+      else onMoveColumn(from, to);
+    },
+    onPin: setPinned,
+  });
   return (
     <div className="table-controls" {...rootProps}>
       {/* 表の外の「＋」と「⋮⋮」へ動かすあいだも、マウスが離れたことにしない。 */}
@@ -36,8 +49,15 @@ export function TableControls({
       {children}
       {layout !== undefined && (
         <>
-          <Handle kind="row" layout={layout} menu={renderRowMenu(layout.row)} onPin={setPinned} />
           <Handle
+            drag={drag}
+            kind="row"
+            layout={layout}
+            menu={renderRowMenu(layout.row)}
+            onPin={setPinned}
+          />
+          <Handle
+            drag={drag}
             kind="column"
             layout={layout}
             menu={renderColumnMenu(layout.column)}
@@ -67,6 +87,7 @@ export function TableControls({
           />
         </>
       )}
+      {drag.line !== undefined && <div className="table-controls-drop" style={drag.line} />}
     </div>
   );
 }
@@ -77,13 +98,14 @@ function keepFocus(event: MouseEvent): void {
 }
 
 type HandleProps = {
+  readonly drag: ReturnType<typeof useHandleDrag>;
   readonly kind: "column" | "row";
   readonly layout: TableLayout;
   readonly menu: ReactNode;
   readonly onPin: (place: TablePlace | undefined) => void;
 };
 
-function Handle({ kind, layout, menu, onPin }: HandleProps) {
+function Handle({ drag, kind, layout, menu, onPin }: HandleProps) {
   const { cell, column, row, table } = layout;
   const isRow = kind === "row";
   const style = isRow
@@ -107,6 +129,7 @@ function Handle({ kind, layout, menu, onPin }: HandleProps) {
           style={style}
           type="button"
           onMouseDown={keepFocus}
+          {...drag.toHandleProps(kind, { column, row })}
         >
           <Grip kind={kind} />
         </button>

@@ -41,7 +41,7 @@ export function readLayout(
   const origin = root.getBoundingClientRect();
   const shown = table.getBoundingClientRect();
   // 横に長い表は、見えている所だけで測る。
-  const clamp = (x: number) => Math.min(Math.max(x, shown.left), shown.right);
+  const clamp = (x: number) => clampTo(x, shown.left, shown.right);
   const toBox = (x: DOMRect, top: number, bottom: number): Box => ({
     height: bottom - top,
     left: clamp(x.left) - origin.left,
@@ -56,6 +56,53 @@ export function readLayout(
     row,
     table: toBox(first, first.top, last.bottom),
   };
+}
+
+export type TableAxis = "column" | "row";
+
+/** 動かす行か列の入る所。index はその前に入る番号で、数と同じなら最後。line は、そこに引く線の場所。 */
+export type TableGap = { readonly index: number; readonly line: Box };
+
+/** 画面のその点で離したときに、行か列の入る所。見出しの行の上には入れない。 */
+export function findGap(
+  root: HTMLElement,
+  axis: TableAxis,
+  { x, y }: { readonly x: number; readonly y: number },
+): TableGap | undefined {
+  const table = readLayout(root, { column: 0, row: 0 })?.table;
+  if (table === undefined) return undefined;
+  const origin = root.getBoundingClientRect();
+  if (axis === "row") {
+    const middles = readRowBoxes(root).map(({ height, top }) => top + height / 2);
+    const index = Math.max(1, countBefore(middles, y));
+    const top = readEdge(readRowBoxes(root), index, "top", "bottom") - origin.top;
+    return { index, line: { ...table, height: 0, top } };
+  }
+  const middles = readColumnBoxes(root).map(({ left, width }) => left + width / 2);
+  const index = countBefore(middles, x);
+  const left = readEdge(readColumnBoxes(root), index, "left", "right") - origin.left;
+  return {
+    index,
+    line: { ...table, left: clampTo(left, table.left, table.left + table.width), width: 0 },
+  };
+}
+
+function countBefore(middles: readonly number[], position: number): number {
+  return middles.filter((middle) => middle <= position).length;
+}
+
+/** index 番目の始まり。index が数と同じなら、最後のものの終わり。 */
+function readEdge(
+  boxes: readonly DOMRect[],
+  index: number,
+  start: "left" | "top",
+  end: "bottom" | "right",
+): number {
+  return boxes[index]?.[start] ?? boxes.at(-1)?.[end] ?? 0;
+}
+
+function clampTo(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
 }
 
 /** 画面のその点に、いちばん近いセル。 */
