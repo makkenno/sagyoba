@@ -1,41 +1,14 @@
 import {
-  acceptCompletion,
-  autocompletion,
-  closeCompletion,
   type CompletionContext,
   type CompletionResult,
-  moveCompletionSelection,
   startCompletion,
 } from "@codemirror/autocomplete";
 import { syntaxTree } from "@codemirror/language";
-import { type EditorState, type Extension, Prec } from "@codemirror/state";
-import { type EditorView, keymap } from "@codemirror/view";
+import type { EditorState } from "@codemirror/state";
+import type { EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 import { findLinkedFiles, type LinkedFile, toFileLink } from "../../model/comments/linked-files";
 import { toMentionQuery } from "../../model/comments/mention-query";
-
-/** ノートで @ を打つと、ほかのファイルを選んでリンクを入れられる。 */
-export function completeFileLinks(readFiles: () => readonly LinkedFile[]): Extension {
-  return [
-    autocompletion({
-      activateOnTypingDelay: 0,
-      defaultKeymap: false,
-      icons: false,
-      interactionDelay: 0,
-      override: [(context) => toFileOptions(context, readFiles())],
-    }),
-    // 一覧が出ているあいだだけ、改行や字下げより先に受け取る。
-    Prec.highest(
-      keymap.of([
-        { key: "ArrowDown", run: moveCompletionSelection(true) },
-        { key: "ArrowUp", run: moveCompletionSelection(false) },
-        { key: "Enter", run: acceptCompletion },
-        { key: "Tab", run: acceptCompletion },
-        { key: "Escape", run: closeCompletion },
-      ]),
-    ),
-  ];
-}
 
 /** カーソルの所に @ を入れて、一覧を出す。英数字のすぐ後ろでは、メールアドレスと区別するため間を空ける。 */
 export function startFileLink(view: EditorView): void {
@@ -48,7 +21,8 @@ export function startFileLink(view: EditorView): void {
   startCompletion(view);
 }
 
-function toFileOptions(
+/** @ の後に打った名前に合うファイル。選ぶと、リンクを入れる。 */
+export function toFileOptions(
   { pos, state }: CompletionContext,
   files: readonly LinkedFile[],
 ): CompletionResult {

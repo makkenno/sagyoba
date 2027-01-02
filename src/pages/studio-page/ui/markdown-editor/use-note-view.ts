@@ -2,7 +2,7 @@ import { Annotation, Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { toTextChanges } from "../../../../entities/flowchart";
-import { completeFileLinks } from "./note-file-links";
+import { completeNote } from "./note-completions";
 import { findInNote, type FoundCount, readFoundCount } from "./note-find";
 import type { SaveNoteImages } from "./note-images";
 import type { LinkedFile } from "../../model/comments/linked-files";
@@ -57,7 +57,7 @@ export function useNoteView(input: NoteViewInput) {
     };
     const view = new EditorView({
       extensions: [
-        completeFileLinks(() => readFiles()),
+        completeNote(() => readFiles()),
         findInNote,
         toNoteExtensions(blocks, {
           onOpenLink: (href) => {
