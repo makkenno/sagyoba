@@ -1314,6 +1314,8 @@ div.diagram-list-item {
     display: flex;
     flex-direction: column;
     height: 100%;
+    /* 横向きのスマホでキーボードを出しても、「作成」までスクロールできるようにする。 */
+    overflow-y: auto;
     padding-bottom: var(--keyboard-height, 0);
   }
 

@@ -43,6 +43,7 @@ Sagyoba is in English and Japanese. The page follows your browser, and the termi
 - Keep a scrap, a plain Markdown file of short posts with the time you wrote them, and ask AI about a post when you want to: choose "Scrap" under "New".
 - Move cards on a kanban board that is a plain Markdown file: choose "Kanban" under "New".
 - Keep lists in a table that is a plain TSV file: edit the cells, paste from a spreadsheet, search, filter, sort, and comment on a row. Choose "Table" under "New".
+- Ask AI to explain something on a page with pictures: choose "Explainer page (HTML)" under "New" and write what you want explained.
 - Read a pull request and ask about its lines: choose "Pull request diff" under "New" and paste the URL. AI makes the diff.
 - Press "Comment", then a box, a line, or some text, to ask for a change.
 - Ask AI to do something at a set time, such as a board every morning, and see when it ran and what it made. It runs only while Sagyoba is running.

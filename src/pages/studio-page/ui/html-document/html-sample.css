@@ -3,7 +3,8 @@
   --html-sample-mark: light-dark(#fff3cd, #4a3b14);
   --html-sample-mark-line: light-dark(#b7791f, #e0b04c);
 
-  align-content: center;
+  /* 低い画面では下だけを切り、見出しを残す。 */
+  align-content: safe center;
   display: grid;
   font-size: 14px;
   gap: 8px;
