@@ -248,6 +248,10 @@
   max-width: none;
 }
 
+.note-rendered:focus {
+  outline: none;
+}
+
 .note-table {
   position: relative;
 }
@@ -263,6 +267,10 @@
 .note-table:hover > .note-table-source-button,
 .note-table-source-button:focus-visible {
   opacity: 1;
+}
+
+.note-table[data-selected="true"] :is(th, td) {
+  background: color-mix(in srgb, var(--app-accent) 14%, transparent);
 }
 
 .note-table :is(th, td):has(> .note-cell-input) {

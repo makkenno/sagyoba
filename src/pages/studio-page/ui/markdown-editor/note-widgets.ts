@@ -4,8 +4,9 @@ import { readListLine } from "./list-line";
 import { rememberBlockHeight, reserveBlockHeight } from "./note-block-height";
 import { rememberImageSize, reserveImageSize } from "./note-image-size";
 import { NoteWidget } from "./note-widget";
-import { findPressedCell } from "./pressed-cell";
+import { findDraggedCells, findPressedCell } from "./pressed-cell";
 import type { CellDraft, RenderedBlocks } from "./rendered-blocks";
+import { selectCells } from "./select-cells";
 
 /** 箇条書きの点と、番号。 */
 export function createListMark(label: string) {
@@ -110,25 +111,33 @@ export function createRendered(blocks: RenderedBlocks, text: string) {
 }
 
 /** 表を、読む形で出す。押したセルを、その場で書き換えられる。 */
-export function createTable(blocks: RenderedBlocks, text: string, cell: CellDraft | undefined) {
+export function createTable(
+  blocks: RenderedBlocks,
+  text: string,
+  shown: { readonly cell: CellDraft | undefined; readonly isSelected: boolean },
+) {
   return new NoteWidget({
-    key: JSON.stringify([text, cell]),
+    key: JSON.stringify([text, shown]),
     kind: "table",
     onRemove: (dom) => {
       removeRendered(blocks, dom);
     },
     toDom: (view) => {
       const dom = createRenderedDom(view);
+      // 押すとノートにフォーカスが移ると、ドラッグで選んでいる文を、ノートのカーソルが消してしまう。
+      dom.tabIndex = -1;
       dom.addEventListener("click", (event) => {
-        const place = findPressedCell(event);
-        if (place !== undefined) editCell(view, view.posAtDOM(dom), place);
+        const dragged = findDraggedCells(dom);
+        const place = findPressedCell(event, dom);
+        if (dragged !== undefined) selectCells(view, view.posAtDOM(dom), dragged);
+        else if (place !== undefined) editCell(view, view.posAtDOM(dom), place);
       });
       return dom;
     },
     // 書く欄にフォーカスしたまま書けるよう、作り直さない。
     update: (dom) => {
       reserveBlockHeight(dom, text);
-      blocks.show(dom, text, "table", { cell });
+      blocks.show(dom, text, "table", shown);
     },
   });
 }

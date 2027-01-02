@@ -5,27 +5,26 @@ import { t } from "../../../../shared/lib/i18n";
 import { FileLinkList } from "../comments/file-link-list";
 import { useFileLinks } from "../comments/use-file-links";
 import { isComposingInput, isTypingKey } from "../../../../shared/lib/keyboard";
-import {
-  type CellMove,
-  finishCell,
-  leaveTable,
-  moveCell,
-  readCaretInCell,
-  selectInCell,
-  writeCell,
-} from "./edited-cell";
+import { editedCell, finishCell, readRangeInCell, selectInCell, writeCell } from "./edited-cell";
+import { type CellMove, leaveTable, moveCell } from "./table-commands";
 import { readCellText, toCellSource } from "./table-row";
 
 const moveTo = (move: CellMove) => (view: EditorView) => {
   moveCell(view, move);
 };
 
+/** 元に戻して、書いているセルがなくなったら、ノートで続きを書けるようにする。 */
+const moveInHistory = (command: (view: EditorView) => boolean) => (view: EditorView) => {
+  command(view);
+  if (view.state.field(editedCell) === undefined) view.focus();
+};
+
 const commands: Readonly<Partial<Record<string, (view: EditorView) => unknown>>> = {
   Enter: moveTo("below"),
   Escape: leaveTable,
-  "Mod-Shift-z": redo,
-  "Mod-y": redo,
-  "Mod-z": undo,
+  "Mod-Shift-z": moveInHistory(redo),
+  "Mod-y": moveInHistory(redo),
+  "Mod-z": moveInHistory(undo),
   "Shift-Tab": moveTo("previous"),
   Tab: moveTo("next"),
 };
@@ -60,7 +59,7 @@ export function TableCellInput({ readView, text }: TableCellInputProps) {
   const pressKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const isTyping = isTypingKey(event.nativeEvent);
     if (!isTyping && links.handleKey(event)) return;
-    const command = isTyping ? undefined : findCommand(event);
+    const command = isTyping ? undefined : (findCommand(event) ?? findArrowCommand(event));
     if (command === undefined) return;
     event.preventDefault();
     event.stopPropagation();
@@ -122,9 +121,9 @@ function useCaretInCell(
     const input = inputRef.current;
     const view = readView();
     if (input === null || view === undefined) return () => {};
-    const caret = readCaretInCell(view);
+    const { end, start } = readRangeInCell(view);
     input.focus({ preventScroll: true });
-    input.setSelectionRange(caret, caret);
+    input.setSelectionRange(start, end);
     const reveal = () => {
       input.scrollIntoView({ block: "nearest", inline: "nearest" });
     };
@@ -146,4 +145,34 @@ function findCommand(event: KeyboardEvent): ((view: EditorView) => unknown) | un
   return commands[
     `${modifier}${shiftKey ? "Shift-" : ""}${key.length === 1 ? key.toLowerCase() : key}`
   ];
+}
+
+const arrowMoves: Readonly<Partial<Record<string, CellMove>>> = {
+  ArrowDown: "below",
+  ArrowLeft: "previous",
+  ArrowRight: "next",
+  ArrowUp: "above",
+};
+
+/** 文の端で矢印キーを押すと、隣のセルへ移る。上下の端のセルからは、表の外へ出る。 */
+function findArrowCommand(
+  event: KeyboardEvent<HTMLTextAreaElement>,
+): ((view: EditorView) => void) | undefined {
+  const { altKey, ctrlKey, currentTarget, key, metaKey, shiftKey } = event;
+  const move = arrowMoves[key];
+  if (move === undefined || altKey || ctrlKey || metaKey || shiftKey) return undefined;
+  return isAtEdge(currentTarget, move) ? moveTo(move) : undefined;
+}
+
+function isAtEdge(input: HTMLTextAreaElement, move: CellMove): boolean {
+  const { selectionEnd, selectionStart, value } = input;
+  if (selectionStart !== selectionEnd) return false;
+  // 折り返していなければ、上下のキーは、行の途中からでもセルを移る。
+  if ((move === "above" || move === "below") && !isWrapped(input)) return true;
+  return selectionStart === (move === "above" || move === "previous" ? 0 : value.length);
+}
+
+function isWrapped(input: HTMLTextAreaElement): boolean {
+  const lineHeight = Number(getComputedStyle(input).lineHeight.replace("px", ""));
+  return input.clientHeight > lineHeight * 1.5;
 }

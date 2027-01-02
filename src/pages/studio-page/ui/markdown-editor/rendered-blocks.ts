@@ -3,7 +3,13 @@ export const editedCellHref = "#sagyoba-edited-cell";
 export const editedCellMark = `[cell](${editedCellHref})`;
 
 /** 表のまま書いているセル。key は、セルが変わると変わる。 */
-export type CellDraft = { readonly key: string; readonly text: string };
+export type CellDraft = {
+  readonly column: number;
+  readonly key: string;
+  /** 見出しは 0。 */
+  readonly row: number;
+  readonly text: string;
+};
 
 /** ノートの中に React で描く部品。読む形で出す塊（図と表）、画像（text は場所）、コードをコピーするボタン。置く場所と文だけを渡す。 */
 export type RenderedBlock = {
@@ -11,6 +17,8 @@ export type RenderedBlock = {
   readonly alt?: string | undefined;
   readonly cell: CellDraft | undefined;
   readonly dom: HTMLElement;
+  /** 表をまたいで文を選んでいるか。 */
+  readonly isSelected: boolean;
   readonly key: string;
   readonly kind: "copy" | "image" | "preview" | "table";
   readonly text: string;
@@ -37,15 +45,27 @@ export function createRenderedBlocks() {
       dom: HTMLElement,
       text: string,
       kind: RenderedBlock["kind"],
-      { alt, cell }: { readonly alt?: string; readonly cell?: CellDraft | undefined } = {},
+      {
+        alt,
+        cell,
+        isSelected = false,
+      }: {
+        readonly alt?: string;
+        readonly cell?: CellDraft | undefined;
+        readonly isSelected?: boolean;
+      } = {},
     ) => {
       const shown = blocks.find((block) => block.dom === dom);
       if (shown !== undefined) {
-        change(blocks.map((block) => (block === shown ? { ...shown, alt, cell, text } : block)));
+        change(
+          blocks.map((block) =>
+            block === shown ? { ...shown, alt, cell, isSelected, text } : block,
+          ),
+        );
         return;
       }
       count += 1;
-      change([...blocks, { alt, cell, dom, key: `block-${count}`, kind, text }]);
+      change([...blocks, { alt, cell, dom, isSelected, key: `block-${count}`, kind, text }]);
     },
     subscribe: (listener: () => void) => {
       listeners.add(listener);

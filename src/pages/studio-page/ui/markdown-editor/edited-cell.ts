@@ -1,7 +1,7 @@
-import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { type EditorState, StateEffect, StateField, type Transaction } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
+import { findTable, readRows, type TableRow } from "./find-table";
 import type { CellDraft } from "./rendered-blocks";
 import {
   escapePipes,
@@ -12,8 +12,6 @@ import {
   toCellSource,
   toMissingCells,
 } from "./table-row";
-
-type TableRow = { readonly from: number; readonly text: string; readonly to: number };
 
 type FoundCell = {
   readonly cell: RowCell;
@@ -28,7 +26,6 @@ type EditedCell = { readonly position: number; readonly rowText: string };
 
 /** 書くセルの中身の位置。書き終えたら、なし。 */
 const cellChosen = StateEffect.define<{ readonly position?: number }>();
-const parseMilliseconds = 100;
 
 /** 表のまま書いているセル。前の行が増えても、同じセルを指し続ける。 */
 export const editedCell = StateField.define<EditedCell | undefined>({
@@ -37,7 +34,11 @@ export const editedCell = StateField.define<EditedCell | undefined>({
     const chosen = transaction.effects.findLast((effect) => effect.is(cellChosen));
     if (chosen !== undefined) return toEditedCell(transaction.state, chosen.value.position);
     if (value === undefined || !transaction.docChanged) return value;
-    return followCell(value, transaction);
+    // 元に戻すと、その文を書いていたときの選択も戻る。
+    const isHistory = transaction.isUserEvent("undo") || transaction.isUserEvent("redo");
+    return isHistory
+      ? toEditedCell(transaction.state, transaction.state.selection.main.head)
+      : followCell(value, transaction);
   },
 });
 
@@ -60,23 +61,6 @@ function followCell(
   const [row] = same;
   const isFound = row !== undefined && before !== undefined && same.length === 1;
   return toEditedCell(state, isFound ? row.from + before.cell.from : mapped);
-}
-
-function findTable(state: EditorState, position: number): SyntaxNode | undefined {
-  const tree = ensureSyntaxTree(state, position, parseMilliseconds) ?? syntaxTree(state);
-  for (const side of [1, -1] as const) {
-    let node: SyntaxNode | null = tree.resolveInner(position, side);
-    while (node !== null && node.name !== "Table") node = node.parent;
-    if (node !== null) return node;
-  }
-  return undefined;
-}
-
-/** 見出しの行と、中身の行。 */
-function readRows(state: EditorState, table: SyntaxNode): readonly TableRow[] {
-  return [...table.getChildren("TableHeader"), ...table.getChildren("TableRow")].map(
-    ({ from, to }) => ({ from, text: state.sliceDoc(from, to), to }),
-  );
 }
 
 function findCell(state: EditorState, position: number): FoundCell | undefined {
@@ -121,7 +105,9 @@ function toDraft({
 }: NonNullable<ReturnType<typeof findEditedCell>>) {
   return {
     end: from + cell.end,
+    column,
     key: `${rows.indexOf(row)}-${column}`,
+    row: rows.indexOf(row),
     start: from + cell.start,
     text: readCellText(row.text.slice(cell.from, cell.to)),
   };
@@ -129,6 +115,8 @@ function toDraft({
 
 export type CellPlace = {
   readonly column: number;
+  /** 文を選ぶときの、終わり。なければ選ばない。 */
+  readonly end?: number | undefined;
   /** カーソルを置く所。なければ文の終わり。 */
   readonly offset?: number | undefined;
   /** 見出しは 0。 */
@@ -137,7 +125,7 @@ export type CellPlace = {
 
 /** position にある表の、セルを書き始める。 */
 export function editCell(view: EditorView, position: number, place: CellPlace): void {
-  const { column, offset, row } = place;
+  const { column, end, offset, row } = place;
   const { state } = view;
   const table = findTable(state, position);
   if (table === undefined) return;
@@ -148,12 +136,12 @@ export function editCell(view: EditorView, position: number, place: CellPlace): 
   const insert = toMissingCells(target.text, readRowCells(header.text).length);
   const cell = readRowCells(target.text + insert)[column];
   if (cell === undefined) return;
+  const toPosition = (count: number) => target.from + Math.min(cell.to, cell.from + count);
+  const anchor = toPosition(offset ?? cell.to);
   view.dispatch({
     changes: { from: target.to, insert },
     effects: cellChosen.of({ position: target.from + cell.from }),
-    selection: {
-      anchor: target.from + Math.min(cell.to, cell.from + (offset ?? cell.to)),
-    },
+    selection: { anchor, head: end === undefined ? anchor : toPosition(end) },
     userEvent: "input",
   });
 }
@@ -187,64 +175,28 @@ export function selectInCell(view: EditorView, text: string, start: number, end:
   }
 }
 
-/** ノートのカーソルの、書いているセルの文の中での位置。 */
-export function readCaretInCell({ state }: EditorView): number {
+/** ノートで選んでいる所の、書いているセルの文の中での位置。 */
+export function readRangeInCell({ state }: EditorView): {
+  readonly end: number;
+  readonly start: number;
+} {
   const found = findEditedCell(state);
-  if (found === undefined) return 0;
-  return readCellText(state.sliceDoc(found.from + found.cell.from, state.selection.main.head))
-    .length;
+  if (found === undefined) return { end: 0, start: 0 };
+  const from = found.from + found.cell.from;
+  const toOffset = (position: number) => readCellText(state.sliceDoc(from, position)).length;
+  const { main } = state.selection;
+  return { end: toOffset(main.to), start: toOffset(main.from) };
 }
 
-export type CellMove = "below" | "next" | "previous";
-
-/** 隣のセルへ移る。表の終わりまで来たら、書き終える。 */
-export function moveCell(view: EditorView, move: CellMove): void {
-  const found = findEditedCell(view.state);
-  const header = found?.rows[0];
-  if (found === undefined || header === undefined) return;
-  const columns = readRowCells(header.text).length;
-  const step = { below: columns, next: 1, previous: -1 }[move];
-  const index = found.rows.indexOf(found.row) * columns + found.column + step;
-  if (index < 0) return;
-  if (index >= found.rows.length * columns) {
-    leaveTable(view);
-    return;
-  }
-  editCell(view, found.table.from, {
-    column: index % columns,
-    row: Math.floor(index / columns),
-  });
+/** 書いているセルの場所と、その表。 */
+export function readEditedPlace(
+  state: EditorState,
+): Pick<FoundCell, "column" | "row" | "rows" | "table"> | undefined {
+  return findEditedCell(state) && findCell(state, state.field(editedCell)?.position ?? 0);
 }
 
 export function finishCell(view: EditorView): void {
   if (view.state.field(editedCell) !== undefined) {
     view.dispatch({ effects: cellChosen.of({}) });
   }
-}
-
-/** 書き終えて、表の次の行に移る。次の行がなければ、書くのをやめる。 */
-export function leaveTable(view: EditorView): void {
-  const { doc } = view.state;
-  const table = findEditedCell(view.state)?.table;
-  const end = table === undefined ? doc.length : doc.lineAt(table.to).to;
-  if (end === doc.length) {
-    finishCell(view);
-    return;
-  }
-  view.dispatch({
-    effects: cellChosen.of({}),
-    scrollIntoView: true,
-    selection: { anchor: end + 1 },
-  });
-  view.focus();
-}
-
-/** 表を Markdown の文で書く。行や列を足すときに使う。 */
-export function editTableSource(view: EditorView, position: number): void {
-  view.dispatch({
-    effects: cellChosen.of({}),
-    scrollIntoView: true,
-    selection: { anchor: position },
-  });
-  view.focus();
 }

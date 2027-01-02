@@ -8,9 +8,11 @@ import {
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import { editedCell } from "./edited-cell";
+import { enterTable } from "./enter-table";
 import { paintNode, readFrontmatterEnd } from "./markdown-nodes";
 import type { MarkdownPainter } from "./markdown-painter";
 import type { RenderedBlocks } from "./rendered-blocks";
+import { tableSource } from "./table-source-mode";
 
 type Mode = { readonly isFocused: boolean; readonly isPressing: boolean };
 
@@ -41,7 +43,7 @@ export function liveMarkdown(blocks: RenderedBlocks) {
         !docChanged &&
         selection === undefined &&
         mode === value.mode &&
-        state.field(editedCell) === startState.field(editedCell) &&
+        isSameTable(startState, state) &&
         syntaxTree(state) === syntaxTree(startState);
       return isSame ? value : paint(state, blocks, mode);
     },
@@ -49,7 +51,9 @@ export function liveMarkdown(blocks: RenderedBlocks) {
 
   return [
     editedCell,
+    tableSource,
     field,
+    enterTable,
     EditorView.focusChangeEffect.of((_state, isFocused) => modeChanged.of({ isFocused })),
     EditorView.updateListener.of(({ view }) => {
       const isStale = () => view.state.field(field).mode.isFocused !== view.hasFocus;
@@ -61,6 +65,14 @@ export function liveMarkdown(blocks: RenderedBlocks) {
     }),
     EditorView.domEventHandlers({ mousedown: holdWhilePressing }),
   ];
+}
+
+/** 書いているセルも、元の文を出す表も、変わっていないか。 */
+function isSameTable(before: EditorState, after: EditorState): boolean {
+  return (
+    before.field(editedCell) === after.field(editedCell) &&
+    before.field(tableSource) === after.field(tableSource)
+  );
 }
 
 function holdWhilePressing({ button }: MouseEvent, view: EditorView) {

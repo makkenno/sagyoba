@@ -33,8 +33,9 @@ it("edits a cell in place, keeping the table as a table", async () => {
 
   await userEvent.keyboard("{Tab}{ControlOrMeta>}a{/ControlOrMeta}23{Tab}{Tab}5");
   await expect.poll(readSaved).toContain("| 23 |\n| みかん | 5 |\n");
-  await userEvent.keyboard("{Tab}x");
-  await expect.poll(readSaved).toContain("| みかん | 5 |\nx\n後");
+  // 最後のセルからは行が増え、空の行からは表の外へ出る。
+  await userEvent.keyboard("{Tab}x{ControlOrMeta>}a{/ControlOrMeta}{Backspace}{Tab}{Tab}y");
+  await expect.poll(readSaved).toContain("| みかん | 5 |\n|  |  |\ny\n後");
   expect(container.querySelector(".note-cell-input")).toBeNull();
 });
 

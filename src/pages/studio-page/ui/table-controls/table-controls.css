@@ -1,0 +1,99 @@
+.table-controls {
+  /* 表の外側の余白に置くので、表の場所は動かない。 */
+  --table-controls-size: 18px;
+
+  isolation: isolate;
+  position: relative;
+}
+
+.table-controls-area {
+  inset: calc(-1 * var(--table-controls-size));
+  position: absolute;
+  z-index: -1;
+}
+
+:is(.table-controls-add, .table-controls-handle) {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  padding: 0;
+  place-items: center;
+  position: absolute;
+}
+
+:is(.table-controls-add, .table-controls-handle) > span {
+  align-items: center;
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: var(--app-text-muted);
+  display: flex;
+  justify-content: center;
+}
+
+:is(.table-controls-add, .table-controls-handle):is(:hover, :focus-visible) > span,
+.table-controls-handle[aria-expanded="true"] > span {
+  background: var(--app-border-muted);
+  color: var(--app-text);
+}
+
+:is(.table-controls-add, .table-controls-handle)[data-kind="row"] {
+  min-height: var(--table-controls-size);
+}
+
+.table-controls-handle[data-kind="row"] {
+  transform: translateX(-100%);
+  width: var(--table-controls-size);
+}
+
+.table-controls-handle[data-kind="row"] > span {
+  height: 22px;
+  width: 14px;
+}
+
+.table-controls-handle[data-kind="column"] {
+  height: var(--table-controls-size);
+  transform: translateY(-100%);
+}
+
+.table-controls-handle[data-kind="column"] > span {
+  height: 14px;
+  width: 22px;
+}
+
+.table-controls-add {
+  opacity: 0;
+}
+
+.table-controls-add:is([data-near="true"], :hover, :focus-visible) {
+  opacity: 1;
+}
+
+.table-controls-add[data-kind="row"] > span {
+  height: 14px;
+  width: 100%;
+}
+
+.table-controls-add[data-kind="column"] {
+  width: var(--table-controls-size);
+}
+
+.table-controls-add[data-kind="column"] > span {
+  height: 100%;
+  width: 14px;
+}
+
+/* 指で使う画面では、書いているあいだだけ出るので、どのセルでも両方を見せる。押せる範囲も広げる。 */
+@media (pointer: coarse) {
+  .table-controls-add {
+    opacity: 1;
+  }
+
+  :is(.table-controls-add, .table-controls-handle)::after {
+    content: "";
+    inset: -8px;
+    position: absolute;
+  }
+}
