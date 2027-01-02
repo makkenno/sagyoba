@@ -1,6 +1,6 @@
 import { useEffect, useState, type PointerEvent } from "react";
 
-/** 指で押したときは、離した少し後にクリックが届く。それまで並びを変えないための長さ。 */
+/** 指で押したときは、離した少し後にクリックが届く。クリックにならなかったときに、待つのをやめるまでの長さ。 */
 const clickWaitMilliseconds = 300;
 
 /** 押し終わりの合図。ドラッグや右クリックのメニューが始まると、pointerup は届かないことがある。 */
@@ -17,26 +17,26 @@ export function useHeldWhilePressed<Value>(latest: Value) {
 
   useEffect(() => {
     if (press === undefined) return () => {};
-    if (!press.isDown) {
-      const timer = setTimeout(() => {
-        setPress(undefined);
-      }, clickWaitMilliseconds);
-      return () => {
-        clearTimeout(timer);
-      };
-    }
     const listening = new AbortController();
-    for (const type of releaseEvents) {
+    const { signal } = listening;
+    const release = () => {
+      setPress(undefined);
+    };
+    // 行がクリックを受け取った後なら、もう止めなくてよい。消したファイルの行も、すぐに消す。
+    window.addEventListener("click", release, { signal });
+    for (const type of press.isDown ? releaseEvents : []) {
       window.addEventListener(
         type,
         () => {
           setPress({ isDown: false, value: press.value });
         },
-        { capture: true, signal: listening.signal },
+        { capture: true, signal },
       );
     }
+    const timer = press.isDown ? undefined : setTimeout(release, clickWaitMilliseconds);
     return () => {
       listening.abort();
+      clearTimeout(timer);
     };
   }, [press]);
 

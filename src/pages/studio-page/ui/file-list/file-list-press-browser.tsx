@@ -111,6 +111,11 @@ const sendMouse = async (type: "mouseMoved" | "mousePressed" | "mouseReleased", 
   });
 };
 
+/** クリックにならない押し方。 */
+const sendPointer = (type: "pointerdown" | "pointerup") => {
+  findRow("二").dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0 }));
+};
+
 beforeEach(async () => {
   localStorage.clear();
   onOpenLine.mockClear();
@@ -158,20 +163,30 @@ it("opens the pressed file when the order changes between the release and the cl
   await expect.poll(readTitles).toStrictEqual(["三", "一", "二"]);
 });
 
-it("keeps the order through a second press right after the first", async () => {
-  const point = findCenter(findRow("二"));
-  await sendMouse("mousePressed", point);
+it("keeps the order through a second press when the first did not become a click", async () => {
+  sendPointer("pointerdown");
+  await waitForPaint();
   show(["三", "一", "二"]);
-  await sendMouse("mouseReleased", point);
-  await sendMouse("mousePressed", point);
+  sendPointer("pointerup");
+  await waitForPaint();
+  sendPointer("pointerdown");
   // 1回目を離した後に並びを戻す時間（0.3秒）を過ぎても、2回目を押しているあいだは変えない。
   await new Promise((resolve) => {
     setTimeout(resolve, 400);
   });
   expect(readTitles()).toStrictEqual(["一", "二", "三"]);
-  await sendMouse("mouseReleased", point);
-  await expect.poll(() => onSelectFile.mock.calls).toStrictEqual([[toId("二")], [toId("二")]]);
+  sendPointer("pointerup");
   await expect.poll(readTitles).toStrictEqual(["三", "一", "二"]);
+});
+
+it("removes a deleted file at once after a click", async () => {
+  const point = findCenter(findRow("二"));
+  await sendMouse("mousePressed", point);
+  await sendMouse("mouseReleased", point);
+  await vi.waitUntil(() => onSelectFile.mock.calls.length === 1);
+  show(["一", "三"]);
+  await waitForPaint();
+  expect(readTitles()).toStrictEqual(["一", "三"]);
 });
 
 it("does not open anything when the pressed file is gone", async () => {
