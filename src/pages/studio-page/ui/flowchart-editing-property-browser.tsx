@@ -277,6 +277,8 @@ it("presses a button of a group whose editor is already open", async () => {
     await waitForSettledDiagram(container);
     // グループには「ノードを削除」がないので、吹き出しは開いたまま残る。
     await clickInEditor("ノードを削除");
+    expect(container.querySelectorAll(".flow-group-label")).toHaveLength(1);
+    expect(document.querySelector(".element-editor")).not.toBeNull();
     await clickGroupAction(container, 0, "グループを解除");
     await waitForSettledDiagram(container);
     expect(container.querySelector(".flow-group-label")).toBeNull();

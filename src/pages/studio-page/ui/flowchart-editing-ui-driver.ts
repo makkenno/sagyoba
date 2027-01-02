@@ -108,13 +108,10 @@ export async function clickNode(container: HTMLElement, index: number, withShift
   );
 }
 
-const openEditorName = "選んだものを編集する";
-const editorSelector = ".element-editor";
-
 /** 選んだものの編集の吹き出しを開き、その中のボタンを押す。もう開いていれば、そのまま押す。 */
 export async function clickInEditor(name: string): Promise<void> {
-  const isOpen = document.querySelector(editorSelector) !== null;
-  if (!isOpen && !(await clickButton(openEditorName))) return;
+  const isOpen = document.querySelector(".element-editor") !== null;
+  if (!isOpen && !(await clickButton("選んだものを編集する"))) return;
   await expect
     .element(page.getByRole("region", { name: "選んだものの編集" }), { timeout: 5000 })
     .toBeVisible();
@@ -129,13 +126,18 @@ export async function clickGroupAction(
 ) {
   const label = elementAt([...container.querySelectorAll<HTMLElement>(".flow-group-label")], index);
   if (label === undefined) return;
+  const groupId = label.closest<HTMLElement>("[data-group-id]")?.dataset.groupId ?? "";
+  const isCovered = findCover(label) !== undefined;
   await withTimeout("click group", userEvent.click(label, { force: true }));
-  // グループの選択は、描き直した後に伝わる。編集の吹き出しが開いたままなら、開くボタンは出ない。
-  await expect
-    .poll(() => findEnabledButton(openEditorName) ?? document.querySelector(editorSelector), {
-      timeout: 5000,
-    })
-    .toBeTruthy();
+  // グループの選択は、描き直した後に伝わる。編集の吹き出しが開いていれば、開くボタンは出ずに、中身が替わる。
+  // 上に重なったものを押したときは、選ぶものが変わらないので待たない。
+  if (!isCovered) {
+    await expect
+      .poll(() => document.querySelector(`[data-anchor="${CSS.escape(groupId)}"]`), {
+        timeout: 5000,
+      })
+      .not.toBeNull();
+  }
   await clickInEditor(buttonName);
 }
 
