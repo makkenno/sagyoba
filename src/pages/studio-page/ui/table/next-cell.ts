@@ -32,6 +32,17 @@ export function findNextCell(
   return next === "next" && canAdd ? "added" : undefined;
 }
 
+/** source の表での、そのセルの場所。なくなっていれば undefined。 */
+export function findPosition(
+  source: TableSource,
+  { columnId, rowId }: CellPlace,
+): CellPosition | undefined {
+  const { columns, rows } = readTable(source);
+  const column = columns.findIndex(({ id }) => id === columnId);
+  const row = rows.findIndex(({ id }) => id === rowId);
+  return column === -1 || row === -1 ? undefined : { column, row: row + 1 };
+}
+
 /** source の表で、その場所にあるセル。 */
 export function toCellPlace(
   source: TableSource,

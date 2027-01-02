@@ -15,6 +15,10 @@ export function useCellFocus(gridRef: RefObject<HTMLElement | null>) {
   });
 
   return {
+    /** 画面を送らずに、そのセルにフォーカスする。 */
+    hold: (cell: FocusedCell) => {
+      findCell(gridRef.current, cell)?.focus({ preventScroll: true });
+    },
     /** その向きの隣へ移る。向きがなければそのセルに、端なら今のセルに留まる。 */
     move: (from: FocusedCell, to?: FocusMove) => {
       const grid = gridRef.current;
@@ -43,7 +47,10 @@ export function readCell(target: EventTarget): FocusedCell | undefined {
     : { column: Number(cell.dataset.cellColumn), row: Number(cell.dataset.cellRow) };
 }
 
-function findCell(grid: HTMLElement | null, { column, row }: FocusedCell): HTMLElement | undefined {
+export function findCell(
+  grid: HTMLElement | null,
+  { column, row }: FocusedCell,
+): HTMLElement | undefined {
   const selector = `[data-cell-row="${row}"][data-cell-column="${column}"]`;
   return grid?.querySelector<HTMLElement>(selector) ?? undefined;
 }

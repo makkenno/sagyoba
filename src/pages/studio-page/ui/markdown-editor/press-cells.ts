@@ -1,10 +1,12 @@
+import type { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import { isSamePlace, readCellRange, selectCellRange } from "./cell-range";
+import { followCellDrag } from "../table-controls/follow-cell-drag";
+import { isSamePlace, type PlaceRange } from "../table-controls/place-range";
+import { readCellRange, selectCellRange } from "./cell-range";
 import { type CellPlace, editCell, readEditedPlace } from "./edited-cell";
 import { findTable } from "./find-table";
 import { markCells } from "./mark-cells";
 import { findDraggedCells, findNearestPlace, findPressedCell } from "./pressed-cell";
-import type { PlaceRange } from "./rendered-blocks";
 import { selectCells } from "./select-cells";
 
 /** セルを押すと書き始め、別のセルまでドラッグするか、Shift を押しながら押すと、まとめて選ぶ。 */
@@ -14,18 +16,24 @@ export function listenToCells(view: EditorView, dom: HTMLElement): void {
     wasSelecting = false;
     const pressed = findStart(event, dom);
     if (pressed === undefined) return;
-    const shown = findShownStart(view, dom);
-    const isStretching = event.shiftKey && shown !== undefined && !isSamePlace(shown, pressed);
+    const start = event.shiftKey ? findShownStart(view, dom, pressed) : undefined;
     // 書いている欄の文を、ブラウザが選び直さないようにする。
-    if (isStretching) event.preventDefault();
+    if (start !== undefined) event.preventDefault();
     // 選んだセルの文が残っていると、次のドラッグが、文を運ぶ操作になる。
     else if (readCellRange(view.state) !== undefined) document.getSelection()?.removeAllRanges();
-    const select = (range: PlaceRange) => {
-      wasSelecting = true;
-      if (dom.isConnected) selectCellRange(view, view.posAtDOM(dom), range);
-    };
-    if (isStretching) followDrag(dom, { anchor: shown, head: pressed }, select);
-    else followDrag(dom, { anchor: pressed }, select);
+    followCellDrag({
+      anchor: start ?? pressed,
+      findPlace: (moved) => findNearestPlace(moved, dom),
+      head: start && pressed,
+      onSelect: (range) => {
+        wasSelecting = true;
+        selectShown(view, dom, range);
+      },
+      onShow: (range) => {
+        markCells(dom, range);
+      },
+      root: dom,
+    });
   });
   dom.addEventListener("click", (event) => {
     // まとめて選んだ後にも click が届くが、セルは書き始めない。
@@ -37,37 +45,9 @@ export function listenToCells(view: EditorView, dom: HTMLElement): void {
   });
 }
 
-/** 離すまでのあいだ、別のセルに移ったら、そこまでを選ぶ。head があれば、移らなくても、そこまでを選ぶ。 */
-function followDrag(
-  dom: HTMLElement,
-  { anchor, head: first }: Pick<PlaceRange, "anchor"> & Partial<PlaceRange>,
-  onSelect: (range: PlaceRange) => void,
-): void {
-  const stop = new AbortController();
-  let head = first;
-  const show = () => {
-    if (head === undefined) return;
-    // セルの中の文は選ばず、セルだけを選ぶ。
-    dom.dataset.selecting = "true";
-    document.getSelection()?.removeAllRanges();
-    markCells(dom, { anchor, head });
-  };
-  const move = (event: MouseEvent) => {
-    const next = findNearestPlace(event, dom);
-    if (next === undefined || (head === undefined && isSamePlace(next, anchor))) return;
-    head = next;
-    show();
-  };
-  const release = () => {
-    stop.abort();
-    delete dom.dataset.selecting;
-    if (head !== undefined) onSelect({ anchor, head });
-  };
-  const { signal } = stop;
-  window.addEventListener("mousemove", move, { signal });
-  window.addEventListener("mouseup", release, { signal });
-  window.addEventListener("dragend", release, { signal });
-  show();
+/** ドラッグのあいだに消えた表では、選ばない。 */
+function selectShown(view: EditorView, dom: HTMLElement, range: PlaceRange): void {
+  if (dom.isConnected) selectCellRange(view, view.posAtDOM(dom), range);
 }
 
 /** 押したセル。リンクやボタンは、そのまま押せるようにする。 */
@@ -79,13 +59,22 @@ function findStart({ button, target }: MouseEvent, dom: HTMLElement): CellPlace 
     : undefined;
 }
 
-/** この表で、選び始めたセルか、書いているセル。 */
-function findShownStart(view: EditorView, dom: HTMLElement): CellPlace | undefined {
-  const { state } = view;
+/** この表で、選び始めたセルか、書いているセル。pressed と同じなら undefined。 */
+function findShownStart(
+  view: EditorView,
+  dom: HTMLElement,
+  pressed: CellPlace,
+): CellPlace | undefined {
+  const shown = readShownStart(view.state);
+  const isHere = shown?.table.from === findTable(view.state, view.posAtDOM(dom))?.from;
+  return shown === undefined || !isHere || isSamePlace(shown.place, pressed)
+    ? undefined
+    : shown.place;
+}
+
+function readShownStart(state: EditorState) {
   const range = readCellRange(state);
+  if (range !== undefined) return { place: range.anchor, table: range.table };
   const edited = readEditedPlace(state);
-  const shown = range ?? edited;
-  const table = findTable(state, view.posAtDOM(dom));
-  if (shown === undefined || shown.table.from !== table?.from) return undefined;
-  return range?.anchor ?? (edited && { column: edited.column, row: edited.row });
+  return edited && { place: { column: edited.column, row: edited.row }, table: edited.table };
 }

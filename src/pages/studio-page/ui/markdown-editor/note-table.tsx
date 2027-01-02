@@ -7,7 +7,7 @@ import { MarkdownPreview } from "./markdown-preview";
 import { useMarkedCells } from "./use-marked-cells";
 import { toTableActions } from "./note-table-actions";
 import { NoteColumnMenu, NoteRowMenu } from "./note-table-menus";
-import type { CellDraft, PlaceRange } from "./rendered-blocks";
+import type { CellDraft, RenderedBlock } from "./rendered-blocks";
 import { TableCellInput } from "./table-cell-input";
 
 type NoteTableProps = {
@@ -16,7 +16,7 @@ type NoteTableProps = {
   /** 表をまたいで文を選んでいるか。 */
   readonly isSelected: boolean;
   readonly onOpenFile: (name: string) => boolean;
-  readonly range: PlaceRange | undefined;
+  readonly range: RenderedBlock["range"];
   readonly readView: () => EditorView | undefined;
   readonly text: string;
 };

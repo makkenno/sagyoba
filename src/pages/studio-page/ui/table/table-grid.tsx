@@ -37,7 +37,7 @@ export function TableGrid({
   table: { columns },
 }: TableGridProps) {
   const gridRef = useRef<HTMLTableElement>(null);
-  const { gridProps, headerActions, rowActions, tabCell } = useGridCells({
+  const { gridProps, headerActions, rangeCorners, rowActions, tabCell } = useGridCells({
     canAdd: menu.isOrdered && !state.isNarrowed && state.hiddenCount === 0,
     checkboxes,
     columns,
@@ -88,6 +88,7 @@ export function TableGrid({
           editing={editing}
           menu={menu}
           openRowId={openRowId}
+          rangeCorners={rangeCorners}
           rowActions={rowActions}
           state={state}
           tabCell={tabCell}

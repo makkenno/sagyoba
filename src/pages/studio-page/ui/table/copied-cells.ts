@@ -6,7 +6,7 @@ export function toCopiedText(cells: CopiedCells): string {
 }
 
 function quoteCell(text: string): string {
-  return /^"|\t/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return /^"|[\t\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 const entities: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
@@ -20,5 +20,5 @@ export function toCopiedHtml(cells: CopiedCells): string {
 }
 
 function escapeHtml(text: string): string {
-  return text.replaceAll(/[&<>]/gu, (mark) => entities[mark] ?? mark);
+  return text.replaceAll(/[&<>]/gu, (mark) => entities[mark] ?? mark).replaceAll("\n", "<br>");
 }

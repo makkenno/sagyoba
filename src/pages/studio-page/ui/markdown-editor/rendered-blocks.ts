@@ -1,3 +1,5 @@
+import type { PlaceRange } from "../table-controls/place-range";
+
 /** 書いているセルに置く目印。表を描くときに、書く欄に替える。 */
 export const editedCellHref = "#sagyoba-edited-cell";
 export const editedCellMark = `[cell](${editedCellHref})`;
@@ -10,9 +12,6 @@ export type CellDraft = {
   readonly row: number;
   readonly text: string;
 };
-
-/** まとめて選んだセルの、選び始めと、選び終わり。 */
-export type PlaceRange = Record<"anchor" | "head", Pick<CellDraft, "column" | "row">>;
 
 /** ノートの中に React で描く部品。読む形で出す塊（図と表）、画像（text は場所）、コードをコピーするボタン。置く場所と文だけを渡す。 */
 export type RenderedBlock = {

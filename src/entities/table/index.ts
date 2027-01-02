@@ -10,6 +10,7 @@ export { isBooleanColumn, readChecked } from "./model/table-checkbox";
 export {
   addTableRow,
   checkTableCell,
+  clearTableCells,
   duplicateTableRow,
   moveTableRows,
   pasteTableCells,

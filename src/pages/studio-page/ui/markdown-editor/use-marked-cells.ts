@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 import { markCells } from "./mark-cells";
-import type { PlaceRange } from "./rendered-blocks";
+import type { PlaceRange } from "../table-controls/place-range";
 
 /** まとめて選んだセルに目印を付け、選び終わりのセルを見える所に保つ。 */
 export function useMarkedCells(dom: HTMLElement, range: PlaceRange | undefined): void {

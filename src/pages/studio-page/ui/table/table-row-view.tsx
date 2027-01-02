@@ -2,6 +2,7 @@ import { Checkbox } from "@mantine/core";
 import { readChecked, type Table, type TableRow } from "../../../../entities/table";
 import { t } from "../../../../shared/lib/i18n";
 import { CommentLink } from "../comments/comment-link";
+import type { Corners } from "../table-controls/place-range";
 import { toCellParts } from "./cell-links";
 import { CellInput, type NextCell } from "./cell-input";
 import { TableRowHeader } from "./table-row-header";
@@ -37,6 +38,8 @@ type TableRowViewProps = {
   readonly editingColumnId: string | undefined;
   readonly isOpen: boolean;
   readonly menu: RowMenuActions;
+  /** この行を含めて、まとめて選んだセルの端。 */
+  readonly range: Corners | undefined;
   readonly row: TableRow;
   /** Tab キーで表に入ったときに、フォーカスを受けるセルの列。ほかの行にあれば undefined。 */
   readonly tabColumn: number | undefined;
@@ -54,6 +57,7 @@ export function TableRowView({
   editingColumnId,
   isOpen,
   menu,
+  range,
   row,
   tabColumn,
   tints,
@@ -82,6 +86,7 @@ export function TableRowView({
             data-cell-row={number}
             data-checkbox={isChecked !== undefined}
             data-editing={isEditing}
+            data-in-range={range !== undefined && range.left <= index && index <= range.right}
             tabIndex={tabColumn === index ? 0 : -1}
           >
             {isEditing ? (

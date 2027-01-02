@@ -1,10 +1,11 @@
 import type { EditorView } from "@codemirror/view";
+import type { PlaceRange } from "../table-controls/place-range";
 import { readListLine } from "./list-line";
 import { rememberBlockHeight, reserveBlockHeight } from "./note-block-height";
 import { rememberImageSize, reserveImageSize } from "./note-image-size";
 import { NoteWidget } from "./note-widget";
 import { listenToCells } from "./press-cells";
-import type { CellDraft, PlaceRange, RenderedBlocks } from "./rendered-blocks";
+import type { CellDraft, RenderedBlocks } from "./rendered-blocks";
 
 /** 箇条書きの点と、番号。 */
 export function createListMark(label: string) {

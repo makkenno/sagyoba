@@ -1,9 +1,9 @@
 import { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
+import { isSamePlace, type PlaceRange } from "../table-controls/place-range";
 import { type CellPlace, editCell, findCell, finishCell, tableEdit } from "./edited-cell";
 import { findTable, readRows, type TableRow } from "./find-table";
-import type { PlaceRange } from "./rendered-blocks";
 import { readRowCells } from "./table-row";
 import { isSourceOpen } from "./table-source-mode";
 
@@ -27,10 +27,6 @@ export function readCellRange(state: EditorState): CellRange | undefined {
     rows,
     table,
   };
-}
-
-export function isSamePlace(one: CellPlace, other: CellPlace): boolean {
-  return one.row === other.row && one.column === other.column;
 }
 
 /**

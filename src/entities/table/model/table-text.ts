@@ -80,6 +80,24 @@ export function setTableCell(rowId: string, columnId: string, value: string): Ta
   });
 }
 
+/** 選んだ行と列の、重なるセルを空にする。 */
+export function clearTableCells(
+  rowIds: readonly string[],
+  columnIds: readonly string[],
+): TableEdit {
+  return editLines((lines, { columns, nameIndex, rows }) => {
+    let next = lines;
+    for (const rowId of rowIds) {
+      for (const columnId of columnIds) {
+        const [row, column] = [findIndex(rows, rowId), findIndex(columns, columnId)];
+        const isFound = row !== -1 && column !== -1;
+        if (isFound) next = writeCell({ lines: next, nameIndex }, row, column, "");
+      }
+    }
+    return next;
+  });
+}
+
 /** チェックボックスのセルに、印を付けるか外す。 */
 export function checkTableCell(rowId: string, columnId: string, isChecked: boolean): TableEdit {
   return (source) => {

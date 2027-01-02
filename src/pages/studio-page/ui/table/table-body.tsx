@@ -1,11 +1,15 @@
 import type { Table } from "../../../../entities/table";
+import type { Corners } from "../table-controls/place-range";
 import type { RowMenuActions } from "./table-row-menu";
 import { TableRowView, type CellPlace } from "./table-row-view";
 import type { useGridCells } from "./use-grid-cells";
 import { useRowDrag } from "./use-row-drag";
 import type { TableState } from "./use-table-state";
 
-export type TableBodyProps = Pick<ReturnType<typeof useGridCells>, "rowActions" | "tabCell"> & {
+export type TableBodyProps = Pick<
+  ReturnType<typeof useGridCells>,
+  "rangeCorners" | "rowActions" | "tabCell"
+> & {
   /** 列ごとの、入力の候補。 */
   readonly candidates: readonly (readonly string[])[];
   /** チェックボックスで出す列の ID。 */
@@ -29,6 +33,7 @@ export function TableBody({
   editing,
   menu,
   openRowId,
+  rangeCorners,
   rowActions,
   state: { rows },
   tabCell,
@@ -38,7 +43,7 @@ export function TableBody({
   const drag = useRowDrag({ isEnabled: menu.isOrdered, onMove: move, selectedIds: ids });
   return (
     <tbody className="table-rows" {...drag.bodyProps}>
-      {rows.map((row) => (
+      {rows.map((row, index) => (
         <TableRowView
           key={row.id}
           actions={rowActions}
@@ -49,6 +54,7 @@ export function TableBody({
           editingColumnId={editing?.rowId === row.id ? editing.columnId : undefined}
           isOpen={openRowId === row.id}
           menu={menu}
+          range={rangeCorners && isBetween(rangeCorners, index) ? rangeCorners : undefined}
           row={row}
           tabColumn={tabCell.row === row.number ? tabCell.column : undefined}
           tints={tints}
@@ -56,4 +62,8 @@ export function TableBody({
       ))}
     </tbody>
   );
+}
+
+function isBetween({ bottom, top }: Corners, index: number): boolean {
+  return top <= index && index <= bottom;
 }

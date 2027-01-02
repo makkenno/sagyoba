@@ -405,6 +405,16 @@
   background: var(--app-selected-bg);
 }
 
+.table-row > .table-cell[data-in-range="true"] {
+  background: color-mix(in srgb, var(--app-accent) 18%, var(--app-panel-bg));
+}
+
+/* セルをまとめて選ぶあいだは、中の文を選ばない。 */
+.table-grid[data-selecting="true"] {
+  cursor: cell;
+  user-select: none;
+}
+
 .table-cell:focus,
 .table-cell[data-editing="true"] {
   outline: 2px solid var(--app-accent);
